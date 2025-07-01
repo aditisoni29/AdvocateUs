@@ -4,7 +4,7 @@ This repository contains the **unified codebase** of AdvocateUs, an AI-powered L
 
 ---
 
-## 📋 Description
+##  Description
 
 This project combines the **legal** and **client** sides into a single monorepo to enforce proper role separation and improve development workflow. It supports:
 
@@ -15,7 +15,7 @@ This project combines the **legal** and **client** sides into a single monorepo 
 
 ---
 
-## 🚀 Workflow
+##  Workflow
 
 1. **Authentication**: Firebase used for auth. Role assigned during registration or approval.
 2. **Role Detection**: Backend sends role in auth token or response.
@@ -29,7 +29,7 @@ This project combines the **legal** and **client** sides into a single monorepo 
 
 ---
 
-## 🔐 Privacy and Code Use
+##  Privacy and Code Use
 
 - ❗ No contributor is allowed to share this codebase with anyone outside the team.
 - ❗ Do NOT upload this repository to public platforms.
@@ -38,7 +38,7 @@ This project combines the **legal** and **client** sides into a single monorepo 
 
 ---
 
-## ✅ GitHub Usage Rules
+##  GitHub Usage Rules
 
 ### Branching Strategy
 
@@ -61,7 +61,7 @@ This project combines the **legal** and **client** sides into a single monorepo 
 
 ---
 
-## 🧠 What Interns Will Learn
+##  What Interns Will Learn
 
 - How to build scalable, modular frontend with React + Tailwind + Router
 - How to set up a secure role-based backend in Node.js + MongoDB
@@ -71,19 +71,13 @@ This project combines the **legal** and **client** sides into a single monorepo 
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 - **Frontend**: React, React Router, Tailwind CSS, Context API, Firebase Auth
 - **Backend**: Node.js, Express.js, MongoDB, Firebase Admin SDK
 - **Scraping (optional)**: Axios, Cheerio, Puppeteer (for dynamic sites)
 - **Deployment**: Vercel (Frontend), Render / Railway / EC2 (Backend)
 - **Other Tools**: node-cron, dotenv, ESLint, Prettier
-
----
-
-## 📌 Final Note
-
-This RBFA (Role-Based Fullstack Architecture) will help AdvocateUs scale efficiently across multiple roles with clear access control, better security, and faster development cycles. All interns are expected to **follow best practices**, **document their code**, and **coordinate with the team leads** for all structural or core logic changes.
 
 
 ---
@@ -141,4 +135,10 @@ This RBFA (Role-Based Fullstack Architecture) will help AdvocateUs scale efficie
 ├── 📄 docker-compose.yml         # If you're containerizing
 ├── 📄 README.md
 └── 📄 .gitignore
+---
+
+##  Final Note
+
+This RBFA (Role-Based Fullstack Architecture) will help AdvocateUs scale efficiently across multiple roles with clear access control, better security, and faster development cycles. All interns are expected to **follow best practices**, **document their code**, and **coordinate with the team leads** for all structural or core logic changes.
+
 
