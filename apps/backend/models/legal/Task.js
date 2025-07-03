@@ -1,0 +1,14 @@
+import mongoose from 'mongoose';
+
+const taskSchema = new mongoose.Schema({
+  firmId:    { type: mongoose.Schema.Types.ObjectId, ref: 'Firm'},
+  lawyerId:  { type: mongoose.Schema.Types.ObjectId, ref: 'Lawyer', required: true },
+  title:     String,
+  description: String,
+  status:    { type: String, enum: ['pending', 'in_progress', 'completed'], default: 'pending' },
+  dueDate:   Date,
+  createdAt: { type: Date, default: Date.now },
+});
+
+const Task = mongoose.models.Task || mongoose.model('Task', taskSchema);
+export default Task;

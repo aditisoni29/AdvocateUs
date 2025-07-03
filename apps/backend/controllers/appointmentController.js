@@ -1,0 +1,234 @@
+import dayjs from 'dayjs';
+import tz from 'dayjs/plugin/timezone.js';
+import utc from 'dayjs/plugin/utc.js';
+import { io } from "../app.js"; // if using Socket.IO
+import Appointment from "../models/Appointment.js";
+import LawyerAvailability from "../models/LawyerAvailability.js";
+import User from "../models/User.js";
+import { sendEmail } from "../services/emailService.js";
+import { sendWhatsAppMessage } from "../services/twilioService.js";
+
+// extend dayjs for timezone handling
+dayjs.extend(utc);
+dayjs.extend(tz);
+
+// Utility: build JS Date from date string, time string, and timezone
+const makeDateTime = (dateISO, timeStr, timeZone) => {
+  return dayjs.tz(`${dateISO}T${timeStr}`, timeZone).toDate();
+};
+
+// Helper: check if a slot is still free (no overlap)
+const isSlotAvailable = async (lawyerId, startDt, endDt) => {
+  const conflict = await Appointment.findOne({
+    lawyer_id: lawyerId,
+    status: { $in: ["pending", "confirmed"] },
+    $or: [
+      { start_datetime: { $lt: endDt }, end_datetime: { $gt: startDt } }
+    ]
+  });
+  return !conflict;
+};
+
+export const getAppointmentById = async (req, res) => {
+  const { appointmentId } = req.params;
+  try {
+    const appointment = await Appointment.findById(appointmentId);
+    if (!appointment) {
+      return res.status(404).json({ message: "Appointment not found" });
+    }
+    return res.json(appointment);
+  } catch (err) {
+    console.error("Error fetching appointment by ID:", err);
+    return res.status(500).json({ message: "Failed to fetch appointment" });
+  }
+};
+
+export const bookAppointment = async (req, res) => {
+  const { lawyer_id, date, time, mode, notes } = req.body;
+  const client_id = req.user.userId;
+
+  try {
+    // Load lawyer for timezone and calendar info
+    const lawyer = await User.findById(lawyer_id);
+    if (!lawyer) {
+      return res.status(404).json({ error: "Lawyer not found" });
+    }
+
+    // Build start and end datetimes
+    const startDt = makeDateTime(date, time, lawyer.timezone);
+    const endDt = dayjs(startDt).add(30, 'minute').toDate();
+
+    // 1. Validate: slot is within lawyer's availability
+    const dayOfWeek = dayjs(startDt).day();
+    const availability = await LawyerAvailability.findOne({ lawyer_id, day_of_week: dayOfWeek });
+    if (!availability || !availability.available_slots.includes(time)) {
+      return res.status(400).json({ error: "Selected time not in available slots" });
+    }
+
+    // 2. Check if slot still free
+    const free = await isSlotAvailable(lawyer_id, startDt, endDt);
+    if (!free) {
+      return res.status(409).json({ error: "Slot just got booked" });
+    }
+
+    // 3. Create Appointment
+    const appointment = new Appointment({
+      client_id,
+      lawyer_id,
+      start_datetime: startDt,
+      end_datetime: endDt,
+      mode,
+      notes: notes || "",
+      status: "confirmed"
+    });
+
+    // 4. Optional: create calendar event
+    if (lawyer.calendar_linked && lawyer.calendar_provider === "google") {
+      const event = await createCalendarEvent(
+        lawyer.calendar_credentials,
+        {
+          summary: `Appointment w/ ${req.user.name}`,
+          description: `Mode: ${mode}\nNotes: ${notes || '—'}`,
+          start: { dateTime: startDt.toISOString(), timeZone: lawyer.timezone },
+          end: { dateTime: endDt.toISOString(), timeZone: lawyer.timezone },
+          attendees: [{ email: req.user.email }, { email: lawyer.contact_email }],
+        }
+      );
+      appointment.calendar_event_id = event.id;
+    }
+
+    await appointment.save();
+
+    // 5. Notify client & lawyer
+    const client = await User.findById(client_id);
+    sendEmail(client.contact_email, "Appointment Confirmed", `
+      Hi ${client.name},
+      Your appointment with ${lawyer.name} on ${date} at ${time} is confirmed.
+      Mode: ${mode}.
+    `);
+    sendEmail(lawyer.contact_email, "New Appointment Booked", `
+      You have a new appointment with ${client.name} on ${date} at ${time}.
+    `);
+
+    if (client.contact_phone) {
+      sendWhatsAppMessage(client.contact_phone,
+        `Your appointment w/ ${lawyer.name} is confirmed for ${date} ${time}.`
+      );
+    }
+    if (lawyer.contact_phone) {
+      sendWhatsAppMessage(lawyer.contact_phone,
+        `New appointment w/ ${client.name} on ${date} ${time}.`
+      );
+    }
+
+    // 6. Emit real-time update
+    io.to(`lawyer_${lawyer_id}`).emit("slotBooked", {
+      start: startDt.toISOString(),
+      end: endDt.toISOString()
+    });
+
+    return res.status(201).json({ appointment });
+  } catch (err) {
+    console.error("Failed to book appointment:", err);
+    return res.status(500).json({ error: "Failed to book appointment" });
+  }
+};
+
+export const getAppointmentsForLawyer = async (req, res) => {
+  const lawyer_id = req.user.userId;
+  try {
+    const appts = await Appointment.find({ lawyer_id }).sort({ start_datetime: 1 });
+    return res.json({ appointments: appts });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Could not fetch appointments" });
+  }
+};
+
+export const getAppointmentsForClient = async (req, res) => {
+  const client_id = req.user.userId;
+  try {
+    const appts = await Appointment.find({ client_id }).sort({ start_datetime: 1 });
+    return res.json({ appointments: appts });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Could not fetch appointments" });
+  }
+};
+
+export const updateAppointmentStatus = async (req, res) => {
+  const { appointmentId } = req.params;
+  const { status, newDate, newTime } = req.body;
+  const userId = req.user.userId;
+
+  try {
+    const appt = await Appointment.findById(appointmentId);
+    if (!appt) return res.status(404).json({ error: "Appointment not found" });
+
+    // Authorization
+    if (![appt.client_id.toString(), appt.lawyer_id.toString()].includes(userId) && req.user.role !== "admin") {
+      return res.status(403).json({ error: "Not allowed to modify" });
+    }
+
+    // Cancel
+    if (status === "cancelled") {
+      if (appt.calendar_event_id) {
+        await deleteCalendarEvent(appt.calendar_event_id, req.user.calendar_credentials);
+      }
+      appt.status = "cancelled";
+      await appt.save();
+
+      io.to(`lawyer_${appt.lawyer_id}`).emit("slotFreed", {
+        start: appt.start_datetime.toISOString(),
+        end: appt.end_datetime.toISOString()
+      });
+
+      // Notifications omitted for brevity
+      return res.json({ success: true });
+    }
+
+    // Reschedule
+    if (status === "rescheduled" && newDate && newTime) {
+      const lawyer = await User.findById(appt.lawyer_id);
+      const newStart = makeDateTime(newDate, newTime, lawyer.timezone);
+      const newEnd   = dayjs(newStart).add(30, 'minute').toDate();
+
+      // Check availability
+      const free = await isSlotAvailable(appt.lawyer_id, newStart, newEnd);
+      if (!free) return res.status(409).json({ error: "New slot already booked" });
+
+      // Update calendar
+      if (appt.calendar_event_id && lawyer.calendar_provider === "google") {
+        await updateCalendarEvent(
+          appt.calendar_event_id,
+          { start: { dateTime: newStart.toISOString(), timeZone: lawyer.timezone },
+            end:   { dateTime: newEnd.toISOString(),   timeZone: lawyer.timezone } },
+          lawyer.calendar_credentials
+        );
+      }
+
+      // Emit frees and booked
+      io.to(`lawyer_${appt.lawyer_id}`).emit("slotFreed", {
+        start: appt.start_datetime.toISOString(),
+        end:   appt.end_datetime.toISOString()
+      });
+      io.to(`lawyer_${appt.lawyer_id}`).emit("slotBooked", {
+        start: newStart.toISOString(),
+        end:   newEnd.toISOString()
+      });
+
+      // Save changes
+      appt.start_datetime = newStart;
+      appt.end_datetime   = newEnd;
+      appt.status = "confirmed";
+      await appt.save();
+
+      return res.json({ appointment: appt });
+    }
+
+    return res.status(400).json({ error: "Invalid status or missing fields" });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Failed to update appointment" });
+  }
+};
