@@ -1,0 +1,325 @@
+/* Settings Page Styles */
+.settings-page {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  .settings-container {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 2.5rem;
+  }
+  
+  .settings-title {
+    color: var(--primary-dark);
+    margin-bottom: 2rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--gray-light);
+  }
+  
+  /* Tabs */
+  .settings-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--gray-medium);
+    padding-bottom: 1px;
+    overflow-x: auto;
+  }
+  
+  .settings-tab {
+    padding: 0.75rem 1.25rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-light);
+    position: relative;
+    transition: var(--transition);
+  }
+  
+  .settings-tab:hover {
+    color: var(--primary);
+  }
+  
+  .settings-tab.active {
+    color: var(--primary);
+  }
+  
+  .settings-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: var(--primary);
+    border-radius: 3px 3px 0 0;
+  }
+  
+  /* Section styles */
+  .settings-section {
+    margin-bottom: 2rem;
+  }
+  
+  .settings-section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    color: var(--primary);
+  }
+  
+  .settings-section h3 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+  
+  .settings-section h4 {
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+  
+  /* Form styles */
+  .settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 600px;
+  }
+  
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .form-group label {
+    font-weight: 600;
+    color: var(--text);
+  }
+  
+  .form-group input, 
+  .form-group textarea {
+    padding: 0.75rem;
+    border: 1px solid var(--gray-medium);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    transition: var(--transition);
+  }
+  
+  .form-group input:focus, 
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(26, 54, 93, 0.2);
+  }
+  
+  .form-group small {
+    color: var(--text-lighter);
+    font-size: 0.85rem;
+  }
+  
+  /* Profile picture section */
+  .profile-picture-section {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .profile-picture {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--gray-light);
+  }
+  
+  .profile-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .profile-picture-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--primary-light);
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 600;
+  }
+  
+  .profile-picture-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  
+  .btn-text {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    cursor: pointer;
+    padding: 0.25rem 0;
+    text-decoration: underline;
+    transition: var(--transition);
+  }
+  
+  .btn-text:hover {
+    color: var(--primary);
+  }
+  
+  /* Notification toggles */
+  .notification-options {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .notification-option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+  }
+  
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--gray-medium);
+    transition: var(--transition);
+    border-radius: 24px;
+  }
+  
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: var(--transition);
+    border-radius: 50%;
+  }
+  
+  input:checked + .slider {
+    background-color: var(--primary);
+  }
+  
+  input:focus + .slider {
+    box-shadow: 0 0 1px var(--primary);
+  }
+  
+  input:checked + .slider:before {
+    transform: translateX(26px);
+  }
+  
+  /* Privacy and Data section */
+  .privacy-section {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  
+  .data-download,
+  .account-section {
+    padding: 1.5rem;
+    background-color: var(--gray-light);
+    border-radius: 6px;
+  }
+  
+  .delete-confirmation {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--error);
+    border-radius: 4px;
+    background-color: rgba(229, 62, 62, 0.05);
+  }
+  
+  .confirmation-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  
+  /* Success and Error Messages */
+  .settings-success,
+  .settings-error {
+    padding: 1rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+  }
+  
+  .settings-success {
+    background-color: rgba(56, 161, 105, 0.1);
+    border: 1px solid var(--success);
+    color: var(--success);
+  }
+  
+  .settings-error {
+    background-color: rgba(229, 62, 62, 0.1);
+    border: 1px solid var(--error);
+    color: var(--error);
+  }
+  
+  /* Danger button */
+  .btn-danger {
+    background-color: var(--error);
+    color: white;
+  }
+  
+  .btn-danger:hover {
+    background-color: #c53030;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .settings-container {
+      padding: 1.5rem;
+    }
+    
+    .settings-tabs {
+      gap: 0;
+    }
+    
+    .settings-tab {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+    }
+    
+    .profile-picture-section {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    
+    .confirmation-buttons {
+      flex-direction: column;
+    }
+  }

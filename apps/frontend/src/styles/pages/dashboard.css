@@ -1,0 +1,470 @@
+/* Dashboard Page Styles */
+.dashboard-page {
+  padding: 3rem 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #ffffff;
+  min-height: auto;
+  position: relative;
+}
+
+.dashboard-page::before {
+  content: none;
+}
+
+.dashboard-page > * {
+  position: static;
+  z-index: auto;
+}
+
+.dashboard-header {
+  margin-bottom: 3rem;
+  animation: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .dashboard-header {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+    align-items: center;
+  }
+}
+
+.dashboard-header h1 {
+  font-size: 2.5rem;
+  color: var(--primary-dark);
+  margin-bottom: 1rem;
+  font-weight: 700;
+  position: relative;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .dashboard-header h1 {
+    margin-bottom: 0;
+    margin-right: 2rem;
+  }
+}
+
+.dashboard-header h1::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform: translateX(0%);
+  width: 80px;
+  height: 3px;
+  background: var(--secondary);
+  border-radius: 0;
+}
+
+.dashboard-header p {
+  font-size: 1.2rem;
+  color: var(--text-light);
+  margin: 0 auto;
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+@media (min-width: 768px) {
+  .dashboard-header p {
+    margin: 0;
+    text-align: left;
+    max-width: none;
+  }
+}
+
+.dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+}
+
+.dashboard-card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.dashboard-card.payment-history,
+.dashboard-card.quick-links {
+  grid-column: span 1;
+}
+
+.card-header {
+  padding: 1.5rem;
+  background-color: var(--gray-light);
+  border-bottom: 1px solid var(--gray-medium);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-header h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary);
+  font-size: 1.2rem;
+}
+
+.view-all {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.view-all:hover {
+  color: var(--secondary);
+  text-decoration: underline;
+}
+
+.card-content {
+  padding: 1.5rem;
+}
+
+.card-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--gray-medium);
+  text-align: center;
+}
+
+/* Appointment List */
+.appointment-list,
+.case-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.appointment-item,
+.case-item {
+  padding: 1rem;
+  border-bottom: 1px solid var(--gray-medium);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.appointment-item:last-child,
+.case-item:last-child {
+  border-bottom: none;
+}
+
+.appointment-details h4,
+.case-details h4 {
+  margin: 0 0 0.3rem;
+  color: var(--dark);
+  font-size: 1.1rem;
+}
+
+.specialty,
+.lawyer-name {
+  color: var(--text-light);
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.appointment-meta,
+.case-meta {
+  display: flex;
+  gap: 1rem;
+  color: var(--text-lighter);
+  font-size: 0.85rem;
+}
+
+.appointment-meta span,
+.case-meta span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.appointment-status,
+.case-status {
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.appointment-status.confirmed,
+.case-status.completed {
+  background-color: rgba(56, 161, 105, 0.1);
+  color: var(--success);
+}
+
+.appointment-status.pending,
+.case-status.pending,
+.status.pending {
+  background-color: rgba(214, 158, 46, 0.1);
+  color: var(--accent);
+}
+
+.case-status.in-progress {
+  background-color: rgba(66, 153, 225, 0.1);
+  color: #3182ce;
+}
+
+.case-status.document-collection {
+  background-color: rgba(237, 137, 54, 0.1);
+  color: #dd6b20;
+}
+
+.empty-message {
+  color: var(--text-lighter);
+  text-align: center;
+  padding: 2rem 0;
+  font-style: italic;
+}
+
+/* Payment Table */
+.payment-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.payment-table th {
+  text-align: left;
+  padding: 0.8rem;
+  background-color: var(--gray-light);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.payment-table td {
+  padding: 0.8rem;
+  border-top: 1px solid var(--gray-medium);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.status {
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  display: inline-block;
+}
+
+.status.completed {
+  background-color: rgba(56, 161, 105, 0.1);
+  color: var(--success);
+}
+
+/* Quick Links */
+.quick-links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.quick-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem;
+  background-color: var(--gray-light);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text);
+  transition: var(--transition);
+}
+
+.quick-link:hover {
+  background-color: var(--primary-light);
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.quick-link-icon {
+  font-size: 2rem;
+  margin-bottom: 0.8rem;
+  color: var(--primary);
+  transition: var(--transition);
+}
+
+.quick-link:hover .quick-link-icon {
+  color: white;
+}
+
+/* Notifications */
+.notification-dropdown {
+  position: relative;
+}
+
+.notification-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  color: var(--text);
+  cursor: pointer;
+  position: relative;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: var(--error);
+  color: white;
+  font-size: 0.7rem;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notification-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: 350px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  max-height: 400px;
+  display: none;
+  overflow: hidden;
+}
+
+.notification-dropdown:hover .notification-menu {
+  display: block;
+}
+
+.notification-menu h4 {
+  margin: 0;
+  padding: 1rem;
+  border-bottom: 1px solid var(--gray-medium);
+}
+
+.notification-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  padding: 1rem;
+  border-bottom: 1px solid var(--gray-medium);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.notification-item:hover {
+  background-color: var(--gray-light);
+}
+
+.notification-item.unread {
+  background-color: rgba(66, 153, 225, 0.05);
+}
+
+.notification-item p {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.notification-time {
+  font-size: 0.8rem;
+  color: var(--text-lighter);
+}
+
+.notification-footer {
+  padding: 0.8rem;
+  text-align: center;
+  border-top: 1px solid var(--gray-medium);
+}
+
+.notification-footer a {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .dashboard-card.payment-history,
+  .dashboard-card.quick-links {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .dashboard-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .appointment-item,
+  .case-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+  
+  .appointment-status,
+  .case-status {
+    align-self: flex-start;
+  }
+  
+  .quick-links-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .notification-menu {
+    width: 300px;
+    right: -100px;
+  }
+}
+
+/* Add/ensure modern card-based layout for dashboard sections */
+.dashboard-section-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(44, 79, 124, 0.08);
+  padding: 2rem 2rem 1.5rem 2rem;
+  margin-bottom: 2.2rem;
+}
+
+.dashboard-section-card h2 {
+  font-size: 1.4rem;
+  color: var(--primary-dark);
+  font-family: 'Cormorant Garamond', serif;
+  margin-bottom: 1.2rem;
+}

@@ -1,0 +1,307 @@
+import React, { useState, useCallback, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { useAuth } from '../../../../context/AuthContext';
+import { GoogleLogin } from '@react-oauth/google';
+import '../Auth.css';
+
+const Login = () => {
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    rememberMe: false
+  });
+  const [errors, setErrors] = useState({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loginAttempts, setLoginAttempts] = useState(0);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login, isAuthenticated, error: authError } = useAuth();
+
+  // Get redirect path from location state or default to dashboard
+  const from = location.state?.from?.pathname || '/dashboard';
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, navigate, from]);
+
+  const validateForm = useCallback(() => {
+    const newErrors = {};
+
+    // Email validation
+    if (!formData.email) {
+      newErrors.email = 'Email is required';
+    } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(formData.email)) {
+      newErrors.email = 'Please enter a valid email address';
+    }
+
+    // Password validation
+    if (!formData.password) {
+      newErrors.password = 'Password is required';
+    }
+
+    return newErrors;
+  }, [formData]);
+
+  const userData = JSON.parse(localStorage.getItem('userData'));
+console.log('Logged in user ID:', userData?.id);
+
+
+  const handleChange = useCallback(
+    e => {
+      const { name, value, type, checked } = e.target;
+      setFormData(prev => ({
+        ...prev,
+        [name]: type === 'checkbox' ? checked : value
+      }));
+      
+      // Clear error when user starts typing
+      if (errors[name]) {
+        setErrors(prev => ({
+          ...prev,
+          [name]: ''
+        }));
+      }
+    },
+    [errors]
+  );
+
+  const handleSubmit = async e => {
+    e.preventDefault();
+
+    const newErrors = validateForm();
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    if (loginAttempts >= 5) {
+      setErrors({
+        general: 'Too many login attempts. Please try again after 15 minutes.'
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      await login(formData.email, formData.password);
+      if (formData.rememberMe) {
+        localStorage.setItem('rememberedEmail', formData.email);
+      } else {
+        localStorage.removeItem('rememberedEmail');
+      }
+    } catch (error) {
+      setLoginAttempts(prev => prev + 1);
+      setErrors({
+        general: error.message || 'Invalid credentials. Please try again.'
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const togglePasswordVisibility = useCallback(() => {
+    setShowPassword(prev => !prev);
+  }, []);
+
+  // Load remembered email on component mount
+  useEffect(() => {
+    const rememberedEmail = localStorage.getItem('rememberedEmail');
+    if (rememberedEmail) {
+      setFormData(prev => ({
+        ...prev,
+        email: rememberedEmail,
+        rememberMe: true
+      }));
+    }
+  }, []);
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      const response = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: credentialResponse.credential }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        // Store the token and user data
+        localStorage.setItem('authToken', data.token);
+        localStorage.setItem('userData', JSON.stringify(data.user));
+        window.location.reload();
+      } else {
+        alert(data.message || 'Google login failed');
+      }
+    } catch (err) {
+      console.error('Google login error:', err);
+      alert('Google login failed');
+    }
+  };
+
+  const handleGoogleError = () => {
+    alert('Google login failed');
+  };
+
+  return (
+    <div className="auth-container">
+      <div className="auth-card">
+        <div className="auth-card-left">
+          <div className="auth-info">
+            <h2>Welcome Back</h2>
+            <p>Access your legal services account and manage your cases efficiently.</p>
+            <div className="auth-features">
+              <div className="feature">
+                <div className="feature-icon">
+                  <FaEnvelope />
+                </div>
+                <div className="feature-text">
+                  <h4>Expert Legal Consultation</h4>
+                  <p>Connect with verified lawyers</p>
+                </div>
+              </div>
+              <div className="feature">
+                <div className="feature-icon">
+                  <FaLock />
+                </div>
+                <div className="feature-text">
+                  <h4>Secure Communication</h4>
+                  <p>End-to-end encrypted meetings</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="auth-card-right">
+          <div className="auth-form-container">
+            <h3>Sign In</h3>
+
+            {(errors.general || authError) && (
+              <div className="error-message general" role="alert">
+                {errors.general || authError}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="auth-form" noValidate>
+              <div className="form-group">
+                <label htmlFor="email">Email Address</label>
+                <div className="input-group">
+                  <span className="input-icon">
+                    <FaEnvelope />
+                  </span>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="your@email.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className={errors.email ? 'error' : ''}
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+                {errors.email && (
+                  <div className="error-message" id="email-error" role="alert">
+                    {errors.email}
+                  </div>
+                )}
+              </div>
+
+              <div className="form-group">
+                <div className="password-label-group">
+                  <label htmlFor="password">Password</label>
+                  <Link to="/forgot-password" className="forgot-password">
+                    Forgot Password?
+                  </Link>
+                </div>
+                <div className="input-group">
+                  <span className="input-icon">
+                    <FaLock />
+                  </span>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    className={errors.password ? 'error' : ''}
+                    aria-invalid={!!errors.password}
+                    aria-describedby={errors.password ? 'password-error' : undefined}
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="toggle-password"
+                    onClick={togglePasswordVisibility}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+                {errors.password && (
+                  <div className="error-message" id="password-error" role="alert">
+                    {errors.password}
+                  </div>
+                )}
+              </div>
+
+              <div className="remember-me">
+                <input
+                  type="checkbox"
+                  id="rememberMe"
+                  name="rememberMe"
+                  checked={formData.rememberMe}
+                  onChange={handleChange}
+                />
+                <label htmlFor="rememberMe" style={{ marginLeft: '0.5rem', cursor: 'pointer' }}>
+                  Remember me
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                className="btn btn-primary btn-full"
+                disabled={isLoading || loginAttempts >= 5}
+                aria-busy={isLoading}
+              >
+                {isLoading && <span className="spinner"></span>}
+                {isLoading ? 'Signing In...' : 'Sign In'}
+              </button>
+            </form>
+
+            <div className="auth-divider">
+              <span>OR</span>
+            </div>
+
+            <div className="social-login">
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={handleGoogleError}
+              />
+            </div>
+
+            <div className="auth-footer">
+              <p>
+                Don't have an account?{' '}
+                <Link to="/signup" className="auth-link">
+                  Sign Up
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Login;
