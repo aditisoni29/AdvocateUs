@@ -20,4 +20,4 @@ async function run() {
 run().then(() => {
   console.log('Scraper run complete.');
   process.exit(0);
-}); 
+});
