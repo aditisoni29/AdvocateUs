@@ -70,3 +70,7 @@ During this project, you will learn:
 The goal of this architecture is to help you understand how scalable fullstack systems are built in real startups. You are expected to follow this structure, collaborate with your teammates, and write maintainable code. If anything is unclear, ask questions. The more you understand the why behind the code, the better you will build.
 
 
+cd advocateus-fullstack/apps/backend
+npm install
+node detectPages.js  # See how many pages available
+node runKanoonScraper.js  # Scrape ALL data
