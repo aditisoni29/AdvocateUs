@@ -1,0 +1,66 @@
+// src/middlewares/auth.middleware.js
+import jwt from "jsonwebtoken";
+import User from "../models/User.js";
+import { ApiError } from "../utils/ApiError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+
+
+export const verifyJwt = asyncHandler(async (req, res, next) => {
+  const token =
+    req.cookies?.accessToken ||
+    req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
+
+  if (!token) {
+    throw new ApiError(401, "Unauthorized: No token provided");
+  }
+
+  let payload;
+  try {
+    payload = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+  } catch (err) {
+    if (err.name === "TokenExpiredError") {
+      throw new ApiError(401, "Token expired");
+    }
+    throw new ApiError(401, "Invalid token");
+  }
+
+  const user = await User.findById(payload._id).select(
+    "-password -refreshToken"
+  );
+  if (!user) {
+    throw new ApiError(401, "User not found");
+  }
+
+  req.user = user;
+  next();
+});
+
+
+export function requireAuth(req, res, next) {
+  if (!req.user) {
+    throw new ApiError(401, "Not authenticated");
+  }
+  next();
+}
+
+
+export const requireRoles = (...roles) => (req, res, next) => {
+  if (!req.user) {
+    throw new ApiError(401, "Not authenticated");
+  }
+  if (!roles.includes(req.user.role)) {
+    throw new ApiError(403, "Forbidden: insufficient permissions");
+  }
+  next();
+};
+
+
+export const verifyFirebaseAuth = asyncHandler(async (req, res, next) => {
+  const raw = req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
+  if (!raw) throw new ApiError(401, "Unauthorized: No token provided");
+
+  // `admin` must be initialized elsewhere
+  const decoded = await admin.auth().verifyIdToken(raw);
+  req.user = decoded;
+  next();
+});
