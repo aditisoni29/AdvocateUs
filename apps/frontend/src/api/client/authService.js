@@ -1,5 +1,5 @@
 import api from '../../config/api';
-import authService from './authService';
+import authService from './services/client/authService';
 
 // const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api'; // Removed
 
