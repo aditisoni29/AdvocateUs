@@ -1,212 +1,372 @@
-import dotenv from 'dotenv';
-dotenv.config();
+import React, { Suspense, lazy } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 
-import axios from 'axios';
-import cookieParser from 'cookie-parser';
-import cors from 'cors';
-import csrf from 'csurf';
-import express from 'express';
-import helmet from 'helmet';
-import http from 'http';
-import path from 'path';
-import { Server as SocketServer } from 'socket.io';
-import connectDB, { closeConnection } from './src/config/database.js';
+import { AuthProvider } from "./context/client/AuthContext";
+import { ThemeProvider } from "./context/client/ThemeContext";
+import { UserProfileProvider } from "./context/client/UserProfileContext";
+import { ErrorProvider } from "./context/client/ErrorContext";
 
-// --- Legal routes (v1) ---
-import appointmentRoutesV1 from './routes/appointmentRoutes.js';
-import attachmentRoutes from './routes/attachmentRoutes.js';
-import authRoutesV1 from './routes/auth.js';
-import availabilityRoutesV1 from './routes/availabilityRoutes.js';
-import calendarRoutesV1 from './routes/calendareventRoute.js';
-import CartRouter from './routes/cart.router.js';
-import caseRoutes from './routes/caseRoutes.js';
-import causeListRoutes from './routes/causelistRoutes.js';
-import clientDocumentRoutes from './routes/clientDocuments.js';
-import compressRouter from './routes/compress.route.js';
-import convertRouter from './routes/convert.routes.js';
-import documentRoutesV1 from './routes/document.routes.js';
-import genRouter from './routes/gen.routes.js';
-import imageRoutes from './routes/image.routes.js';
-import invoiceRoutesV1 from './routes/invoice.js';
-import lawyerRoutesV1 from './routes/Lawyer.js';
-import mergePDFHandler from './routes/merge.route.js';
-import paymentRoutesV1 from './routes/paymentRoutes.js';
-import splitPDFHandler from './routes/split.route.js';
-import timeRoutes from './routes/timeRoutes.js';
-import versionRoutes from './routes/version.routes.js';
-import videoRoutes from './routes/video.routes.js';
-import whatsappRoutes from './routes/whatsappRoutes.js';
+import ErrorBoundary from "./components/client/shared/ErrorBoundary/ErrorBoundary";
+import LoadingSpinner from "./components/client/ui/Loader/LoadingSpinner";
+import MainLayout from "./layouts/MainLayout/MainLayout";
+import AuthLayout from "./layouts/AuthLayout/AuthLayout";
+import DashboardLayout from "./layouts/DashboardLayout/DashboardLayout";
 
-// --- Client routes ---
-import appointments from './src/routes/appointmentRoutes.js';
-import authRoutes from './src/routes/authRoutes.js';
-import calendarEventRoutes from './src/routes/calendarEventRoutes.js';
-import coeditRouter from './src/routes/coedit.js';
-import documentsRouter from './src/routes/documents.js';
-import foldersRouter from './src/routes/folders.js';
-import invoiceRoutes from './src/routes/invoice.js';
-import lawyers from './src/routes/lawyerRoutes.js';
-import rulesRouter from './src/routes/rules.js';
-import shareableLinks from './src/routes/shareableLinks.js';
+import { useAuth } from "./hooks/client/useAuth";
+import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
+import Navbar from "./components/employee/navbar";
+import Footer from "./components/employee/footer";
+import Backtop from "./components/employee/Backtop";
+import Scrolltop from "./components/employee/Scrolltotop";
 
-const app = express();
-const PORT = process.env.PORT || 5001;
+import "./App.css";
+import "./i18n";
 
-// CORS configuration
-const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
-  : [ process.env.NODE_ENV === 'production' ? process.env.FRONTEND_URL : 'http://localhost:3000' ];
+// Lazy imports
+const Login = lazy(() =>
+  import("./components/client/features/auth/Login/Login")
+);
+const Register = lazy(() =>
+  import("./components/client/features/auth/Register/Register")
+);
+const ForgotPassword = lazy(() =>
+  import("./components/client/features/auth/ForgotPassword/ForgotPassword")
+);
+const ResetPassword = lazy(() =>
+  import("./components/client/features/auth/ResetPassword/ResetPassword")
+);
+const Dashboard = lazy(() => import("./pages/client/dashboard/Dashboard"));
+const Profile = lazy(() =>
+  import("./components/client/features/profile/Profile")
+);
+const NotFound = lazy(() =>
+  import("./components/client/shared/NotFound/NotFound")
+);
 
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null,true);
-    return callback(new Error('Not allowed by CORS'));
-  },
-  methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
-  allowedHeaders: ['Content-Type','Authorization','ngrok-skip-browser-warning','X-Requested-With','Accept'],
-  credentials: true
-}));
+const Home = lazy(() => import("./pages/client/static/Home"));
+const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
+const ServicesPage = lazy(() => import("./pages/client/static/ServicesPage"));
+const NotFoundPage = lazy(() => import("./pages/client/errors/NotFoundPage"));
+const ProfilePage = lazy(() => import("./pages/client/profile/ProfilePage"));
+const SettingsPage = lazy(() => import("./pages/client/profile/SettingsPage"));
+const SettingsPrivacyPage = lazy(() =>
+  import("./pages/client/profile/SettingsPrivacyPage")
+);
 
-// Security headers
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
-  crossOriginOpenerPolicy: { policy: 'unsafe-none' }
-}));
+const FindLawyersPage = lazy(() =>
+  import("./pages/client/lawyers/FindLawyersPage")
+);
+const LawyerDetailPage = lazy(() =>
+  import("./pages/client/lawyers/LawyerDetailPage")
+);
 
-// Parsers, static files, cookies
-app.use(cookieParser(process.env.COOKIE_SECRET || 'secret-key'));
-app.use(express.json({ limit: '16kb' }));
-app.use(express.urlencoded({ extended: true, limit: '16kb' }));
-app.use(express.static(path.join(process.cwd(), 'public')));
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+const BookAppointmentPage = lazy(() =>
+  import("./pages/client/appointments/BookAppointmentPage")
+);
+const AppointmentsPage = lazy(() =>
+  import("./pages/client/appointments/AppointmentsPage")
+);
+const PaymentPage = lazy(() => import("./pages/employee/payments/PaymentPage"));
+const InvoiceBillingSystem = lazy(() =>
+  import("./pages/employee/InvoiceBillingSystem")
+);
 
-// CSRF protection for non-API routes
-const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api')) return next();
-  csrfProtection(req, res, next);
-});
+const ChatRoomPage = lazy(() =>
+  import("./pages/client/communication/ChatRoomPage")
+);
+const MessagesPage = lazy(() =>
+  import("./pages/client/communication/MessagesPage")
+);
+const VideoCallPage = lazy(() =>
+  import("./pages/client/communication/VideoCallPage")
+);
 
-// Root endpoint
-app.get('/', (req, res) => res.send('Welcome to AdvocateUS API'));
+const DocumentsPage = lazy(() =>
+  import("./pages/client/documents/DocumentsPage")
+);
+const CalendarPage = lazy(() =>
+  import("./pages/client/documents/CalendarPage")
+);
 
-// Create HTTP server and Socket.IO
-const server = http.createServer(app);
-const io = new SocketServer(server, {
-  cors: { origin: ALLOWED_ORIGINS, methods: ['GET','POST','PATCH','DELETE'] },
-  path: '/socket.io'
-});
+const NotificationsPage = lazy(() =>
+  import("./pages/client/notifications/NotificationsPage")
+);
+const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
+const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
-// Attach io to req
-app.use((req, res, next) => { req.io = io; next(); });
+const ProtectedRoute = ({ children, requiredRole }) => {
+  const { isAuthenticated, currentUser } = useAuth();
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (requiredRole && currentUser?.role !== requiredRole)
+    return <Navigate to="/unauthorized" replace />;
+  return children;
+};
 
-// Socket.IO handlers
-io.on('connection', socket => {
-  console.log('Socket connected:', socket.id);
-  // Legal events
-  socket.on('joinLawyerRoom', id => socket.join(`lawyer_${id}`));
-  socket.on('leaveLawyerRoom', id => socket.leave(`lawyer_${id}`));
-  socket.on('createEvent', async data => {
-    try {
-      const EventModel = (await import('./models/modal.Event.js')).default;
-      const event = new EventModel(data);
-      await event.save();
-      socket.emit('eventCreated', { success: true, event });
-    } catch (err) {
-      socket.emit('eventCreated', { success: false, error: err.message });
-    }
-  });
-  // Client events
-  socket.on('joinDoc', docId => socket.join(docId));
-  socket.on('leaveDoc', docId => socket.leave(docId));
-  socket.on('disconnect', () => console.log('Socket disconnected:', socket.id));
-});
+const AuthRoute = ({ children }) => {
+  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) return <Navigate to="/home" replace />;
+  return children;
+};
 
-// --- Mount Legal routes under /api/v1 ---
-app.use('/api/v1/calendar', calendarRoutesV1);
-app.use('/api/v1/client-docs', clientDocumentRoutes);
-app.use('/api/v1/clients', clientDocumentRoutes);
-app.use('/api/v1/availability', availabilityRoutesV1);
-app.use('/api/v1/videos', videoRoutes);
-app.use('/api/v1/image', imageRoutes);
-app.use('/api/v1/documents', documentRoutesV1);
-app.use('/api/v1/convert', convertRouter);
-app.use('/api/v1/merge', mergePDFHandler);
-app.use('/api/v1/compress', compressRouter);
-app.use('/api/v1/split', splitPDFHandler);
-app.use('/api/v1/gen', genRouter);
-app.use('/api/v1/documentGeneration', genRouter);
-app.use('/api/v1/invoices', invoiceRoutesV1);
-app.use('/api/v1/documents/version', versionRoutes);
-app.use('/api/v1/appointments', appointmentRoutesV1);
-app.use('/api/v1/attachments', attachmentRoutes);
-app.use('/api/v1/auth', authRoutesV1);
-app.use('/api/v1/lawyers', lawyerRoutesV1);
-app.use('/api/v1/causelists', causeListRoutes);
-app.use('/api/v1/cases', caseRoutes);
-app.use('/api/v1/cart', CartRouter);
-app.use('/api/v1/payment', paymentRoutesV1);
-app.use('/api/v1/time', timeRoutes);
-app.use('/api/v1/whatsapp', whatsappRoutes);
+function App() {
+  return (
+    <>
+      <Toaster position="top-center" reverseOrder={false} />
+      <ErrorProvider>
+        <ErrorBoundary>
+          <Router>
+            <AuthProvider>
+              <ThemeProvider>
+                <UserProfileProvider>
+                  <Navbar />
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <Routes>
+                      <Route path="/" element={<RootRedirect />} />
+                      <Route
+                        path="/home"
+                        element={
+                          <MainLayout>
+                            <Home />
+                          </MainLayout>
+                        }
+                      />
+                      <Route
+                        path="/services"
+                        element={
+                          <MainLayout>
+                            <ServicesPage />
+                          </MainLayout>
+                        }
+                      />
 
-// --- Mount Client routes under /api ---
-app.use('/api/invoices', invoiceRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/appointments', appointments);
-app.use('/api/lawyers', lawyers);
-app.use('/api/calendarevent', calendarEventRoutes);
-app.use('/api/documents', documentsRouter);
-app.use('/api/folders', foldersRouter);
-app.use('/api/rules', rulesRouter);
-app.use('/api', shareableLinks);
-app.use('/api/documents', coeditRouter);
+                      {/* Auth Routes */}
+                      <Route element={<AuthLayout />}>
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/signup" element={<Register />} />
+                        <Route
+                          path="/forgot-password"
+                          element={<ForgotPassword />}
+                        />
+                        <Route
+                          path="/reset-password"
+                          element={<ResetPassword />}
+                        />
+                      </Route>
 
-// Chatbot endpoint
-app.post('/api/chatbot/query', async (req, res) => {
-  const { query } = req.body;
-  if (!query) return res.status(400).json({ error: 'Missing "query"' });
-  try {
-    const { data } = await axios.post(
-      'https://openrouter.ai/api/v1/chat/completions',
-      { model: 'openai/gpt-3.5-turbo', messages: [{ role: 'user', content: query }], max_tokens: 150 },
-      { headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': process.env.FRONTEND_URL || 'http://localhost:3000/',
-        'X-Title': 'YourKicks Chatbot'
-      }}
-    );
-    res.json({ reply: data.choices[0].message.content });
-  } catch (err) {
-    console.error('Chatbot Error:', err.response?.data || err.message);
-    res.status(500).json({ error: 'Chatbot API failure' });
-  }
-});
+                      {/* Protected Routes */}
+                      <Route
+                        path="/dashboard"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <Dashboard />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/appointments"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <AppointmentsPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/cases"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <MyCasesPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/messages"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <MessagesPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/settings"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <SettingsPrivacyPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/payments"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <PaymentPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/calendar"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <CalendarPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/billing"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <InvoiceBillingSystem />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/profile"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <ProfilePage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/settings"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <SettingsPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/notifications"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <NotificationsPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/causelist"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <CauseListPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/lawyers/:id"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <LawyerDetailPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/book-appointment/:lawyerId"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <BookAppointmentPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/chat/:lawyerId"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <ChatRoomPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/video-call/:lawyerId"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <VideoCallPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/documents"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <DocumentsPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
 
-// Global error handler
-app.use((err, req, res, next) => {
-  if (err.code === 'EBADCSRFTOKEN') {
-    return res.status(403).json({ error: 'Invalid CSRF token' });
-  }
-  console.error('Server error:', err);
-  const status = err.statusCode || 500;
-  res.status(status).json({ success: false, message: err.message || 'Internal server error' });
-});
+                      {/* Payment Public */}
+                      <Route
+                        path="/payment/:appointmentId"
+                        element={<PaymentPage />}
+                      />
+                      <Route
+                        path="/unauthorized"
+                        element={
+                          <MainLayout>
+                            <div className="error-page">
+                              <h1>Unauthorized</h1>
+                            </div>
+                          </MainLayout>
+                        }
+                      />
+                      <Route
+                        path="*"
+                        element={
+                          <MainLayout>
+                            <NotFoundPage />
+                          </MainLayout>
+                        }
+                      />
+                    </Routes>
+                  </Suspense>
+                  <Footer />
+                  <Scrolltop />
+                  <Backtop />
+                </UserProfileProvider>
+              </ThemeProvider>
+            </AuthProvider>
+          </Router>
+        </ErrorBoundary>
+      </ErrorProvider>
+    </>
+  );
+}
 
-// Start server
-connectDB().then(() => {
-  server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-}).catch(err => {
-  console.error('DB connection failed:', err);
-  process.exit(1);
-});
-
-// Graceful shutdown
-process.on('SIGINT', async () => {
-  console.log('SIGINT received, shutting down...');
-  server.close(async () => {
-    await closeConnection();
-    console.log('Server & DB closed.');
-    process.exit(0);
-  });
-});
+export default App;
