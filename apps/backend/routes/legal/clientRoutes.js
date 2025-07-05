@@ -1,19 +1,20 @@
 import express from "express";
 import {
   createClient,
-  getClients,
+  deleteClient,
   getClientById,
-  updateClient,
-  deleteClient
-} from "../controllers/clientController.js";
+  getClients,
+  updateClient
+} from "../../controllers/legal/clientController.js";
+import { requireRoles } from "../../middlewares/auth/auth.middleware.js";
 
 const router = express.Router();
 
 // /api/v1/clients
-router.post("/", createClient);
-router.get("/", getClients);
-router.get("/:id", getClientById);
-router.put("/:id", updateClient);
-router.delete("/:id", deleteClient);
+router.post("/",requireRoles("lawyer","admin"), createClient);
+router.get("/", requireRoles("lawyer","admin"), getClients);
+router.get("/:id", requireRoles("lawyer","admin"), getClientById);
+router.put("/:id", requireRoles("lawyer","admin"), updateClient);
+router.delete("/:id", requireRoles("lawyer","admin"), deleteClient);
 
 export default router;

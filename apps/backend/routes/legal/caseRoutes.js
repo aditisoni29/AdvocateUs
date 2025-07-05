@@ -1,22 +1,39 @@
-// routes/caseRoutes.js
+// src/routes/caseRoutes.js
 import express from 'express';
 import {
   createOrUpdateCase,
   getCaseByNumber,
   listCases
-} from '../controllers/caseController.js';
+} from '../../controllers/legal/caseController.js';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
-// GET   /api/v1/cases          → list all cases
-router.get('/', listCases);
+// All case routes require authentication
+router.use(verifyJwt);
 
-// POST  /api/v1/cases          → create or upsert a case
-router.post('/', createOrUpdateCase);
+// LIST all cases (attorneys & admins)
+// GET /api/v1/cases
+router.get(
+  '/',
+  requireRoles('lawyer','admin'),
+  listCases
+);
 
-// GET   /api/v1/cases/:caseNumber → fetch a single case
-router.get('/:caseNumber(*)', getCaseByNumber);
+// CREATE or upsert a case (attorneys & admins)
+// POST /api/v1/cases
+router.post(
+  '/',
+  requireRoles('lawyer','admin'),
+  createOrUpdateCase
+);
+
+// FETCH a single case by caseNumber (attorneys & admins)
+// GET /api/v1/cases/:caseNumber
+router.get(
+  '/:caseNumber(*)',
+  requireRoles('lawyer','admin'),
+  getCaseByNumber
+);
 
 export default router;
-
-// Jwt bhi add karna he ⚡⚡

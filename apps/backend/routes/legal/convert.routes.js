@@ -4,6 +4,7 @@ import fs from "fs";
 import multer from "multer";
 import path from "path";
 import { fileURLToPath } from "url";
+import { requireRoles, verifyJwt } from "../../middlewares/auth/auth.middleware.js";
 import { convertToPDF } from "../controllers/convert.controller.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -55,9 +56,11 @@ const handleMulterError = (err, req, res, next) => {
   next(err);
 };
 
-// 4. Route
+// 4. Protect & mount route
 router.post(
   "/",
+  verifyJwt,                                // must be authenticated
+  requireRoles("lawyer","employee","admin"),// only internal/legal roles
   upload.single("file"),
   handleMulterError,
   convertToPDF

@@ -1,29 +1,28 @@
-// routes/compress.route.js
+// src/routes/compress.route.js
 import express from 'express';
 import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 import { compressPDFHandler } from '../controllers/compress.controller.js';
-import { verifyJwt } from "../middlewares/auth.middleware.js";
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname  = path.dirname(__filename);
 
 const router = express.Router();
 
 const uploadsDir = path.join(process.cwd(), 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
-  console.log('📁 Created uploads directory:', uploadsDir);
 }
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
+  filename:    (req, file, cb) => {
     const timestamp = Date.now();
-    const ext = path.extname(file.originalname);
-    const name = path.basename(file.originalname, ext);
+    const ext       = path.extname(file.originalname);
+    const name      = path.basename(file.originalname, ext);
     cb(null, `${name}-${timestamp}${ext}`);
   }
 });
@@ -51,7 +50,8 @@ const handleMulterError = (err, req, res, next) => {
 
 router.post(
   '/',
-  verifyJwt,
+  verifyJwt,                                 // 1️⃣ must be authenticated
+  requireRoles('lawyer','employee','admin'),  // 2️⃣ must have one of these roles
   upload.single('file'),
   handleMulterError,
   compressPDFHandler

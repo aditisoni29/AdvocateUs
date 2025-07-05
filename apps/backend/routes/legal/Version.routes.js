@@ -5,18 +5,20 @@ import {
   addVersion,
   getVersionHistory,
   rollbackDocumentHandler
-} from '../controllers/document.controller.js';
-import { verifyJwt } from "../middlewares/auth.Middleware.js";
+} from '../../controllers/document.controller.js';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 
 // use disk storage so you get req.file.path
 const upload = multer({ dest: 'uploads/' });
 const router = express.Router();
 
+// Protect all versioning routes: only Lawyers, Employees & Admins
+router.use(verifyJwt, requireRoles('lawyer','employee','admin'));
+
 // 1️⃣ Upload a new version
 //    POST /api/v1/document/:id/version
 router.post(
   '/:id/version',
-  verifyJwt,
   upload.single('file'),
   addVersion
 );
@@ -25,7 +27,6 @@ router.post(
 //    GET /api/v1/document/:id/versions
 router.get(
   '/:id/versions',
-  verifyJwt,
   getVersionHistory
 );
 
@@ -33,7 +34,6 @@ router.get(
 //    POST /api/v1/document/:id/rollback/:versionId
 router.post(
   '/:id/rollback/:versionId',
-  verifyJwt,
   rollbackDocumentHandler
 );
 

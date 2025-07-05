@@ -1,17 +1,17 @@
 // src/routes/timeRoutes.js
-import { Router } from 'express';
-import LeaveRequest from '../models/LeaveRequest.js';
-import Employee from '../models/User.js';
-import WorkTime from '../models/WorkTime.js';
+import express from 'express';
+import mongoose from 'mongoose';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import LeaveRequest from '../../models/legal/LeaveRequest.js';
+import WorkTime from '../../models/legal/WorkTime.js';
+import Employee from '../../models/User.js';
 
-const router = Router();
+const router = express.Router();
 
 // helper: ensure the employee exists
-import mongoose from 'mongoose';
-
 async function validateEmployee(req, res, next) {
   const { employeeId } = req.body.employeeId ? req.body : req.query;
-  if (!employeeId) return res.status(400).json({ error:'Missing employeeId' });
+  if (!employeeId) return res.status(400).json({ error: 'Missing employeeId' });
 
   let emp = null;
   if (mongoose.Types.ObjectId.isValid(employeeId)) {
@@ -20,22 +20,23 @@ async function validateEmployee(req, res, next) {
   if (!emp) {
     emp = await Employee.findOne({ employeeId });
   }
-  if (!emp) return res.status(404).json({ error:'Employee not found' });
+  if (!emp) return res.status(404).json({ error: 'Employee not found' });
 
   req.employee = emp;
   next();
 }
 
-
-// Clock-in
+// Clock-in: lawyers & employees
 router.post(
   '/clock-in',
+  verifyJwt,
+  requireRoles('lawyer', 'employee'),
   validateEmployee,
   async (req, res) => {
     try {
       const entry = await new WorkTime({
         employeeId: req.employee.employeeId,
-        clockIn:    new Date()
+        clockIn: new Date()
       }).save();
       return res.json({ message: 'Clocked in', entry });
     } catch (err) {
@@ -45,9 +46,11 @@ router.post(
   }
 );
 
-// Clock-out
+// Clock-out: lawyers & employees
 router.post(
   '/clock-out',
+  verifyJwt,
+  requireRoles('lawyer', 'employee'),
   validateEmployee,
   async (req, res) => {
     try {
@@ -67,13 +70,14 @@ router.post(
   }
 );
 
-// Submit leave request
+// Submit leave request: lawyers & employees
 router.post(
   '/leave-request',
+  verifyJwt,
+  requireRoles('lawyer', 'employee'),
   validateEmployee,
   async (req, res) => {
     try {
-      // if you want to record leaveType, add it to your schema too
       const { startDate, endDate, leaveType, reason } = req.body;
       const leave = await new LeaveRequest({
         employeeId: req.employee.employeeId,
@@ -87,9 +91,11 @@ router.post(
   }
 );
 
-// Get time records for an employee
+// Get time records: lawyers & employees
 router.get(
   '/time-records',
+  verifyJwt,
+  requireRoles('lawyer'),
   validateEmployee,
   async (req, res) => {
     try {
@@ -97,9 +103,9 @@ router.get(
         .find({ employeeId: req.employee.employeeId })
         .sort({ clockIn: -1 });
       const data = entries.map(e => ({
-        id:       e._id,
-        date:     e.clockIn,
-        clockIn:  e.clockIn.toISOString().substr(11, 8),
+        id: e._id,
+        date: e.clockIn,
+        clockIn: e.clockIn.toISOString().substr(11, 8),
         clockOut: e.clockOut?.toISOString().substr(11, 8) || null
       }));
       return res.json(data);
@@ -110,9 +116,11 @@ router.get(
   }
 );
 
-// Get leave requests for an employee
+// Get leave requests: lawyers & employees
 router.get(
   '/leave-requests',
+  verifyJwt,
+  requireRoles('lawyer'),
   validateEmployee,
   async (req, res) => {
     try {
@@ -127,15 +135,17 @@ router.get(
   }
 );
 
-// Get current clock-in status
+// Get current clock-in status: lawyers & employees
 router.get(
   '/clock-status',
+  verifyJwt,
+  requireRoles('lawyer', 'employee'),
   validateEmployee,
   async (req, res) => {
     try {
       const active = await WorkTime.exists({
         employeeId: req.employee.employeeId,
-        clockOut:   null
+        clockOut: null
       });
       return res.json({ isClockedIn: Boolean(active) });
     } catch (err) {
@@ -145,15 +155,17 @@ router.get(
   }
 );
 
-// Admin fetch
+// Admin fetch time and leaves: admin only
 router.get(
   '/admin/employee/:id/work-times',
+  verifyJwt,
+  requireRoles('admin'),
+  validateEmployee,
   async (req, res) => {
     try {
-      // here :id should be the employee.employeeId string, not ObjectId
       const { id: employeeId } = req.params;
-      const workTimes    = await WorkTime.find({ employeeId });
-      const leaveRequests= await LeaveRequest.find({ employeeId });
+      const workTimes = await WorkTime.find({ employeeId });
+      const leaveRequests = await LeaveRequest.find({ employeeId });
       return res.json({ workTimes, leaveRequests });
     } catch (err) {
       console.error('❌ admin fetch error:', err);

@@ -1,17 +1,15 @@
-import express from 'express';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
+import express from 'express';
+import rateLimit from 'express-rate-limit';
+import fs from 'fs';
+import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
-import fs from 'fs';
-import path from 'path';
-import { OAuth2Client } from 'google-auth-library';
-import cors from 'cors';
-import rateLimit from 'express-rate-limit';
 import nodemailer from 'nodemailer';
-import crypto from 'crypto';
-import csrf from 'csurf';
-import User from '../models/User.js'; // Import the User model
+import path from 'path';
 import { fileURLToPath } from 'url';
+import User from '../../models/user.js'; // Import the User model
 
 const router = express.Router();
 
