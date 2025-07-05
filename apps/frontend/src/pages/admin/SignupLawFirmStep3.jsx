@@ -1,27 +1,68 @@
 import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css'; 
+import { validateForm, LAW_FIRM_STEP3_VALIDATION_RULES } from '../../utils/validation';
 
 const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
 const SignupLawFirmStep3 = ({ onBack }) => {
-  const [barId, setBarId] = useState('');
-  const [years, setYears] = useState('');
-  const [specialization, setSpecialization] = useState('');
-  const [profilePic, setProfilePic] = useState(null);
-  const [error, setError] = useState('');
+  const [formData, setFormData] = useState({
+    barId: '',
+    years: '',
+    specialization: '',
+    profilePic: null
+  });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  const handleInputChange = (e) => {
+    const { name, value, type, files } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'file' ? files[0] : value
+    }));
+    
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: LAW_FIRM_STEP3_VALIDATION_RULES[name] });
+    
+    if (fieldErrors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: fieldErrors[name]
+      }));
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!barId || !years || !specialization) {
-      setError('All fields except profile picture are required.');
+    setIsSubmitting(true);
+    
+    // Validate all fields
+    const validationErrors = validateForm(formData, LAW_FIRM_STEP3_VALIDATION_RULES);
+    
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setIsSubmitting(false);
       return;
     }
-    setError('');
+    
+    setErrors({});
     setSuccess(true);
     // TODO: Implement actual signup logic
+    console.log('Law firm step 3 registration with:', formData);
+    setIsSubmitting(false);
   };
 
   return (
@@ -30,29 +71,76 @@ const SignupLawFirmStep3 = ({ onBack }) => {
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
         Set up your law firm admin profile to complete registration and start managing your team.
       </p>
+      
       <form onSubmit={handleSubmit} className="signup-form-main">
         <div>
           <label className="signup-label-main">Bar Council ID <span style={{color:'red'}}>*</span></label>
-          <input className="signup-input-main" type="text" value={barId} onChange={e => setBarId(e.target.value)} required />
+          <input 
+            className={`signup-input-main ${errors.barId ? 'signup-input-error' : ''}`}
+            type="text" 
+            name="barId"
+            value={formData.barId} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required 
+            placeholder="Enter your Bar Council ID"
+          />
+          {errors.barId && <div className="signup-error-main">{errors.barId}</div>}
         </div>
+        
         <div>
           <label className="signup-label-main">Years of Experience <span style={{color:'red'}}>*</span></label>
-          <input className="signup-input-main" type="number" min="0" value={years} onChange={e => setYears(e.target.value)} required />
+          <input 
+            className={`signup-input-main ${errors.years ? 'signup-input-error' : ''}`}
+            type="number" 
+            name="years"
+            min="0" 
+            max="50"
+            value={formData.years} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required 
+            placeholder="Enter years of experience"
+          />
+          {errors.years && <div className="signup-error-main">{errors.years}</div>}
         </div>
+        
         <div>
           <label className="signup-label-main">Specialization <span style={{color:'red'}}>*</span></label>
-          <select className="signup-input-main" value={specialization} onChange={e => setSpecialization(e.target.value)} required>
-            <option value="">Select</option>
+          <select 
+            className={`signup-input-main ${errors.specialization ? 'signup-input-error' : ''}`}
+            name="specialization"
+            value={formData.specialization} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required
+          >
+            <option value="">Select specialization</option>
             {specializations.map(spec => <option key={spec} value={spec}>{spec}</option>)}
           </select>
+          {errors.specialization && <div className="signup-error-main">{errors.specialization}</div>}
         </div>
+        
         <div>
           <label className="signup-label-main">Upload Profile Picture (optional)</label>
-          <input className="signup-input-main" type="file" accept="image/*" onChange={e => setProfilePic(e.target.files[0])} />
+          <input 
+            className="signup-input-main"
+            type="file" 
+            name="profilePic"
+            accept="image/*" 
+            onChange={handleInputChange}
+          />
         </div>
-        {error && <div className="signup-error-main">{error}</div>}
-        <button type="submit" className="signup-btn-primary-main">Sign Up</button>
+        
+        <button 
+          type="submit" 
+          className="signup-btn-primary-main"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Creating Account...' : 'Sign Up'}
+        </button>
       </form>
+      
       {success && (
         <div className="signup-success-main">
           Signup successful! Proceeding to dashboard...

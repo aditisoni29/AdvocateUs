@@ -1,212 +1,150 @@
-import dotenv from 'dotenv';
-dotenv.config();
+// import { useEffect, useState } from 'react';
+// import { Toaster } from 'react-hot-toast';
+// import { Route, Routes } from 'react-router-dom';
+// import { AuthProvider } from './AuthContext';
+// import Backtop from './components/legal/Backtop.jsx';
+// import Footer from './components/footer';
+// import Navbar from './components/navbar';
+// import NewCase from './components/new-case-component.jsx';
+// import Payment from './components/Payment.jsx';
+// import ProtectedRoute from './components/ProtectedRoute.jsx';
+// import Meeting from './components/schedule-meeting.jsx';
+// import Scrolltop from './components/Scrolltotop.jsx';
+// import Success from './components/Success.jsx';
+// import TaskModal from './components/task-modal.jsx';
+// import TaskSection from './components/task-section.jsx';
+// import AvailabilityForm from './pages/AvailabilityForm';
+// import CalendarPage from './pages/Calendar.jsx';
+// import CaptureFile from './pages/CaptureFile';
+// import { default as CaseDetail } from './pages/CaseDetails.jsx';
+// import CaseList from './pages/CaseList.jsx';
+// import CauseList from './pages/causelist.jsx';
+// import ClientManagement from './pages/ClientManagement.jsx';
+// import Collaboration from './pages/Collaboration.jsx';
+// import ConvertPage from './pages/ConvertPDF.jsx';
+// import Dashboard from './pages/dashboard.jsx';
+// import DocumentPage from './pages/DocumentPage.jsx';
+// import DocumentUploadForm from './pages/DocumentUploadForm';
+// import DocumentView from './pages/DocumentView.jsx';
+// import ELibrary from './pages/elibrary.jsx';
+// import Gen from './pages/gen.jsx';
+// import Home from './pages/home.jsx';
+// import LawyerClock from './pages/LawyerClock.jsx';
+// import LMD from './pages/LMD.jsx';
+// import Login from './pages/login.jsx';
+// import ManagePDFS from './pages/managePDFs.jsx';
+// import Profile from './pages/profile.jsx';
+// import Signup from './pages/signup.jsx';
+// import Version from './pages/Version.jsx';
+// import ActivityPage from './pages/activity.jsx';
+// import OurAttorneys from './pages/our-attorney.jsx';
+// import axios from 'axios';
 
-import axios from 'axios';
-import cookieParser from 'cookie-parser';
-import cors from 'cors';
-import csrf from 'csurf';
-import express from 'express';
-import helmet from 'helmet';
-import http from 'http';
-import path from 'path';
-import { Server as SocketServer } from 'socket.io';
-import connectDB, { closeConnection } from './src/config/database.js';
+// function App() {
+//   // Initialize with empty array, will be populated from backend
+//   const [data, setdata] = useState([]);
+//   const [loading, setLoading] = useState(true);
 
-// --- Legal routes (v1) ---
-import appointmentRoutesV1 from './routes/appointmentRoutes.js';
-import attachmentRoutes from './routes/attachmentRoutes.js';
-import authRoutesV1 from './routes/auth.js';
-import availabilityRoutesV1 from './routes/availabilityRoutes.js';
-import calendarRoutesV1 from './routes/calendareventRoute.js';
-import CartRouter from './routes/cart.router.js';
-import caseRoutes from './routes/caseRoutes.js';
-import causeListRoutes from './routes/causelistRoutes.js';
-import clientDocumentRoutes from './routes/clientDocuments.js';
-import compressRouter from './routes/compress.route.js';
-import convertRouter from './routes/convert.routes.js';
-import documentRoutesV1 from './routes/document.routes.js';
-import genRouter from './routes/gen.routes.js';
-import imageRoutes from './routes/image.routes.js';
-import invoiceRoutesV1 from './routes/invoice.js';
-import lawyerRoutesV1 from './routes/Lawyer.js';
-import mergePDFHandler from './routes/merge.route.js';
-import paymentRoutesV1 from './routes/paymentRoutes.js';
-import splitPDFHandler from './routes/split.route.js';
-import timeRoutes from './routes/timeRoutes.js';
-import versionRoutes from './routes/version.routes.js';
-import videoRoutes from './routes/video.routes.js';
-import whatsappRoutes from './routes/whatsappRoutes.js';
+//   // Always fetch events from backend on mount
+//   const fetchEventsFromBackend = async () => {
+//     try {
+//       // Clear any existing cache first
+//       localStorage.removeItem('events');
+      
+//       const API_BASE = process.env.REACT_APP_API_URL;
+//       const token = localStorage.getItem("token");
+//       const url = `${API_BASE}/calendarevent/events`;
+//       console.log('Fetching events from:', url);
+//       const response = await axios.get(url, {
+//         headers: token ? { Authorization: `Bearer ${token}` } : {}
+//       });
+//       console.log('Raw response from backend:', response);
+//       const eventsData = response.data.data || [];
+//       console.log('Events data to set:', eventsData);
+//       if (Array.isArray(eventsData)) {
+//         setdata(eventsData);
+//         // Also save to localStorage as backup
+//         localStorage.setItem('events', JSON.stringify(eventsData));
+//       } else {
+//         console.error("App: Backend returned non-array data:", eventsData);
+//         setdata([]);
+//       }
+//     } catch (error) {
+//       console.error("App: Failed to fetch from backend:", error);
+//       // Fallback to localStorage if backend fails
+//       try {
+//         const savedEvents = localStorage.getItem('events');
+//         if (savedEvents) {
+//           const parsed = JSON.parse(savedEvents);
+//           setdata(Array.isArray(parsed) ? parsed : []);
+//         } else {
+//           setdata([]);
+//         }
+//       } catch (localStorageError) {
+//         console.error("App: localStorage fallback failed:", localStorageError);
+//         setdata([]);
+//       }
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
 
-// --- Client routes ---
-import appointments from './src/routes/appointmentRoutes.js';
-import authRoutes from './src/routes/authRoutes.js';
-import calendarEventRoutes from './src/routes/calendarEventRoutes.js';
-import coeditRouter from './src/routes/coedit.js';
-import documentsRouter from './src/routes/documents.js';
-import foldersRouter from './src/routes/folders.js';
-import invoiceRoutes from './src/routes/invoice.js';
-import lawyers from './src/routes/lawyerRoutes.js';
-import rulesRouter from './src/routes/rules.js';
-import shareableLinks from './src/routes/shareableLinks.js';
+//   // Function to force refresh and clear cache
+//   const forceRefreshEvents = () => {
+//     localStorage.removeItem('events'); // Clear cached data
+//     fetchEventsFromBackend(); // Fetch fresh data
+//   };
 
-const app = express();
-const PORT = process.env.PORT || 5001;
+//   useEffect(() => {
+//     fetchEventsFromBackend();
+//   }, []);
 
-// CORS configuration
-const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
-  : [ process.env.NODE_ENV === 'production' ? process.env.FRONTEND_URL : 'http://localhost:3000' ];
+//   // Function to refresh events (can be passed to child components)
+//   const refreshEvents = () => {
+//     fetchEventsFromBackend();
+//   };
 
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null,true);
-    return callback(new Error('Not allowed by CORS'));
-  },
-  methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
-  allowedHeaders: ['Content-Type','Authorization','ngrok-skip-browser-warning','X-Requested-With','Accept'],
-  credentials: true
-}));
+//   return (
+//     <>
+//       <Toaster position="top-center" reverseOrder={false} />
+    
+//      <AuthProvider>
+//       <Navbar />
+//       <Routes>
+//         <Route path="/" element={<Home />} />
+//         <Route path="/dashboard" element={<ProtectedRoute><Dashboard events={data} refreshEvents={refreshEvents} /></ProtectedRoute>} />
+//         <Route path="/Calendar" element={<ProtectedRoute><CalendarPage events={data} setEvents={setdata} refreshEvents={refreshEvents}/></ProtectedRoute>} />
+//         <Route path="/login" element={<Login />} />
+//         <Route path="/signup" element={<Signup />} />
+//         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+//         <Route path="/elibrary" element={<ProtectedRoute><ELibrary /></ProtectedRoute>} />
+//         <Route path="/our-attorney" element={<ProtectedRoute><LMD /></ProtectedRoute>} />
+//         <Route path="/my-clients" element={<ProtectedRoute><ClientManagement /></ProtectedRoute>} />
+//         <Route path="/new-case-component" element={<ProtectedRoute><NewCase /></ProtectedRoute>} />
+//         <Route path="/CaseDetails" element={<ProtectedRoute><CaseDetail /></ProtectedRoute>} />
+//         <Route path="/schedule-meeting" element={<ProtectedRoute><Meeting /></ProtectedRoute>} />
+//         <Route path="/task-modal" element={<ProtectedRoute><TaskModal /></ProtectedRoute>} />         
+//         <Route path="/task-section" element={<ProtectedRoute><TaskSection /></ProtectedRoute>} />
+//         <Route path="/payment" element={<ProtectedRoute><Payment /></ProtectedRoute>} />
+//         <Route path="/success" element={<ProtectedRoute><Success /></ProtectedRoute>} />
+//         <Route path="/view-all" element={<ProtectedRoute><DocumentView /></ProtectedRoute>} />
+//         <Route path="/upload" element={<ProtectedRoute><DocumentUploadForm /></ProtectedRoute>} />
+//         <Route path="/convert" element={<ProtectedRoute><ConvertPage /></ProtectedRoute>} />
+//         <Route path="/merge-split" element={<ProtectedRoute><ManagePDFS /></ProtectedRoute>} />
+//         <Route path="/generate" element={<ProtectedRoute><Gen /></ProtectedRoute>} />
+//         <Route path="/versions/:docId" element={<ProtectedRoute><Version /></ProtectedRoute>} />
+//         <Route path="/causelist" element={<ProtectedRoute><CauseList /></ProtectedRoute>} />
+//         <Route path="/collaborate" element={<ProtectedRoute><Collaboration /></ProtectedRoute>} />
+//         <Route path="/documents/:docId" element={<ProtectedRoute><DocumentPage /></ProtectedRoute>} />
+//         <Route path="/capture" element={<ProtectedRoute><CaptureFile /></ProtectedRoute>} />
+//         <Route path="/cases/:caseNumber" element={<ProtectedRoute><CaseDetail /></ProtectedRoute>} />
+//       </Routes>
+//       <Footer />
+//       <Scrolltop />
+//       <Backtop />
+//     </AuthProvider>
+//     </>
+//   );
+// }
 
-// Security headers
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
-  crossOriginOpenerPolicy: { policy: 'unsafe-none' }
-}));
-
-// Parsers, static files, cookies
-app.use(cookieParser(process.env.COOKIE_SECRET || 'secret-key'));
-app.use(express.json({ limit: '16kb' }));
-app.use(express.urlencoded({ extended: true, limit: '16kb' }));
-app.use(express.static(path.join(process.cwd(), 'public')));
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
-
-// CSRF protection for non-API routes
-const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api')) return next();
-  csrfProtection(req, res, next);
-});
-
-// Root endpoint
-app.get('/', (req, res) => res.send('Welcome to AdvocateUS API'));
-
-// Create HTTP server and Socket.IO
-const server = http.createServer(app);
-const io = new SocketServer(server, {
-  cors: { origin: ALLOWED_ORIGINS, methods: ['GET','POST','PATCH','DELETE'] },
-  path: '/socket.io'
-});
-
-// Attach io to req
-app.use((req, res, next) => { req.io = io; next(); });
-
-// Socket.IO handlers
-io.on('connection', socket => {
-  console.log('Socket connected:', socket.id);
-  // Legal events
-  socket.on('joinLawyerRoom', id => socket.join(`lawyer_${id}`));
-  socket.on('leaveLawyerRoom', id => socket.leave(`lawyer_${id}`));
-  socket.on('createEvent', async data => {
-    try {
-      const EventModel = (await import('./models/modal.Event.js')).default;
-      const event = new EventModel(data);
-      await event.save();
-      socket.emit('eventCreated', { success: true, event });
-    } catch (err) {
-      socket.emit('eventCreated', { success: false, error: err.message });
-    }
-  });
-  // Client events
-  socket.on('joinDoc', docId => socket.join(docId));
-  socket.on('leaveDoc', docId => socket.leave(docId));
-  socket.on('disconnect', () => console.log('Socket disconnected:', socket.id));
-});
-
-// --- Mount Legal routes under /api/v1 ---
-app.use('/api/v1/calendar', calendarRoutesV1);
-app.use('/api/v1/client-docs', clientDocumentRoutes);
-app.use('/api/v1/clients', clientDocumentRoutes);
-app.use('/api/v1/availability', availabilityRoutesV1);
-app.use('/api/v1/videos', videoRoutes);
-app.use('/api/v1/image', imageRoutes);
-app.use('/api/v1/documents', documentRoutesV1);
-app.use('/api/v1/convert', convertRouter);
-app.use('/api/v1/merge', mergePDFHandler);
-app.use('/api/v1/compress', compressRouter);
-app.use('/api/v1/split', splitPDFHandler);
-app.use('/api/v1/gen', genRouter);
-app.use('/api/v1/documentGeneration', genRouter);
-app.use('/api/v1/invoices', invoiceRoutesV1);
-app.use('/api/v1/documents/version', versionRoutes);
-app.use('/api/v1/appointments', appointmentRoutesV1);
-app.use('/api/v1/attachments', attachmentRoutes);
-app.use('/api/v1/auth', authRoutesV1);
-app.use('/api/v1/lawyers', lawyerRoutesV1);
-app.use('/api/v1/causelists', causeListRoutes);
-app.use('/api/v1/cases', caseRoutes);
-app.use('/api/v1/cart', CartRouter);
-app.use('/api/v1/payment', paymentRoutesV1);
-app.use('/api/v1/time', timeRoutes);
-app.use('/api/v1/whatsapp', whatsappRoutes);
-
-// --- Mount Client routes under /api ---
-app.use('/api/invoices', invoiceRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/appointments', appointments);
-app.use('/api/lawyers', lawyers);
-app.use('/api/calendarevent', calendarEventRoutes);
-app.use('/api/documents', documentsRouter);
-app.use('/api/folders', foldersRouter);
-app.use('/api/rules', rulesRouter);
-app.use('/api', shareableLinks);
-app.use('/api/documents', coeditRouter);
-
-// Chatbot endpoint
-app.post('/api/chatbot/query', async (req, res) => {
-  const { query } = req.body;
-  if (!query) return res.status(400).json({ error: 'Missing "query"' });
-  try {
-    const { data } = await axios.post(
-      'https://openrouter.ai/api/v1/chat/completions',
-      { model: 'openai/gpt-3.5-turbo', messages: [{ role: 'user', content: query }], max_tokens: 150 },
-      { headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': process.env.FRONTEND_URL || 'http://localhost:3000/',
-        'X-Title': 'YourKicks Chatbot'
-      }}
-    );
-    res.json({ reply: data.choices[0].message.content });
-  } catch (err) {
-    console.error('Chatbot Error:', err.response?.data || err.message);
-    res.status(500).json({ error: 'Chatbot API failure' });
-  }
-});
-
-// Global error handler
-app.use((err, req, res, next) => {
-  if (err.code === 'EBADCSRFTOKEN') {
-    return res.status(403).json({ error: 'Invalid CSRF token' });
-  }
-  console.error('Server error:', err);
-  const status = err.statusCode || 500;
-  res.status(status).json({ success: false, message: err.message || 'Internal server error' });
-});
-
-// Start server
-connectDB().then(() => {
-  server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-}).catch(err => {
-  console.error('DB connection failed:', err);
-  process.exit(1);
-});
-
-// Graceful shutdown
-process.on('SIGINT', async () => {
-  console.log('SIGINT received, shutting down...');
-  server.close(async () => {
-    await closeConnection();
-    console.log('Server & DB closed.');
-    process.exit(0);
-  });
-});
+// export default App;

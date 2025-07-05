@@ -1,22 +1,62 @@
 import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
+import { validateForm, LAW_FIRM_STEP2_VALIDATION_RULES } from '../../utils/validation';
 
 const SignupLawFirmStep2 = ({ onNext, onBack }) => {
-  const [firmName, setFirmName] = useState('');
-  const [firmAddress, setFirmAddress] = useState('');
-  const [regNumber, setRegNumber] = useState('');
-  const [cityState, setCityState] = useState('');
-  const [website, setWebsite] = useState('');
-  const [error, setError] = useState('');
+  const [formData, setFormData] = useState({
+    firmName: '',
+    firmAddress: '',
+    regNumber: '',
+    cityState: '',
+    website: ''
+  });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: LAW_FIRM_STEP2_VALIDATION_RULES[name] });
+    
+    if (fieldErrors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: fieldErrors[name]
+      }));
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!firmName || !firmAddress || !regNumber || !cityState) {
-      setError('All fields except website/LinkedIn are required.');
+    setIsSubmitting(true);
+    
+    // Validate all fields
+    const validationErrors = validateForm(formData, LAW_FIRM_STEP2_VALIDATION_RULES);
+    
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setIsSubmitting(false);
       return;
     }
-    setError('');
+    
+    setErrors({});
     if (onNext) onNext();
+    setIsSubmitting(false);
   };
 
   return (
@@ -25,29 +65,89 @@ const SignupLawFirmStep2 = ({ onNext, onBack }) => {
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
         Enter your law firm's details to continue registration and unlock advanced features.
       </p>
+      
       <form onSubmit={handleSubmit} className="signup-form-main">
         <div>
           <label className="signup-label-main">Firm Name <span style={{color:'red'}}>*</span></label>
-          <input className="signup-input-main" type="text" value={firmName} onChange={e => setFirmName(e.target.value)} required />
+          <input 
+            className={`signup-input-main ${errors.firmName ? 'signup-input-error' : ''}`}
+            type="text" 
+            name="firmName"
+            value={formData.firmName} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required 
+            placeholder="Enter your law firm name"
+          />
+          {errors.firmName && <div className="signup-error-main">{errors.firmName}</div>}
         </div>
+        
         <div>
           <label className="signup-label-main">Firm Address <span style={{color:'red'}}>*</span></label>
-          <input className="signup-input-main" type="text" value={firmAddress} onChange={e => setFirmAddress(e.target.value)} required />
+          <input 
+            className={`signup-input-main ${errors.firmAddress ? 'signup-input-error' : ''}`}
+            type="text" 
+            name="firmAddress"
+            value={formData.firmAddress} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required 
+            placeholder="Enter complete firm address"
+          />
+          {errors.firmAddress && <div className="signup-error-main">{errors.firmAddress}</div>}
         </div>
+        
         <div>
           <label className="signup-label-main">Firm Registration Number <span style={{color:'red'}}>*</span></label>
-          <input className="signup-input-main" type="text" value={regNumber} onChange={e => setRegNumber(e.target.value)} required />
+          <input 
+            className={`signup-input-main ${errors.regNumber ? 'signup-input-error' : ''}`}
+            type="text" 
+            name="regNumber"
+            value={formData.regNumber} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required 
+            placeholder="Enter firm registration number"
+          />
+          {errors.regNumber && <div className="signup-error-main">{errors.regNumber}</div>}
         </div>
+        
         <div>
           <label className="signup-label-main">City / State <span style={{color:'red'}}>*</span></label>
-          <input className="signup-input-main" type="text" value={cityState} onChange={e => setCityState(e.target.value)} required />
+          <input 
+            className={`signup-input-main ${errors.cityState ? 'signup-input-error' : ''}`}
+            type="text" 
+            name="cityState"
+            value={formData.cityState} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required 
+            placeholder="e.g. New York, NY"
+          />
+          {errors.cityState && <div className="signup-error-main">{errors.cityState}</div>}
         </div>
+        
         <div>
           <label className="signup-label-main">Website / LinkedIn (optional)</label>
-          <input className="signup-input-main" type="text" value={website} onChange={e => setWebsite(e.target.value)} />
+          <input 
+            className={`signup-input-main ${errors.website ? 'signup-input-error' : ''}`}
+            type="text" 
+            name="website"
+            value={formData.website} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            placeholder="https://www.yourfirm.com"
+          />
+          {errors.website && <div className="signup-error-main">{errors.website}</div>}
         </div>
-        {error && <div className="signup-error-main">{error}</div>}
-        <button type="submit" className="signup-btn-primary-main">Next</button>
+        
+        <button 
+          type="submit" 
+          className="signup-btn-primary-main"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Validating...' : 'Next'}
+        </button>
       </form>
     </div>
   );

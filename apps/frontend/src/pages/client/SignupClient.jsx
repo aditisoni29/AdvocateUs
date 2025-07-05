@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import '../../styles/pages/SignupGlobal.css';
+import { validateForm, CLIENT_REGISTRATION_VALIDATION_RULES } from '../../utils/validation';
 
 const LawIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
@@ -13,22 +14,65 @@ const LawIcon = () => (
 );
 
 const SignupClient = () => {
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: ''
+  });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: CLIENT_REGISTRATION_VALIDATION_RULES[name] });
+    
+    if (fieldErrors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: fieldErrors[name]
+      }));
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!fullName || !email || !phone || !password) {
-      setError('All fields are required.');
+    setIsSubmitting(true);
+    
+    // Validate all fields
+    const validationErrors = validateForm(formData, CLIENT_REGISTRATION_VALIDATION_RULES);
+    
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setIsSubmitting(false);
       return;
     }
-    setError('');
+    
+    setErrors({});
     setSuccess(true);
     // TODO: Implement actual signup logic
+    console.log('Client registration with:', formData);
+    setIsSubmitting(false);
   };
 
   return (
@@ -38,18 +82,124 @@ const SignupClient = () => {
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
         Register as a client to securely access legal services and manage your cases with confidence.
       </p>
+      
       <form onSubmit={handleSubmit} className="signup-form-main">
         <label className="signup-label-main">Full Name</label>
-        <input className="signup-input-main" type="text" value={fullName} onChange={e => setFullName(e.target.value)} required placeholder="e.g. John Doe" />
+        <input 
+          className={`signup-input-main ${errors.fullName ? 'signup-input-error' : ''}`}
+          type="text" 
+          name="fullName"
+          value={formData.fullName} 
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+          required 
+          placeholder="e.g. John Doe" 
+        />
+        {errors.fullName && <div className="signup-error-main">{errors.fullName}</div>}
+        
         <label className="signup-label-main">Email</label>
-        <input className="signup-input-main" type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@email.com" />
+        <input 
+          className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
+          type="email" 
+          name="email"
+          value={formData.email} 
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+          required 
+          placeholder="you@email.com" 
+        />
+        {errors.email && <div className="signup-error-main">{errors.email}</div>}
+        
         <label className="signup-label-main">Phone</label>
-        <input className="signup-input-main" type="tel" value={phone} onChange={e => setPhone(e.target.value)} required placeholder="+1 555 123 4567" />
+        <input 
+          className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
+          type="tel" 
+          name="phone"
+          value={formData.phone} 
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+          required 
+          placeholder="+1 555 123 4567" 
+        />
+        {errors.phone && <div className="signup-error-main">{errors.phone}</div>}
+        
         <label className="signup-label-main">Password</label>
-        <input className="signup-input-main" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Password" />
-        {error && <div className="signup-error-main">{error}</div>}
-        <button type="submit" className="signup-btn-primary-main">Sign Up</button>
+        <div style={{ position: 'relative' }}>
+          <input 
+            className={`signup-input-main ${errors.password ? 'signup-input-error' : ''}`}
+            type={showPassword ? 'text' : 'password'} 
+            name="password"
+            value={formData.password} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required 
+            placeholder="Password" 
+            style={{ paddingRight: 80 }}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            style={{
+              position: 'absolute',
+              right: 10,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              background: 'none',
+              border: 'none',
+              color: '#2563eb',
+              fontWeight: 600,
+              cursor: 'pointer',
+              fontSize: 14
+            }}
+          >
+            {showPassword ? 'Hide' : 'Show'}
+          </button>
+        </div>
+        {errors.password && <div className="signup-error-main">{errors.password}</div>}
+        
+        <label className="signup-label-main">Confirm Password</label>
+        <div style={{ position: 'relative' }}>
+          <input 
+            className={`signup-input-main ${errors.confirmPassword ? 'signup-input-error' : ''}`}
+            type={showConfirmPassword ? 'text' : 'password'} 
+            name="confirmPassword"
+            value={formData.confirmPassword} 
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required 
+            placeholder="Confirm Password" 
+            style={{ paddingRight: 80 }}
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            style={{
+              position: 'absolute',
+              right: 10,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              background: 'none',
+              border: 'none',
+              color: '#2563eb',
+              fontWeight: 600,
+              cursor: 'pointer',
+              fontSize: 14
+            }}
+          >
+            {showConfirmPassword ? 'Hide' : 'Show'}
+          </button>
+        </div>
+        {errors.confirmPassword && <div className="signup-error-main">{errors.confirmPassword}</div>}
+        
+        <button 
+          type="submit" 
+          className="signup-btn-primary-main"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Creating Account...' : 'Sign Up'}
+        </button>
       </form>
+      
       {success && (
         <div className="signup-success-main">
           Signup successful! Proceeding to dashboard...

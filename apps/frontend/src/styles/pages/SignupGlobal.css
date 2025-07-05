@@ -50,6 +50,14 @@
     border: 1.5px solid #2563eb;
     box-shadow: 0 2px 8px rgba(37,99,235,0.08);
   }
+  .signup-input-error {
+    border: 1.5px solid #c62828 !important;
+    background: #fff5f5 !important;
+  }
+  .signup-input-error:focus {
+    border: 1.5px solid #c62828 !important;
+    box-shadow: 0 2px 8px rgba(198,40,40,0.08) !important;
+  }
   .signup-btn-row-main {
     display: flex;
     gap: 14px;
