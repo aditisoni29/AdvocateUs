@@ -1,150 +1,372 @@
-// import { useEffect, useState } from 'react';
-// import { Toaster } from 'react-hot-toast';
-// import { Route, Routes } from 'react-router-dom';
-// import { AuthProvider } from './AuthContext';
-// import Backtop from './components/legal/Backtop.jsx';
-// import Footer from './components/footer';
-// import Navbar from './components/navbar';
-// import NewCase from './components/new-case-component.jsx';
-// import Payment from './components/Payment.jsx';
-// import ProtectedRoute from './components/ProtectedRoute.jsx';
-// import Meeting from './components/schedule-meeting.jsx';
-// import Scrolltop from './components/Scrolltotop.jsx';
-// import Success from './components/Success.jsx';
-// import TaskModal from './components/task-modal.jsx';
-// import TaskSection from './components/task-section.jsx';
-// import AvailabilityForm from './pages/AvailabilityForm';
-// import CalendarPage from './pages/Calendar.jsx';
-// import CaptureFile from './pages/CaptureFile';
-// import { default as CaseDetail } from './pages/CaseDetails.jsx';
-// import CaseList from './pages/CaseList.jsx';
-// import CauseList from './pages/causelist.jsx';
-// import ClientManagement from './pages/ClientManagement.jsx';
-// import Collaboration from './pages/Collaboration.jsx';
-// import ConvertPage from './pages/ConvertPDF.jsx';
-// import Dashboard from './pages/dashboard.jsx';
-// import DocumentPage from './pages/DocumentPage.jsx';
-// import DocumentUploadForm from './pages/DocumentUploadForm';
-// import DocumentView from './pages/DocumentView.jsx';
-// import ELibrary from './pages/elibrary.jsx';
-// import Gen from './pages/gen.jsx';
-// import Home from './pages/home.jsx';
-// import LawyerClock from './pages/LawyerClock.jsx';
-// import LMD from './pages/LMD.jsx';
-// import Login from './pages/login.jsx';
-// import ManagePDFS from './pages/managePDFs.jsx';
-// import Profile from './pages/profile.jsx';
-// import Signup from './pages/signup.jsx';
-// import Version from './pages/Version.jsx';
-// import ActivityPage from './pages/activity.jsx';
-// import OurAttorneys from './pages/our-attorney.jsx';
-// import axios from 'axios';
+import React, { Suspense, lazy } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 
-// function App() {
-//   // Initialize with empty array, will be populated from backend
-//   const [data, setdata] = useState([]);
-//   const [loading, setLoading] = useState(true);
+import { AuthProvider } from "./context/client/AuthContext";
+import { ThemeProvider } from "./context/client/ThemeContext";
+import { UserProfileProvider } from "./context/client/UserProfileContext";
+import { ErrorProvider } from "./context/client/ErrorContext";
 
-//   // Always fetch events from backend on mount
-//   const fetchEventsFromBackend = async () => {
-//     try {
-//       // Clear any existing cache first
-//       localStorage.removeItem('events');
-      
-//       const API_BASE = process.env.REACT_APP_API_URL;
-//       const token = localStorage.getItem("token");
-//       const url = `${API_BASE}/calendarevent/events`;
-//       console.log('Fetching events from:', url);
-//       const response = await axios.get(url, {
-//         headers: token ? { Authorization: `Bearer ${token}` } : {}
-//       });
-//       console.log('Raw response from backend:', response);
-//       const eventsData = response.data.data || [];
-//       console.log('Events data to set:', eventsData);
-//       if (Array.isArray(eventsData)) {
-//         setdata(eventsData);
-//         // Also save to localStorage as backup
-//         localStorage.setItem('events', JSON.stringify(eventsData));
-//       } else {
-//         console.error("App: Backend returned non-array data:", eventsData);
-//         setdata([]);
-//       }
-//     } catch (error) {
-//       console.error("App: Failed to fetch from backend:", error);
-//       // Fallback to localStorage if backend fails
-//       try {
-//         const savedEvents = localStorage.getItem('events');
-//         if (savedEvents) {
-//           const parsed = JSON.parse(savedEvents);
-//           setdata(Array.isArray(parsed) ? parsed : []);
-//         } else {
-//           setdata([]);
-//         }
-//       } catch (localStorageError) {
-//         console.error("App: localStorage fallback failed:", localStorageError);
-//         setdata([]);
-//       }
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
+import ErrorBoundary from "./components/client/shared/ErrorBoundary/ErrorBoundary";
+import LoadingSpinner from "./components/client/ui/Loader/LoadingSpinner";
+import MainLayout from "./layouts/MainLayout/MainLayout";
+import AuthLayout from "./layouts/AuthLayout/AuthLayout";
+import DashboardLayout from "./layouts/DashboardLayout/DashboardLayout";
 
-//   // Function to force refresh and clear cache
-//   const forceRefreshEvents = () => {
-//     localStorage.removeItem('events'); // Clear cached data
-//     fetchEventsFromBackend(); // Fetch fresh data
-//   };
+import { useAuth } from "./hooks/client/useAuth";
+import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
+import Navbar from "./components/employee/navbar";
+import Footer from "./components/employee/footer";
+import Backtop from "./components/employee/Backtop";
+import Scrolltop from "./components/employee/Scrolltotop";
 
-//   useEffect(() => {
-//     fetchEventsFromBackend();
-//   }, []);
+import "./App.css";
+import "./i18n";
 
-//   // Function to refresh events (can be passed to child components)
-//   const refreshEvents = () => {
-//     fetchEventsFromBackend();
-//   };
+// Lazy imports
+const Login = lazy(() =>
+  import("./components/client/features/auth/Login/Login")
+);
+const Register = lazy(() =>
+  import("./components/client/features/auth/Register/Register")
+);
+const ForgotPassword = lazy(() =>
+  import("./components/client/features/auth/ForgotPassword/ForgotPassword")
+);
+const ResetPassword = lazy(() =>
+  import("./components/client/features/auth/ResetPassword/ResetPassword")
+);
+const Dashboard = lazy(() => import("./pages/client/dashboard/Dashboard"));
+const Profile = lazy(() =>
+  import("./components/client/features/profile/Profile")
+);
+const NotFound = lazy(() =>
+  import("./components/client/shared/NotFound/NotFound")
+);
 
-//   return (
-//     <>
-//       <Toaster position="top-center" reverseOrder={false} />
-    
-//      <AuthProvider>
-//       <Navbar />
-//       <Routes>
-//         <Route path="/" element={<Home />} />
-//         <Route path="/dashboard" element={<ProtectedRoute><Dashboard events={data} refreshEvents={refreshEvents} /></ProtectedRoute>} />
-//         <Route path="/Calendar" element={<ProtectedRoute><CalendarPage events={data} setEvents={setdata} refreshEvents={refreshEvents}/></ProtectedRoute>} />
-//         <Route path="/login" element={<Login />} />
-//         <Route path="/signup" element={<Signup />} />
-//         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-//         <Route path="/elibrary" element={<ProtectedRoute><ELibrary /></ProtectedRoute>} />
-//         <Route path="/our-attorney" element={<ProtectedRoute><LMD /></ProtectedRoute>} />
-//         <Route path="/my-clients" element={<ProtectedRoute><ClientManagement /></ProtectedRoute>} />
-//         <Route path="/new-case-component" element={<ProtectedRoute><NewCase /></ProtectedRoute>} />
-//         <Route path="/CaseDetails" element={<ProtectedRoute><CaseDetail /></ProtectedRoute>} />
-//         <Route path="/schedule-meeting" element={<ProtectedRoute><Meeting /></ProtectedRoute>} />
-//         <Route path="/task-modal" element={<ProtectedRoute><TaskModal /></ProtectedRoute>} />         
-//         <Route path="/task-section" element={<ProtectedRoute><TaskSection /></ProtectedRoute>} />
-//         <Route path="/payment" element={<ProtectedRoute><Payment /></ProtectedRoute>} />
-//         <Route path="/success" element={<ProtectedRoute><Success /></ProtectedRoute>} />
-//         <Route path="/view-all" element={<ProtectedRoute><DocumentView /></ProtectedRoute>} />
-//         <Route path="/upload" element={<ProtectedRoute><DocumentUploadForm /></ProtectedRoute>} />
-//         <Route path="/convert" element={<ProtectedRoute><ConvertPage /></ProtectedRoute>} />
-//         <Route path="/merge-split" element={<ProtectedRoute><ManagePDFS /></ProtectedRoute>} />
-//         <Route path="/generate" element={<ProtectedRoute><Gen /></ProtectedRoute>} />
-//         <Route path="/versions/:docId" element={<ProtectedRoute><Version /></ProtectedRoute>} />
-//         <Route path="/causelist" element={<ProtectedRoute><CauseList /></ProtectedRoute>} />
-//         <Route path="/collaborate" element={<ProtectedRoute><Collaboration /></ProtectedRoute>} />
-//         <Route path="/documents/:docId" element={<ProtectedRoute><DocumentPage /></ProtectedRoute>} />
-//         <Route path="/capture" element={<ProtectedRoute><CaptureFile /></ProtectedRoute>} />
-//         <Route path="/cases/:caseNumber" element={<ProtectedRoute><CaseDetail /></ProtectedRoute>} />
-//       </Routes>
-//       <Footer />
-//       <Scrolltop />
-//       <Backtop />
-//     </AuthProvider>
-//     </>
-//   );
-// }
+const Home = lazy(() => import("./pages/client/static/Home"));
+const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
+const ServicesPage = lazy(() => import("./pages/client/static/ServicesPage"));
+const NotFoundPage = lazy(() => import("./pages/client/errors/NotFoundPage"));
+const ProfilePage = lazy(() => import("./pages/client/profile/ProfilePage"));
+const SettingsPage = lazy(() => import("./pages/client/profile/SettingsPage"));
+const SettingsPrivacyPage = lazy(() =>
+  import("./pages/client/profile/SettingsPrivacyPage")
+);
 
-// export default App;
+const FindLawyersPage = lazy(() =>
+  import("./pages/client/lawyers/FindLawyersPage")
+);
+const LawyerDetailPage = lazy(() =>
+  import("./pages/client/lawyers/LawyerDetailPage")
+);
+
+const BookAppointmentPage = lazy(() =>
+  import("./pages/client/appointments/BookAppointmentPage")
+);
+const AppointmentsPage = lazy(() =>
+  import("./pages/client/appointments/AppointmentsPage")
+);
+const PaymentPage = lazy(() => import("./pages/employee/payments/PaymentPage"));
+const InvoiceBillingSystem = lazy(() =>
+  import("./pages/employee/InvoiceBillingSystem")
+);
+
+const ChatRoomPage = lazy(() =>
+  import("./pages/client/communication/ChatRoomPage")
+);
+const MessagesPage = lazy(() =>
+  import("./pages/client/communication/MessagesPage")
+);
+const VideoCallPage = lazy(() =>
+  import("./pages/client/communication/VideoCallPage")
+);
+
+const DocumentsPage = lazy(() =>
+  import("./pages/client/documents/DocumentsPage")
+);
+const CalendarPage = lazy(() =>
+  import("./pages/client/documents/CalendarPage")
+);
+
+const NotificationsPage = lazy(() =>
+  import("./pages/client/notifications/NotificationsPage")
+);
+const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
+const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
+
+const ProtectedRoute = ({ children, requiredRole }) => {
+  const { isAuthenticated, currentUser } = useAuth();
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (requiredRole && currentUser?.role !== requiredRole)
+    return <Navigate to="/unauthorized" replace />;
+  return children;
+};
+
+const AuthRoute = ({ children }) => {
+  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) return <Navigate to="/home" replace />;
+  return children;
+};
+
+function App() {
+  return (
+    <>
+      <Toaster position="top-center" reverseOrder={false} />
+      <ErrorProvider>
+        <ErrorBoundary>
+          <Router>
+            <AuthProvider>
+              <ThemeProvider>
+                <UserProfileProvider>
+                  <Navbar />
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <Routes>
+                      <Route path="/" element={<RootRedirect />} />
+                      <Route
+                        path="/home"
+                        element={
+                          <MainLayout>
+                            <Home />
+                          </MainLayout>
+                        }
+                      />
+                      <Route
+                        path="/services"
+                        element={
+                          <MainLayout>
+                            <ServicesPage />
+                          </MainLayout>
+                        }
+                      />
+
+                      {/* Auth Routes */}
+                      <Route element={<AuthLayout />}>
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/signup" element={<Register />} />
+                        <Route
+                          path="/forgot-password"
+                          element={<ForgotPassword />}
+                        />
+                        <Route
+                          path="/reset-password"
+                          element={<ResetPassword />}
+                        />
+                      </Route>
+
+                      {/* Protected Routes */}
+                      <Route
+                        path="/dashboard"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <Dashboard />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/appointments"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <AppointmentsPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/cases"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <MyCasesPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/messages"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <MessagesPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/settings"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <SettingsPrivacyPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/payments"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <PaymentPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/calendar"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <CalendarPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/dashboard/billing"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <InvoiceBillingSystem />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/profile"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <ProfilePage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/settings"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <SettingsPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/notifications"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <NotificationsPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/causelist"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <CauseListPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/lawyers/:id"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <LawyerDetailPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/book-appointment/:lawyerId"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <BookAppointmentPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/chat/:lawyerId"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <ChatRoomPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/video-call/:lawyerId"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <VideoCallPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/documents"
+                        element={
+                          <ProtectedRoute>
+                            <DashboardLayout>
+                              <DocumentsPage />
+                            </DashboardLayout>
+                          </ProtectedRoute>
+                        }
+                      />
+
+                      {/* Payment Public */}
+                      <Route
+                        path="/payment/:appointmentId"
+                        element={<PaymentPage />}
+                      />
+                      <Route
+                        path="/unauthorized"
+                        element={
+                          <MainLayout>
+                            <div className="error-page">
+                              <h1>Unauthorized</h1>
+                            </div>
+                          </MainLayout>
+                        }
+                      />
+                      <Route
+                        path="*"
+                        element={
+                          <MainLayout>
+                            <NotFoundPage />
+                          </MainLayout>
+                        }
+                      />
+                    </Routes>
+                  </Suspense>
+                  <Footer />
+                  <Scrolltop />
+                  <Backtop />
+                </UserProfileProvider>
+              </ThemeProvider>
+            </AuthProvider>
+          </Router>
+        </ErrorBoundary>
+      </ErrorProvider>
+    </>
+  );
+}
+
+export default App;
