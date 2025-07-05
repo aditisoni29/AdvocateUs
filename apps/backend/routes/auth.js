@@ -1,20 +1,44 @@
 import express from 'express';
-import { getProfile, login, register, logout } from '../controllers/authController.js';
-import { requireRole, verifyToken } from '../middlewares/authMiddleware.js';
+import { getProfile, listAllUsers, login, logout, register } from '../controllers/authController.js';
+import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
+import { avatarUpload } from '../middlewares/uploadS3.js';
+
 
 const router = express.Router();
 
 // Public routes
-router.post('/register', register);
+router.post('/register', avatarUpload.single('avatar'), register);
 router.post('/login', login);
 
-// Protected routes
-router.get('/profile', verifyToken, getProfile);
-router.post('/logout', verifyToken, logout);
+// Protected routes (require authentication)
+router.get('/profile', verifyJwt, getProfile);
+router.post('/logout', verifyJwt, logout);
 
-// Example of a role-specific route (e.g., admin dashboard)
-router.get('/admin-dashboard', verifyToken, requireRole('admin'), (req, res) => {
+// Role-based routes
+router.get('/admin-dashboard', verifyJwt, requireRoles('admin'), (req, res) => {
   res.status(200).json({ message: 'Welcome to the Admin Dashboard' });
+});
+
+router.get('/lawyer-dashboard', verifyJwt, requireRoles('lawyer'), (req, res) => {
+  res.status(200).json({ message: 'Welcome to the Lawyer Dashboard' });
+});
+
+router.get('/client-dashboard', verifyJwt, requireRoles('client'), (req, res) => {
+  res.status(200).json({ message: 'Welcome to the Client Dashboard' });
+});
+
+// Admin-only routes
+router.get('/all-users', verifyJwt, requireRoles('admin'), listAllUsers);
+
+// Role-specific user management
+router.get('/lawyers', verifyJwt, requireRoles('admin', 'lawyer'), (req, res) => {
+  // List all lawyers (admin can see all, lawyer can see other lawyers)
+  res.status(200).json({ message: 'Lawyers list' });
+});
+
+router.get('/clients', verifyJwt, requireRoles('admin', 'lawyer'), (req, res) => {
+  // List clients (admin and lawyers can see clients)
+  res.status(200).json({ message: 'Clients list' });
 });
 
 export default router;
