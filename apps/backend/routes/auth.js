@@ -1,5 +1,5 @@
 import express from 'express';
-import { getProfile, listAllUsers, login, logout, register } from '../controllers/authController.js';
+import { getProfile, listAllUsers, login, logout, register } from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import { avatarUpload } from '../middlewares/uploadS3.js';
 

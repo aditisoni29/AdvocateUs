@@ -158,7 +158,7 @@ app.use('/api/documents', documentsRouter);
 app.use('/api/folders', foldersRouter);
 app.use('/api/rules', rulesRouter);
 app.use('/api', shareableLinks);
-app.use('/api/documents', coeditRouter);
+app.use('/api/documents/coedit', coeditRouter);
 
 // Chatbot endpoint
 app.post('/api/chatbot/query', async (req, res) => {
@@ -192,23 +192,5 @@ app.use((err, req, res, next) => {
   res.status(status).json({ success: false, message: err.message || 'Internal server error' });
 });
 
-// Start server
-connectDB().then(() => {
-  server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-}).catch(err => {
-  console.error('DB connection failed:', err);
-  process.exit(1);
-});
+export { io, server };
 
-// Graceful shutdown
-process.on('SIGINT', async () => {
-  console.log('SIGINT received, shutting down...');
-  server.close(async () => {
-    await closeConnection();
-    console.log('Server & DB closed.');
-    process.exit(0);
-  });
-});
-
-
-export { server };

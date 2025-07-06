@@ -1,6 +1,5 @@
 // src/routes/document.routes.js
 import express from 'express';
-import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 import {
   addAnnotation,
   addVersion,
@@ -11,8 +10,9 @@ import {
   rollbackDocumentHandler,
   signDocument,
   uploadDocument
-} from '../controllers/document.controller.js';
-import { uploadTemp } from '../middlewares/multer.middleware.js';
+} from '../../controllers/document.controller.js';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import { uploadTemp } from '../../middlewares/legal/multer.middleware.js';
 
 const router = express.Router();
 

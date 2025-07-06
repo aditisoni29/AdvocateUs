@@ -3,8 +3,8 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 
+import { verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 import { Document } from '../../models/client/index.js';
-import { verifyJwt } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 const { ObjectId } = mongoose.Types;

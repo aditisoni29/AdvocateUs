@@ -4,8 +4,8 @@ import fs from 'fs';
 import multer from 'multer';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { compressPDFHandler } from '../../controllers/legal/compress.controller.js';
 import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
-import { compressPDFHandler } from '../controllers/compress.controller.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);

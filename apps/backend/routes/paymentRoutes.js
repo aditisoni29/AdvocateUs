@@ -1,17 +1,17 @@
 // src/routes/payment.js
 import express from "express";
-import paymentController from "../controllers/payment.controller.js";
+import paymentController from "../controllers/paymentController.js";
 import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
 
 const router = express.Router();
 
-// 1️⃣ Webhook comes from the payment provider — no JWT or roles
+//  Webhook comes from the payment provider — no JWT or roles
 router.post("/webhook", paymentController.handleWebhook);
 
-// 2️⃣ Everything else needs a valid token…
+//  Everything else needs a valid token…
 router.use(verifyJwt);
 
-// 3️⃣ Clients can create orders & verify their own payments
+//  Clients can create orders & verify their own payments
 router.post(
   "/create-order",
   requireRoles("client"),
@@ -23,7 +23,7 @@ router.post(
   paymentController.verifyPayment
 );
 
-// 4️⃣ Lawyers, Employees & Admins can list all payments (legal view)
+//  Lawyers, Employees & Admins can list all payments (legal view)
 router.get(
   "/history",
   requireRoles("lawyer","employee","admin"),

@@ -1,10 +1,10 @@
 // src/routes/lawyer.js
 import express from 'express';
 import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import Notification from '../../models/legal/Notification.js';
+import Payments from '../../models/legal/Payment.js';
 import Task from '../../models/legal/Task.js';
 import User from '../../models/User.js';
-import Notification from '../models/Notification.js';
-import Payments from '../models/Payment.js';
 
 const router = express.Router();
 

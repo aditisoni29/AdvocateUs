@@ -1,12 +1,12 @@
-import Video from "../models/Video.models.js"
+import Video from "../../models/legal/Video.models.js";
 // import {User} from "../models/user.model.js"
 
 //import ApiError from "../utils/ApiError.js"
-import { ApiError } from "../utils/ApiError.js";
-import {ApiResponse} from "../utils/ApiRsponse.js"
+import { ApiError } from "../../utils/legal/ApiError.js";
+import { ApiResponse } from "../../utils/legal/ApiRsponse.js";
 
 //import asyncHandler from "../utils/asyncHandler.js"
-import { asyncHandler } from "../utils/asyncHandler.js";
+import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 // import {uploadOnCloudinary} from "../utils/cloudinary.js"
 
 
@@ -138,10 +138,5 @@ const getVideoByTitle = asyncHandler(async (req, res) => {
 // })
 
 export {
-  getVideoByTitle,
-    // uploadVideo,
-    // getVideoById,
-    // updateVideo,
-    // deleteVideo,
-    // togglePublishStatus
-}
+  getVideoByTitle
+};

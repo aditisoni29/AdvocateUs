@@ -13,7 +13,7 @@ import {
   updateUserAvatar,
 } from "../../controllers/legal/User.controller.js";
 import { verifyJwt } from "../../middlewares/auth/auth.middleware.js";
-import { upload } from "../middlewares/multer.middleware.js";
+import { upload } from "../../middlewares/legal/multer.middleware.js";
 
 const router = Router();
 

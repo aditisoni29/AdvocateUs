@@ -4,7 +4,7 @@ import express from 'express';
 import multer from 'multer';
 import path from 'path';
 import { generateDocumentHandler } from '../../controllers/legal/gen.controller.js';
-import { verifyJwt } from "../middlewares/auth.Middleware.js";
+import { verifyJwt } from "../../middlewares/auth/auth.Middleware.js";
 
 const router = express.Router();
 

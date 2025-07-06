@@ -1,7 +1,7 @@
 // src/routes/video.routes.js
 import { Router } from 'express';
 import { getVideoByTitle } from '../../controllers/legal/video.controller.js';
-import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 
 const router = Router();
 

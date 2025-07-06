@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import express from 'express';
 import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 import { Document } from '../../models/client/index.js';
-import ShareLink from '../models/ShareLink.js';
+import ShareLink from '../../models/client/ShareLink.js';
 
 const router = express.Router();
 

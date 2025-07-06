@@ -3,8 +3,8 @@ import express from 'express';
 import {
   requireRoles,
   verifyJwt
-} from '../middlewares/auth.middleware.js';
-import CalendarEvent from '../models/CalendarEvent.js';
+} from '../middlewares/auth/auth.middleware.js';
+import CalendarEvent from '../models/client/CalendarEvent.js';
 
 const router = express.Router();
 

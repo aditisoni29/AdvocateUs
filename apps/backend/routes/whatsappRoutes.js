@@ -1,6 +1,6 @@
 // src/routes/whatsapp.routes.js
 import express from 'express';
-import { handleWhatsAppWebhook } from '../controllers/whatsappController.js';
+import { handleWhatsAppWebhook } from '../controllers/legal/whatsappController.js';
 
 const router = express.Router();
 

@@ -3,7 +3,7 @@ import express from "express";
 import {
   getAvailability,
   setAvailability
-} from "../controllers/availabilityController.js";
+} from "../controllers/legal/availabilityController.js";
 import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
 
 const router = express.Router();

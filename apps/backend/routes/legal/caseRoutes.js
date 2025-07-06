@@ -31,7 +31,7 @@ router.post(
 // FETCH a single case by caseNumber (attorneys & admins)
 // GET /api/v1/cases/:caseNumber
 router.get(
-  '/:caseNumber(*)',
+  '/:caseNumber',
   requireRoles('lawyer','admin'),
   getCaseByNumber
 );

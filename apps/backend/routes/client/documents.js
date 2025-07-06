@@ -6,7 +6,7 @@ import multer from 'multer';
 
 import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 import { AuditLog, Document, Folder, WebhookLog } from '../../models/client/index.js';
-import Rule from '../models/Rule.js';
+import Rule from '../../models/client/Rule.js';
 
 const router = express.Router();
 const s3 = new AWS.S3();
@@ -278,3 +278,4 @@ router.post('/webhook/email', async (req, res, next) => {
 });
 
 // POST ingest via Wha
+export default router;

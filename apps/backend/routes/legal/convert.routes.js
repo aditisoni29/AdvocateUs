@@ -4,8 +4,8 @@ import fs from "fs";
 import multer from "multer";
 import path from "path";
 import { fileURLToPath } from "url";
+import { convertToPDF } from "../../controllers/legal/convert.controller.js";
 import { requireRoles, verifyJwt } from "../../middlewares/auth/auth.middleware.js";
-import { convertToPDF } from "../controllers/convert.controller.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);

@@ -1,6 +1,6 @@
 import express from "express";
 import { addToCart, getCart, removeFromCart } from "../../controllers/legal/cart.controller.js";
-import { verifyJwt } from "../middlewares/auth.Middleware.js";
+import { verifyJwt } from "../../middlewares/auth/auth.Middleware.js";
 
 const router = express.Router();
 
