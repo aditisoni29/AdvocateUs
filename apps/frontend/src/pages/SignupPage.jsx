@@ -11,103 +11,98 @@ import SignupLawFirmStep3 from './pages/admin/SignupLawFirmStep3';
 import './styles/pages/SignupGlobal.css'; 
 // import './pages/Signup.css';
 
-const roleOptions = [
-  { value: 'client', label: 'Client' },
-  { value: 'lawyer', label: 'Lawyer/Attorney' },
-  { value: 'lawfirm', label: 'Law Firm' },
-];
-
-const SignupPage = () => {
-  const [role, setRole] = useState('client');
-  // Step state for multi-step flows
+// SignupPage now accepts props for the selected account type and a back function
+const SignupPage = ({ accountType, onBackToTypeSelection }) => {
+  // Step state for multi-step flows (Lawyer, Law Firm)
   const [lawyerStep, setLawyerStep] = useState(1);
   const [lawFirmStep, setLawFirmStep] = useState(1);
 
-  // Reset steps if role changes
-  const handleRoleChange = (selectedRole) => {
-    setRole(selectedRole);
+  // Reset steps if the accountType prop changes (ensures clean state if component re-rendered)
+  useEffect(() => {
     setLawyerStep(1);
     setLawFirmStep(1);
-  };
+  }, [accountType]);
 
-  // Render the correct form based on role and step
   let formContent = null;
-  if (role === 'client') {
-    formContent = <SignupClient />;
-  } else if (role === 'lawyer') {
-    if (lawyerStep === 1) {
-      formContent = <SignupLawyerStep1 onNext={() => setLawyerStep(2)} />;
-    } else {
-      formContent = <SignupLawyerStep2 onBack={() => setLawyerStep(1)} />;
-    }
-  } else if (role === 'lawfirm') {
-    if (lawFirmStep === 1) {
-      formContent = <SignupLawFirmStep1 onNext={() => setLawFirmStep(2)} />;
-    } else if (lawFirmStep === 2) {
-      formContent = <SignupLawFirmStep2 onNext={() => setLawFirmStep(3)} onBack={() => setLawFirmStep(1)} />;
-    } else {
-      formContent = <SignupLawFirmStep3 onBack={() => setLawFirmStep(2)} />;
-    }
+  let progressIndicator = null;
+  let pageTitle = "Create Your Account"; // Default title
+
+  // Dynamically render the form based on the received accountType prop
+  switch (accountType) {
+    case 'client':
+      formContent = <SignupClient />;
+      pageTitle = "Create Your User Account";
+      break;
+    case 'lawyer':
+      if (lawyerStep === 1) {
+        formContent = <SignupLawyerStep1 onNext={() => setLawyerStep(2)} />;
+        progressIndicator = "Step 1 of 2";
+      } else {
+        formContent = <SignupLawyerStep2 onBack={() => setLawyerStep(1)} />;
+        progressIndicator = "Step 2 of 2";
+      }
+      pageTitle = "Create Your Admin Account (Attorney/Lawyer)";
+      break;
+    case 'lawfirm':
+      if (lawFirmStep === 1) {
+        formContent = <SignupLawFirmStep1 onNext={() => setLawFirmStep(2)} />;
+        progressIndicator = "Step 1 of 3";
+      } else if (lawFirmStep === 2) {
+        formContent = <SignupLawFirmStep2 onNext={() => setLawFirmStep(3)} onBack={() => setLawFirmStep(1)} />;
+        progressIndicator = "Step 2 of 3";
+      } else {
+        formContent = <SignupLawFirmStep3 onBack={() => setLawFirmStep(2)} />;
+        progressIndicator = "Step 3 of 3";
+      }
+      pageTitle = "Create Your Business Account (Law Firm)";
+      break;
+    default:
+      // This case should ideally not be reached if SignupUserType.jsx is working correctly
+      formContent = <p>No account type selected. Please go back and select one.</p>;
+      break;
   }
 
-  // Card styles
-  const cardContainerStyle = {
-    display: 'flex',
-    gap: '1rem',
-    marginTop: 4,
-    marginBottom: 16,
-  };
-  const cardStyle = (selected) => ({
-    padding: '1rem 2rem',
-    border: `2px solid ${selected ? '#2563eb' : '#ccc'}`,
-    borderRadius: 8,
-    cursor: 'pointer',
-    background: selected ? '#f4f8ff' : '#fff',
-    color: selected ? '#2563eb' : '#222',
-    fontWeight: 500,
-    boxShadow: selected ? '0 0 8px #2563eb33' : 'none',
-    transition: 'border-color 0.2s, box-shadow 0.2s',
-  });
+  // Card styles are no longer needed here as type selection is on a different page
+  // const cardContainerStyle = {...};
+  // const cardStyle = (selected) => ({...});
 
   return (
     <div className="signup-split-container">
       <div className="signup-split-left">
         <div className="signup-form-outer-center">
-          <div style={{ marginBottom: 24 }}>
-            <label className="signup-label-main" htmlFor="role-select" style={{ fontWeight: 600 }}>Role</label>
-            <div style={cardContainerStyle}>
-              {roleOptions.map(opt => (
-                <div
-                  key={opt.value}
-                  style={cardStyle(role === opt.value)}
-                  onClick={() => handleRoleChange(opt.value)}
-                  tabIndex={0}
-                  role="button"
-                  aria-pressed={role === opt.value}
-                >
-                  {opt.label}
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* Dynamically updated page title */}
+          <h2 className="signup-heading">{pageTitle}</h2>
+
           {/* Step indicator for multi-step roles */}
-          {role === "lawyer" && (
+          {progressIndicator && (
             <div style={{ marginBottom: 16, fontWeight: 500 }}>
-              Step {lawyerStep} of 2
+              {progressIndicator}
             </div>
           )}
-          {role === "lawfirm" && (
-            <div style={{ marginBottom: 16, fontWeight: 500 }}>
-              Step {lawFirmStep} of 3
-            </div>
-          )}
+
           {formContent}
-          {/* Social sign-in buttons for all roles - now at the bottom */}
+
+          {/* Back to Account Type button */}
+          <div style={{ marginTop: '24px', textAlign: 'center' }}>
+            {onBackToTypeSelection && ( // Only show if the prop is provided
+              <button
+                type="button"
+                className="signup-btn-main"
+                style={{ background: '#f0f0f0', color: '#333', border: '1px solid #ccc', marginRight: '10px' }}
+                onClick={onBackToTypeSelection}
+              >
+                Back to Account Type
+              </button>
+            )}
+          </div>
+
+          {/* Social sign-in buttons for all roles */}
           <div style={{ width: '100%', margin: '24px 0 0 0' }}>
             <GoogleLogin
               onSuccess={credentialResponse => {
                 console.log('Google credential:', credentialResponse);
                 // TODO: Send credentialResponse.credential to backend for signup/login
+                // On successful signup, provide clear feedback (e.g., "Account created! Redirecting...")
               }}
               onError={() => {
                 console.log('Google Sign In Failed');
@@ -133,4 +128,4 @@ const SignupPage = () => {
   );
 };
 
-export default SignupPage; 
+export default SignupPage;
