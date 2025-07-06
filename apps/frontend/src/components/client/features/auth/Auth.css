@@ -108,7 +108,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-image: url('../../../assets/images/legal-pattern.png');
+    background-image: url('../../../../assets/client assets/images/legal-pattern.png');
     background-size: cover;
     opacity: 0.08;
     z-index: 0;
@@ -428,7 +428,7 @@
   justify-content: center;
   background:
     linear-gradient(to right, rgba(26, 54, 93, 0.7), rgba(26, 54, 93, 0.7)),
-    url('../../../assets/images/legal-consultation.jpg') no-repeat center center/cover;
+    url('../../../../assets/client assets/images/legal-consultation.jpg') no-repeat center center/cover;
   padding: 2rem;
 }
 
