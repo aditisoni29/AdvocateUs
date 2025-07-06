@@ -1,19 +1,19 @@
 import { Router } from "express";
 import {
-  loginUser,
-  registerUser,
-  logoutUser,
-  refreshAccessToken,
   changeCurrentPassword,
   getCurrentUser,
-  updateAccountDetails,
-  updateUserAvatar,
   // updateUserCoverImage,
   getUserChannelProfile,
   getWatchHistory,
-} from "../controllers/User.controller.js";
-import { upload } from "../middlewares/multer.middleware.js";
-import { verifyJwt } from "../middlewares/auth.Middleware.js";
+  loginUser,
+  logoutUser,
+  refreshAccessToken,
+  registerUser,
+  updateAccountDetails,
+  updateUserAvatar,
+} from "../../controllers/legal/User.controller.js";
+import { verifyJwt } from "../../middlewares/auth/auth.middleware.js";
+import { upload } from "../../middlewares/legal/multer.middleware.js";
 
 const router = Router();
 

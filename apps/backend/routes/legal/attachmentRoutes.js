@@ -1,22 +1,14 @@
-// routes/attachmentRoutes.js
+// src/routes/attachmentRoutes.js
 import express from 'express';
-import {
-    saveAttachment
-} from '../controllers/attachmentController.js';
-import { verifyJwt } from "../middlewares/auth.Middleware.js";
+import { saveAttachment } from '../../controllers/legal/attachmentController.js';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
-// Twilio webhook (you already have)
-// router.post('/whatsapp', handleWhatsAppWebhook);
+// Protect all attachment routes: only lawyer, employee, and admin
+router.use(verifyJwt, requireRoles('lawyer','employee','admin'));
 
-// Gmail listener is a script, not a route
-
-// **New**: after user picks folder, front-end calls this:
-router.post(
-  '/pending/:id/save',
-  verifyJwt,
-  saveAttachment
-);
+// POST /api/v1/attachments/pending/:id/save
+router.post('/pending/:id/save', saveAttachment);
 
 export default router;

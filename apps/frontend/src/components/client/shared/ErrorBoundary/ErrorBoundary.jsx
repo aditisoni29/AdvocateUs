@@ -1,6 +1,6 @@
 import React from 'react';
-import { useError } from '../../../context/ErrorContext';
-import { logError } from '../../../utils/errorHandler';
+import { useError } from '../../../../context/client/ErrorContext';
+import { logError } from '../../../../utils/client/errorHandler';
 import './ErrorBoundary.css';
 
 class ErrorBoundary extends React.Component {

@@ -22,7 +22,7 @@ import {
   FaKey,
   FaSearch
 } from 'react-icons/fa';
-import '../../styles/pages/services.css';
+import '../../../styles/pages/services.css';
 
 const ServicesPage = () => {
   return (

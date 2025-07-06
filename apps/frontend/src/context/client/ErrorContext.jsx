@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { handleApiError, getUserFriendlyMessage, logError } from '../utils/errorHandler';
+import { handleApiError, getUserFriendlyMessage, logError } from '../../utils/client/errorHandler';
 
 const ErrorContext = createContext();
 

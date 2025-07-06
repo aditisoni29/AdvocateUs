@@ -1,6 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import Rule from '../models/Rule.js';
+import Rule from '../../models/client/Rule.js';
 
 const router = express.Router();
 const { ObjectId } = mongoose.Types;

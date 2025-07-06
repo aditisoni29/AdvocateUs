@@ -1,5 +1,4 @@
-// backend/routes/document.routes.js
-
+// src/routes/document.routes.js
 import express from 'express';
 import {
   addAnnotation,
@@ -11,17 +10,19 @@ import {
   rollbackDocumentHandler,
   signDocument,
   uploadDocument
-} from '../controllers/document.controller.js';
-import { uploadTemp } from '../middlewares/multer.middleware.js';
-//import { verifyJwt } from "../middlewares/auth.Middleware.js";
+} from '../../controllers/document.controller.js';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import { uploadTemp } from '../../middlewares/legal/multer.middleware.js';
 
 const router = express.Router();
+
+// Require authentication and legal roles for all document routes:
+router.use(verifyJwt, requireRoles('lawyer','employee','admin'));
 
 // 1) Upload a new document
 //    POST /api/v1/documents/upload
 router.post(
   '/upload',
-  
   uploadTemp.single('file'),
   uploadDocument
 );
@@ -30,7 +31,6 @@ router.post(
 //    GET /api/v1/documents
 router.get(
   '/',
-  
   getAllDocuments
 );
 
@@ -38,7 +38,6 @@ router.get(
 //    GET /api/v1/documents/:id
 router.get(
   '/:id',
-  
   getDocumentById
 );
 
@@ -46,7 +45,6 @@ router.get(
 //    POST /api/v1/documents/:id/annotate
 router.post(
   '/:id/annotate',
-  
   addAnnotation
 );
 
@@ -54,7 +52,6 @@ router.post(
 //    POST /api/v1/documents/:id/sign
 router.post(
   '/:id/sign',
-  
   signDocument
 );
 
@@ -62,7 +59,6 @@ router.post(
 //    POST /api/v1/documents/:id/version
 router.post(
   '/:id/version',
-  
   uploadTemp.single('file'),
   addVersion
 );
@@ -71,7 +67,6 @@ router.post(
 //    GET /api/v1/documents/:id/view
 router.get(
   '/:id/view',
-  
   getDocumentSignedUrl
 );
 
@@ -79,7 +74,6 @@ router.get(
 //    GET /api/v1/documents/:id/versions
 router.get(
   '/:id/versions',
-  
   getVersionHistory
 );
 
@@ -87,7 +81,6 @@ router.get(
 //    POST /api/v1/documents/:id/versions/:versionId/rollback
 router.post(
   '/:id/versions/:versionId/rollback',
-  
   rollbackDocumentHandler
 );
 

@@ -1,8 +1,8 @@
 import axios from "axios";
 import cron from "node-cron";
-import Causelist from "../models/Causelist.js";
-import User from "../models/User.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
+import Causelist from "../../models/legal/Causelist.js";
+import User from "../../models/user.js";
+import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 
 // simple delay util
 const sleep = ms => new Promise(res => setTimeout(res, ms));

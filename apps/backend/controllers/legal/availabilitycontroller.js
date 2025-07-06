@@ -2,8 +2,8 @@
 import dayjs from 'dayjs';
 import tz from 'dayjs/plugin/timezone.js';
 import utc from 'dayjs/plugin/utc.js';
-import Appointment from '../models/Appointment.js';
-import LawyerAvailability from '../models/LawyerAvailability.js';
+import Appointment from '../../models/Appointment.js';
+import LawyerAvailability from '../../models/legal/LawyerAvailability.js';
 
 dayjs.extend(utc);
 dayjs.extend(tz);

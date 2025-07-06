@@ -10,9 +10,9 @@ import {
   FaPhone,
   FaEnvelope,
 } from 'react-icons/fa';
-import { useAuth } from '../../hooks/useAuth';
-import useFetch from '../../hooks/useFetch';
-import '../../styles/pages/lawyers.css';
+import { useAuth } from '../../../hooks/client/useAuth';
+import useFetch from '../../../hooks/client/useFetch';
+import '../../../styles/pages/lawyers.css';
 
 const LawyerDetailPage = () => {
   const { id } = useParams();

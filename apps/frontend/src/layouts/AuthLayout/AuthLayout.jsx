@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import useAuth from '../../hooks/useAuth';
-import '../../components/features/auth/Auth.css';
+import useAuth from '../../hooks/client/useAuth';
+import '../../components/client/features/auth/Auth.css';
 
 /**
  * Layout component for authentication pages (login, register, forgot password)

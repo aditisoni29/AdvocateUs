@@ -1,5 +1,5 @@
 import api from '../../config/api';
-import EncryptionService from '../../utils/encryption';
+import EncryptionService from '../../utils/client/encryption';
 
 /**
  * Service for handling user related API calls

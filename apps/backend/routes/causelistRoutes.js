@@ -6,7 +6,7 @@ import {
   syncCauselistWithCalendar,
   updateCauselist,
 } from "../controllers/causelistController.js";
-import { requireAuth, verifyJwt } from "../middlewares/auth.middleware.js";
+import { requireAuth, verifyJwt } from "../middlewares/auth/auth.middleware.js";
 
 const router = express.Router();
 

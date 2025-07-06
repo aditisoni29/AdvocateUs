@@ -1,7 +1,7 @@
 // controllers/caseController.js
 // controllers/caseController.js
 import axios from 'axios';
-import Case from '../models/case.js';
+import Case from '../../models/legal/case.js';
 
 const IK_BASE = process.env.INDIAN_KANOON_API_URL;    // e.g. "https://api.indiankanoon.org"
 const IK_KEY  = process.env.INDIAN_KANOON_API_KEY;    // your token

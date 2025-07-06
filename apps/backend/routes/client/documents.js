@@ -1,22 +1,27 @@
-// routes/documents.js
-
+// src/routes/documents.js
 import AWS from 'aws-sdk';
 import express from 'express';
 import mongoose from 'mongoose';
 import multer from 'multer';
-import fetch from 'node-fetch';
-import { AuditLog, Document, Folder, WebhookLog } from '../models/index.js';
-import Rule from '../models/Rule.js';
+
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import { AuditLog, Document, Folder, WebhookLog } from '../../models/client/index.js';
+import Rule from '../../models/client/Rule.js';
 
 const router = express.Router();
 const s3 = new AWS.S3();
 const upload = multer({ storage: multer.memoryStorage() });
 
+// Protect every route: must be an authenticated client
+router.use(verifyJwt, requireRoles('client'));
+
+// Utility: virus‐scan stub
 async function scanBuffer(buffer) {
   // TODO: integrate ClamAV or another virus scanner
   return true;
 }
 
+// Utility: upload buffer to S3
 async function uploadToS3(buffer, key, mimeType) {
   const params = {
     Bucket: process.env.S3_BUCKET,
@@ -29,21 +34,24 @@ async function uploadToS3(buffer, key, mimeType) {
   return Location;
 }
 
+// Utility: audit logging
 function logAudit(userId, docId, action, ip) {
   return AuditLog.create({ userId, docId, action, ip });
 }
 
+// --- Routes ---
+
 // GET upload form
 router.get('/upload', async (req, res, next) => {
   try {
-    const folders = await Folder.find({ ownerId: req.user.id });
+    const folders = await Folder.find({ ownerId: req.user._id });
     res.render('documents/upload', { folders });
   } catch (err) {
     next(err);
   }
 });
 
-// GET audit logs for a document
+// GET audit logs for a document (owner or shared)
 router.get('/:docId/audit-logs', async (req, res, next) => {
   try {
     const { docId } = req.params;
@@ -51,14 +59,14 @@ router.get('/:docId/audit-logs', async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid document ID.' });
     }
     const doc = await Document.findById(docId);
-    if (!doc) {
-      return res.status(404).json({ message: 'Document not found.' });
-    }
-    const isOwner = doc.ownerId.equals(req.user.id);
-    const isShared = doc.sharedWith.some(s => s.userId.equals(req.user.id));
+    if (!doc) return res.status(404).json({ message: 'Document not found.' });
+
+    const isOwner  = doc.ownerId.equals(req.user._id);
+    const isShared = doc.sharedWith.some(s => s.userId.equals(req.user._id));
     if (!isOwner && !isShared) {
       return res.status(403).json({ message: 'Forbidden.' });
     }
+
     const logs = await AuditLog.find({ docId }).sort({ timestamp: -1 }).lean();
     res.json(logs);
   } catch (err) {
@@ -75,17 +83,20 @@ router.post(
       const { folder = 'Personal Docs', tags = [] } = req.body;
       const file = req.file;
       if (!(await scanBuffer(file.buffer))) throw new Error('Virus detected');
-      const key = `documents/${Date.now()}_${file.originalname}`;
+
+      const key = `documents/${req.user._id}/${Date.now()}_${file.originalname}`;
       const url = await uploadToS3(file.buffer, key, file.mimetype);
+
       const doc = await Document.create({
-        ownerId: req.user.id,
+        ownerId: req.user._id,
         name: file.originalname,
         url,
         folder,
         tags: Array.isArray(tags) ? tags : [tags],
         type: file.mimetype,
       });
-      await logAudit(req.user.id, doc._id, 'upload', req.ip);
+
+      await logAudit(req.user._id, doc._id, 'upload', req.ip);
       res.redirect(`/documents/folders/${encodeURIComponent(folder)}`);
     } catch (err) {
       next(err);
@@ -98,7 +109,7 @@ router.get('/folders/:folderName', async (req, res, next) => {
   try {
     const folderName = req.params.folderName;
     const docs = await Document.find({
-      ownerId: req.user.id,
+      ownerId: req.user._id,
       folder: folderName,
     }).sort({ updatedAt: -1 });
     res.render('documents/list', { docs, folderName });
@@ -112,6 +123,11 @@ router.get('/:docId/edit', async (req, res, next) => {
   try {
     const doc = await Document.findById(req.params.docId);
     if (!doc) return res.status(404).send('Not found');
+
+    if (!doc.ownerId.equals(req.user._id)) {
+      return res.status(403).send('Forbidden');
+    }
+
     res.render('documents/edit', { doc });
   } catch (err) {
     next(err);
@@ -124,17 +140,23 @@ router.post('/:docId/edit', upload.single('file'), async (req, res, next) => {
     const file = req.file;
     const doc = await Document.findById(req.params.docId);
     if (!doc) return res.status(404).send('Not found');
+    if (!doc.ownerId.equals(req.user._id)) {
+      return res.status(403).send('Forbidden');
+    }
+
     await scanBuffer(file.buffer);
     const key = `documents/${doc._id}/versions/${Date.now()}_${file.originalname}`;
     const fileUrl = await uploadToS3(file.buffer, key, file.mimetype);
+
     doc.versions.push({
-      editorId: req.user.id,
+      editorId: req.user._id,
       changeSummary: req.body.summary || '',
       fileUrl,
     });
     doc.updatedAt = Date.now();
     await doc.save();
-    await logAudit(req.user.id, doc._id, 'edit', req.ip);
+    await logAudit(req.user._id, doc._id, 'edit', req.ip);
+
     res.redirect(`/documents/folders/${encodeURIComponent(doc.folder)}`);
   } catch (err) {
     next(err);
@@ -146,6 +168,9 @@ router.get('/:docId/share', async (req, res, next) => {
   try {
     const doc = await Document.findById(req.params.docId);
     if (!doc) return res.status(404).send('Not found');
+    if (!doc.ownerId.equals(req.user._id)) {
+      return res.status(403).send('Forbidden');
+    }
     res.render('documents/share', { doc });
   } catch (err) {
     next(err);
@@ -158,9 +183,14 @@ router.post('/:docId/share', async (req, res, next) => {
     const { shareWithUserId, permission } = req.body;
     const doc = await Document.findById(req.params.docId);
     if (!doc) return res.status(404).send('Not found');
+    if (!doc.ownerId.equals(req.user._id)) {
+      return res.status(403).send('Forbidden');
+    }
+
     doc.sharedWith.push({ userId: shareWithUserId, permission });
     await doc.save();
-    await logAudit(req.user.id, doc._id, `share:${permission}`, req.ip);
+    await logAudit(req.user._id, doc._id, `share:${permission}`, req.ip);
+
     res.redirect(`/documents/folders/${encodeURIComponent(doc.folder)}`);
   } catch (err) {
     next(err);
@@ -176,11 +206,13 @@ router.get('/:docId/view-url', async (req, res, next) => {
     }
     const doc = await Document.findById(docId);
     if (!doc) return res.status(404).json({ message: 'Not found' });
-    const isOwner = doc.ownerId.equals(req.user.id);
-    const isShared = doc.sharedWith.some(s => s.userId.equals(req.user.id));
+
+    const isOwner  = doc.ownerId.equals(req.user._id);
+    const isShared = doc.sharedWith.some(s => s.userId.equals(req.user._id));
     if (!isOwner && !isShared) {
       return res.status(403).json({ message: 'Forbidden' });
     }
+
     const urlObj = new URL(doc.url);
     const Key = urlObj.pathname.slice(1);
     const signedUrl = s3.getSignedUrl('getObject', {
@@ -194,16 +226,13 @@ router.get('/:docId/view-url', async (req, res, next) => {
   }
 });
 
-// POST ingest documents via email webhook
-// POST ingest documents via Email webhook
+// POST ingest via email webhook
 router.post('/webhook/email', async (req, res, next) => {
   const { attachments = [], from } = req.body;
   try {
-    // 1) Apply email rules
-    const emailRules = await Rule.find({
-      ownerId: req.user.id,
-      sourceType: 'email',
-    });
+    // Only the owner can set up email ingestion rules,
+    // but ingestion itself runs under service account—skip auth
+    const emailRules = await Rule.find({ ownerId: req.user._id, sourceType: 'email' });
     let targetFolder = 'Inbox';
     for (const rule of emailRules) {
       if (from.includes(rule.condition)) {
@@ -215,15 +244,12 @@ router.post('/webhook/email', async (req, res, next) => {
     const logs = [];
     for (const att of attachments) {
       const { filename, content, mimeType } = att;
-
-      // 2) Virus‐scan & upload
       await scanBuffer(content);
-      const key = `webhook/email/${Date.now()}_${filename}`;
+      const key = `webhook/email/${req.user._id}/${Date.now()}_${filename}`;
       const url = await uploadToS3(content, key, mimeType);
 
-      // 3) Persist document & log
       const doc = await Document.create({
-        ownerId: req.user.id,
+        ownerId: req.user._id,
         name: filename,
         url,
         folder: targetFolder,
@@ -237,81 +263,19 @@ router.post('/webhook/email', async (req, res, next) => {
         status: 'success',
       });
 
-      // 4) Emit real-time ingestion event
       req.io.emit('document:ingest', {
         docId: doc._id.toString(),
         filename,
         folder: targetFolder,
-        ownerId: req.user.id
+        ownerId: req.user._id
       });
-
       logs.push({ filename, folder: targetFolder });
     }
-
     res.json({ processed: logs });
   } catch (err) {
     next(err);
   }
 });
 
-// POST ingest documents via WhatsApp webhook
-router.post('/webhook/whatsapp', async (req, res, next) => {
-  const { MediaUrl0, From } = req.body;
-  try {
-    // 1) Apply WhatsApp rules
-    const waRules = await Rule.find({
-      ownerId: req.user.id,
-      sourceType: 'whatsapp',
-    });
-    let targetFolder = 'WhatsApp';
-    for (const rule of waRules) {
-      if (From.includes(rule.condition)) {
-        targetFolder = rule.folder;
-        break;
-      }
-    }
-
-    // 2) Fetch, scan & upload
-    const response = await fetch(MediaUrl0);
-    const buffer = await response.buffer();
-    await scanBuffer(buffer);
-    const filename = MediaUrl0.split('/').pop();
-    const key = `webhook/whatsapp/${Date.now()}_${filename}`;
-    const url = await uploadToS3(
-      buffer,
-      key,
-      response.headers.get('content-type')
-    );
-
-    // 3) Persist document & log
-    const doc = await Document.create({
-      ownerId: req.user.id,
-      name: filename,
-      url,
-      folder: targetFolder,
-      type: response.headers.get('content-type'),
-    });
-    await WebhookLog.create({
-      type: 'whatsapp',
-      sender: From,
-      fileName: filename,
-      folder: targetFolder,
-      status: 'success',
-    });
-
-    // 4) Emit real-time ingestion event
-    req.io.emit('document:ingest', {
-      docId: doc._id.toString(),
-      filename,
-      folder: targetFolder,
-      ownerId: req.user.id
-    });
-
-    res.sendStatus(200);
-  } catch (err) {
-    next(err);
-  }
-});
-
-
+// POST ingest via Wha
 export default router;

@@ -1,14 +1,14 @@
 //import asyncHandler from "../utils/asyncHandler.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
+import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 
 //import ApiError from "../utils/ApiError.js";
-import { ApiError } from "../utils/ApiError.js";
+import { ApiError } from "../../utils/legal/ApiError.js";
 
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
-import User from "../models/User.model.js";
-import { ApiResponse } from "../utils/ApiRsponse.js";
-import { uploadOncloudinary } from "../utils/cloudyinary.js";
+import User from "../../models/user.js";
+import { ApiResponse } from "../../utils/legal/ApiRsponse.js";
+import { uploadOncloudinary } from "../../utils/legal/cloudyinary.js";
 
 const generateAccessAndRefereshTokens = async (userId) => {
   try {

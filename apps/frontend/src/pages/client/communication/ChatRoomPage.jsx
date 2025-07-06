@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useUserProfile } from '../../context/UserProfileContext';
+import { useUserProfile } from '../../../context/client/UserProfileContext';
 import { FiSend, FiPaperclip, FiPhone, FiInfo, FiClock } from 'react-icons/fi';
-import socket from '../../services/api/socket';
-import '../../styles/pages/chatroom.css';
+import socket from '../../../services/client/socket';
+import '../../../styles/pages/chatroom.css';
 
 const ChatRoom = () => {
   const { lawyerId } = useParams();

@@ -8,9 +8,9 @@ import {
   FaFolderOpen,
   FaSearch,
 } from 'react-icons/fa';
-import { useAuth } from '../../hooks/useAuth';
-import DashboardLayout from '../../layouts/DashboardLayout/DashboardLayout';
-import '../../styles/pages/documents.css';
+import { useAuth } from '../../../hooks/client/useAuth';
+import DashboardLayout from '../../../layouts/DashboardLayout/DashboardLayout';
+import '../../../styles/pages/documents.css';
 
 const DocumentsPage = () => {
   const { user } = useAuth();

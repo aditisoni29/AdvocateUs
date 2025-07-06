@@ -10,7 +10,7 @@ import {
   FaClock,
   FaFileAlt,
 } from 'react-icons/fa';
-import '../../styles/pages/profile.css';
+import '../../../styles/pages/profile.css';
 
 const Profile = () => {
   const [user, setUser] = useState(null);

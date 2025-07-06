@@ -1,8 +1,8 @@
 // controllers/attachmentController.js
 import axios from 'axios';
 import fs from 'fs';
-import { io } from '../app.js'; // your Socket.IO instance
-import Attachment from '../models/Attachment.js';
+import { io } from '../../app.js'; // your Socket.IO instance
+import Attachment from '../../models/legal/Attachment.js';
 
 // Called by your existing /whatsapp route
 export const handleWhatsAppWebhook = async (req, res) => {

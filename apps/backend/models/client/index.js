@@ -59,8 +59,7 @@ const AuditLogSchema = new Schema({
 
 // Model exports
 const Folder = model('Folder', FolderSchema);
-const Document = model('Document', DocumentSchema);
-const WebhookLog = model('WebhookLog', WebhookLogSchema);
+const Document = mongoose.models.Document || mongoose.model('Document', DocumentSchema);const WebhookLog = model('WebhookLog', WebhookLogSchema);
 const AuditLog = model('AuditLog', AuditLogSchema);
 
 export { AuditLog, Document, Folder, WebhookLog };

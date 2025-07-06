@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaGavel, FaFacebookF, FaTwitter, FaLinkedinIn, FaInstagram } from 'react-icons/fa';
-import AU_Logo from '../../../assets/images/AU-Logo.png';
+import AU_Logo from '../../../../assets/client assets/images/AU-Logo.png';
 import './footer.css';
 
 const Footer = () => {

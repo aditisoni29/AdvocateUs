@@ -5,7 +5,7 @@
   
   /* Hero Section */
   .landing-hero {
-    background: linear-gradient(rgba(26, 54, 93, 0.85), rgba(26, 54, 93, 0.9)), url('/src/assets/images/hero-background.jpg');
+    background: linear-gradient(rgba(26, 54, 93, 0.85), rgba(26, 54, 93, 0.9)), url('/src/assets/client assets/images/hero-background.jpg');
     background-size: cover;
     background-position: center;
     color: white;
@@ -310,7 +310,7 @@
   /* CTA Section */
   .landing-cta {
     padding: 6rem 2rem;
-    background: linear-gradient(rgba(156, 66, 33, 0.9), rgba(156, 66, 33, 0.95)), url('/src/assets/images/cta-background.jpg');
+    background: linear-gradient(rgba(156, 66, 33, 0.9), rgba(156, 66, 33, 0.95)), url('/src/assets/client assets/images/cta-background.jpg');
     background-size: cover;
     background-position: center;
     color: white;

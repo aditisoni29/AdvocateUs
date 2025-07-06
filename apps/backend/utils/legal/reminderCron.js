@@ -1,7 +1,7 @@
 import cron from "node-cron";
-import Appointment from "../models/Appointment.js";
-import { sendEmail } from "../services/emailService.js";
-import { sendWhatsAppMessage } from "../services/twilioService.js";
+import Appointment from "../../models/Appointment.js";
+import { sendEmail } from "../../services/emailService.js";
+import { sendWhatsAppMessage } from "../../services/twilioService.js";
 
 // Run every 15 minutes
 cron.schedule("*/15 * * * *", async () => {

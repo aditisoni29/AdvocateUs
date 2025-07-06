@@ -3,7 +3,7 @@ import tz from 'dayjs/plugin/timezone.js';
 import utc from 'dayjs/plugin/utc.js';
 import { io } from "../app.js"; // if using Socket.IO
 import Appointment from "../models/Appointment.js";
-import LawyerAvailability from "../models/LawyerAvailability.js";
+import LawyerAvailability from "../models/legal/LawyerAvailability.js";
 import User from "../models/User.js";
 import { sendEmail } from "../services/emailService.js";
 import { sendWhatsAppMessage } from "../services/twilioService.js";

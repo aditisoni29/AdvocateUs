@@ -7,6 +7,7 @@ import {
   MimeType, // ← ensure MimeType is imported
   OutputFormat // ← ensure OutputFormat is imported
   ,
+
   PDFServices,
   SDKError,
   ServicePrincipalCredentials
@@ -15,7 +16,7 @@ import {
 import fs from 'fs';
 import path from 'path';
 import { PassThrough } from 'stream';
-import { uploadToS3 } from '../middlewares/uploadS3.js';
+import { uploadToS3 } from '../../middlewares/uploadS3.js';
 
 export const generateDocumentHandler = async (req, res) => {
   try {

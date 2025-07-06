@@ -1,7 +1,7 @@
-import Razorpay from "razorpay";
 import crypto from "crypto";
-import Payment from "../models/paymentModel.js";
+import Razorpay from "razorpay";
 import Appointment from "../models/Appointment.js";
+import Payment from "../models/paymentModels.js";
 
 // ✅ Create Razorpay Order
 const createOrder = async (req, res) => {
@@ -137,8 +137,17 @@ const handleWebhook = async (req, res) => {
   }
 };
 
+
+const listPayments = async (req, res) => {
+  // Implement your logic here, e.g.:
+  // const payments = await Payment.find({});
+  // res.json(payments);
+  res.status(501).json({ msg: "Not implemented" });
+};
+
 export default {
   createOrder,
   verifyPayment,
-  handleWebhook
+  handleWebhook,
+  listPayments
 };

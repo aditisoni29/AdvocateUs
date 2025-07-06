@@ -1,11 +1,11 @@
-import Image from "../models/Image.models.js";
+import Image from "../../models/legal/Image.models.js";
 //import ApiError from "../utils/ApiError.js";
-import { ApiError } from "../utils/ApiError.js";
+import { ApiError } from "../../utils/legal/ApiError.js";
 
-import { ApiResponse } from "../utils/ApiRsponse.js";
+import { ApiResponse } from "../../utils/legal/ApiRsponse.js";
 
 //import asyncHandler from "../utils/asyncHandler.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
+import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 
 
 const getImageByTitle = asyncHandler(async (req, res) => {
@@ -72,4 +72,5 @@ const getImageByCategory = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, "Images fetched successfully", images));
 });
 
-export { getImageByTitle, getImageById, getImageByCategory };
+export { getImageByCategory, getImageById, getImageByTitle };
+

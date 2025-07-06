@@ -4,8 +4,8 @@ import axios from 'axios';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { io } from '../app.js';
-import Attachment from '../models/Attachment.js';
+import { io } from '../../app.js';
+import Attachment from '../../models/legal/Attachment.js';
 
 export const handleWhatsAppWebhook = async (req, res) => {
   const { MediaUrl0, MediaContentType0 } = req.body;

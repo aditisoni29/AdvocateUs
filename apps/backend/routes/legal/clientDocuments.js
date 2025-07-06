@@ -1,8 +1,8 @@
 import express from "express";
-import multer from "multer";
 import fs from "fs";
+import multer from "multer";
 import path from "path";
-import Client from "../models/Client.js";
+import Client from "../../models/legal/Client.js";
 
 const router = express.Router();
 

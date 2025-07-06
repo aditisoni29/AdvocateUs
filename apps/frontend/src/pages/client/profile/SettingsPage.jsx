@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../styles/pages/settings.css';
+import '../../../styles/pages/settings.css';
 
 const SettingsPage = () => (
   <div className="settings-page container">

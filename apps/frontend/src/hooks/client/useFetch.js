@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import api from '../config/api';
+import api from '../../config/api';
 
 /**
  * Custom hook for handling API requests with authentication

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import userImage from '../../../assets/images/user.png';
+import userImage from '../../../../assets/client assets/images/user.png';
 import i18next from 'i18next';
 
 const ChatInterface = ({ onClose, userIsPaid }) => {

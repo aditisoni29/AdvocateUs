@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../hooks/useAuth';
-import { useFetch } from '../../hooks/useFetch';
+import { useAuth } from '../../../hooks/client/useAuth';
+import { useFetch } from '../../../hooks/client/useFetch';
 import { Bell, CheckCircle, Clock, Calendar, Gavel, FileText } from 'lucide-react';
-import '../../styles/pages/notification.css';
-import UserService from '../../services/api/userService';
+import '../../../styles/pages/notification.css';
+import UserService from '../../../services/client/userService';
 
 const NotificationPage = () => {
   const { user } = useAuth();

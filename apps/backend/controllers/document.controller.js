@@ -3,7 +3,7 @@
 import AWS from 'aws-sdk';
 import fs from 'fs';
 import { uploadToS3 } from '../middlewares/uploadS3.js';
-import Document from '../models/document.model.js';
+import Document from '../models/legal/document.model.js';
 
 // Initialize AWS S3 client for generating signed URLs
 const s3 = new AWS.S3({

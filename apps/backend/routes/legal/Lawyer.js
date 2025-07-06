@@ -1,17 +1,23 @@
+// src/routes/lawyer.js
 import express from 'express';
-import Notification from '../models/Notification.js';
-import Payments from '../models/Payment.js';
-import Task from '../models/Task.js';
-import User from '../models/User.js';
+import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import Notification from '../../models/legal/Notification.js';
+import Payments from '../../models/legal/Payment.js';
+import Task from '../../models/legal/Task.js';
+import User from '../../models/User.js';
 
 const router = express.Router();
 
-// — Lawyers —
+// Apply authentication and ensure user is a lawyer/employee/admin
+router.use(verifyJwt, requireRoles('lawyer','employee','admin'));
+
+// — List all lawyers —
+// GET /api/v1/lawyers
 router.get('/', async (req, res) => {
   const lawyers = await User
     .find({ role: 'lawyer' })
     .select('-password -refreshToken')
-    .lean();   // ← return plain JS objects
+    .lean();
 
   // inject an isOnline boolean (replace with real logic!)
   const withAvailability = lawyers.map(lawyer => ({
@@ -22,7 +28,8 @@ router.get('/', async (req, res) => {
   res.json(withAvailability);
 });
 
-// GET single
+// — Get single lawyer —
+// GET /api/v1/lawyers/:id
 router.get('/:id', async (req, res) => {
   const user = await User
     .findById(req.params.id)
@@ -31,35 +38,43 @@ router.get('/:id', async (req, res) => {
   res.json(user);
 });
 
-
 // — Tasks —
-router.post('/:id/tasks', async (req, res) => {
+// POST create a task for a lawyer (admin only)
+router.post('/:id/tasks', requireRoles('admin'), async (req, res) => {
   const task = new Task({ lawyerId: req.params.id, ...req.body });
   await task.save();
   res.status(201).json(task);
 });
+
+// GET tasks for a lawyer (lawyer, employee, admin)
 router.get('/:id/tasks', async (req, res) => {
-  const list = await Task.find({ lawyerId: req.params.id });
-  res.json(list);
+  const tasks = await Task.find({ lawyerId: req.params.id });
+  res.json(tasks);
 });
 
 // — Notifications —
-router.post('/:id/notifications', async (req, res) => {
+// POST create notification (admin only)
+router.post('/:id/notifications', requireRoles('admin'), async (req, res) => {
   const notification = new Notification({ lawyerId: req.params.id, ...req.body });
   await notification.save();
   res.status(201).json(notification);
 });
+
+// GET notifications for a lawyer (lawyer, employee, admin)
 router.get('/:id/notifications', async (req, res) => {
   const list = await Notification.find({ lawyerId: req.params.id });
   res.json(list);
 });
 
 // — Payments —
-router.post('/:id/payments', async (req, res) => {
+// POST record a payment for lawyer (admin only)
+router.post('/:id/payments', requireRoles('admin'), async (req, res) => {
   const payment = new Payments({ lawyerId: req.params.id, ...req.body });
   await payment.save();
   res.status(201).json(payment);
 });
+
+// GET payments for a lawyer (lawyer, employee, admin)
 router.get('/:id/payments', async (req, res) => {
   const list = await Payments.find({ lawyerId: req.params.id });
   res.json(list);

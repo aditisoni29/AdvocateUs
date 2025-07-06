@@ -16,8 +16,8 @@ import {
   FaStar
 } from 'react-icons/fa';
 import { motion } from 'framer-motion';
-import ChatBot from '../../components/features/chatbot/chatBot';
-import '../../styles/pages/home.css';
+import ChatBot from '../../../components/client/features/chatbot/chatBot';
+import '../../../styles/pages/home.css';
 
 
 const HomePage = () => {

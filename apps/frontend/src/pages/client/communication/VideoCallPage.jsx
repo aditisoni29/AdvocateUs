@@ -10,8 +10,8 @@ import {
   Settings,
   Users,
 } from 'lucide-react';
-import { useAuth } from '../../hooks/useAuth';
-import '../../styles/pages/vc.css';
+import { useAuth } from '../../../hooks/client/useAuth';
+import '../../../styles/pages/vc.css';
 
 const VideoCallPage = () => {
   const { appointmentId } = useParams();

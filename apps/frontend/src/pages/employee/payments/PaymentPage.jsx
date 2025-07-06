@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { loadRazorpay } from '../../utils/razorpay';
-import { createOrder, verifyPayment, fetchAppointment } from '../../services/payment';
+import { loadRazorpay } from '../../../utils/client/razorpay';
+import { createOrder, verifyPayment,fetchAppointment } from '../../../services/client/payment';
+
+
 
 const PaymentPage = () => {
   const { appointmentId } = useParams();

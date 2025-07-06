@@ -1,10 +1,15 @@
 import React, { useState, useCallback } from 'react';
-import { useForm } from '../../../../hooks/useForm';
-import { useAuth } from '../../../../context/AuthContext';
+import useForm from '../../../../../hooks/client/useForm';
+
+
+
+import { useAuth } from '../../../../../context/client/AuthContext';
+
 import { useNavigate, Link } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaUser } from 'react-icons/fa';
 import '../Auth.css';
-import AU_Logo from '../../../../assets/images/AU-Logo.png';
+import AU_Logo from '../../../../../assets/client assets/images/AU-Logo.png';
+
 import * as yup from 'yup';
 
 const Register = () => {
