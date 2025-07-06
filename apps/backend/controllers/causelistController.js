@@ -1,7 +1,7 @@
-import Causelist from "../models/Causelist.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
-import { google } from "googleapis";
 import { OAuth2Client } from "google-auth-library";
+import { google } from "googleapis";
+import Causelist from "../../models/legal/Causelist.js";
+import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 
 // Google OAuth2 setup

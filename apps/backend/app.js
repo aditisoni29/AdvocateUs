@@ -10,18 +10,17 @@ import helmet from 'helmet';
 import http from 'http';
 import path from 'path';
 import { Server as SocketServer } from 'socket.io';
-import connectDB, { closeConnection } from './src/config/database.js';
 
 // --- Legal routes (v1) ---
 import appointmentRoutesV1 from './routes/appointmentRoutes.js';
 import availabilityRoutesV1 from './routes/availabilityRoutes.js';
 import calendarRoutesV1 from './routes/calendarEventRoutes.js';
-import caseRoutes from './routes/caseRoutes.js';
 import causeListRoutes from './routes/causelistRoutes.js';
 import invoiceRoutesV1 from './routes/invoice.js';
 import lawyerRoutesV1 from './routes/legal/Lawyer.js';
 import attachmentRoutes from './routes/legal/attachmentRoutes.js';
 import CartRouter from './routes/legal/cart.router.js';
+import caseRoutes from './routes/legal/caseRoutes.js';
 import clientDocumentRoutes from './routes/legal/clientDocuments.js';
 import compressRouter from './routes/legal/compress.route.js';
 import convertRouter from './routes/legal/convert.routes.js';
@@ -210,3 +209,6 @@ process.on('SIGINT', async () => {
     process.exit(0);
   });
 });
+
+
+export { server };
