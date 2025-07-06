@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
-import './styles/pages/SignupGlobal.css'; 
-import SignupClient from './pages/client/SignupClient'; 
-import SignupLawyerStep1 from './pages/attorney/SignupLawyerStep1'; 
-import SignupLawyerStep2 from './pages/attorney/SignupLawyerStep2';
-import SignupLawFirmStep1 from './pages/admin/SignupLawFirmStep1'; 
-import SignupLawFirmStep2 from './pages/admin/SignupLawFirmStep2';
-import SignupLawFirmStep3 from './pages/admin/SignupLawFirmStep3';
+import './SignupGlobal.css';
+import SignupClient from './SignupClient';
+import SignupLawyerStep1 from './SignupLawyerStep1';
+import SignupLawyerStep2 from './SignupLawyerStep2';
+import SignupLawFirmStep1 from './SignupLawFirmStep1';
+import SignupLawFirmStep2 from './SignupLawFirmStep2';
+import SignupLawFirmStep3 from './SignupLawFirmStep3';
+
 const roleOptions = [
   { value: 'client', label: 'Client' },
   { value: 'lawyer', label: 'Lawyer/Attorney' },
@@ -20,8 +21,8 @@ const SignupPage = () => {
   const [lawFirmStep, setLawFirmStep] = useState(1);
 
   // Reset steps if role changes
-  const handleRoleChange = (e) => {
-    setRole(e.target.value);
+  const handleRoleChange = (selectedRole) => {
+    setRole(selectedRole);
     setLawyerStep(1);
     setLawFirmStep(1);
   };
@@ -46,24 +47,57 @@ const SignupPage = () => {
     }
   }
 
+  // Card styles
+  const cardContainerStyle = {
+    display: 'flex',
+    gap: '1rem',
+    marginTop: 4,
+    marginBottom: 16,
+  };
+  const cardStyle = (selected) => ({
+    padding: '1rem 2rem',
+    border: `2px solid ${selected ? '#2563eb' : '#ccc'}`,
+    borderRadius: 8,
+    cursor: 'pointer',
+    background: selected ? '#f4f8ff' : '#fff',
+    color: selected ? '#2563eb' : '#222',
+    fontWeight: 500,
+    boxShadow: selected ? '0 0 8px #2563eb33' : 'none',
+    transition: 'border-color 0.2s, box-shadow 0.2s',
+  });
+
   return (
     <div className="signup-split-container">
       <div className="signup-split-left">
         <div className="signup-form-outer-center">
           <div style={{ marginBottom: 24 }}>
             <label className="signup-label-main" htmlFor="role-select" style={{ fontWeight: 600 }}>Role</label>
-            <select
-              id="role-select"
-              className="signup-input-main"
-              value={role}
-              onChange={handleRoleChange}
-              style={{ marginTop: 4, marginBottom: 16 }}
-            >
+            <div style={cardContainerStyle}>
               {roleOptions.map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                <div
+                  key={opt.value}
+                  style={cardStyle(role === opt.value)}
+                  onClick={() => handleRoleChange(opt.value)}
+                  tabIndex={0}
+                  role="button"
+                  aria-pressed={role === opt.value}
+                >
+                  {opt.label}
+                </div>
               ))}
-            </select>
+            </div>
           </div>
+          {/* Step indicator for multi-step roles */}
+          {role === "lawyer" && (
+            <div style={{ marginBottom: 16, fontWeight: 500 }}>
+              Step {lawyerStep} of 2
+            </div>
+          )}
+          {role === "lawfirm" && (
+            <div style={{ marginBottom: 16, fontWeight: 500 }}>
+              Step {lawFirmStep} of 3
+            </div>
+          )}
           {formContent}
           {/* Social sign-in buttons for all roles - now at the bottom */}
           <div style={{ width: '100%', margin: '24px 0 0 0' }}>
@@ -86,10 +120,10 @@ const SignupPage = () => {
           </div>
         </div>
       </div>
-      <div className="signup-split-right">
-        <div className="signup-split-overlay">
-          <h2>Welcome to AdvocateUS Law Firm Portal</h2>
-          <p>Register as a client, lawyer, or law firm to access your personalized legal dashboard and services.</p>
+      <div className="signup-split-right" style={{ backgroundImage: 'url(/signup%20image.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+        <div className="signup-split-overlay" style={{ background: 'rgba(30, 41, 59, 0.32)', color: '#fff', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+          <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>Welcome to AdvocateUS Law Firm Portal</h2>
+          <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>Register as a client, lawyer, or law firm to access your personalized legal dashboard and services.</p>
         </div>
       </div>
     </div>
