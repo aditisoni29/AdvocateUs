@@ -1,8 +1,8 @@
 import cron from "node-cron";
 import nodemailer from "nodemailer";
 import Twilio from "twilio";
-import Causelist from "../models/Causelist.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
+import Causelist from "../../models/legal/Causelist.js";
+import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 
 // Initialize Twilio client
 const twilioClient = new Twilio(process.env.TWILIO_SID, process.env.TWILIO_AUTH_TOKEN);

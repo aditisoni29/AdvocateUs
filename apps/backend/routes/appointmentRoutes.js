@@ -5,8 +5,8 @@ import {
   getAppointmentsForClient,
   getAppointmentsForLawyer,
   updateAppointmentStatus,
-} from "../controllers/appointmentController.js";
-import { getAvailability } from '../controllers/availabilityController.js';
+} from "../../controllers/appointmentController.js";
+import { getAvailability } from '../../controllers/legal/availabilitycontroller.js';
 
 
 const router = express.Router();

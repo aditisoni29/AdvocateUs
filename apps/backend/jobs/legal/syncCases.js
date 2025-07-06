@@ -1,7 +1,7 @@
 // jobs/syncCases.js
 import cron from 'node-cron';
-import { upsertCaseFromIndianKanoon } from '../controllers/caseController.js';
-import Case from '../models/case.js';
+import { upsertCaseFromIndianKanoon } from '../../controllers/legal/caseController.js';
+import Case from '../../models/legal/case.js';
 
 export function startCaseSync() {
   // every day at 02:00 UTC
