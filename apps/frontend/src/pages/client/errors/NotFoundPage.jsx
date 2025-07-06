@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaExclamationTriangle, FaArrowLeft } from 'react-icons/fa';
-import '../../styles/pages/notfound.css';
+import '../../../styles/pages/notfound.css';
 
 const NotFoundPage = () => {
   return (

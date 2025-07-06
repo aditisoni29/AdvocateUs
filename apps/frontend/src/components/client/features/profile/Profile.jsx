@@ -1,6 +1,7 @@
 import React from 'react';
-import { useAuth } from '../../../hooks/useAuth';
-import { useForm } from '../../../hooks/useForm';
+import useAuth from '../../../../hooks/client/useAuth';
+import useForm from '../../../../hooks/client/useForm';
+
 import './Profile.css';
 
 const Profile = () => {

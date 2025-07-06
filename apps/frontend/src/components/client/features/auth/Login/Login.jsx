@@ -1,7 +1,8 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
-import { useAuth } from '../../../../context/AuthContext';
+import { useAuth } from '../../../../../context/client/AuthContext';
+
 import { GoogleLogin } from '@react-oauth/google';
 import '../Auth.css';
 

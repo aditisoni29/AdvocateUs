@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaSearch, FaFilter, FaStar, FaMapMarkerAlt, FaBriefcase, FaGavel } from 'react-icons/fa';
-import '../../styles/pages/findlawyer.css';
+import '../../../styles/pages/findlawyer.css';
 
 const FindLawyers = () => {
   const navigate = useNavigate();

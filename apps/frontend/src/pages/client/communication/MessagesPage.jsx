@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import '../../styles/pages/dashboard.css';
+import '../../../styles/pages/dashboard.css';
 
 const mockContacts = [
   {

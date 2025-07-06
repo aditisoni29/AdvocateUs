@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import '../../styles/pages/bookappointment.css';
+import { useAuth } from '../../../context/client/AuthContext';
+import '../../../styles/pages/bookappointment.css';
 
 const BookAppointment = () => {
   const { lawyerId } = useParams();

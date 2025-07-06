@@ -3,8 +3,8 @@ import {
   Plus, Search, Filter, Download, Mail, Edit, Trash2,
   Check, Clock, AlertCircle, CreditCard, Save, X
 } from 'lucide-react';
-import api from '../api/invoiceApi';
-import generatePDF from '../utils/generatePDF';
+import api from '../../api/invoiceApi';
+import generatePDF from '../../utils/client/generatePDF';
 
 const InvoiceBillingSystem = () => {
   const [invoices, setInvoices] = useState([]);

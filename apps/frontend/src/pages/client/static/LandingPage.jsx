@@ -8,7 +8,7 @@ import {
   FaComments,
   FaShieldAlt,
 } from 'react-icons/fa';
-import '../../styles/pages/landing.css';
+import '../../../styles/pages/landing.css';
 
 const LandingPage = () => {
   const [isScrolled, setIsScrolled] = useState(false);

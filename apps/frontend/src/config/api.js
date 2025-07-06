@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { handleApiError } from '../utils/errorHandler';
+import { handleApiError } from '../utils/client/errorHandler';
 
 // Create axios instance with default config
 const api = axios.create({

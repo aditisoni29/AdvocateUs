@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, useMemo } from 'react';
 import axios from 'axios';
-import { handleApiError, getUserFriendlyMessage, AppError } from '../utils/errorHandler';
+import { handleApiError, getUserFriendlyMessage, AppError } from '../../utils/client/errorHandler';
 
 // Create Authentication Context
 export const AuthContext = createContext();

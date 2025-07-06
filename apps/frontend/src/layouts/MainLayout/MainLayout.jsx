@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation, Link } from 'react-router-dom';
-import Navbar from '../../components/layout/Navbar/Navbar';
-import Footer from '../../components/layout/Footer/Footer';
+import Navbar from '../../components/client/layout/Navbar/Navbar';
+import Footer from '../../components/client/layout/Footer/Footer';
 import './mainlayout.css';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../context/client/ThemeContext';
 
 const MainLayout = ({ children }) => {
   const location = useLocation();

@@ -1,8 +1,8 @@
 import React, { useState, Suspense, useEffect, useRef } from 'react';
 import { Link, useLocation, Navigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import LoadingSpinner from '../../components/LoadingSpinner';
-import ErrorBoundary from '../../components/shared/ErrorBoundary/ErrorBoundary';
+import { useAuth } from '../../context/client/AuthContext';
+import LoadingSpinner from '../../components/client/LoadingSpinner';
+import ErrorBoundary from '../../components/client/shared/ErrorBoundary/ErrorBoundary';
 import './dashboardlayout.css';
 import {
   FiHome,
@@ -20,7 +20,7 @@ import {
   FiFileText,
   FiCreditCard,
 } from 'react-icons/fi';
-import AU_Logo from '../../assets/images/AU-Logo.png';
+import AU_Logo from '../../assets/client assets/images/AU-Logo.png';
 
 const DashboardLayout = ({ children }) => {
   const { currentUser, isAuthenticated, logout, loading } = useAuth();

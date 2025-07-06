@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FaGavel, FaUserCircle } from 'react-icons/fa';
 import { FiSettings, FiLogOut } from 'react-icons/fi';
-import AU_Logo from '../../../assets/images/AU-Logo.png';
-import { useAuth } from '../../../context/AuthContext';
+import AU_Logo from '../../../../assets/client assets/images/AU-Logo.png';
+import { useAuth } from '../../../../context/client/AuthContext';
 import './navbar.css';
 
 const Navbar = () => {

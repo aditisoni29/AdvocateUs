@@ -10,9 +10,9 @@ import {
   FaTasks,
   FaRegCalendarPlus,
 } from 'react-icons/fa';
-import { useAuth } from '../../hooks/useAuth';
-import { useFetch } from '../../hooks/useFetch';
-import '../../styles/pages/calender.css';
+import { useAuth } from '../../../hooks/client/useAuth';
+import { useFetch } from '../../../hooks/client/useFetch';
+import '../../../styles/pages/calender.css';
 import dayjs from "dayjs";
 import axios from "axios";
 import styled from "styled-components";

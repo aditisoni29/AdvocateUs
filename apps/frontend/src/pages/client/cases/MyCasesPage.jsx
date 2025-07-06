@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import '../../styles/pages/dashboard.css';
+import '../../../styles/pages/dashboard.css';
 
 const MyCasesPage = () => {
   const [cases, setCases] = useState([]);

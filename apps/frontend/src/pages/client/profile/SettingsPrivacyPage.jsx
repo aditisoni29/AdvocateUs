@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../styles/pages/settingsprivacy.css';
+import '../../../styles/pages/settingsprivacy.css';
 
 const SettingsPrivacyPage = () => {
   return (
