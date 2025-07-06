@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
-import './SignupGlobal.css';
-import SignupClient from './SignupClient';
-import SignupLawyerStep1 from './SignupLawyerStep1';
-import SignupLawyerStep2 from './SignupLawyerStep2';
-import SignupLawFirmStep1 from './SignupLawFirmStep1';
-import SignupLawFirmStep2 from './SignupLawFirmStep2';
-import SignupLawFirmStep3 from './SignupLawFirmStep3';
+import SignupClient from './pages/client/SignupClient'; 
+import SignupLawyerStep1 from './pages/attorney/SignupLawyerStep1'; 
+import SignupLawyerStep2 from './pages/attorney/SignupLawyerStep2';
+import SignupLawFirmStep1 from './pages/admin/SignupLawFirmStep1'; 
+import SignupLawFirmStep2 from './pages/admin/SignupLawFirmStep2';
+import SignupLawFirmStep3 from './pages/admin/SignupLawFirmStep3';
+
+
+import './styles/pages/SignupGlobal.css'; 
+// import './pages/Signup.css';
 
 const roleOptions = [
   { value: 'client', label: 'Client' },

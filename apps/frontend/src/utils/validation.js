@@ -205,13 +205,28 @@ export const validateForm = (formData, validationRules) => {
     const value = formData[field];
     const rules = validationRules[field];
     
-    // Required validation
-    if (rules.required && !value) {
-      errors[field] = rules.requiredMessage || `${field} is required`;
-      return;
+    // Required validation (handle both string and boolean values)
+    if (rules.required) {
+      if (typeof value === 'boolean') {
+        // For checkbox fields, only validate if explicitly required
+        if (rules.required && !value) {
+          errors[field] = rules.requiredMessage || `${field} is required`;
+          return;
+        }
+      } else {
+        // For text fields
+        if (!value || value.trim() === '') {
+          errors[field] = rules.requiredMessage || `${field} is required`;
+          return;
+        }
+      }
     }
     
     // Skip other validations if field is empty and not required
+    if (typeof value === 'boolean') {
+      // For checkbox fields, skip other validations
+      return;
+    }
     if (!value && !rules.required) {
       return;
     }
@@ -289,7 +304,8 @@ export const validateForm = (formData, validationRules) => {
 // Validation rules for different forms
 export const LOGIN_VALIDATION_RULES = {
   email: { required: true, email: true },
-  password: { required: true }
+  password: { required: true },
+  rememberMe: { required: false } // Optional checkbox field
 };
 
 export const CLIENT_REGISTRATION_VALIDATION_RULES = {
