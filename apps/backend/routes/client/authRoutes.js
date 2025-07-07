@@ -110,12 +110,6 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       return res.status(400).json({ message: 'All required fields are missing.' });
     }
 
-    // Validate ID proof only if not creating a lawyer (lawyers require ID proof, clients might not depending on flow)
-    // For now, assuming ID proof is only for 'client' role signup via this route
-    if (!req.file && role !== 'lawyer') { // Adjust logic based on your app flow
-       return res.status(400).json({ message: 'ID proof file is required for this type of signup.' });
-    }
-
     // Check if user already exists by email
     const existingUser = await User.findOne({ email });
     if (existingUser) {

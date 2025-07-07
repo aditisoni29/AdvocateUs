@@ -122,6 +122,9 @@ class AuthService {
 
       if (response.data.token) {
         localStorage.setItem('authToken', response.data.token);
+        if (response.data.user) {
+          localStorage.setItem('user', JSON.stringify(response.data.user));
+        }
         this.resetLoginAttempts(email);
         console.log('Login successful.');
         return response.data;

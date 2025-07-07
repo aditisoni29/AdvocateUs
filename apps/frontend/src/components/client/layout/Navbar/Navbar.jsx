@@ -107,10 +107,10 @@ const Navbar = () => {
           </>
         ) : (
           <>
-            <Link to="/login" className="btn btn-login">
+            <Link to="/login" className="btn btn-primary btn-large">
               Login
             </Link>
-            <Link to="/signup" className="btn btn-primary">
+            <Link to="/signup" className="btn btn-primary btn-large">
               Sign Up
             </Link>
           </>

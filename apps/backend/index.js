@@ -14,7 +14,7 @@ import "./jobs/legal/fetchCauselists.js";
 import { startCaseSync } from "./jobs/legal/syncCases.js"; //this is where it starts🌿
 import "./utils/legal/reminderCron.js";
 
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT || 5001;
 
 connectDB().then(async() => {
   server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
