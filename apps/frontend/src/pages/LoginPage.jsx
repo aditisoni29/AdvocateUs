@@ -85,7 +85,7 @@ const LoginPage = () => {
 
       // Simulating API call for demonstration
       await new Promise(resolve => setTimeout(resolve, 1500));
-      alert('Login successful! (Demo)');
+      // alert('Login successful! (Demo)');
       navigate('/dashboard'); // Example redirect
     } catch (apiError) {
       console.error('Login API error:', apiError.response?.data || apiError.message);
@@ -175,8 +175,8 @@ const LoginPage = () => {
             {errors.general && <div className="signup-error-main" style={{ textAlign: 'center' }}>{errors.general}</div>} {/* General error message from API */}
 
             <motion.button // Apply framer-motion to the button
-              type="submit" 
-              className="signup-btn-primary-main"
+              type="submit"
+              className="btn btn-primary btn-large"
               disabled={isSubmitting}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
@@ -195,7 +195,7 @@ const LoginPage = () => {
       <div 
         className="signup-split-right" 
         style={{ 
-          backgroundImage: 'url(/signup%20image.jpg)', 
+          backgroundImage: "url('/high-angle-man-working-as-lawyer.jpg')", 
           backgroundSize: 'cover', 
           backgroundPosition: 'center' 
         }}

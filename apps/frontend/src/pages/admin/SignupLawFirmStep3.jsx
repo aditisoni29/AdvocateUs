@@ -134,7 +134,7 @@ const SignupLawFirmStep3 = ({ onBack }) => {
         
         <button 
           type="submit" 
-          className="signup-btn-primary-main"
+          className="btn btn-primary btn-large"
           disabled={isSubmitting}
         >
           {isSubmitting ? 'Creating Account...' : 'Sign Up'}

@@ -41,10 +41,10 @@ const PublicNavbar = () => {
 
           {/* Auth Buttons */}
           <div className="navbar-auth">
-            <Link to="/login" className="navbar-auth-link">
+            <Link to="/login" className="btn btn-primary btn-large">
               Login
             </Link>
-            <Link to="/signup" className="navbar-auth-button">
+            <Link to="/signup" className="btn btn-primary btn-large">
               Sign Up
             </Link>
           </div>
@@ -84,14 +84,14 @@ const PublicNavbar = () => {
             <div className="navbar-mobile-auth">
               <Link
                 to="/login"
-                className="navbar-mobile-auth-link"
+                className="btn btn-primary btn-large"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Login
               </Link>
               <Link
                 to="/signup"
-                className="navbar-mobile-auth-button"
+                className="btn btn-primary btn-large"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Sign Up

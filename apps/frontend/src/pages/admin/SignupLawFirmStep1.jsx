@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { validateForm, LAW_FIRM_REGISTRATION_VALIDATION_RULES } from '../../utils/validation';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/client/AuthContext';
 
 const LawFirmIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
@@ -13,17 +15,20 @@ const LawFirmIcon = () => (
 );
 
 const SignupLawFirmStep1 = ({ onNext }) => {
+  const { register } = useAuth();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    userType: 'firm'
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const navigate = useNavigate();
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -53,22 +58,20 @@ const SignupLawFirmStep1 = ({ onNext }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Validate all fields
-    const validationErrors = validateForm(formData, LAW_FIRM_REGISTRATION_VALIDATION_RULES);
-    
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
+    try {
+      console.log('Registration data:', formData);
+      const response = await register(formData);
+      console.log('Registration response:', response);
+      alert('Registration successful! Please log in.');
+      navigate('/login');
+    } catch (error) {
+      // ... existing error handling ...
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-    
-    setErrors({});
-    if (onNext) onNext();
-    setIsSubmitting(false);
   };
 
   return (
@@ -199,10 +202,10 @@ const SignupLawFirmStep1 = ({ onNext }) => {
         
         <button 
           type="submit" 
-          className="signup-btn-primary-main"
+          className="btn btn-primary btn-large"
           disabled={isSubmitting}
         >
-          {isSubmitting ? 'Validating...' : 'Next: Firm Details'}
+          {isSubmitting ? 'Next...' : 'Next: Firm Details'}
         </button>
       </form>
     </div>

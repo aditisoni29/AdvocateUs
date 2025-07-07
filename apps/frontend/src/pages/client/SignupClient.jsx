@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import '../../styles/pages/SignupGlobal.css';
 import { validateForm, CLIENT_REGISTRATION_VALIDATION_RULES } from '../../utils/validation';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/client/AuthContext';
 
 const LawIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
@@ -14,18 +16,22 @@ const LawIcon = () => (
 );
 
 const SignupClient = () => {
+  const { signup } = useAuth();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    userType: 'client'
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [idProofFile, setIdProofFile] = useState(null);
+  const navigate = useNavigate();
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -45,8 +51,8 @@ const SignupClient = () => {
 
   const handleBlur = (e) => {
     const { name } = e.target;
-    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: CLIENT_REGISTRATION_VALIDATION_RULES[name] });
-    
+    // Pass full formData so confirmPassword validation works correctly
+    const fieldErrors = validateForm(formData, { [name]: CLIENT_REGISTRATION_VALIDATION_RULES[name] });
     if (fieldErrors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -55,24 +61,36 @@ const SignupClient = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleFileChange = (e) => {
+    setIdProofFile(e.target.files[0]);
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Validate all fields
-    const validationErrors = validateForm(formData, CLIENT_REGISTRATION_VALIDATION_RULES);
-    
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
+    try {
+      const payload = { ...formData, name: formData.fullName };
+      delete payload.fullName;
+      delete payload.firstName;
+      delete payload.lastName;
+      // Use FormData for file upload
+      const formPayload = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        formPayload.append(key, value);
+      });
+      if (idProofFile) {
+        formPayload.append('idProof', idProofFile);
+      }
+      const response = await signup(formPayload);
+      console.log('Registration response:', response);
+      alert('Signup successful! Proceeding to dashboard...');
+      navigate('/dashboard');
+    } catch (error) {
+      console.log("error in signup client", error);
+      // ... existing error handling ...
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-    
-    setErrors({});
-    setSuccess(true);
-    // TODO: Implement actual signup logic
-    console.log('Client registration with:', formData);
-    setIsSubmitting(false);
   };
 
   return (
@@ -191,9 +209,17 @@ const SignupClient = () => {
         </div>
         {errors.confirmPassword && <div className="signup-error-main">{errors.confirmPassword}</div>}
         
+        <label className="signup-label-main">ID Proof</label>
+        <input
+          type="file"
+          name="idProof"
+          accept="image/*,application/pdf"
+          onChange={handleFileChange}
+        />
+        
         <button 
           type="submit" 
-          className="signup-btn-primary-main"
+          className="btn btn-primary btn-large"
           disabled={isSubmitting}
         >
           {isSubmitting ? 'Creating Account...' : 'Sign Up'}

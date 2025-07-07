@@ -151,7 +151,7 @@ const SignupLawyerStep2 = () => {
           
           <button 
             type="submit" 
-            className="signup-btn-primary-main" 
+            className="btn btn-primary btn-large"
             style={{ marginTop: 16 }}
             disabled={isSubmitting}
           >

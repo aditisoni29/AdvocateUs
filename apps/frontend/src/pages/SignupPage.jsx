@@ -40,7 +40,7 @@ const SignupPage = () => {
   switch (accountType) {
     case 'client':
       formContent = <SignupClient />;
-      pageTitle = "Create Your User Account";
+       pageTitle = "Create Your User Account";
       break;
     case 'lawyer':
       if (lawyerStep === 1) {
@@ -95,8 +95,8 @@ const SignupPage = () => {
           <div style={{ marginTop: '24px', textAlign: 'center' }}>
             <button
               type="button"
-              className="signup-btn-main"
-              style={{ background: '#f0f0f0', color: '#333', border: '1px solid #ccc', marginRight: '10px' }}
+              className="btn btn-primary btn-large"
+              style={{ marginRight: '10px' }}
               onClick={handleBackToTypeSelection}
             >
               Back to Account Type
@@ -125,7 +125,7 @@ const SignupPage = () => {
           </div>
         </div>
       </div>
-      <div className="signup-split-right" style={{ backgroundImage: 'url(/signup%20image.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="signup-split-right" style={{ backgroundImage: "url('/high-angle-man-working-as-lawyer.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div className="signup-split-overlay" style={{ background: 'rgba(30, 41, 59, 0.32)', color: '#fff', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
           <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>Welcome to AdvocateUS Law Firm Portal</h2>
           <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>Register as a client, lawyer, or law firm to access your personalized legal dashboard and services.</p>

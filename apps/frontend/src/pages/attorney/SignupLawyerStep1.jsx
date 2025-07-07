@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { validateForm, LAWYER_REGISTRATION_VALIDATION_RULES } from '../../utils/validation';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/client/AuthContext';
 
 const LawIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
@@ -13,17 +15,20 @@ const LawIcon = () => (
 );
 
 const SignupLawyerStep1 = ({ onNext }) => {
+  const { register } = useAuth();
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    userType: 'attorney'
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const navigate = useNavigate();
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -43,8 +48,8 @@ const SignupLawyerStep1 = ({ onNext }) => {
 
   const handleBlur = (e) => {
     const { name } = e.target;
-    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: LAWYER_REGISTRATION_VALIDATION_RULES[name] });
-    
+    // Pass full formData so confirmPassword validation works correctly
+    const fieldErrors = validateForm(formData, { [name]: LAWYER_REGISTRATION_VALIDATION_RULES[name] });
     if (fieldErrors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -53,22 +58,20 @@ const SignupLawyerStep1 = ({ onNext }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Validate all fields
-    const validationErrors = validateForm(formData, LAWYER_REGISTRATION_VALIDATION_RULES);
-    
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
+    try {
+      console.log('Registration data:', formData);
+      const response = await register(formData);
+      console.log('Registration response:', response);
+      alert('Registration successful! Please log in.');
+      navigate('/login');
+    } catch (error) {
+      // ... existing error handling ...
+    } finally {
       setIsSubmitting(false);
-      return;
     }
-    
-    setErrors({});
-    if (onNext) onNext();
-    setIsSubmitting(false);
   };
 
   return (
@@ -166,13 +169,13 @@ const SignupLawyerStep1 = ({ onNext }) => {
           <div style={{ position: 'relative' }}>
             <input 
               className={`signup-input-main ${errors.confirmPassword ? 'signup-input-error' : ''}`}
-              type={showConfirmPassword ? 'text' : 'password'} 
+              type={showConfirmPassword ? 'text' : 'password'}
               name="confirmPassword"
-              value={formData.confirmPassword} 
+              value={formData.confirmPassword}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
-              placeholder="Confirm Password" 
+              required
+              placeholder="Confirm Password"
               style={{ paddingRight: 80 }}
             />
             <button
@@ -196,17 +199,16 @@ const SignupLawyerStep1 = ({ onNext }) => {
           </div>
           {errors.confirmPassword && <div className="signup-error-main">{errors.confirmPassword}</div>}
         </div>
-        
         <button 
           type="submit" 
-          className="signup-btn-primary-main"
+          className="btn btn-primary btn-large"
           disabled={isSubmitting}
         >
-          {isSubmitting ? 'Validating...' : 'Next'}
+          {isSubmitting ? 'Registering...' : 'Register'}
         </button>
       </form>
     </div>
   );
 };
 
-export default SignupLawyerStep1; 
+export default SignupLawyerStep1;

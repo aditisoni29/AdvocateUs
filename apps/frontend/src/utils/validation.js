@@ -37,7 +37,11 @@ export const validateConfirmPassword = (confirmPassword, password) => {
   if (!confirmPassword || confirmPassword.trim() === '') {
     return 'Please confirm your password';
   }
-  if (confirmPassword !== password) {
+  if (!password || password.trim() === '') {
+    return 'Please enter your password first';
+  }
+  if (confirmPassword.trim() !== password.trim()) {
+    console.log('Password mismatch debug:', { password, confirmPassword });
     return 'Passwords do not match';
   }
   return '';

@@ -380,8 +380,8 @@
 .navbar-auth-button:focus,
 .navbar-mobile-button:focus,
 .navbar-dropdown-item:focus {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+  outline: none;
+  outline-offset: 0;
 }
 
 /* Hover effects for dropdown */

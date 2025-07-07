@@ -90,7 +90,7 @@ const SignupUserType = () => {
         </div>
       </div>
       
-      <div className="signup-split-right" style={{ backgroundImage: 'url(/signup%20image.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="signup-split-right" style={{ backgroundImage: "linear-gradient(rgba(34,44,64,0.55), rgba(34,44,64,0.55)), url('/high-angle-man-working-as-lawyer.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div className="signup-split-overlay" style={{ background: 'rgba(30, 41, 59, 0.32)', color: '#fff', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
           <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>Welcome to AdvocateUS</h2>
           <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>Join our legal platform and connect with the right people for your legal needs.</p>

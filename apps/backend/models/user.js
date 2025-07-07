@@ -8,22 +8,10 @@ const nanoid = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 8)
 
 const userSchema = new mongoose.Schema({
   // --- CORE FIELDS ---
-  userType: {
-    type: String,
-    enum: ['client','attorney','firm','admin','employee'],
-    required: true
-  },
   role: {
     type: String,
     enum: ['client','lawyer','admin','employee'],
-    default: function() {
-      // clients get “client,” staff get “lawyer” by default
-      return this.userType === 'client'
-        ? 'client'
-        : this.userType === 'employee'
-          ? 'employee'
-          : 'lawyer'
-    }
+    required: true
   },
   email: {
     type: String, required: true, unique: true, lowercase: true, trim: true,
@@ -43,16 +31,16 @@ const userSchema = new mongoose.Schema({
     type: String,
     trim: true,
     minlength: 2, maxlength: 100,
-    required: function() { return this.userType === 'client' }
+    required: function() { return this.role === 'client' }
   },
   phone: {
     type: String,
     match: [/^\d{10}$/, 'Must be 10 digits'],
-    required: function() { return this.userType === 'client' }
+    required: function() { return this.role === 'client' }
   },
   idProof: {
     type: String,
-    required: function() { return this.userType === 'client' && !this.googleId }
+    required: false
   },
 
   // --- STAFF/FIRM/ADMIN SPECIFIC ---
@@ -62,25 +50,25 @@ const userSchema = new mongoose.Schema({
     default: () => `EMP_${nanoid()}`,
     required: function() {
       // only employees, attorneys, admins get an employeeId
-      return ['attorney','employee','admin'].includes(this.userType)
+      return ['attorney','employee','admin'].includes(this.role)
     }
   },
   firstName: {
     type: String, trim: true,
     required: function() {
-      return ['attorney','employee','admin','firm'].includes(this.userType)
+      return ['attorney','employee','admin','firm'].includes(this.role)
     }
   },
   lastName: {
     type: String, trim: true,
     required: function() {
-      return ['attorney','employee','admin','firm'].includes(this.userType)
+      return ['attorney','employee','admin','firm'].includes(this.role)
     }
   },
   contact_phone: {
     type: String,
     required: function() {
-      return ['attorney','employee','admin','firm'].includes(this.userType)
+      return ['attorney','employee','admin','firm'].includes(this.role)
     }
   },
 
@@ -151,7 +139,7 @@ const userSchema = new mongoose.Schema({
   recentCases: [String]
 
 }, {
-  discriminatorKey: 'userType',
+  discriminatorKey: 'role',
   timestamps: true,
   toJSON:    { virtuals: true },
   toObject:  { virtuals: true }
@@ -175,7 +163,6 @@ userSchema.methods.comparePassword = function(plain) {
 userSchema.methods.generateAccessToken = function() {
   return jwt.sign({
     sub: this._id,
-    userType: this.userType,
     role: this.role,
     email: this.email
   }, process.env.ACCESS_TOKEN_SECRET, {
@@ -208,12 +195,12 @@ userSchema.pre(/^find/, function(next) {
 
 // — Virtuals for display —
 userSchema.virtual('fullName').get(function() {
-  return this.userType === 'client'
+  return this.role === 'client'
     ? this.name
     : `${this.firstName} ${this.lastName}`
 })
 userSchema.virtual('displayName').get(function() {
-  if (this.userType === 'firm' && this.firmName) return this.firmName
+  if (this.role === 'firm' && this.firmName) return this.firmName
   return this.fullName
 })
 
