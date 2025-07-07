@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 import { AuthProvider } from "./context/client/AuthContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
@@ -15,7 +16,7 @@ import DashboardLayout from "./layouts/DashboardLayout/DashboardLayout";
 
 import { useAuth } from "./hooks/client/useAuth";
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
-import Navbar from "./components/employee/navbar";
+import RoleBasedNavbar from "./components/navbars/RoleBasedNavbar";
 import Footer from "./components/employee/footer";
 import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
@@ -24,8 +25,9 @@ import "./App.css";
 import "./i18n";
 
 // Lazy-loaded components
-const Login = lazy(() => import("./components/client/features/auth/Login/Login"));
-const Register = lazy(() => import("./components/client/features/auth/Register/Register"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const SignupUserType = lazy(() => import("./pages/SignupUserType"));
+const SignupPage = lazy(() => import("./pages/SignupPage"));
 const ForgotPassword = lazy(() => import("./components/client/features/auth/ForgotPassword/ForgotPassword"));
 const ResetPassword = lazy(() => import("./components/client/features/auth/ResetPassword/ResetPassword"));
 const Dashboard = lazy(() => import("./pages/client/dashboard/Dashboard"));
@@ -74,15 +76,18 @@ const AuthRoute = ({ children }) => {
 };
 
 function App() {
+  // Google OAuth Client ID - you'll need to set this in your environment variables
+  const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
+  
   return (
-    <>
+    <GoogleOAuthProvider clientId={googleClientId}>
       <Toaster position="top-center" reverseOrder={false} />
       <ErrorProvider>
         <ErrorBoundary>
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
-                <Navbar />
+                <RoleBasedNavbar />
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
@@ -91,8 +96,11 @@ function App() {
 
                     {/* Auth Routes */}
                     <Route element={<AuthLayout />}>
-                      <Route path="/login" element={<Login />} />
-                      <Route path="/signup" element={<Register />} />
+                      <Route path="/login" element={<LoginPage />} />
+                      <Route path="/loginPage" element={<LoginPage />} />
+                      <Route path="/signup" element={<SignupUserType />} />
+                      <Route path="/signup/:accountType" element={<SignupPage />} />
+                      <Route path="/auth/signup-type" element={<SignupUserType />} />
                       <Route path="/forgot-password" element={<ForgotPassword />} />
                       <Route path="/reset-password" element={<ResetPassword />} />
                     </Route>
@@ -256,7 +264,7 @@ function App() {
           </AuthProvider>
         </ErrorBoundary>
       </ErrorProvider>
-    </>
+    </GoogleOAuthProvider>
   );
 }
 

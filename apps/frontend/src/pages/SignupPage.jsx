@@ -1,27 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
-import SignupClient from './pages/client/SignupClient'; 
-import SignupLawyerStep1 from './pages/attorney/SignupLawyerStep1'; 
-import SignupLawyerStep2 from './pages/attorney/SignupLawyerStep2';
-import SignupLawFirmStep1 from './pages/admin/SignupLawFirmStep1'; 
-import SignupLawFirmStep2 from './pages/admin/SignupLawFirmStep2';
-import SignupLawFirmStep3 from './pages/admin/SignupLawFirmStep3';
+import SignupClient from './client/SignupClient'; 
+import SignupLawyerStep1 from './attorney/SignupLawyerStep1'; 
+import SignupLawyerStep2 from './attorney/SignupLawyerStep2';
+import SignupLawFirmStep1 from './admin/SignupLawFirmStep1'; 
+import SignupLawFirmStep2 from './admin/SignupLawFirmStep2';
+import SignupLawFirmStep3 from './admin/SignupLawFirmStep3';
 
 
-import './styles/pages/SignupGlobal.css'; 
+import '../styles/pages/SignupGlobal.css'; 
 // import './pages/Signup.css';
 
-// SignupPage now accepts props for the selected account type and a back function
-const SignupPage = ({ accountType, onBackToTypeSelection }) => {
+// SignupPage now gets accountType from URL parameters
+const SignupPage = () => {
+  const { accountType } = useParams();
+  const navigate = useNavigate();
+  
   // Step state for multi-step flows (Lawyer, Law Firm)
   const [lawyerStep, setLawyerStep] = useState(1);
   const [lawFirmStep, setLawFirmStep] = useState(1);
 
-  // Reset steps if the accountType prop changes (ensures clean state if component re-rendered)
+  // Reset steps if the accountType changes
   useEffect(() => {
     setLawyerStep(1);
     setLawFirmStep(1);
   }, [accountType]);
+
+  // Handle back to type selection
+  const handleBackToTypeSelection = () => {
+    navigate('/signup');
+  };
 
   let formContent = null;
   let progressIndicator = null;
@@ -84,16 +93,14 @@ const SignupPage = ({ accountType, onBackToTypeSelection }) => {
 
           {/* Back to Account Type button */}
           <div style={{ marginTop: '24px', textAlign: 'center' }}>
-            {onBackToTypeSelection && ( // Only show if the prop is provided
-              <button
-                type="button"
-                className="signup-btn-main"
-                style={{ background: '#f0f0f0', color: '#333', border: '1px solid #ccc', marginRight: '10px' }}
-                onClick={onBackToTypeSelection}
-              >
-                Back to Account Type
-              </button>
-            )}
+            <button
+              type="button"
+              className="signup-btn-main"
+              style={{ background: '#f0f0f0', color: '#333', border: '1px solid #ccc', marginRight: '10px' }}
+              onClick={handleBackToTypeSelection}
+            >
+              Back to Account Type
+            </button>
           </div>
 
           {/* Social sign-in buttons for all roles */}

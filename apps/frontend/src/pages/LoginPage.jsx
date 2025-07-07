@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom'; // Import Link and useNavigate
 import { motion } from 'framer-motion'; // Import motion for animations
-import '../../styles/pages/SignupGlobal.css'; 
+import '../styles/pages/SignupGlobal.css'; 
 import { validateForm, LOGIN_VALIDATION_RULES } from '../utils/validation';
 
 const LoginPage = () => {
