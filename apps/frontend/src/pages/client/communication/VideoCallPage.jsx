@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
 import {
+  MessageSquare,
   Mic,
   MicOff,
+  Phone,
+  Settings,
+  Users2,
   Video,
   VideoOff,
-  Phone,
-  MessageSquare,
-  Settings,
-  Users,
 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../hooks/client/useAuth';
 import '../../../styles/pages/vc.css';
 
@@ -139,7 +139,7 @@ const VideoCallPage = () => {
           <div className="call-meta">
             <span className="call-timer">{formatTime(callTime)}</span>
             <span className="call-participants">
-              <Users size={16} />
+              <Users2 size={16} />
               {participantCount}
             </span>
           </div>
