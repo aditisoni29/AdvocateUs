@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
   // Create axios instance
   const api = useMemo(() => {
     const instance = axios.create({
-      baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5001/api',
+      baseURL: 'http://localhost:5001/api/v1',
       timeout: 10000,
       headers: { 'Content-Type': 'application/json' }
     });
@@ -92,7 +92,7 @@ export const AuthProvider = ({ children }) => {
       const resp = await api.post('/auth/register', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      const token = resp.data.token || resp.data.data?.token;
+      const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
       if (!token || !user) {
         throw new Error('Invalid signup response');
@@ -120,7 +120,7 @@ export const AuthProvider = ({ children }) => {
     setError('');
     try {
       const resp = await api.post('/auth/login', { email, password });
-      const token = resp.data.token || resp.data.data?.token;
+      const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
       if (!token || !user) {
         throw new Error('Invalid login response');

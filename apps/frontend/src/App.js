@@ -63,11 +63,23 @@ const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
 const AttorneyDashboard =lazy(() => import("./pages/attorney/dashboard"));
 
+// Utility to map roles to dashboard paths
+const roleToDashboardPath = {
+  client: '/dashboard',
+  lawyer: '/attorney-dashboard',
+  attorney: '/attorney-dashboard',
+  admin: '/admin-dashboard',
+  employee: '/employee-dashboard',
+};
+
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (requiredRole && currentUser?.role !== requiredRole)
-    return <Navigate to="/unauthorized" replace />;
+  if (requiredRole && currentUser?.role !== requiredRole) {
+    // Redirect to the correct dashboard for the user's role
+    const redirectPath = roleToDashboardPath[currentUser?.role] || '/home';
+    return <Navigate to={redirectPath} replace />;
+  }
   return children;
 };
 
@@ -254,7 +266,6 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-
 
                     {/* Payment Public Route */}
                     <Route path="/payment/:appointmentId" element={<PaymentPage />} />

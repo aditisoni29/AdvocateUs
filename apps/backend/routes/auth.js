@@ -1,13 +1,32 @@
 import express from 'express';
 import { getProfile, listAllUsers, login, logout, register } from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
-import { avatarUpload } from '../middlewares/uploadS3.js';
+import { upload } from '../middlewares/legal/multer.middleware.js';
 
 
 const router = express.Router();
 
 // Public routes
-router.post('/register', avatarUpload.single('avatar'), register);
+router.post('/register', (req, res, next) => {
+  console.log('[REGISTER ROUTE] Incoming request');
+  next();
+}, upload.single('idProof'), (req, res, next) => {
+  console.log('[REGISTER ROUTE] After multer:', {
+    body: req.body,
+    file: req.file
+  });
+  next();
+}, register);
+
+// Multer error handler
+router.use((err, req, res, next) => {
+  if (err && err.name === 'MulterError') {
+    console.error('[MULTER ERROR]', err);
+    return res.status(400).json({ error: 'File upload error', details: err.message });
+  }
+  next(err);
+});
+
 router.post('/login', login);
 
 // Protected routes (require authentication)

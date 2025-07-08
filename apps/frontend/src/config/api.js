@@ -3,7 +3,7 @@ import { handleApiError } from '../utils/client/errorHandler';
 
 // Create axios instance with default config
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5001/api',
+  baseURL: 'http://localhost:5001/api/v1', // Hardcoded for debugging
   timeout: 10000,
   withCredentials: true,
   headers: {
@@ -128,5 +128,7 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+console.log('REACT_APP_API_URL at runtime:', process.env.REACT_APP_API_URL);
 
 export default api;
