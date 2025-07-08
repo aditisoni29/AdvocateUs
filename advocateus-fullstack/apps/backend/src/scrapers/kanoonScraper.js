@@ -11,7 +11,7 @@ async function detectTotalPages(searchUrl) {
   try {
     console.log('Detecting total pages available...');
     browser = await puppeteer.launch({
-      headless: true,
+      headless: "new",
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-web-security']
     });
     
@@ -101,21 +101,20 @@ async function fetchKanoonDocs(searchUrl, maxPages = null) {
     
     console.log('Starting Puppeteer browser...');
     browser = await puppeteer.launch({
-      headless: true,
+      headless: "new",
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-web-security']
     });
     
-    const page = await browser.newPage();
+    let currentPage = 1;
+    let totalDocsSaved = 0;
+    let consecutiveEmptyPages = 0;
+    let page = await browser.newPage();
     
     // Set user agent to avoid detection
     await page.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36');
     
     console.log(`Navigating to: ${searchUrl}`);
     await page.goto(searchUrl, { waitUntil: 'networkidle2' });
-    
-    let currentPage = 1;
-    let totalDocsSaved = 0;
-    let consecutiveEmptyPages = 0;
     
     while (currentPage <= maxPages) {
       console.log(`Scraping page ${currentPage}/${maxPages}...`);
@@ -131,38 +130,27 @@ async function fetchKanoonDocs(searchUrl, maxPages = null) {
       // Extract data from current page with enhanced selectors
       const pageDocs = await page.evaluate(() => {
         const docs = [];
-        
-        // Try multiple selectors for results
         const selectors = ['.result', '.search_result', '.doc_result', '[class*="result"]'];
         let results = [];
-        
         for (const selector of selectors) {
           results = document.querySelectorAll(selector);
           if (results.length > 0) break;
         }
-        
-        console.log(`Found ${results.length} results using selector`);
-        
         results.forEach((result) => {
-          // Try multiple selectors for title and link
+          // Title & Link
           const titleSelectors = ['.result_title a', '.title a', 'h3 a', 'a[href*="/doc/"]'];
-          let titleElement = null;
-          let title = '';
-          let link = '';
-          
+          let titleElement = null, title = '', link = '';
           for (const selector of titleSelectors) {
             titleElement = result.querySelector(selector);
             if (titleElement) {
               title = titleElement.textContent.trim();
               link = titleElement.getAttribute('href');
-              if (link && !link.startsWith('http')) {
-                link = 'https://indiankanoon.org' + link;
-              }
+              if (link && !link.startsWith('http')) link = 'https://indiankanoon.org' + link;
               break;
             }
           }
-          
-          // Try multiple selectors for citation
+
+          // Citation
           const citationSelectors = ['.result_subtitle', '.citation', '.doc_citation'];
           let citation = '';
           for (const selector of citationSelectors) {
@@ -172,18 +160,61 @@ async function fetchKanoonDocs(searchUrl, maxPages = null) {
               break;
             }
           }
-          
-          // Try multiple selectors for summary
+          // Fallback: Try to extract citation from text using multiple patterns
+          if (!citation) {
+            const text = result.textContent;
+            // Common Indian legal citation patterns
+            const patterns = [
+              /\b[A-Z]{2,} ?\d{4}\b/, // AIR 1950, SCC 2010
+              /\b\d+\s+[A-Z]{2,}\s+\d{4}\b/, // 123 AIR 1950
+              /\b\d{4}\s+[A-Z]{2,}\s+\d+\b/, // 2010 SCC 123
+              /\b\d+\s+[A-Z]{2,}\s+\d+\b/, // 123 AIR 456
+              /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/ // 12/03/2010
+            ];
+            for (const pattern of patterns) {
+              const match = text.match(pattern);
+              if (match) {
+                citation = match[0];
+                break;
+              }
+            }
+          }
+
+          // Date
+          const dateSelectors = ['.result_date', '.doc_date', '.date'];
+          let date = null;
+          for (const selector of dateSelectors) {
+            const dateElement = result.querySelector(selector);
+            if (dateElement) {
+              const dateText = dateElement.textContent.trim();
+              const parsedDate = new Date(dateText);
+              date = isNaN(parsedDate.getTime()) ? dateText : parsedDate;
+              break;
+            }
+          }
+          // Fallback: Try to extract date from text using multiple patterns
+          if (!date) {
+            const text = result.textContent;
+            // Indian date formats: 12 March 2010, 12/03/2010, March 12, 2010
+            const datePatterns = [
+              /\b\d{1,2} [A-Za-z]+ \d{4}\b/, // 12 March 2010
+              /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/, // 12/03/2010
+              /\b[A-Za-z]+ \d{1,2}, \d{4}\b/ // March 12, 2010
+            ];
+            for (const pattern of datePatterns) {
+              const match = text.match(pattern);
+              if (match) {
+                const parsedDate = new Date(match[0]);
+                date = isNaN(parsedDate.getTime()) ? match[0] : parsedDate;
+                break;
+              }
+            }
+          }
+
+          // Summary extraction
           const summarySelectors = [
-            '.snippet',
-            '.summary',
-            '.doc_summary',
-            '.result_snippet',
-            '.search-snippet',
-            '.result .desc',
-            '.result .text',
-            'p',
-            'div'
+            '.snippet', '.summary', '.doc_summary', '.result_snippet', '.search-snippet',
+            '.result .desc', '.result .text', 'p', 'div'
           ];
           let summary = '';
           for (const selector of summarySelectors) {
@@ -193,30 +224,41 @@ async function fetchKanoonDocs(searchUrl, maxPages = null) {
               if (summary.length > 0) break;
             }
           }
-          // As a last resort, try to get the first paragraph or text node
-          if (!summary) {
-            const firstP = result.querySelector('p');
-            if (firstP) summary = firstP.textContent.trim();
-            else if (result.textContent) summary = result.textContent.trim().slice(0, 300);
+          // Fallback: Use result text minus title/citation/date, and pick first non-empty, non-title, non-citation, non-date sentence
+          if (!summary || summary === title || summary.length < 10) {
+            let text = result.textContent.trim();
+            if (title) text = text.replace(title, '');
+            if (citation) text = text.replace(citation, '');
+            if (date) text = text.replace(date, '');
+            let sentences = text.split(/[.!?\n]/).map(s => s.trim()).filter(Boolean);
+            summary = sentences.find(s => s.length > 20 && s !== title && s !== citation) || null;
           }
-          
-          // Try multiple selectors for date
-          const dateSelectors = ['.result_date', '.doc_date', '.date'];
-          let date = null;
-          for (const selector of dateSelectors) {
-            const dateElement = result.querySelector(selector);
-            if (dateElement) {
-              const dateText = dateElement.textContent.trim();
-              date = new Date(dateText);
-              break;
+          // Final check: summary should not be same as title or too short
+          if (!summary || summary === title || summary.length < 10) summary = null;
+
+          // Validate date before saving
+          let finalDate = null;
+          if (date) {
+            if (typeof date === 'string') {
+              const parsed = new Date(date);
+              if (!isNaN(parsed.getTime())) {
+                finalDate = parsed;
+              }
+            } else if (date instanceof Date && !isNaN(date.getTime())) {
+              finalDate = date;
             }
           }
-          
+
           if (title && link) {
-            docs.push({ title, citation, link, summary, date });
+            docs.push({
+              title,
+              citation: citation || null,
+              link,
+              summary: summary || null,
+              date: finalDate
+            });
           }
         });
-        
         return docs;
       });
       
@@ -381,76 +423,20 @@ async function fetchMultipleKanoonQueriesParallel(searchQueries = [], maxPagesPe
   
   const queries = searchQueries.length > 0 ? searchQueries : defaultQueries;
   
-  console.log(`Starting PARALLEL comprehensive scraping with ${queries.length} search queries...`);
-  console.log(`Will detect pages for next query while scraping current one for maximum speed`);
-  
-  // Pre-detect pages for the first query
-  const firstQuery = queries[0];
-  const firstUrl = baseUrl + encodeURIComponent(firstQuery);
-  console.log(`\n=== Pre-detecting pages for first query: "${firstQuery}" ===`);
-  const firstQueryPages = await detectTotalPages(firstUrl);
-  
-  // Start scraping the first query
-  console.log(`\n=== Starting to scrape Query 1: "${firstQuery}" (${firstQueryPages} pages) ===`);
-  const scrapePromise1 = fetchKanoonDocs(firstUrl, firstQueryPages);
-  
-  // While first query is scraping, detect pages for second query
-  let detectionPromise = null;
-  if (queries.length > 1) {
-    const secondQuery = queries[1];
-    const secondUrl = baseUrl + encodeURIComponent(secondQuery);
-    console.log(`\n=== Detecting pages for Query 2: "${secondQuery}" (while Query 1 is scraping) ===`);
-    detectionPromise = detectTotalPages(secondUrl);
-  }
-  
-  // Wait for first query to complete
-  const docsSaved1 = await scrapePromise1;
-  totalDocsSaved += docsSaved1;
-  
-  // Process remaining queries with parallel detection
-  for (let i = 1; i < queries.length; i++) {
+  console.log(`Starting SEQUENTIAL comprehensive scraping with ${queries.length} search queries...`);
+  for (let i = 0; i < queries.length; i++) {
     const query = queries[i];
     const searchUrl = baseUrl + encodeURIComponent(query);
-    
-    // Get the detected pages (either from previous detection or detect now)
-    let detectedPages;
-    if (i === 1 && detectionPromise) {
-      // Use the pre-detected pages for second query
-      detectedPages = await detectionPromise;
-    } else {
-      // Detect pages for current query
-      console.log(`\n=== Detecting pages for Query ${i + 1}: "${query}" ===`);
-      detectedPages = await detectTotalPages(searchUrl);
-    }
-    
-    // Start scraping current query
-    console.log(`\n=== Scraping Query ${i + 1}/${queries.length}: "${query}" (${detectedPages} pages) ===`);
-    const scrapePromise = fetchKanoonDocs(searchUrl, detectedPages);
-    
-    // While current query is scraping, detect pages for next query (if any)
-    let nextDetectionPromise = null;
-    if (i + 1 < queries.length) {
-      const nextQuery = queries[i + 1];
-      const nextUrl = baseUrl + encodeURIComponent(nextQuery);
-      console.log(`\n=== Detecting pages for Query ${i + 2}: "${nextQuery}" (while Query ${i + 1} is scraping) ===`);
-      nextDetectionPromise = detectTotalPages(nextUrl);
-    }
-    
-    // Wait for current query to complete
-    const docsSaved = await scrapePromise;
+    console.log(`\n=== Scraping Query ${i + 1}/${queries.length}: "${query}" ===`);
+    const docsSaved = await fetchKanoonDocs(searchUrl, maxPagesPerQuery);
     totalDocsSaved += docsSaved;
-    
-    // Store the next detection promise for the next iteration
-    detectionPromise = nextDetectionPromise;
-    
-    // Add delay between queries to be respectful
+    // Add delay between queries to avoid EBUSY and resource issues
     if (i < queries.length - 1) {
       console.log('Waiting 5 seconds before next query...');
       await new Promise(resolve => setTimeout(resolve, 5000));
     }
   }
-  
-  console.log(`\n=== PARALLEL SCRAPING COMPLETE ===`);
+  console.log(`\n=== SEQUENTIAL SCRAPING COMPLETE ===`);
   console.log(`Total documents saved across all queries: ${totalDocsSaved}`);
   return totalDocsSaved;
 }
@@ -482,23 +468,18 @@ async function fetchMultipleKanoonQueries(searchQueries = [], maxPagesPerQuery =
   const queries = searchQueries.length > 0 ? searchQueries : defaultQueries;
   
   console.log(`Starting comprehensive scraping with ${queries.length} search queries...`);
-  console.log(`Will auto-detect and scrape ALL available pages for each query`);
-  
   for (let i = 0; i < queries.length; i++) {
     const query = queries[i];
     const searchUrl = baseUrl + encodeURIComponent(query);
-    
     console.log(`\n=== Scraping Query ${i + 1}/${queries.length}: "${query}" ===`);
     const docsSaved = await fetchKanoonDocs(searchUrl, maxPagesPerQuery);
     totalDocsSaved += docsSaved;
-    
-    // Add delay between queries to be respectful
+    // Add delay between queries to avoid EBUSY and resource issues
     if (i < queries.length - 1) {
       console.log('Waiting 10 seconds before next query...');
       await new Promise(resolve => setTimeout(resolve, 10000));
     }
   }
-  
   console.log(`\n=== COMPREHENSIVE SCRAPING COMPLETE ===`);
   console.log(`Total documents saved across all queries: ${totalDocsSaved}`);
   return totalDocsSaved;
