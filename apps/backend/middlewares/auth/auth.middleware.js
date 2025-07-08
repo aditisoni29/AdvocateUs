@@ -16,7 +16,7 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
 
   let payload;
   try {
-    payload = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+    payload = jwt.verify(token, process.env.JWT_SECRET);
   } catch (err) {
     if (err.name === "TokenExpiredError") {
       throw new ApiError(401, "Token expired");

@@ -1,25 +1,25 @@
-import React, { Suspense, lazy } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import React, { Suspense, lazy } from "react";
+import { Toaster } from "react-hot-toast";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./context/client/AuthContext";
+import { ErrorProvider } from "./context/client/ErrorContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
 import { UserProfileProvider } from "./context/client/UserProfileContext";
-import { ErrorProvider } from "./context/client/ErrorContext";
 
 import ErrorBoundary from "./components/client/shared/ErrorBoundary/ErrorBoundary";
 import LoadingSpinner from "./components/client/ui/Loader/LoadingSpinner";
-import MainLayout from "./layouts/MainLayout/MainLayout";
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout/DashboardLayout";
+import MainLayout from "./layouts/MainLayout/MainLayout";
 
-import { useAuth } from "./hooks/client/useAuth";
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
-import RoleBasedNavbar from "./components/navbars/RoleBasedNavbar";
-import Footer from "./components/employee/footer";
 import Backtop from "./components/employee/Backtop";
+import Footer from "./components/employee/footer";
 import Scrolltop from "./components/employee/Scrolltotop";
+import RoleBasedNavbar from "./components/navbars/RoleBasedNavbar";
+import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
 import "./i18n";
@@ -60,6 +60,8 @@ const CalendarPage = lazy(() => import("./pages/client/documents/CalendarPage"))
 const NotificationsPage = lazy(() => import("./pages/client/notifications/NotificationsPage"));
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
+
+const AttorneyDashboard =lazy(() => import("./pages/attorney/dashboard"));
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
@@ -105,7 +107,7 @@ function App() {
                       <Route path="/reset-password" element={<ResetPassword />} />
                     </Route>
 
-                    {/* Protected Routes */}
+                    {/* Protected Routes only legal routes */}
                     <Route
                       path="/dashboard"
                       element={
@@ -242,6 +244,17 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+
+                    {/* attorney routes */}
+                    <Route
+                      path="/attorney-dashboard"
+                      element={
+                        <ProtectedRoute requiredRole="lawyer">
+                          <DashboardLayout><AttorneyDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
 
                     {/* Payment Public Route */}
                     <Route path="/payment/:appointmentId" element={<PaymentPage />} />

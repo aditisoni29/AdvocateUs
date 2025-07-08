@@ -1,5 +1,12 @@
 import dotenv from 'dotenv';
-dotenv.config();
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 import axios from 'axios';
 import cookieParser from 'cookie-parser';
@@ -8,7 +15,6 @@ import csrf from 'csurf';
 import express from 'express';
 import helmet from 'helmet';
 import http from 'http';
-import path from 'path';
 import { Server as SocketServer } from 'socket.io';
 
 // --- Legal routes (v1) ---

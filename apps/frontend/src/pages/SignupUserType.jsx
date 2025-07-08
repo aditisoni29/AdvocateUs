@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+// src/pages/SignupUserType.jsx
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/pages/SignupGlobal.css';
 
 const SignupUserType = () => {
   const navigate = useNavigate();
-  const [selectedType, setSelectedType] = useState('');
 
   const accountTypes = [
     { 
@@ -28,7 +28,6 @@ const SignupUserType = () => {
   ];
 
   const handleTypeSelection = (type) => {
-    setSelectedType(type);
     navigate(`/signup/${type}`);
   };
 
@@ -40,7 +39,9 @@ const SignupUserType = () => {
     background: selected ? '#f4f8ff' : '#fff',
     color: selected ? '#2563eb' : '#374151',
     fontWeight: selected ? 600 : 500,
-    boxShadow: selected ? '0 4px 12px rgba(37, 99, 235, 0.15)' : '0 2px 4px rgba(0, 0, 0, 0.1)',
+    boxShadow: selected 
+      ? '0 4px 12px rgba(37, 99, 235, 0.15)' 
+      : '0 2px 4px rgba(0, 0, 0, 0.1)',
     transition: 'all 0.2s ease',
     display: 'flex',
     flexDirection: 'column',
@@ -53,10 +54,16 @@ const SignupUserType = () => {
     <div className="signup-split-container">
       <div className="signup-split-left">
         <div className="signup-form-outer-center">
-          <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 8 }}>
+          <h2 
+            className="signup-heading" 
+            style={{ textAlign: 'center', marginBottom: 8 }}
+          >
             Choose Your Account Type
           </h2>
-          <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 32, color: '#6b7280', fontWeight: 500 }}>
+          <p 
+            className="signup-desc" 
+            style={{ textAlign: 'center', marginBottom: 32, color: '#6b7280', fontWeight: 500 }}
+          >
             Select the type of account that best describes your role in the legal ecosystem.
           </p>
           
@@ -64,12 +71,12 @@ const SignupUserType = () => {
             {accountTypes.map(type => (
               <div
                 key={type.value}
-                style={cardStyle(selectedType === type.value)}
+                style={cardStyle(false)}
                 onClick={() => handleTypeSelection(type.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleTypeSelection(type.value)}
+                onKeyDown={e => e.key === 'Enter' && handleTypeSelection(type.value)}
                 tabIndex={0}
                 role="button"
-                aria-pressed={selectedType === type.value}
+                aria-pressed="false"
               >
                 <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>
                   {type.icon}
@@ -90,10 +97,33 @@ const SignupUserType = () => {
         </div>
       </div>
       
-      <div className="signup-split-right" style={{ backgroundImage: "linear-gradient(rgba(34,44,64,0.55), rgba(34,44,64,0.55)), url('/high-angle-man-working-as-lawyer.jpg')", backgroundSize: 'cover', backgroundPosition: 'center' }}>
-        <div className="signup-split-overlay" style={{ background: 'rgba(30, 41, 59, 0.32)', color: '#fff', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
-          <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>Welcome to AdvocateUS</h2>
-          <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>Join our legal platform and connect with the right people for your legal needs.</p>
+      <div 
+        className="signup-split-right" 
+        style={{
+          backgroundImage: "linear-gradient(rgba(34,44,64,0.55), rgba(34,44,64,0.55)), url('/high-angle-man-working-as-lawyer.jpg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
+        }}
+      >
+        <div 
+          className="signup-split-overlay" 
+          style={{
+            background: 'rgba(30, 41, 59, 0.32)',
+            color: '#fff',
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            textAlign: 'center'
+          }}
+        >
+          <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
+            Welcome to AdvocateUS
+          </h2>
+          <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
+            Join our legal platform and connect with the right people for your legal needs.
+          </p>
         </div>
       </div>
     </div>

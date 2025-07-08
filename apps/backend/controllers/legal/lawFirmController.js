@@ -1,5 +1,5 @@
 import LawFirm from "../models/LawFirm.js";
-import User from "../models/User.js";
+import User from "../models/user.js";
 
 // Create a new law firm
 export const createLawFirm = async (req, res) => {

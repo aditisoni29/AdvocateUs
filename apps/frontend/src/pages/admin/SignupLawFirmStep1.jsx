@@ -1,8 +1,8 @@
+// src/components/client/features/auth/SignupLawFirmStep1.jsx
+
 import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
-import { validateForm, LAW_FIRM_REGISTRATION_VALIDATION_RULES } from '../../utils/validation';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/client/AuthContext';
+import { LAW_FIRM_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
 const LawFirmIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
@@ -15,7 +15,7 @@ const LawFirmIcon = () => (
 );
 
 const SignupLawFirmStep1 = ({ onNext }) => {
-  const { register } = useAuth();
+  
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -28,134 +28,131 @@ const SignupLawFirmStep1 = ({ onNext }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const navigate = useNavigate();
 
-  const handleInputChange = (e) => {
+  const handleInputChange = e => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    
-    // Clear error for this field when user starts typing
+    setFormData(fd => ({ ...fd, [name]: value }));
+    // clear any existing error on this field
     if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
+      setErrors(errs => ({ ...errs, [name]: undefined }));
     }
   };
 
-  const handleBlur = (e) => {
-    const { name } = e.target;
-    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: LAW_FIRM_REGISTRATION_VALIDATION_RULES[name] });
-    
-    if (fieldErrors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: fieldErrors[name]
-      }));
+  const handleBlur = e => {
+    const fieldName = e.target.name;
+    // run full form validation so confirmPassword sees password, etc.
+    const allErrors = validateForm(formData, LAW_FIRM_REGISTRATION_VALIDATION_RULES);
+    // pick out only our single field's error
+    if (allErrors[fieldName]) {
+      setErrors(errs => ({ ...errs, [fieldName]: allErrors[fieldName] }));
+    } else {
+      setErrors(errs => {
+        const copy = { ...errs };
+        delete copy[fieldName];
+        return copy;
+      });
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     setIsSubmitting(true);
-    try {
-      console.log('Registration data:', formData);
-      const response = await register(formData);
-      console.log('Registration response:', response);
-      alert('Registration successful! Please log in.');
-      navigate('/login');
-    } catch (error) {
-      // ... existing error handling ...
-    } finally {
+
+    // full validation on submit
+    const validationErrors = validateForm(formData, LAW_FIRM_REGISTRATION_VALIDATION_RULES);
+    if (Object.keys(validationErrors).length) {
+      setErrors(validationErrors);
       setIsSubmitting(false);
+      return;
     }
+
+     // instead of registering here, just advance to Step 2
+    onNext?.();
+    setIsSubmitting(false);
   };
 
   return (
     <div>
       <LawFirmIcon />
-      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>Law Firm Registration</h2>
+      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>
+        Law Firm Registration
+      </h2>
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
         Register your law firm to access advanced legal management tools and collaborate securely with your team.
       </p>
-      
+
       <form onSubmit={handleSubmit} className="signup-form-main">
+        {/* Full Name */}
         <div>
           <label className="signup-label-main">Contact Person's Full Name</label>
-          <input 
+          <input
             className={`signup-input-main ${errors.fullName ? 'signup-input-error' : ''}`}
-            type="text" 
+            type="text"
             name="fullName"
-            value={formData.fullName} 
+            value={formData.fullName}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
-            placeholder="e.g. Jane Doe" 
+            placeholder="e.g. Jane Doe"
+            required
           />
           {errors.fullName && <div className="signup-error-main">{errors.fullName}</div>}
         </div>
-        
+
+        {/* Email */}
         <div>
           <label className="signup-label-main">Contact Email</label>
-          <input 
+          <input
             className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
-            type="email" 
+            type="email"
             name="email"
-            value={formData.email} 
+            value={formData.email}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
-            placeholder="firm@email.com" 
+            placeholder="firm@email.com"
+            required
           />
           {errors.email && <div className="signup-error-main">{errors.email}</div>}
         </div>
-        
+
+        {/* Phone */}
         <div>
           <label className="signup-label-main">Contact Phone</label>
-          <input 
+          <input
             className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
-            type="tel" 
+            type="tel"
             name="phone"
-            value={formData.phone} 
+            value={formData.phone}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
-            placeholder="+1 555 123 4567" 
+            placeholder="+1 555 123 4567"
+            required
           />
           {errors.phone && <div className="signup-error-main">{errors.phone}</div>}
         </div>
-        
+
+        {/* Password */}
         <div>
           <label className="signup-label-main">Create Password</label>
           <div style={{ position: 'relative' }}>
-            <input 
+            <input
               className={`signup-input-main ${errors.password ? 'signup-input-error' : ''}`}
-              type={showPassword ? 'text' : 'password'} 
+              type={showPassword ? 'text' : 'password'}
               name="password"
-              value={formData.password} 
+              value={formData.password}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
-              placeholder="Password" 
+              placeholder="Password"
+              required
               style={{ paddingRight: 80 }}
             />
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={() => setShowPassword(v => !v)}
               style={{
-                position: 'absolute',
-                right: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: '#2563eb',
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontSize: 14
+                position: 'absolute', right: 10, top: '50%',
+                transform: 'translateY(-50%)', background: 'none',
+                border: 'none', color: '#2563eb', fontWeight: 600,
+                cursor: 'pointer', fontSize: 14
               }}
             >
               {showPassword ? 'Hide' : 'Show'}
@@ -163,35 +160,30 @@ const SignupLawFirmStep1 = ({ onNext }) => {
           </div>
           {errors.password && <div className="signup-error-main">{errors.password}</div>}
         </div>
-        
+
+        {/* Confirm Password */}
         <div>
           <label className="signup-label-main">Confirm Password</label>
           <div style={{ position: 'relative' }}>
-            <input 
+            <input
               className={`signup-input-main ${errors.confirmPassword ? 'signup-input-error' : ''}`}
-              type={showConfirmPassword ? 'text' : 'password'} 
+              type={showConfirmPassword ? 'text' : 'password'}
               name="confirmPassword"
-              value={formData.confirmPassword} 
+              value={formData.confirmPassword}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
-              placeholder="Confirm Password" 
+              placeholder="Confirm Password"
+              required
               style={{ paddingRight: 80 }}
             />
             <button
               type="button"
-              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              onClick={() => setShowConfirmPassword(v => !v)}
               style={{
-                position: 'absolute',
-                right: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: '#2563eb',
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontSize: 14
+                position: 'absolute', right: 10, top: '50%',
+                transform: 'translateY(-50%)', background: 'none',
+                border: 'none', color: '#2563eb', fontWeight: 600,
+                cursor: 'pointer', fontSize: 14
               }}
             >
               {showConfirmPassword ? 'Hide' : 'Show'}
@@ -199,17 +191,13 @@ const SignupLawFirmStep1 = ({ onNext }) => {
           </div>
           {errors.confirmPassword && <div className="signup-error-main">{errors.confirmPassword}</div>}
         </div>
-        
-        <button 
-          type="submit" 
-          className="btn btn-primary btn-large"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Next...' : 'Next: Firm Details'}
+
+        <button type="submit" className="btn btn-primary btn-large" disabled={isSubmitting}>
+          {isSubmitting ? 'Next…' : 'Next: Firm Details'}
         </button>
       </form>
     </div>
   );
 };
 
-export default SignupLawFirmStep1; 
+export default SignupLawFirmStep1;

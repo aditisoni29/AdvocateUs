@@ -12,12 +12,12 @@ import {
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
-import DocumentFeatureCard from "../components/DocumentFeatureCard";
-import DocumentUploader from "../components/DocumentUploader";
-import { listDocuments } from '../services/documentService';
+import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
+import DocumentUploader from "../../components/attorney/DocumentUploader";
+import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
-import InvoiceBillingSystem from '../pages/InvoiceBillingSystem'; // Adjusted import path
+import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 
 
 // Animations

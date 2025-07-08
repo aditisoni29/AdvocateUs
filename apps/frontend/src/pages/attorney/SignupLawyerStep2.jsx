@@ -1,23 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import '../../styles/pages/SignupGlobal.css';
-import { validateForm, LAWYER_STEP2_VALIDATION_RULES } from '../../utils/validation';
+import { LAWYER_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
 const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
-const SignupLawyerStep2 = () => {
-  const [formData, setFormData] = useState({
-    barId: '',
-    years: '',
-    specialization: '',
-    cityState: '',
-    profilePic: null
-  });
-  const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
 
+const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitting, onSubmit }) => {
   const handleInputChange = (e) => {
     const { name, value, type, files } = e.target;
     setFormData(prev => ({
@@ -48,22 +38,7 @@ const SignupLawyerStep2 = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    // Validate all fields
-    const validationErrors = validateForm(formData, LAWYER_STEP2_VALIDATION_RULES);
-    
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      setIsSubmitting(false);
-      return;
-    }
-    
-    setErrors({});
-    setSuccess(true);
-    // TODO: Implement actual signup logic
-    console.log('Lawyer step 2 registration with:', formData);
-    setIsSubmitting(false);
+    onSubmit();
   };
 
   return (
@@ -139,7 +114,7 @@ const SignupLawyerStep2 = () => {
           </div>
           
           <div>
-            <label className="signup-label-main">Upload Profile Picture (optional)</label>
+            <label className="signup-label-main">Upload Profile Picture <span style={{color:'red'}}>*</span></label>
             <input 
               className="signup-input-main"
               type="file" 
@@ -147,6 +122,7 @@ const SignupLawyerStep2 = () => {
               accept="image/*" 
               onChange={handleInputChange}
             />
+            {errors.profilePic && <div className="signup-error-main">{errors.profilePic}</div>}
           </div>
           
           <button 
@@ -158,12 +134,6 @@ const SignupLawyerStep2 = () => {
             {isSubmitting ? 'Creating Account...' : 'Sign Up'}
           </button>
         </form>
-        
-        {success && (
-          <div className="signup-success-main">
-            Signup successful! Proceeding to dashboard...
-          </div>
-        )}
       </div>
     </div>
   );

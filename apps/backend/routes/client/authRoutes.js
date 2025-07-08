@@ -75,7 +75,7 @@ const verifyToken = (req, res, next) => {
 router.get('/verify', verifyToken, async (req, res) => {
   try {
     // Find user by ID in MongoDB
-    const user = await User.findById(req.user.id).select('-password'); // Exclude password
+    const user = await User.findById(req.user._id).select('-password'); // Exclude password
     
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });
@@ -132,7 +132,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
 
     console.log('DEBUG: JWT_SECRET before jwt.sign (signup) =', process.env.JWT_SECRET);
     const token = jwt.sign(
-      { id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
+      { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
@@ -166,7 +166,7 @@ router.post('/login', async (req, res) => {
     }
 
     // Find user by email
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select('+password');
 
     if (!user) {
       return res.status(401).json({ message: 'Invalid email or password.' });
@@ -180,7 +180,7 @@ router.post('/login', async (req, res) => {
 
     console.log('DEBUG: JWT_SECRET before jwt.sign (login) =', process.env.JWT_SECRET);
     const token = jwt.sign(
-      { id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
+      { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );

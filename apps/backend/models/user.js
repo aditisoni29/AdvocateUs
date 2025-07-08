@@ -165,13 +165,13 @@ userSchema.methods.generateAccessToken = function() {
     sub: this._id,
     role: this.role,
     email: this.email
-  }, process.env.ACCESS_TOKEN_SECRET, {
+  }, process.env.JWT_SECRET, {
     expiresIn: process.env.ACCESS_TOKEN_EXPIRY || '15m'
   })
 }
 userSchema.methods.generateRefreshToken = function() {
   return jwt.sign({ sub: this._id },
-    process.env.REFRESH_TOKEN_SECRET,
+    process.env.JWT_SECRET,
     { expiresIn: process.env.REFRESH_TOKEN_EXPIRY || '7d' })
 }
 

@@ -8,7 +8,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
     // if you store a token in localStorage:
-    Authorization: `Bearer ${localStorage.getItem('token') || ''}`
+    Authorization: `Bearer ${localStorage.getItem('authToken') || ''}`
   },
   // if your backend uses cookie‐based auth:
   withCredentials: true,

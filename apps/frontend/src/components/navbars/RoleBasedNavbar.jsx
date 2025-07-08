@@ -1,33 +1,56 @@
+// src/components/navbars/RoleBasedNavbar.jsx
 import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
-import PublicNavbar from './PublicNavbar';
-import ClientNavbar from './ClientNavbar';
-import AttorneyNavbar from './AttorneyNavbar';
-import EmployeeNavbar from './EmployeeNavbar';
 import AdminNavbar from './AdminNavbar';
+import AttorneyNavbar from './AttorneyNavbar';
+import ClientNavbar from './ClientNavbar';
+import EmployeeNavbar from './EmployeeNavbar';
 import './Navbar.css';
+import PublicNavbar from './PublicNavbar';
 
+/**
+ * Renders the appropriate navbar based on the user's role.
+ * Hides on authenticated dashboard routes since those layouts have their own nav.
+ */
 const RoleBasedNavbar = () => {
   const { currentUser } = useAuth();
+  const { pathname } = useLocation();
 
-  // If no user is logged in, show public navbar
+  // Do not render on dashboard routes (client, attorney, admin dashboards)
+  const hideOnRoutes = [
+    '/client-dashboard',
+    '/dashboard',
+    '/attorney-dashboard',
+    '/admin-dashboard'
+  ];
+  if (hideOnRoutes.some(route => pathname.startsWith(route))) {
+    return null;
+  }
+
+  // Public navbar for unauthenticated visitors
   if (!currentUser) {
     return <PublicNavbar />;
   }
 
-  // Return role-specific navbar based on currentUser.role
+  // Authenticated: render by role
   switch (currentUser.role) {
     case 'admin':
       return <AdminNavbar />;
+
     case 'client':
       return <ClientNavbar />;
+
     case 'attorney':
+    case 'lawyer':
       return <AttorneyNavbar />;
+
     case 'employee':
       return <EmployeeNavbar />;
+
     default:
       return <PublicNavbar />;
   }
 };
 
-export default RoleBasedNavbar; 
+export default RoleBasedNavbar;

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
-import { validateForm, LAW_FIRM_STEP2_VALIDATION_RULES } from '../../utils/validation';
+import { LAW_FIRM_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
 const SignupLawFirmStep2 = ({ onNext, onBack }) => {
   const [formData, setFormData] = useState({

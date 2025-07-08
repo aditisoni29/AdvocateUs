@@ -1,6 +1,6 @@
 // controllers/authController.js
 
-import User from '../models/User.js';
+import User from '../../models/user.js';
 
 
 // Input validation helper
@@ -119,7 +119,14 @@ export const register = async (req, res) => {
 
     // Create new user
     const user = new User(userData);
-    await user.save();
+    console.log('[Register] About to save user:', user);
+    try {
+      await user.save();
+      console.log('[Register] User saved successfully:', user._id);
+    } catch (saveErr) {
+      console.error('[Register] Error saving user:', saveErr);
+      return res.status(500).json({ error: 'Failed to save user', details: saveErr.message });
+    }
 
     // Generate tokens
     const accessToken  = user.generateAccessToken();
@@ -270,7 +277,7 @@ export const login = async (req, res) => {
     res.status(200).json({
       message:      'Login successful',
       user:         userResponse,
-      accessToken,
+      accessToken:token,
       refreshToken
     });
   } catch (err) {

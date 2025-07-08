@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import logo from '../../assets/images/logo.png';
+import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
 const PublicNavbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { currentUser } = useAuth();
 
   const isActive = (path) => location.pathname === path;
 
@@ -14,6 +16,18 @@ const PublicNavbar = () => {
     { to: '/services', label: 'Services' },
     { to: '/lawyers', label: 'Find Lawyers' },
   ];
+
+  // Determine dashboard link based on role
+  let dashboardLink = '/home';
+  if (currentUser) {
+    if (currentUser.role === 'lawyer' || currentUser.role === 'attorney') {
+      dashboardLink = '/attorney/dashboard';
+    } else if (currentUser.role === 'client') {
+      dashboardLink = '/client-dashboard';
+    } else if (currentUser.role === 'admin') {
+      dashboardLink = '/admin-dashboard';
+    }
+  }
 
   return (
     <nav className="navbar">
@@ -39,14 +53,22 @@ const PublicNavbar = () => {
             ))}
           </ul>
 
-          {/* Auth Buttons */}
+          {/* Auth Buttons or User Menu */}
           <div className="navbar-auth">
-            <Link to="/login" className="btn btn-primary btn-large">
-              Login
-            </Link>
-            <Link to="/signup" className="btn btn-primary btn-large">
-              Sign Up
-            </Link>
+            {!currentUser ? (
+              <>
+                <Link to="/login" className="btn btn-primary btn-large">
+                  Login
+                </Link>
+                <Link to="/signup" className="btn btn-primary btn-large">
+                  Sign Up
+                </Link>
+              </>
+            ) : (
+              <Link to={dashboardLink} className="btn btn-primary btn-large">
+                Dashboard
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -82,20 +104,32 @@ const PublicNavbar = () => {
               ))}
             </ul>
             <div className="navbar-mobile-auth">
-              <Link
-                to="/login"
-                className="btn btn-primary btn-large"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Login
-              </Link>
-              <Link
-                to="/signup"
-                className="btn btn-primary btn-large"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Sign Up
-              </Link>
+              {!currentUser ? (
+                <>
+                  <Link
+                    to="/login"
+                    className="btn btn-primary btn-large"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/signup"
+                    className="btn btn-primary btn-large"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  to={dashboardLink}
+                  className="btn btn-primary btn-large"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Dashboard
+                </Link>
+              )}
             </div>
           </div>
         )}

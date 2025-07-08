@@ -11,7 +11,7 @@ const tasksApi = {
     try {
       const response = await axios.get(`${BASE_URL}/tasks`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`
         }
       });
       return response.data;
@@ -26,7 +26,7 @@ const tasksApi = {
     try {
       const response = await axios.get(`${BASE_URL}/tasks/${taskId}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`
         }
       });
       return response.data;
@@ -41,7 +41,7 @@ const tasksApi = {
     try {
       const response = await axios.post(`${BASE_URL}/tasks`, taskData, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
           'Content-Type': 'application/json'
         }
       });
@@ -57,7 +57,7 @@ const tasksApi = {
     try {
       const response = await axios.put(`${BASE_URL}/tasks/${taskId}`, taskData, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
           'Content-Type': 'application/json'
         }
       });
@@ -73,7 +73,7 @@ const tasksApi = {
     try {
       const response = await axios.patch(`${BASE_URL}/tasks/${taskId}/toggle`, { completed: isCompleted }, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
           'Content-Type': 'application/json'
         }
       });
@@ -89,7 +89,7 @@ const tasksApi = {
     try {
       const response = await axios.delete(`${BASE_URL}/tasks/${taskId}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`
         }
       });
       return response.data;
@@ -104,7 +104,7 @@ const tasksApi = {
     try {
       const response = await axios.get(`${BASE_URL}/tasks/priority?limit=${limit}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`
         }
       });
       return response.data;
