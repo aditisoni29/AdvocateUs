@@ -21,7 +21,7 @@ const LoginPage = () => {
 
   // Redirect away if already logged in
   if (isAuthenticated) {
-    return <Navigate to="/client-dashboard" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const handleInputChange = (e) => {
@@ -67,7 +67,7 @@ const LoginPage = () => {
       if (user.role === 'lawyer' || user.role === 'attorney') {
         navigate('/attorney-dashboard');
       } else if (user.role === 'client') {
-        navigate('/client-dashboard');
+        navigate('/dashboard');
       } else if (user.role === 'admin') {
         navigate('/admin-dashboard');
       } else {

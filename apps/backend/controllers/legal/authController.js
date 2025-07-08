@@ -45,15 +45,37 @@ export const register = async (req, res) => {
       bio,
     } = req.body;
 
+    // Map client fields if userType is client
+    let _firstName = firstName, _lastName = lastName, _contact_phone = contact_phone, _name = null, _phone = null;
+    if (userType === 'client') {
+      // If firstName/lastName/contact_phone are missing, use name and phone
+      if ((!firstName || !lastName) && req.body.name) {
+        const nameParts = req.body.name.trim().split(' ');
+        _firstName = nameParts[0];
+        _lastName = nameParts.slice(1).join(' ') || '';
+      }
+      if (!contact_phone && req.body.phone) {
+        _contact_phone = req.body.phone;
+      }
+      // Sanitize phone: extract last 10 digits
+      let rawPhone = req.body.phone || _contact_phone || '';
+      let digits = rawPhone.replace(/\D/g, '');
+      let last10 = digits.slice(-10);
+      _name = req.body.name ? req.body.name.trim() : `${_firstName} ${_lastName}`;
+      _phone = last10;
+    }
+
     // Validate required input
     const validation = validateInput({ 
-      firstName, 
-      lastName, 
+      firstName: _firstName, 
+      lastName: _lastName, 
       email, 
       password, 
       userType, 
-      contact_phone 
-    }, ['firstName', 'lastName', 'email', 'password', 'userType', 'contact_phone']);
+      contact_phone: _contact_phone,
+      // Add for client
+      ...(userType === 'client' ? { name: _name, phone: _phone } : {})
+    }, ['firstName', 'lastName', 'email', 'password', 'userType', 'contact_phone', ...(userType === 'client' ? ['name', 'phone'] : [])]);
     
     if (!validation.isValid) {
       return res.status(400).json({ error: validation.error });
@@ -81,16 +103,27 @@ export const register = async (req, res) => {
 
     // Create user object based on user type
     const userData = {
-      firstName: firstName.trim(),
-      lastName:  lastName.trim(),
+      firstName: _firstName ? _firstName.trim() : undefined,
+      lastName:  _lastName ? _lastName.trim() : undefined,
       email:     email.trim().toLowerCase(),
       password:  password.trim(),
       userType,
       role,
-      contact_phone: contact_phone.trim(),
+      contact_phone: _contact_phone ? _contact_phone.trim() : undefined,
       bio,
       avatar:         avatarUrl
     };
+
+    // For clients, also set 'name' and 'phone' fields for the User model
+    if (userType === 'client') {
+      userData.name = _name;
+      userData.phone = _phone;
+    }
+
+    // Save idProof document if uploaded
+    if (req.file && req.file.location) {
+      userData.idProof = req.file.location;
+    }
 
     // Add type-specific fields
     if (userType === 'attorney') {
@@ -277,7 +310,7 @@ export const login = async (req, res) => {
     res.status(200).json({
       message:      'Login successful',
       user:         userResponse,
-      accessToken:token,
+      accessToken:  accessToken,
       refreshToken
     });
   } catch (err) {

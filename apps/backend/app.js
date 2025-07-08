@@ -36,7 +36,7 @@ import imageRoutes from './routes/legal/image.routes.js';
 import mergePDFHandler from './routes/legal/merge.route.js';
 import splitPDFHandler from './routes/legal/split.route.js';
 import timeRoutes from './routes/legal/timeRoutes.js';
-import authRoutesV1 from './routes/legal/user.routes.js';
+import authRoutesV1 from './routes/auth.js';
 import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
@@ -56,6 +56,12 @@ import invoiceRoutes from './routes/invoice.js';
 
 const app = express();
 const PORT = process.env.PORT || 5001;
+
+// Global logger for all requests
+app.use((req, res, next) => {
+  console.log(`[GLOBAL LOGGER] ${req.method} ${req.originalUrl}`);
+  next();
+});
 
 // CORS configuration
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
@@ -156,7 +162,7 @@ app.use('/api/v1/whatsapp', whatsappRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/api/invoices', invoiceRoutes);
-app.use('/api/auth', authRoutes);
+// app.use('/api/auth', authRoutes); // Removing old client auth route
 app.use('/api/appointments', appointments);
 app.use('/api/lawyers', lawyers);
 app.use('/api/calendarevent', calendarEventRoutes);
@@ -190,11 +196,15 @@ app.post('/api/chatbot/query', async (req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
+  console.error('[GLOBAL ERROR HANDLER]', {
+    message: err.message,
+    status: err.statusCode || err.status || 500,
+    stack: err.stack
+  });
   if (err.code === 'EBADCSRFTOKEN') {
     return res.status(403).json({ error: 'Invalid CSRF token' });
   }
-  console.error('Server error:', err);
-  const status = err.statusCode || 500;
+  const status = err.statusCode || err.status || 500;
   res.status(status).json({ success: false, message: err.message || 'Internal server error' });
 });
 
