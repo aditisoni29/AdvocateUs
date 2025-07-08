@@ -89,7 +89,7 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
-      const resp = await api.post('/auth/register', formData, {
+      const resp = await api.post('/auth/signup', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       const token = resp.data.token || resp.data.data?.token;

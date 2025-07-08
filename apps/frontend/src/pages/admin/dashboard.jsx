@@ -954,7 +954,7 @@ const Dashboard = () => {
     <DashboardPage>
       <DashboardHeader>
         <WelcomeContainer>
-          <h1>Welcome back, {userData.name}</h1>
+          <h1>Welcome back,</h1>
           <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
         </WelcomeContainer>
         <QuickActions>

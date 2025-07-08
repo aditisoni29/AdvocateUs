@@ -1,215 +1,176 @@
-// src/components/client/features/auth/SignupLawFirmStep3.jsx
+// src/pages/admin/SignupLawFirmStep3.jsx
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP3_VALIDATION_RULES, validateForm } from '../../utils/validation';
+
 const specializations = [
-  'Criminal',
-  'Civil',
-  'Corporate',
-  'Family',
-  'Tax',
-  'Intellectual Property',
-  'Other'
+  'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
-const SignupLawFirmStep3 = ({ formData, setFormData, onBack }) => {
-  const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
+const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) => {
+  const [errors, setErrors]         = useState({});
+  const [isSubmitting, setSubmitting] = useState(false);
+  const { signup }                  = useAuth();
+  const navigate                    = useNavigate();
 
-  const handleChange = e => {
+  const handleInputChange = (e) => {
     const { name, value, type, files } = e.target;
-    setFormData(fd => ({
-      ...fd,
+    setLawFirmData(prev => ({
+      ...prev,
       [name]: type === 'file' ? files[0] : value
     }));
     if (errors[name]) {
-      setErrors(errs => ({ ...errs, [name]: undefined }));
+      setErrors(prev => ({ ...prev, [name]: undefined }));
     }
   };
 
-  const handleBlur = e => {
-    const field = e.target.name;
-    const fieldErrs = validateForm(
-      { [field]: formData[field] },
-      { [field]: LAW_FIRM_STEP3_VALIDATION_RULES[field] }
-    );
-    if (fieldErrs[field]) {
-      setErrors(errs => ({ ...errs, [field]: fieldErrs[field] }));
+  const handleBlur = (e) => {
+    const allErrors = validateForm({ [e.target.name]: lawFirmData[e.target.name] }, {
+      [e.target.name]: LAW_FIRM_STEP3_VALIDATION_RULES[e.target.name]
+    });
+    if (allErrors[e.target.name]) {
+      setErrors(prev => ({ ...prev, [e.target.name]: allErrors[e.target.name] }));
     } else {
-      setErrors(errs => {
-        const c = { ...errs };
-        delete c[field];
+      setErrors(prev => {
+        const c = { ...prev };
+        delete c[e.target.name];
         return c;
       });
     }
   };
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setSubmitting(true);
 
-    // 1) Full‐form validation
-    const allErrs = validateForm(formData, LAW_FIRM_STEP3_VALIDATION_RULES);
-    if (Object.keys(allErrs).length) {
-      setErrors(allErrs);
-      setIsSubmitting(false);
+    // run full-step3 validation
+    const validationErrors = validateForm(lawFirmData, LAW_FIRM_STEP3_VALIDATION_RULES);
+    if (Object.keys(validationErrors).length) {
+      setErrors(validationErrors);
+      setSubmitting(false);
       return;
     }
 
-    // 2) Build multipart/form-data payload
+    // build FormData
     const payload = new FormData();
-    Object.entries(formData).forEach(([key, val]) => {
-      if (val !== undefined && val !== null) {
-        payload.append(key, val);
-      }
+    Object.entries(lawFirmData).forEach(([key, val]) => {
+      if (val != null) payload.append(key, val);
     });
 
     try {
-      const res = await fetch(
-        // adjust if your API lives under /api
-        `${process.env.REACT_APP_API_URL || 'http://localhost:5001'}/auth/register`,
-        {
-          method: 'POST',
-          body: payload
-        }
-      );
-
-      if (!res.ok) {
-        // if your API returns JSON { message: "…" }
-        const errJson = await res.json().catch(() => null);
-        throw new Error(
-          (errJson && errJson.message) || `Signup failed (${res.status})`
-        );
-      }
-
-      const { token, user } = await res.json();
-
-      // 3) Persist and redirect
-      localStorage.setItem('authToken', token);
-      localStorage.setItem('userData', JSON.stringify(user));
-
-      if (user.role === 'lawyer' || user.role === 'attorney') {
-        navigate('/attorney-dashboard', { replace: true });
-      } else if (user.role === 'client') {
-        navigate('/client-dashboard', { replace: true });
-      } else {
-        navigate('/home', { replace: true });
-      }
+      // use signup helper (which POSTs to /auth/register)
+      await signup(payload);
+      onSuccess?.();                   // e.g. navigate to /firm/dashboard
     } catch (err) {
       setErrors({ general: err.message });
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="signup-form-main">
-      <h2 className="signup-heading">
+    <div>
+      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>
         Law Firm Admin Setup
       </h2>
-      <p className="signup-desc">
-        Set up your admin profile to complete registration.
+      <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
+        Set up your law firm admin profile to complete registration and start managing your team.
       </p>
 
-      <label>Bar Council ID *</label>
-      <input
-        name="barId"
-        value={formData.barId || ''}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        className={`signup-input-main ${
-          errors.barId ? 'signup-input-error' : ''
-        }`}
-        placeholder="e.g. BC12345"
-        required
-      />
-      {errors.barId && (
-        <div className="signup-error-main">{errors.barId}</div>
-      )}
-
-      <label>Years of Experience *</label>
-      <input
-        name="years"
-        type="number"
-        min="0"
-        max="50"
-        value={formData.years || ''}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        className={`signup-input-main ${
-          errors.years ? 'signup-input-error' : ''
-        }`}
-        placeholder="e.g. 5"
-        required
-      />
-      {errors.years && (
-        <div className="signup-error-main">{errors.years}</div>
-      )}
-
-      <label>Specialization *</label>
-      <select
-        name="specialization"
-        value={formData.specialization || ''}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        className={`signup-input-main ${
-          errors.specialization ? 'signup-input-error' : ''
-        }`}
-        required
-      >
-        <option value="">Select one…</option>
-        {specializations.map(spec => (
-          <option key={spec} value={spec}>
-            {spec}
-          </option>
-        ))}
-      </select>
-      {errors.specialization && (
-        <div className="signup-error-main">{errors.specialization}</div>
-      )}
-
-      <label>Profile Picture (optional)</label>
-      <input
-        name="profilePic"
-        type="file"
-        accept="image/*"
-        className="signup-input-main"
-        onChange={handleChange}
-      />
-
-      {errors.general && (
-        <div className="signup-error-main" style={{ marginTop: 12 }}>
-          {errors.general}
+      <form onSubmit={handleSubmit} className="signup-form-main">
+        {/* Bar Council ID */}
+        <div>
+          <label className="signup-label-main">Bar Council ID <span style={{color:'red'}}>*</span></label>
+          <input
+            className={`signup-input-main ${errors.barId ? 'signup-input-error' : ''}`}
+            type="text"
+            name="barId"
+            value={lawFirmData.barId}
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            placeholder="Enter your Bar Council ID"
+            required
+          />
+          {errors.barId && <div className="signup-error-main">{errors.barId}</div>}
         </div>
-      )}
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          marginTop: 24
-        }}
-      >
-        <button
-          type="button"
-          className="btn btn-secondary btn-large"
-          onClick={onBack}
-          disabled={isSubmitting}
-        >
-          Back
-        </button>
-        <button
-          type="submit"
-          className="btn btn-primary btn-large"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Creating Account…' : 'Sign Up'}
-        </button>
-      </div>
-    </form>
+        {/* Years of Experience */}
+        <div>
+          <label className="signup-label-main">Years of Experience <span style={{color:'red'}}>*</span></label>
+          <input
+            className={`signup-input-main ${errors.years ? 'signup-input-error' : ''}`}
+            type="number"
+            name="years"
+            min="0"
+            max="50"
+            value={lawFirmData.years}
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            placeholder="Enter years of experience"
+            required
+          />
+          {errors.years && <div className="signup-error-main">{errors.years}</div>}
+        </div>
+
+        {/* Specialization */}
+        <div>
+          <label className="signup-label-main">Specialization <span style={{color:'red'}}>*</span></label>
+          <select
+            className={`signup-input-main ${errors.specialization ? 'signup-input-error' : ''}`}
+            name="specialization"
+            value={lawFirmData.specialization}
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required
+          >
+            <option value="">Select specialization</option>
+            {specializations.map(spec => (
+              <option key={spec} value={spec}>{spec}</option>
+            ))}
+          </select>
+          {errors.specialization && <div className="signup-error-main">{errors.specialization}</div>}
+        </div>
+
+        {/* Profile Picture */}
+        <div>
+          <label className="signup-label-main">Upload Profile Picture (optional)</label>
+          <input
+            className="signup-input-main"
+            type="file"
+            name="profilePic"
+            accept="image/*"
+            onChange={handleInputChange}
+          />
+        </div>
+
+        {errors.general && (
+          <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 12 }}>
+            {errors.general}
+          </div>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-large"
+            onClick={onBack}
+            disabled={isSubmitting}
+          >
+            Back
+          </button>
+          <button
+            type="submit"
+            className="btn btn-primary btn-large"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Creating Account…' : 'Sign Up'}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 };
 
