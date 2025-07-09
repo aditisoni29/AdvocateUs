@@ -13,7 +13,7 @@ const AttorneyNavbar = () => {
   const isActive = (path) => location.pathname === path;
 
   const navLinks = [
-    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/attorney-dashboard', label: 'Dashboard' },
     { to: '/my-clients', label: 'My Clients' },
     { to: '/cases', label: 'Cases' },
     { to: '/elibrary', label: 'E-Library' },
@@ -30,7 +30,7 @@ const AttorneyNavbar = () => {
       <div className="navbar-container">
         <div className="navbar-content">
           {/* Logo */}
-          <Link to="/dashboard" className="navbar-logo">
+          <Link to="/attorney-dashboard" className="navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />
             <span className="navbar-logo-text">AdvocateUs</span>
           </Link>

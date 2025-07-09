@@ -61,7 +61,7 @@ const SignupPage = () => {
     case 'lawyer':
       pageTitle = "Create Your Attorney/Lawyer Account";
       formContent = (
-        <SignupLawyer />
+        <SignupLawyer onSuccess={() => navigate('/attorney-dashboard')} />
       );
       break;
 

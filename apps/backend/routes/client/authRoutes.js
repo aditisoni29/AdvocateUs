@@ -103,34 +103,66 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
   try {
     console.log('Signup request body:', req.body);
     console.log('Signup file info:', req.file);
-    const { name, email, phone, password, role } = req.body;
+    const role = req.body.userType || req.body.role || 'client';
 
-    // Input validation
-    if (!name || !email || !phone || !password) {
-      return res.status(400).json({ message: 'All required fields are missing.' });
+    let userData = {};
+    if (role === 'attorney' || role === 'lawyer') {
+      // Validate lawyer fields (coerce to string before .trim())
+      if (
+        !String(req.body.firstName || '').trim() ||
+        !String(req.body.lastName || '').trim() ||
+        !String(req.body.contact_phone || '').trim() ||
+        !String(req.body.email || '').trim() ||
+        !String(req.body.password || '').trim()
+      ) {
+        return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
+      }
+      // Parse specialties if sent as stringified array
+      let specialties = req.body.specialties;
+      if (typeof specialties === 'string') {
+        try { specialties = JSON.parse(specialties); } catch { specialties = [specialties]; }
+      }
+      userData = {
+        role: 'lawyer',
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        email: req.body.email,
+        password: req.body.password,
+        contact_phone: req.body.contact_phone,
+        barNumber: req.body.barNumber,
+        yearsOfExperience: req.body.yearsOfExperience,
+        specialties,
+        mainOfficeLocation: req.body.mainOfficeLocation,
+        idProof: req.file ? req.file.filename : undefined,
+        createdAt: new Date()
+      };
+    } else {
+      // Validate client fields
+      if (!((req.body.name || req.body.Fullname || req.body.fullName) && req.body.email && req.body.phone && req.body.password)) {
+        return res.status(400).json({ message: 'All required fields are missing for client.' });
+      }
+      // Default to client
+      userData = {
+        role: 'client',
+        name: req.body.name || req.body.Fullname || req.body.fullName,
+        email: req.body.email,
+        phone: req.body.phone,
+        password: req.body.password,
+        idProof: req.file ? req.file.filename : undefined,
+        createdAt: new Date()
+      };
     }
 
     // Check if user already exists by email
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: userData.email });
     if (existingUser) {
       return res.status(409).json({ message: 'Email already registered.' });
     }
 
     // Create new user
-    const user = new User({
-      name,
-      email,
-      phone,
-      password,
-      idProof: req.file ? req.file.filename : undefined, // Save filename if uploaded
-      role: role || 'client', // Default role to client if not provided
-      createdAt: new Date()
-    });
-
-    // Mongoose pre-save middleware will hash the password
+    const user = new User(userData);
     await user.save();
 
-    console.log('DEBUG: JWT_SECRET before jwt.sign (signup) =', process.env.JWT_SECRET);
     const token = jwt.sign(
       { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
@@ -139,11 +171,10 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
 
     res.status(201).json({
       token,
-      user: { ...user.toJSON(), password: undefined } // Return user object without password
+      user: { ...user.toJSON(), password: undefined }
     });
   } catch (err) {
     console.error('Signup error:', err);
-    // Handle Mongoose validation errors
     if (err.name === 'ValidationError') {
       const messages = Object.values(err.errors).map(val => val.message);
       return res.status(400).json({ message: messages.join(', ') });

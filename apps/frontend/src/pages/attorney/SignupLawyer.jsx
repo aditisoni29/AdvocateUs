@@ -18,10 +18,10 @@ const initialStep2 = {
   years: '',
   specialization: '',
   cityState: '',
-  profilePic: null,
+  idProof: null,
 };
 
-const SignupLawyer = () => {
+const SignupLawyer = ({ onSuccess }) => {
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -70,12 +70,17 @@ const SignupLawyer = () => {
       payload.append('specialties', formData.specialization ? JSON.stringify([formData.specialization]) : '');
       payload.append('mainOfficeLocation', formData.cityState);
       payload.append('Fullname', formData.fullName);
-      if (formData.profilePic) {
-        payload.append('avatar', formData.profilePic);
+      // Removed avatar, now using idProof only
+      if (formData.idProof) {
+        payload.append('idProof', formData.idProof);
       }
       console.log('[SignupLawyer] Submitting payload:', Object.fromEntries(payload.entries()));
       await signup(payload);
-      navigate('/login');
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        navigate('/attorney-dashboard');
+      }
       console.log('[SignupLawyer] Registration successful');
     } catch (error) {
       console.error('[SignupLawyer] Registration error:', error);
