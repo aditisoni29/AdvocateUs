@@ -24,14 +24,14 @@ export const AuthProvider = ({ children }) => {
   // Create axios instance
   const api = useMemo(() => {
     const instance = axios.create({
-      baseURL: 'http://localhost:5001/api/v1',
+      baseURL: 'http://localhost:5001/api',
       timeout: 10000,
       headers: { 'Content-Type': 'application/json' }
     });
 
     // Attach token from localStorage
     instance.interceptors.request.use(config => {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('authToken');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -53,7 +53,7 @@ export const AuthProvider = ({ children }) => {
 
   // Logout helper
   const logout = () => {
-    localStorage.removeItem('token');
+    localStorage.removeItem('authToken');
     localStorage.removeItem('userData');
     setCurrentUser(null);
   };
@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       setLoading(true);
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('authToken');
       if (token) {
         try {
           const resp = await api.get('/auth/verify');
@@ -97,7 +97,7 @@ export const AuthProvider = ({ children }) => {
       if (!token || !user) {
         throw new Error('Invalid signup response');
       }
-      localStorage.setItem('token', token);
+      localStorage.setItem('authToken', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       return user;
@@ -125,7 +125,7 @@ export const AuthProvider = ({ children }) => {
       if (!token || !user) {
         throw new Error('Invalid login response');
       }
-      localStorage.setItem('token', token);
+      localStorage.setItem('authToken', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       return user;

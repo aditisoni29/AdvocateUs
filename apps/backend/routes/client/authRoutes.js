@@ -379,7 +379,7 @@ router.get('/me', async (req, res) => {
   try {
     // User is available on req.user from verifyToken middleware
     // Fetch fresh user data from DB if needed, excluding password
-    const user = await User.findById(req.user.id).select('-password');
+    const user = await User.findById(req.user._id).select('-password');
 
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });

@@ -3,7 +3,7 @@ import { handleApiError } from '../utils/client/errorHandler';
 
 // Create axios instance with default config
 const api = axios.create({
-  baseURL: 'http://localhost:5001/api/v1', // Hardcoded for debugging
+  baseURL: 'http://localhost:5001/api', // Updated to match client auth routes
   timeout: 10000,
   withCredentials: true,
   headers: {

@@ -162,7 +162,7 @@ app.use('/api/v1/whatsapp', whatsappRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/api/invoices', invoiceRoutes);
-// app.use('/api/auth', authRoutes); // Removing old client auth route
+app.use('/api/auth', authRoutes); // Mount client auth routes under /api/auth
 app.use('/api/appointments', appointments);
 app.use('/api/lawyers', lawyers);
 app.use('/api/calendarevent', calendarEventRoutes);
