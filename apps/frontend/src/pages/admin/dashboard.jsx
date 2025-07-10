@@ -1038,7 +1038,7 @@ const Dashboard = () => {
         <CalendarCard>
           <CardHeader>
             <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <ViewAll href="/calendar">
+            <ViewAll href="/dashboard/calendar">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>

@@ -128,7 +128,7 @@ const Dashboard = () => {
             <h3>
               <FaCalendarCheck /> Upcoming Appointments
             </h3>
-            <Link to="/appointments" className="view-all">
+           <Link to="/dashboard/appointments" className="view-all">
               View All
             </Link>
           </div>

@@ -53,6 +53,11 @@ import lawyers from './routes/client/lawyerRoutes.js';
 import rulesRouter from './routes/client/rules.js';
 import shareableLinks from './routes/client/shareableLinks.js';
 import invoiceRoutes from './routes/invoice.js';
+// import path from 'path';
+import fs from 'fs';
+
+
+
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -193,6 +198,21 @@ app.post('/api/chatbot/query', async (req, res) => {
     res.status(500).json({ error: 'Chatbot API failure' });
   }
 });
+
+// Serve React frontend in production
+if (process.env.NODE_ENV === 'production') {
+  const frontendPath = path.join(process.cwd(), 'frontend', 'build');
+  app.use(express.static(frontendPath));
+
+  app.get('*', (req, res) => {
+    const indexFile = path.join(frontendPath, 'index.html');
+    if (fs.existsSync(indexFile)) {
+      res.sendFile(indexFile);
+    } else {
+      res.status(404).send('React build not found.');
+    }
+  });
+}
 
 // Global error handler
 app.use((err, req, res, next) => {
