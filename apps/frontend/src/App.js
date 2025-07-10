@@ -16,7 +16,6 @@ import MainLayout from "./layouts/MainLayout/MainLayout";
 
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
 import Backtop from "./components/employee/Backtop";
-import Footer from "./components/employee/footer";
 import Scrolltop from "./components/employee/Scrolltotop";
 import RoleBasedNavbar from "./components/navbars/RoleBasedNavbar";
 import { useAuth } from "./hooks/client/useAuth";
@@ -61,8 +60,8 @@ const NotificationsPage = lazy(() => import("./pages/client/notifications/Notifi
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
-const AttorneyDashboard =lazy(() => import("./pages/attorney/dashboard"));
-const AdminDashboard =lazy(() => import("./pages/admin/dashboard"));
+const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
+const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -112,6 +111,16 @@ function App() {
                     <Route path="/" element={<RootRedirect />} />
                     <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
                     <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
+                    
+                    {/* Find Lawyers Route */}
+                    <Route 
+                      path="/find-lawyers" 
+                      element={
+                        <ProtectedRoute>
+                          <MainLayout><FindLawyersPage /></MainLayout>
+                        </ProtectedRoute>
+                      } 
+                    />
 
                     {/* Auth Routes */}
                     <Route element={<AuthLayout />}>
@@ -229,6 +238,18 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    
+                    {/* ADDED: General book appointment route */}
+                    <Route
+                      path="/book-appointment"
+                      element={
+                        <ProtectedRoute>
+                          <DashboardLayout><BookAppointmentPage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
+                    {/* EXISTING: Specific lawyer book appointment route */}
                     <Route
                       path="/book-appointment/:lawyerId"
                       element={
@@ -237,6 +258,7 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    
                     <Route
                       path="/chat/:lawyerId"
                       element={
@@ -295,7 +317,6 @@ function App() {
                     <Route path="*" element={<MainLayout><NotFoundPage /></MainLayout>} />
                   </Routes>
                 </Suspense>
-                <Footer />
                 <Scrolltop />
                 <Backtop />
               </UserProfileProvider>

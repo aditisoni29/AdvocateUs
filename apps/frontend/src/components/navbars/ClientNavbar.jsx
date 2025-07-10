@@ -15,7 +15,7 @@ const ClientNavbar = () => {
   const navLinks = [
     { to: '/home', label: 'Home' },
     { to: '/services', label: 'Services' },
-    { to: '/lawyers', label: 'Find Lawyers' },
+    { to: '/find-lawyers', label: 'Find Lawyers' }, // Changed from '/lawyers' to '/find-lawyers'
     { to: '/dashboard', label: 'Dashboard' },
   ];
 
@@ -152,4 +152,4 @@ const ClientNavbar = () => {
   );
 };
 
-export default ClientNavbar; 
+export default ClientNavbar;
