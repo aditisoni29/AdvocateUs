@@ -73,17 +73,18 @@ const SignupLawFirmStep2 = ({ lawFirmData, setLawFirmData, onNext, onBack }) => 
       </p>
       
       <form onSubmit={handleSubmit} className="signup-form-main">
+        {/* Firm Name */}
         <div>
           <label className="signup-label-main">Firm Name <span style={{color:'red'}}>*</span></label>
-          <input 
+          <input
             className={`signup-input-main ${errors.firmName ? 'signup-input-error' : ''}`}
-            type="text" 
+            type="text"
             name="firmName"
-            value={formData.firmName} 
+            value={formData.firmName}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
             placeholder="Enter your law firm name"
+            required
           />
           {errors.firmName && <div className="signup-error-main">{errors.firmName}</div>}
         </div>

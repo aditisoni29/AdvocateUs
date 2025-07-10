@@ -9,7 +9,8 @@ import {
   FaMoneyBillWave,
   FaBell,
 } from 'react-icons/fa';
-// import '../styles/dashboard.css';
+import ClientNavbar from '../../../components/navbars/ClientNavbar';
+import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {
   const [upcomingAppointments, setUpcomingAppointments] = useState([
@@ -80,221 +81,230 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="dashboard-page">
-      <div className="dashboard-header">
-        <h1>Client Dashboard</h1>
-        <div className="dashboard-actions">
-          <button className="btn btn-primary">
-            <FaCalendarCheck /> Book New Appointment
-          </button>
-          <div className="notification-dropdown">
-            <button className="notification-btn">
-              <FaBell />
-              {notifications.filter(n => !n.read).length > 0 && (
-                <span className="notification-badge">
-                  {notifications.filter(n => !n.read).length}
-                </span>
-              )}
+    <>
+      <ClientNavbar />
+      <div className="dashboard-page">
+        <div className="dashboard-header">
+          <h1>Client Dashboard</h1>
+          <div className="dashboard-actions">
+            <button className="btn btn-primary">
+              <FaCalendarCheck /> Book New Appointment
             </button>
-            <div className="notification-menu">
-              <h4>Notifications</h4>
-              {notifications.length > 0 ? (
-                <ul className="notification-list">
-                  {notifications.map(notification => (
-                    <li
-                      key={notification.id}
-                      className={`notification-item ${!notification.read ? 'unread' : ''}`}
-                      onClick={() => markNotificationAsRead(notification.id)}
-                    >
-                      <p>{notification.message}</p>
-                      <span className="notification-time">{notification.time}</span>
+            <div className="notification-dropdown">
+              <button className="notification-btn">
+                <FaBell />
+                {notifications.filter(n => !n.read).length > 0 && (
+                  <span className="notification-badge">
+                    {notifications.filter(n => !n.read).length}
+                  </span>
+                )}
+              </button>
+              <div className="notification-menu">
+                <h4>Notifications</h4>
+                {notifications.length > 0 ? (
+                  <ul className="notification-list">
+                    {notifications.map(notification => (
+                      <li
+                        key={notification.id}
+                        className={`notification-item ${!notification.read ? 'unread' : ''}`}
+                        onClick={() => markNotificationAsRead(notification.id)}
+                      >
+                        <p>{notification.message}</p>
+                        <span className="notification-time">{notification.time}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="empty-message">No notifications</p>
+                )}
+                <div className="notification-footer">
+                  <Link to="/notifications">View All</Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="dashboard-grid">
+          <div className="dashboard-card">
+            <div className="card-header">
+              <h3>
+                <FaCalendarCheck /> Upcoming Appointments
+              </h3>
+              {/* CORRECTED: Changed from /appointments to /dashboard/appointments */}
+              <Link to="/dashboard/appointments" className="view-all">
+                View All
+              </Link>
+            </div>
+            <div className="card-content">
+              {upcomingAppointments.length > 0 ? (
+                <ul className="appointment-list">
+                  {upcomingAppointments.map(appointment => (
+                    <li key={appointment.id} className="appointment-item">
+                      <div className="appointment-details">
+                        <h4>{appointment.lawyer}</h4>
+                        <p className="specialty">{appointment.specialty}</p>
+                        <div className="appointment-meta">
+                          <span className="meta-item">
+                            <FaCalendarCheck /> {appointment.date}
+                          </span>
+                          <span className="meta-item">
+                            <FaClock /> {appointment.time}
+                          </span>
+                        </div>
+                      </div>
+                      <div className={`appointment-status status-${appointment.status}`}>
+                        {appointment.status}
+                      </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="empty-message">No notifications</p>
+                <p className="empty-message">No upcoming appointments</p>
               )}
-              <div className="notification-footer">
-                <Link to="/notifications">View All</Link>
+            </div>
+            <div className="card-footer">
+              <Link to="/find-lawyers" className="btn btn-secondary">
+                Find a Lawyer
+              </Link>
+            </div>
+          </div>
+
+          <div className="dashboard-card">
+            <div className="card-header">
+              <h3>
+                <FaGavel /> Active Cases
+              </h3>
+              {/* CORRECTED: Changed from /cases to /dashboard/cases */}
+              <Link to="/dashboard/cases" className="view-all">
+                View All
+              </Link>
+            </div>
+            <div className="card-content">
+              {activeCases.length > 0 ? (
+                <ul className="case-list">
+                  {activeCases.map(caseItem => (
+                    <li key={caseItem.id} className="case-item">
+                      <div className="case-details">
+                        <h4>{caseItem.title}</h4>
+                        <p className="lawyer-name">Lawyer: {caseItem.lawyer}</p>
+                        <div className="case-meta">
+                          <span className="meta-item">
+                            <FaFileContract /> {caseItem.caseNumber}
+                          </span>
+                          <span className="meta-item">
+                            <FaCalendarCheck /> Next hearing: {caseItem.nextHearing}
+                          </span>
+                        </div>
+                      </div>
+                      <div className={`case-status status-${caseItem.status.toLowerCase().replace(' ', '-')}`}>
+                        {caseItem.status}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="empty-message">No active cases</p>
+              )}
+            </div>
+            <div className="card-footer">
+              {/* CORRECTED: Changed from /cases/new to /book-appointment */}
+              <Link to="/book-appointment" className="btn btn-secondary">
+                New Case Consultation
+              </Link>
+            </div>
+          </div>
+
+          <div className="dashboard-card payment-history">
+            <div className="card-header">
+              <h3>
+                <FaMoneyBillWave /> Recent Payments
+              </h3>
+              {/* CORRECTED: Changed from /payments to /dashboard/payments */}
+              <Link to="/dashboard/payments" className="view-all">
+                View All
+              </Link>
+            </div>
+            <div className="card-content">
+              <div className="table-wrapper">
+                <table className="payment-table">
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Date</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Legal Consultation</td>
+                      <td>05/01/2025</td>
+                      <td>$150.00</td>
+                      <td>
+                        <span className="status completed">Completed</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Document Review</td>
+                      <td>04/25/2025</td>
+                      <td>$250.00</td>
+                      <td>
+                        <span className="status completed">Completed</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Case Retainer</td>
+                      <td>04/15/2025</td>
+                      <td>$1,500.00</td>
+                      <td>
+                        <span className="status pending">Pending</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div className="dashboard-card quick-links">
+            <div className="card-header">
+              <h3>Quick Actions</h3>
+            </div>
+            <div className="card-content">
+              <div className="quick-links-grid">
+                <Link to="/find-lawyers" className="quick-link">
+                  <div className="quick-link-icon">
+                    <FaUserCircle />
+                  </div>
+                  <span>Find Lawyers</span>
+                </Link>
+                <Link to="/documents" className="quick-link">
+                  <div className="quick-link-icon">
+                    <FaFileContract />
+                  </div>
+                  <span>Documents</span>
+                </Link>
+                {/* CORRECTED: Changed from /causelist to /causelist */}
+                <Link to="/causelist" className="quick-link">
+                  <div className="quick-link-icon">
+                    <FaGavel />
+                  </div>
+                  <span>Causelist</span>
+                </Link>
+                {/* CORRECTED: Changed from /payments/new to /dashboard/payments */}
+                <Link to="/dashboard/payments" className="quick-link">
+                  <div className="quick-link-icon">
+                    <FaMoneyBillWave />
+                  </div>
+                  <span>Make Payment</span>
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <div className="dashboard-grid">
-        <div className="dashboard-card">
-          <div className="card-header">
-            <h3>
-              <FaCalendarCheck /> Upcoming Appointments
-            </h3>
-           <Link to="/dashboard/appointments" className="view-all">
-              View All
-            </Link>
-          </div>
-          <div className="card-content">
-            {upcomingAppointments.length > 0 ? (
-              <ul className="appointment-list">
-                {upcomingAppointments.map(appointment => (
-                  <li key={appointment.id} className="appointment-item">
-                    <div className="appointment-details">
-                      <h4>{appointment.lawyer}</h4>
-                      <p className="specialty">{appointment.specialty}</p>
-                      <div className="appointment-meta">
-                        <span>
-                          <FaCalendarCheck /> {appointment.date}
-                        </span>
-                        <span>
-                          <FaClock /> {appointment.time}
-                        </span>
-                      </div>
-                    </div>
-                    <div className={`appointment-status ${appointment.status}`}>
-                      {appointment.status}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="empty-message">No upcoming appointments</p>
-            )}
-          </div>
-          <div className="card-footer">
-            <Link to="/find-lawyers" className="btn btn-secondary">
-              Find a Lawyer
-            </Link>
-          </div>
-        </div>
-
-        <div className="dashboard-card">
-          <div className="card-header">
-            <h3>
-              <FaGavel /> Active Cases
-            </h3>
-            <Link to="/cases" className="view-all">
-              View All
-            </Link>
-          </div>
-          <div className="card-content">
-            {activeCases.length > 0 ? (
-              <ul className="case-list">
-                {activeCases.map(caseItem => (
-                  <li key={caseItem.id} className="case-item">
-                    <div className="case-details">
-                      <h4>{caseItem.title}</h4>
-                      <p className="lawyer-name">Lawyer: {caseItem.lawyer}</p>
-                      <div className="case-meta">
-                        <span>
-                          <FaFileContract /> {caseItem.caseNumber}
-                        </span>
-                        <span>
-                          <FaCalendarCheck /> Next hearing: {caseItem.nextHearing}
-                        </span>
-                      </div>
-                    </div>
-                    <div
-                      className={`case-status ${caseItem.status.toLowerCase().replace(' ', '-')}`}
-                    >
-                      {caseItem.status}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="empty-message">No active cases</p>
-            )}
-          </div>
-          <div className="card-footer">
-            <Link to="/cases/new" className="btn btn-secondary">
-              New Case Consultation
-            </Link>
-          </div>
-        </div>
-
-        <div className="dashboard-card payment-history">
-          <div className="card-header">
-            <h3>
-              <FaMoneyBillWave /> Recent Payments
-            </h3>
-            <Link to="/payments" className="view-all">
-              View All
-            </Link>
-          </div>
-          <div className="card-content">
-            <table className="payment-table">
-              <thead>
-                <tr>
-                  <th>Service</th>
-                  <th>Date</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Legal Consultation</td>
-                  <td>05/01/2025</td>
-                  <td>$150.00</td>
-                  <td>
-                    <span className="status completed">Completed</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Document Review</td>
-                  <td>04/25/2025</td>
-                  <td>$250.00</td>
-                  <td>
-                    <span className="status completed">Completed</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Case Retainer</td>
-                  <td>04/15/2025</td>
-                  <td>$1,500.00</td>
-                  <td>
-                    <span className="status pending">Pending</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="dashboard-card quick-links">
-          <div className="card-header">
-            <h3>Quick Actions</h3>
-          </div>
-          <div className="card-content">
-            <div className="quick-links-grid">
-              <Link to="/find-lawyers" className="quick-link">
-                <div className="quick-link-icon">
-                  <FaUserCircle />
-                </div>
-                <span>Find Lawyers</span>
-              </Link>
-              <Link to="/documents" className="quick-link">
-                <div className="quick-link-icon">
-                  <FaFileContract />
-                </div>
-                <span>Documents</span>
-              </Link>
-              <Link to="/causelist" className="quick-link">
-                <div className="quick-link-icon">
-                  <FaGavel />
-                </div>
-                <span>Causelist</span>
-              </Link>
-              <Link to="/payments/new" className="quick-link">
-                <div className="quick-link-icon">
-                  <FaMoneyBillWave />
-                </div>
-                <span>Make Payment</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </>
   );
 };
 

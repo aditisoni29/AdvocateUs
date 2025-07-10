@@ -1,6 +1,6 @@
 // src/pages/SignupUserType.jsx
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import '../styles/pages/SignupGlobal.css';
 
 const SignupUserType = () => {
@@ -92,7 +92,7 @@ const SignupUserType = () => {
           </div>
 
           <div className="signup-login-link">
-            Already have an account? <a href="/login">Sign in</a>
+            Already have an account? <Link to="/login">Sign in</Link>
           </div>
         </div>
       </div>

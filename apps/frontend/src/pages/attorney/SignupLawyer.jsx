@@ -64,13 +64,10 @@ const SignupLawyer = ({ onSuccess }) => {
       payload.append('email', formData.email);
       payload.append('password', formData.password);
       payload.append('userType', 'attorney');
-      payload.append('contact_phone', formData.phone);
-      payload.append('barNumber', formData.barId);
-      payload.append('yearsOfExperience', formData.years);
-      payload.append('specialties', formData.specialization ? JSON.stringify([formData.specialization]) : '');
-      payload.append('mainOfficeLocation', formData.cityState);
-      payload.append('Fullname', formData.fullName);
-      // Removed avatar, now using idProof only
+      payload.append('contact_phone', formData.phone); // correct field name
+      payload.append('barNumber', formData.barId); // correct field name
+      payload.append('yearsOfExperience', formData.years); // correct field name
+      payload.append('specialties', JSON.stringify([formData.specialization])); // correct type
       if (formData.idProof) {
         payload.append('idProof', formData.idProof);
       }

@@ -10,9 +10,10 @@ const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
-const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) => {
+const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
   const [errors, setErrors]         = useState({});
-  const [isSubmitting, setSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
   const { signup }                  = useAuth();
   const navigate                    = useNavigate();
 
@@ -44,34 +45,57 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
+    setIsSubmitting(true);
 
     // run full-step3 validation
     const validationErrors = validateForm(lawFirmData, LAW_FIRM_STEP3_VALIDATION_RULES);
     if (Object.keys(validationErrors).length) {
       setErrors(validationErrors);
-      setSubmitting(false);
+      setIsSubmitting(false);
       return;
     }
 
-    // build FormData
-    const payload = new FormData();
-    Object.entries(lawFirmData).forEach(([key, val]) => {
-      if (val != null) payload.append(key, val);
-    });
+    // Build JSON payload for backend
+    const [firstName, ...lastArr] = (lawFirmData.fullName || '').trim().split(' ');
+    const lastName = lastArr.join(' ');
+    const payload = {
+      firmName: lawFirmData.firmName,
+      adminName: lawFirmData.fullName,
+      firstName,
+      lastName,
+      email: lawFirmData.email,
+      phone: lawFirmData.phone,
+      contact_phone: lawFirmData.phone,
+      password: lawFirmData.password,
+      userType: 'firm',
+      role: 'firm',
+      barId: lawFirmData.barId,
+      years: lawFirmData.years,
+      specialization: lawFirmData.specialization
+    };
 
     // Debug: Log what's being sent
     console.log('🔍 SignupLawFirmStep3: lawFirmData being sent:', lawFirmData);
     console.log('🔍 SignupLawFirmStep3: userType in data:', lawFirmData.userType);
 
     try {
-      // use signup helper (which POSTs to /auth/register)
-      await signup(payload);
-      onSuccess?.();                   // e.g. navigate to /firm/dashboard
+      const res = await fetch('/api/v1/lawfirms/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
+        throw new Error((errJson && errJson.message) || `Signup failed (${res.status})`);
+      }
+      setSuccessMsg('Law firm registered successfully! Redirecting...');
+      setTimeout(() => {
+        navigate('/firm/dashboard', { replace: true });
+      }, 1500);
     } catch (err) {
       setErrors({ general: err.message });
     } finally {
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 

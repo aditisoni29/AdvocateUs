@@ -18,6 +18,9 @@ router.post('/register', (req, res, next) => {
   next();
 }, register);
 
+// Add POST /api/v1/auth/signup for user registration
+router.post('/signup', register);
+
 // Multer error handler
 router.use((err, req, res, next) => {
   if (err && err.name === 'MulterError') {

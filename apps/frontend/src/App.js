@@ -16,7 +16,6 @@ import MainLayout from "./layouts/MainLayout/MainLayout";
 
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
 import Backtop from "./components/employee/Backtop";
-import Footer from "./components/employee/footer";
 import Scrolltop from "./components/employee/Scrolltotop";
 import RoleBasedNavbar from "./components/navbars/RoleBasedNavbar";
 import { useAuth } from "./hooks/client/useAuth";
@@ -61,8 +60,14 @@ const NotificationsPage = lazy(() => import("./pages/client/notifications/Notifi
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
-const AttorneyDashboard =lazy(() => import("./pages/attorney/dashboard"));
-const AdminDashboard =lazy(() => import("./pages/admin/dashboard"));
+const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
+const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
+
+// ADDED: Attorney-specific components
+const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
+const CaseList = lazy(() => import("./pages/attorney/CaseList"));
+const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
+const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -112,6 +117,16 @@ function App() {
                     <Route path="/" element={<RootRedirect />} />
                     <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
                     <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
+                    
+                    {/* Find Lawyers Route */}
+                    <Route 
+                      path="/find-lawyers" 
+                      element={
+                        <ProtectedRoute>
+                          <MainLayout><FindLawyersPage /></MainLayout>
+                        </ProtectedRoute>
+                      } 
+                    />
 
                     {/* Auth Routes */}
                     <Route element={<AuthLayout />}>
@@ -124,11 +139,11 @@ function App() {
                       <Route path="/reset-password" element={<ResetPassword />} />
                     </Route>
 
-                    {/* Protected Routes only legal routes */}
+                    {/* Protected Routes - Client Dashboard */}
                     <Route
                       path="/dashboard"
                       element={
-                        <ProtectedRoute>
+                        <ProtectedRoute requiredRole="client">
                           <DashboardLayout><Dashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -136,7 +151,7 @@ function App() {
                     <Route
                       path="/dashboard/appointments"
                       element={
-                        <ProtectedRoute>
+                        <ProtectedRoute requiredRole="client">
                           <DashboardLayout><AppointmentsPage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -144,7 +159,7 @@ function App() {
                     <Route
                       path="/dashboard/cases"
                       element={
-                        <ProtectedRoute>
+                        <ProtectedRoute requiredRole="client">
                           <DashboardLayout><MyCasesPage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -152,7 +167,7 @@ function App() {
                     <Route
                       path="/dashboard/messages"
                       element={
-                        <ProtectedRoute>
+                        <ProtectedRoute requiredRole="client">
                           <DashboardLayout><MessagesPage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -160,7 +175,7 @@ function App() {
                     <Route
                       path="/dashboard/settings"
                       element={
-                        <ProtectedRoute>
+                        <ProtectedRoute requiredRole="client">
                           <DashboardLayout><SettingsPrivacyPage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -168,7 +183,7 @@ function App() {
                     <Route
                       path="/dashboard/payments"
                       element={
-                        <ProtectedRoute>
+                        <ProtectedRoute requiredRole="client">
                           <DashboardLayout><PaymentPage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -176,7 +191,7 @@ function App() {
                     <Route
                       path="/dashboard/calendar"
                       element={
-                        <ProtectedRoute>
+                        <ProtectedRoute requiredRole="client">
                           <DashboardLayout><CalendarPage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -184,7 +199,7 @@ function App() {
                     <Route
                       path="/dashboard/billing"
                       element={
-                        <ProtectedRoute>
+                        <ProtectedRoute requiredRole="client">
                           <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -229,6 +244,18 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    
+                    {/* General book appointment route */}
+                    <Route
+                      path="/book-appointment"
+                      element={
+                        <ProtectedRoute>
+                          <DashboardLayout><BookAppointmentPage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
+                    {/* Specific lawyer book appointment route */}
                     <Route
                       path="/book-appointment/:lawyerId"
                       element={
@@ -237,6 +264,7 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    
                     <Route
                       path="/chat/:lawyerId"
                       element={
@@ -262,17 +290,77 @@ function App() {
                       }
                     />
 
-                    {/* attorney routes */}
+                    {/* Attorney Routes */}
                     <Route
                       path="/attorney-dashboard"
                       element={
-                        <ProtectedRoute requiredRole="lawyer">
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
                           <DashboardLayout><AttorneyDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
+                    
+                    {/* ADDED: Attorney-specific routes */}
+                    <Route
+                      path="/attorney/clients"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><ClientManagement /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/attorney/cases"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><CaseList /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/attorney/causelist"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><AttorneyCauseList /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/attorney/elibrary"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><ELibrary /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
+                    {/* ADDED: Attorney profile/settings routes */}
+                    <Route
+                      path="/attorney/profile"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><ProfilePage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/attorney/settings"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><SettingsPage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/attorney/availability"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><SettingsPage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
 
-                    {/* admin/firm routes */}
+                    {/* Admin/Firm Routes */}
                     <Route
                       path="/admin-dashboard"
                       element={
@@ -295,7 +383,6 @@ function App() {
                     <Route path="*" element={<MainLayout><NotFoundPage /></MainLayout>} />
                   </Routes>
                 </Suspense>
-                <Footer />
                 <Scrolltop />
                 <Backtop />
               </UserProfileProvider>

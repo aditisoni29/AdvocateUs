@@ -24,7 +24,6 @@ const LoginPage = () => {
     const roleToDashboardPath = {
       client: '/dashboard',
       lawyer: '/attorney-dashboard',
-      attorney: '/attorney-dashboard',
       firm: '/admin-dashboard',
       admin: '/admin-dashboard',
       employee: '/employee-dashboard',
@@ -79,7 +78,6 @@ const LoginPage = () => {
       const roleToDashboardPath = {
         client: '/dashboard',
         lawyer: '/attorney-dashboard',
-        attorney: '/attorney-dashboard',
         firm: '/admin-dashboard',
         admin: '/admin-dashboard',
         employee: '/employee-dashboard',

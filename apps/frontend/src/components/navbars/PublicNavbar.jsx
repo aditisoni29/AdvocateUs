@@ -14,16 +14,16 @@ const PublicNavbar = () => {
   const navLinks = [
     { to: '/home', label: 'Home' },
     { to: '/services', label: 'Services' },
-    { to: '/lawyers', label: 'Find Lawyers' },
+    { to: '/find-lawyers', label: 'Find Lawyers' }, // CORRECTED: Changed from '/lawyers' to '/find-lawyers'
   ];
 
   // Determine dashboard link based on role
   let dashboardLink = '/home';
   if (currentUser) {
     if (currentUser.role === 'lawyer' || currentUser.role === 'attorney') {
-      dashboardLink = '/attorney/dashboard';
+      dashboardLink = '/attorney-dashboard'; // CORRECTED: Changed from '/attorney/dashboard' to '/attorney-dashboard'
     } else if (currentUser.role === 'client') {
-      dashboardLink = '/client-dashboard';
+      dashboardLink = '/dashboard'; // CORRECTED: Changed from '/client-dashboard' to '/dashboard'
     } else if (currentUser.role === 'admin') {
       dashboardLink = '/admin-dashboard';
     }
@@ -138,4 +138,4 @@ const PublicNavbar = () => {
   );
 };
 
-export default PublicNavbar; 
+export default PublicNavbar;

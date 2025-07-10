@@ -8,7 +8,7 @@
     background-size: cover;
     background-position: center;
     color: white;
-    padding: 9rem 2rem;
+    padding: 9rem 0; /* Only vertical padding */
     text-align: center;
     position: relative;
     }
@@ -73,7 +73,7 @@
     }
     /* Services Section */
     .services {
-    padding: 6rem 2rem;
+    padding: 6rem 0; /* Only vertical padding */
     background-color: var(--light);
     }
     .section-header {
@@ -157,7 +157,7 @@
     /* How It Works Section */
     .how-it-works {
     background-color: var(--gray-light);
-    padding: 6rem 2rem;
+    padding: 6rem 0; /* Only vertical padding */
     }
     .process-steps {
     max-width: 1200px;
@@ -224,7 +224,7 @@
     }
     /* Testimonials Section */
     .testimonials {
-    padding: 6rem 2rem;
+    padding: 6rem 0; /* Only vertical padding */
     background: linear-gradient(to right, var(--light), var(--gray-light));
     }
     .testimonials-container {
@@ -296,7 +296,7 @@
     background-position: center;
     background-attachment: fixed;
     color: white;
-    padding: 6rem 2rem;
+    padding: 6rem 0; /* Only vertical padding */
     text-align: center;
     }
     .cta-container {
@@ -315,7 +315,7 @@
     }
     /* Stats Section */
     .stats-section {
-    padding: 5rem 2rem;
+    padding: 5rem 0; /* Only vertical padding */
     background-color: var(--light);
     }
     .stats-container {
@@ -342,7 +342,7 @@
     }
     /* Featured Lawyers Section */
     .featured-lawyers {
-    padding: 6rem 2rem;
+    padding: 6rem 0; /* Only vertical padding */
     background-color: white;
     }
     .lawyer-cards {
@@ -412,7 +412,7 @@
     /* Responsive Adjustments */
     @media (max-width: 768px) {
     .hero {
-    padding: 6rem 1.5rem;
+    padding: 6rem 0; /* Only vertical padding */
     }
     .hero h1 {
     font-size: 2.5rem;
@@ -431,7 +431,7 @@
     .cta-section,
     .stats-section,
     .featured-lawyers {
-    padding: 4rem 1.5rem;
+    padding: 4rem 0; /* Only vertical padding */
     }
     .section-header h2 {
     font-size: 1.8rem;

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation, Link } from 'react-router-dom';
-import Footer from '../../components/client/layout/Footer/Footer';
+import RoleBasedFooter from '../../components/RoleBasedFooter';
 import './mainlayout.css';
 import { useTheme } from '../../context/client/ThemeContext';
 
@@ -39,7 +39,7 @@ const MainLayout = ({ children }) => {
       <main className="main-content">
         {children}
       </main>
-      {!hideFooter && <Footer />}
+      {!hideFooter && <RoleBasedFooter />}
 
      
 
