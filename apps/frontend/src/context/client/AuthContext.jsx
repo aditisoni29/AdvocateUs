@@ -125,6 +125,8 @@ export const AuthProvider = ({ children }) => {
       if (!token || !user) {
         throw new Error('Invalid login response');
       }
+      console.log('🔍 AuthContext: Login successful, user:', user);
+      console.log('🔍 AuthContext: User role:', user.role);
       localStorage.setItem('authToken', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);

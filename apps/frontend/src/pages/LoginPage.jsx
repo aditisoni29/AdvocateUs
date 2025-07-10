@@ -8,7 +8,7 @@ import '../styles/pages/SignupGlobal.css';
 import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
 
 const LoginPage = () => {
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, currentUser } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: '',
@@ -20,8 +20,17 @@ const LoginPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Redirect away if already logged in
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+  if (isAuthenticated && currentUser) {
+    const roleToDashboardPath = {
+      client: '/dashboard',
+      lawyer: '/attorney-dashboard',
+      attorney: '/attorney-dashboard',
+      firm: '/admin-dashboard',
+      admin: '/admin-dashboard',
+      employee: '/employee-dashboard',
+    };
+    const dashboardPath = roleToDashboardPath[currentUser.role] || '/dashboard';
+    return <Navigate to={dashboardPath} replace />;
   }
 
   const handleInputChange = (e) => {
@@ -62,17 +71,22 @@ const LoginPage = () => {
 
     try {
       const user = await login(formData.email, formData.password);
+      
+      console.log('🔍 Login successful, user data:', user);
+      console.log('🔍 User role:', user.role);
 
       // Role-based redirect
-      if (user.role === 'lawyer' || user.role === 'attorney') {
-        navigate('/attorney-dashboard');
-      } else if (user.role === 'client') {
-        navigate('/dashboard');
-      } else if (user.role === 'admin') {
-        navigate('/admin-dashboard');
-      } else {
-        navigate('/home');
-      }
+      const roleToDashboardPath = {
+        client: '/dashboard',
+        lawyer: '/attorney-dashboard',
+        attorney: '/attorney-dashboard',
+        firm: '/admin-dashboard',
+        admin: '/admin-dashboard',
+        employee: '/employee-dashboard',
+      };
+      const dashboardPath = roleToDashboardPath[user.role] || '/home';
+      console.log('🔍 Redirecting to:', dashboardPath);
+      navigate(dashboardPath);
 
     } catch (apiError) {
       setErrors({ general: apiError.message || 'An unexpected error occurred. Please try again.' });

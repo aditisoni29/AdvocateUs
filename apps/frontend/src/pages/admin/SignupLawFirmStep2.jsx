@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
-const SignupLawFirmStep2 = ({ onNext, onBack }) => {
+const SignupLawFirmStep2 = ({ lawFirmData, setLawFirmData, onNext, onBack }) => {
   const [formData, setFormData] = useState({
-    firmName: '',
-    firmAddress: '',
-    regNumber: '',
-    cityState: '',
-    website: ''
+    firmName: lawFirmData.firmName || '',
+    firmAddress: lawFirmData.firmAddress || '',
+    regNumber: lawFirmData.regNumber || '',
+    cityState: lawFirmData.cityState || '',
+    website: lawFirmData.website || ''
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,6 +53,12 @@ const SignupLawFirmStep2 = ({ onNext, onBack }) => {
       setIsSubmitting(false);
       return;
     }
+    
+    // Save data to parent state before moving to next step
+    setLawFirmData(prev => ({
+      ...prev,
+      ...formData
+    }));
     
     setErrors({});
     if (onNext) onNext();

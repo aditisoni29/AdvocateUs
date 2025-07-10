@@ -3,8 +3,8 @@ import {
   Plus, Search, Filter, Download, Mail, Edit, Trash2,
   Check, Clock, AlertCircle, CreditCard, Save, X
 } from 'lucide-react';
-import api from '../api/invoiceApi';
-import generatePDF from '../utils/generatePDF';
+import api from '../../api/invoiceApi';
+import generatePDF from '../../utils/legal/generatePDF';
 
 const InvoiceBillingSystem = () => {
   const [invoices, setInvoices] = useState([]);
@@ -25,6 +25,11 @@ const InvoiceBillingSystem = () => {
   });
 
   useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      // Optionally redirect to login or just return
+      return;
+    }
     fetchInvoices();
   }, []);
 

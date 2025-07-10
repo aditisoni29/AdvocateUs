@@ -60,6 +60,10 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
       if (val != null) payload.append(key, val);
     });
 
+    // Debug: Log what's being sent
+    console.log('🔍 SignupLawFirmStep3: lawFirmData being sent:', lawFirmData);
+    console.log('🔍 SignupLawFirmStep3: userType in data:', lawFirmData.userType);
+
     try {
       // use signup helper (which POSTs to /auth/register)
       await signup(payload);
@@ -134,14 +138,14 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
           {errors.specialization && <div className="signup-error-main">{errors.specialization}</div>}
         </div>
 
-        {/* Profile Picture */}
+        {/* ID Proof */}
         <div>
-          <label className="signup-label-main">Upload Profile Picture (optional)</label>
+          <label className="signup-label-main">Upload ID Proof (optional)</label>
           <input
             className="signup-input-main"
             type="file"
-            name="profilePic"
-            accept="image/*"
+            name="idProof"
+            accept="image/*,.pdf"
             onChange={handleInputChange}
           />
         </div>

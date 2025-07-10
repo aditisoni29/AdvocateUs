@@ -151,7 +151,7 @@ app.use('/api/v1/invoices', invoiceRoutesV1);
 app.use('/api/v1/documents/version', versionRoutes);
 app.use('/api/v1/appointments', appointmentRoutesV1);
 app.use('/api/v1/attachments', attachmentRoutes);
-app.use('/api/v1/auth', authRoutesV1);
+app.use('/api/v1/auth', authRoutesV1); // Legal auth routes (register, login, etc.)
 app.use('/api/v1/lawyers', lawyerRoutesV1);
 app.use('/api/v1/causelists', causeListRoutes);
 app.use('/api/v1/cases', caseRoutes);
@@ -162,7 +162,7 @@ app.use('/api/v1/whatsapp', whatsappRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/api/invoices', invoiceRoutes);
-app.use('/api/auth', authRoutes); // Mount client auth routes under /api/auth
+app.use('/api/auth', authRoutes); // Client auth routes (signup, login, etc.)
 app.use('/api/appointments', appointments);
 app.use('/api/lawyers', lawyers);
 app.use('/api/calendarevent', calendarEventRoutes);

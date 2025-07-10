@@ -27,10 +27,15 @@ const SignupPage = () => {
     password: '',
     confirmPassword: '',
     userType: 'firm',
+    firmName: '',
+    firmAddress: '',
+    regNumber: '',
+    cityState: '',
+    website: '',
     barId: '',
     years: '',
     specialization: '',
-    profilePic: null,
+    idProof: null,
   });
 
   // reset step counters whenever the role changes
@@ -93,7 +98,7 @@ const SignupPage = () => {
             lawFirmData={lawFirmData}
             setLawFirmData={setLawFirmData}
             onBack={() => setLawFirmStep(2)}
-            onSuccess={() => navigate('/firm/dashboard')}
+            onSuccess={() => navigate('/admin-dashboard')}
           />
         );
       }

@@ -34,6 +34,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+let isLoggingOut = false;
 // Handle 401 for frontend (browser only)
 api.interceptors.response.use(
   (response) => response,
@@ -43,7 +44,8 @@ api.interceptors.response.use(
     if (
       typeof window !== 'undefined' &&
       response?.status === 401 &&
-      !config._retry
+      !config._retry &&
+      !isLoggingOut
     ) {
       config._retry = true;
       const msg = response.data?.message || '';
@@ -52,12 +54,14 @@ api.interceptors.response.use(
         msg.toLowerCase().includes('no token provided')
       ) {
         try {
-          const refreshRes = await api.post('/auth/refresh');
+          // Use the correct refresh endpoint for legal users
+          const refreshRes = await axios.post('http://localhost:5001/api/v1/auth/refresh-token', {}, { withCredentials: true });
           const newToken = refreshRes.data.accessToken;
           localStorage.setItem('accessToken', newToken);
           config.headers.Authorization = `Bearer ${newToken}`;
           return api(config);
         } catch (refreshError) {
+          isLoggingOut = true;
           localStorage.removeItem('accessToken');
           window.location.href = '/login';
           return Promise.reject(refreshError);

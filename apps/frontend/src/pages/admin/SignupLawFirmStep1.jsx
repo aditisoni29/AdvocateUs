@@ -14,14 +14,14 @@ const LawFirmIcon = () => (
   </svg>
 );
 
-const SignupLawFirmStep1 = ({ onNext }) => {
+const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
   
   const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
+    fullName: lawFirmData.fullName || '',
+    email: lawFirmData.email || '',
+    phone: lawFirmData.phone || '',
+    password: lawFirmData.password || '',
+    confirmPassword: lawFirmData.confirmPassword || '',
     userType: 'firm'
   });
   const [errors, setErrors] = useState({});
@@ -66,7 +66,13 @@ const SignupLawFirmStep1 = ({ onNext }) => {
       return;
     }
 
-     // instead of registering here, just advance to Step 2
+    // Save data to parent state before moving to next step
+    setLawFirmData(prev => ({
+      ...prev,
+      ...formData
+    }));
+
+    // advance to Step 2
     onNext?.();
     setIsSubmitting(false);
   };

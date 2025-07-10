@@ -1,6 +1,9 @@
 // controllers/authController.js
 
 import User from '../../models/user.js';
+import Client from '../../models/user/Client.js';
+import Lawyer from '../../models/user/Lawyer.js';
+import Firm from '../../models/user/Firm.js';
 
 
 // Input validation helper
@@ -16,150 +19,67 @@ const validateInput = (data, requiredFields) => {
 // Register new user
 export const register = async (req, res) => {
   try {
-    // Multer-S3 stores the uploaded avatar URL here:
-    const avatarUrl = req.file?.location || null;
+    const { userType } = req.body;
+    let user;
 
-    const {
-      firstName, 
-      lastName, 
-      email, 
-      password, 
-      userType, 
-      contact_phone,
-      // Additional fields for different user types
-      barNumber,
-      yearsOfExperience,
-      practiceAreas,
-      specialties,
-      firmName,
-      firmSize,
-      firmStructure,
-      foundedYear,
-      jurisdictions,
-      mainOfficeLocation,
-      firmDescription,
-      billingInfo,
-      adminBarNumber,
-      adminPosition,
-      adminEmail,
-      bio,
-    } = req.body;
-
-    // Map client fields if userType is client
-    let _firstName = firstName, _lastName = lastName, _contact_phone = contact_phone, _name = null, _phone = null;
     if (userType === 'client') {
-      // If firstName/lastName/contact_phone are missing, use name and phone
-      if ((!firstName || !lastName) && req.body.name) {
-        const nameParts = req.body.name.trim().split(' ');
-        _firstName = nameParts[0];
-        _lastName = nameParts.slice(1).join(' ') || '';
+      if (!(req.body.fullName || req.body.name) || !req.body.email || !req.body.phone || !req.body.password) {
+        return res.status(400).json({ message: 'All required fields are missing for client.' });
       }
-      if (!contact_phone && req.body.phone) {
-        _contact_phone = req.body.phone;
+      user = new Client({
+        email: req.body.email,
+        password: req.body.password,
+        role: 'client',
+        name: req.body.fullName || req.body.name,
+        phone: req.body.phone,
+        idProof: req.file ? req.file.filename : undefined
+      });
+    } else if (userType === 'attorney' || userType === 'lawyer') {
+      if (!req.body.firstName || !req.body.lastName || !req.body.phone || !req.body.email || !req.body.password || !req.body.barId || !req.body.years || !req.body.specialization) {
+        return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
       }
-      // Sanitize phone: extract last 10 digits
-      let rawPhone = req.body.phone || _contact_phone || '';
-      let digits = rawPhone.replace(/\D/g, '');
-      let last10 = digits.slice(-10);
-      _name = req.body.name ? req.body.name.trim() : `${_firstName} ${_lastName}`;
-      _phone = last10;
-    }
-
-    // Validate required input
-    const validation = validateInput({ 
-      firstName: _firstName, 
-      lastName: _lastName, 
-      email, 
-      password, 
-      userType, 
-      contact_phone: _contact_phone,
-      // Add for client
-      ...(userType === 'client' ? { name: _name, phone: _phone } : {})
-    }, ['firstName', 'lastName', 'email', 'password', 'userType', 'contact_phone', ...(userType === 'client' ? ['name', 'phone'] : [])]);
-    
-    if (!validation.isValid) {
-      return res.status(400).json({ error: validation.error });
-    }
-
-    // Validate user type
-    const validUserTypes = ['client', 'attorney', 'firm', 'admin'];
-    if (!validUserTypes.includes(userType)) {
-      return res.status(400).json({ error: 'Invalid user type' });
-    }
-
-    // Check if email already exists
-    const existingUser = await User.findOne({ email: email.trim().toLowerCase() });
-    if (existingUser) {
-      return res.status(400).json({ error: 'Email already exists' });
-    }
-
-    // Map userType to role for backward compatibility
-    let role = 'client';
-    if (userType === 'attorney' || userType === 'admin') {
-      role = 'lawyer';
+      user = new Lawyer({
+        email: req.body.email,
+        password: req.body.password,
+        role: 'lawyer',
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        contact_phone: req.body.phone,
+        barNumber: req.body.barId,
+        yearsOfExperience: req.body.years,
+        specialties: [req.body.specialization],
+        idProof: req.file ? req.file.filename : undefined
+      });
     } else if (userType === 'firm') {
-      role = 'admin';
+      if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
+        return res.status(400).json({ message: 'All required fields are missing for law firm.' });
+      }
+      // Split fullName into firstName and lastName for contact person
+      const nameParts = (req.body.fullName || '').trim().split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+      user = new Firm({
+        email: req.body.email,
+        password: req.body.password,
+        role: 'firm',
+        firstName,
+        lastName,
+        contact_phone: req.body.phone,
+        firmName: req.body.firmName,
+        firmAddress: req.body.firmAddress,
+        regNumber: req.body.regNumber,
+        cityState: req.body.cityState,
+        website: req.body.website,
+        barNumber: req.body.barId,
+        yearsOfExperience: req.body.years,
+        specialties: [req.body.specialization],
+        idProof: req.file ? req.file.filename : undefined
+      });
+    } else {
+      return res.status(400).json({ message: 'Invalid user type.' });
     }
 
-    // Create user object based on user type
-    const userData = {
-      firstName: _firstName ? _firstName.trim() : undefined,
-      lastName:  _lastName ? _lastName.trim() : undefined,
-      email:     email.trim().toLowerCase(),
-      password:  password.trim(),
-      userType,
-      role,
-      contact_phone: _contact_phone ? _contact_phone.trim() : undefined,
-      bio,
-      avatar:         avatarUrl
-    };
-
-    // For clients, also set 'name' and 'phone' fields for the User model
-    if (userType === 'client') {
-      userData.name = _name;
-      userData.phone = _phone;
-    }
-
-    // Save idProof document if uploaded
-    if (req.file && req.file.location) {
-      userData.idProof = req.file.location;
-    }
-
-    // Add type-specific fields
-    if (userType === 'attorney') {
-      if (barNumber)         userData.barNumber         = barNumber;
-      if (yearsOfExperience) userData.yearsOfExperience = yearsOfExperience;
-      if (practiceAreas)     userData.practiceAreas     = practiceAreas;
-      if (specialties)       userData.specialties       = specialties;
-    } else if (userType === 'firm') {
-      if (firmName)           userData.firmName           = firmName;
-      if (firmSize)           userData.firmSize           = firmSize;
-      if (firmStructure)      userData.firmStructure      = firmStructure;
-      if (foundedYear)        userData.foundedYear        = foundedYear;
-      if (jurisdictions)      userData.jurisdictions      = jurisdictions;
-      if (mainOfficeLocation) userData.mainOfficeLocation = mainOfficeLocation;
-      if (firmDescription)    userData.firmDescription    = firmDescription;
-      if (billingInfo)        userData.billingInfo        = billingInfo;
-      if (specialties)        userData.specialties        = specialties;
-    } else if (userType === 'admin') {
-      if (adminBarNumber) userData.adminBarNumber = adminBarNumber;
-      if (adminPosition)  userData.adminPosition  = adminPosition;
-      if (adminEmail)     userData.adminEmail     = adminEmail;
-      if (firmName)       userData.firmName       = firmName;
-      if (firmSize)       userData.firmSize       = firmSize;
-      if (specialties)    userData.specialties    = specialties;
-    }
-
-    // Create new user
-    const user = new User(userData);
-    console.log('[Register] About to save user:', user);
-    try {
-      await user.save();
-      console.log('[Register] User saved successfully:', user._id);
-    } catch (saveErr) {
-      console.error('[Register] Error saving user:', saveErr);
-      return res.status(500).json({ error: 'Failed to save user', details: saveErr.message });
-    }
+    await user.save();
 
     // Generate tokens
     const accessToken  = user.generateAccessToken();
@@ -169,47 +89,15 @@ export const register = async (req, res) => {
     user.refreshToken = refreshToken;
     await user.save({ validateBeforeSave: false });
 
-    // Build response object including employeeId
+    // Build response object
     const userResponse = {
       _id:           user._id,
-      employeeId:    user.employeeId,
-      firstName:     user.firstName,
-      lastName:      user.lastName,
-      fullName:      user.fullName,
-      displayName:   user.displayName,
       email:         user.email,
-      userType:      user.userType,
       role:          user.role,
       contact_phone: user.contact_phone,
-      avatar:        user.avatar,
-      bio:           user.bio,
-      createdAt:     user.createdAt
+      createdAt:     user.createdAt,
+      // Add more fields as needed
     };
-
-    // Add type-specific fields to response
-    if (userType === 'attorney') {
-      userResponse.barNumber         = user.barNumber;
-      userResponse.yearsOfExperience = user.yearsOfExperience;
-      userResponse.practiceAreas     = user.practiceAreas;
-      userResponse.specialties       = user.specialties;
-    } else if (userType === 'firm') {
-      userResponse.firmName           = user.firmName;
-      userResponse.firmSize           = user.firmSize;
-      userResponse.firmStructure      = user.firmStructure;
-      userResponse.foundedYear        = user.foundedYear;
-      userResponse.jurisdictions      = user.jurisdictions;
-      userResponse.mainOfficeLocation = user.mainOfficeLocation;
-      userResponse.firmDescription    = user.firmDescription;
-      userResponse.billingInfo        = user.billingInfo;
-      userResponse.specialties        = user.specialties;
-    } else if (userType === 'admin') {
-      userResponse.adminBarNumber = user.adminBarNumber;
-      userResponse.adminPosition  = user.adminPosition;
-      userResponse.adminEmail     = user.adminEmail;
-      userResponse.firmName       = user.firmName;
-      userResponse.firmSize       = user.firmSize;
-      userResponse.specialties    = user.specialties;
-    }
 
     res.status(201).json({
       message:      'User registered successfully',

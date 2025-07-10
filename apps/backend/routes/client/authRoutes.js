@@ -10,6 +10,9 @@ import nodemailer from 'nodemailer';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import User from '../../models/user.js'; // Import the User model
+import Client from '../../models/user/Client.js';
+import Lawyer from '../../models/user/Lawyer.js';
+import Firm from '../../models/user/Firm.js';
 
 const router = express.Router();
 
@@ -56,8 +59,6 @@ const upload = multer({
 const verifyToken = (req, res, next) => {
   const token = req.headers.authorization?.split(' ')[1];
   
-  console.log('JWT_SECRET in verifyToken:', process.env.JWT_SECRET);
-  
   if (!token) {
     return res.status(401).json({ message: 'No token provided.' });
   }
@@ -100,67 +101,118 @@ router.get('/csrf-token', (req, res) => {
 
 // Signup route (using MongoDB)
 router.post('/signup', upload.single('idProof'), async (req, res) => {
+  console.log('=== SIGNUP ROUTE HIT ===');
+  console.log('Request body:', req.body);
+  console.log('Request file:', req.file);
+  
   try {
-    console.log('Signup request body:', req.body);
-    console.log('Signup file info:', req.file);
-    const role = req.body.userType || req.body.role || 'client';
+    // Default to client if userType is not provided (for Signup.jsx component)
+    const userType = req.body.userType || 'client';
+    console.log('=== USER TYPE DEBUG ===');
+    console.log('userType:', userType);
+    console.log('userType === "client":', userType === 'client');
+    console.log('userType === "lawyer":', userType === 'lawyer');
+    console.log('userType === "attorney":', userType === 'attorney');
+    console.log('userType === "firm":', userType === 'firm');
+    console.log('=======================');
+    
+    let user;
 
-    let userData = {};
-    if (role === 'attorney' || role === 'lawyer') {
-      // Validate lawyer fields (coerce to string before .trim())
-      if (
-        !String(req.body.firstName || '').trim() ||
-        !String(req.body.lastName || '').trim() ||
-        !String(req.body.contact_phone || '').trim() ||
-        !String(req.body.email || '').trim() ||
-        !String(req.body.password || '').trim()
-      ) {
+    if (userType === 'client') {
+      // Debug: Log what we're receiving
+      console.log('Client signup request body:', {
+        name: req.body.name,
+        email: req.body.email,
+        phone: req.body.phone,
+        password: req.body.password ? '[HIDDEN]' : 'MISSING',
+        userType: req.body.userType
+      });
+      
+      // Validate required fields
+      if (!req.body.name || !req.body.email || !req.body.phone || !req.body.password) {
+        console.log('Validation failed - missing fields:', {
+          name: !req.body.name,
+          email: !req.body.email,
+          phone: !req.body.phone,
+          password: !req.body.password
+        });
+        return res.status(400).json({ message: 'All required fields are missing for client.' });
+      }
+      
+      // Clean phone number - remove any non-digit characters
+      const cleanPhone = req.body.phone.replace(/\D/g, '');
+      
+      // Validate phone number format
+      if (cleanPhone.length !== 10) {
+        return res.status(400).json({ message: 'Phone number must be exactly 10 digits.' });
+      }
+      
+      user = new Client({
+        email: req.body.email,
+        password: req.body.password,
+        role: 'client',
+        name: req.body.name,
+        phone: cleanPhone,
+        idProof: req.file ? req.file.filename : undefined
+      });
+    } else if (userType === 'lawyer' || userType === 'attorney') {
+      console.log('Lawyer signup validation - checking fields:', {
+        firstName: !!req.body.firstName,
+        lastName: !!req.body.lastName,
+        contact_phone: !!req.body.contact_phone,
+        email: !!req.body.email,
+        password: !!req.body.password,
+        barNumber: !!req.body.barNumber,
+        yearsOfExperience: !!req.body.yearsOfExperience,
+        specialties: !!req.body.specialties
+      });
+      
+      if (!req.body.firstName || !req.body.lastName || !req.body.contact_phone || !req.body.email || !req.body.password || !req.body.barNumber || !req.body.yearsOfExperience || !req.body.specialties) {
+        console.log('Lawyer validation failed - missing fields');
         return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
       }
-      // Parse specialties if sent as stringified array
-      let specialties = req.body.specialties;
-      if (typeof specialties === 'string') {
-        try { specialties = JSON.parse(specialties); } catch { specialties = [specialties]; }
-      }
-      userData = {
+      user = new Lawyer({
+        email: req.body.email,
+        password: req.body.password,
         role: 'lawyer',
         firstName: req.body.firstName,
         lastName: req.body.lastName,
-        email: req.body.email,
-        password: req.body.password,
         contact_phone: req.body.contact_phone,
         barNumber: req.body.barNumber,
         yearsOfExperience: req.body.yearsOfExperience,
-        specialties,
-        mainOfficeLocation: req.body.mainOfficeLocation,
-        idProof: req.file ? req.file.filename : undefined,
-        createdAt: new Date()
-      };
-    } else {
-      // Validate client fields
-      if (!((req.body.name || req.body.Fullname || req.body.fullName) && req.body.email && req.body.phone && req.body.password)) {
-        return res.status(400).json({ message: 'All required fields are missing for client.' });
+        specialties: JSON.parse(req.body.specialties),
+        idProof: req.file ? req.file.filename : undefined
+      });
+      console.log('Lawyer user object created successfully');
+    } else if (userType === 'firm') {
+      if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
+        return res.status(400).json({ message: 'All required fields are missing for law firm.' });
       }
-      // Default to client
-      userData = {
-        role: 'client',
-        name: req.body.name || req.body.Fullname || req.body.fullName,
+      // Split fullName into firstName and lastName for contact person
+      const nameParts = (req.body.fullName || '').trim().split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+      user = new Firm({
         email: req.body.email,
-        phone: req.body.phone,
         password: req.body.password,
-        idProof: req.file ? req.file.filename : undefined,
-        createdAt: new Date()
-      };
+        role: 'firm',
+        firstName,
+        lastName,
+        contact_phone: req.body.phone,
+        firmName: req.body.firmName,
+        firmAddress: req.body.firmAddress,
+        regNumber: req.body.regNumber,
+        cityState: req.body.cityState,
+        website: req.body.website,
+        barNumber: req.body.barId,
+        yearsOfExperience: req.body.years,
+        specialties: [req.body.specialization],
+        idProof: req.file ? req.file.filename : undefined
+      });
+    } else {
+      return res.status(400).json({ message: 'Invalid user type.' });
     }
 
-    // Check if user already exists by email
-    const existingUser = await User.findOne({ email: userData.email });
-    if (existingUser) {
-      return res.status(409).json({ message: 'Email already registered.' });
-    }
-
-    // Create new user
-    const user = new User(userData);
     await user.save();
 
     const token = jwt.sign(
@@ -179,17 +231,20 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       const messages = Object.values(err.errors).map(val => val.message);
       return res.status(400).json({ message: messages.join(', ') });
     }
+    if (err.code === 11000) {
+      // Duplicate key error (email already exists)
+      return res.status(409).json({ message: 'Email already registered. Please use a different email or try logging in.' });
+    }
     if (err.code === 'LIMIT_FILE_SIZE') {
       return res.status(400).json({ message: 'File size too large. Maximum size is 5MB.' });
     }
-    res.status(500).json({ message: 'Server error during signup.', error: err.message, stack: err.stack });
+    res.status(500).json({ message: 'Server error during signup. Please try again.' });
   }
 });
 
 // Login route (using MongoDB)
 router.post('/login', async (req, res) => {
   try {
-    console.log('Login request body:', req.body);
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -208,8 +263,7 @@ router.post('/login', async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
-
-    console.log('DEBUG: JWT_SECRET before jwt.sign (login) =', process.env.JWT_SECRET);
+    
     const token = jwt.sign(
       { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,

@@ -62,12 +62,14 @@ const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
 const AttorneyDashboard =lazy(() => import("./pages/attorney/dashboard"));
+const AdminDashboard =lazy(() => import("./pages/admin/dashboard"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
   client: '/dashboard',
   lawyer: '/attorney-dashboard',
   attorney: '/attorney-dashboard',
+  firm: '/admin-dashboard',
   admin: '/admin-dashboard',
   employee: '/employee-dashboard',
 };
@@ -75,10 +77,13 @@ const roleToDashboardPath = {
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (requiredRole && currentUser?.role !== requiredRole) {
-    // Redirect to the correct dashboard for the user's role
-    const redirectPath = roleToDashboardPath[currentUser?.role] || '/home';
-    return <Navigate to={redirectPath} replace />;
+  if (requiredRole) {
+    const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+    if (!allowedRoles.includes(currentUser?.role)) {
+      // Redirect to the correct dashboard for the user's role
+      const redirectPath = roleToDashboardPath[currentUser?.role] || '/home';
+      return <Navigate to={redirectPath} replace />;
+    }
   }
   return children;
 };
@@ -263,6 +268,16 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole="lawyer">
                           <DashboardLayout><AttorneyDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    {/* admin/firm routes */}
+                    <Route
+                      path="/admin-dashboard"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
