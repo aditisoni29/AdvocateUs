@@ -41,6 +41,7 @@ import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
+import lawFirmRoutes from './routes/legal/lawFirmRoutes.js';
 
 // --- Client routes ---
 import appointments from './routes/appointmentRoutes.js';
@@ -75,7 +76,20 @@ const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null,true);
+    console.log('[CORS DEBUG] Incoming origin:', origin);
+    // Always allow requests with no origin (proxy, curl, etc.)
+    if (!origin) return callback(null, true);
+    // Always allow localhost:3000 and localhost:5001
+    if (
+      origin.startsWith('http://localhost:3000') ||
+      origin.startsWith('http://localhost:5001')
+    ) {
+      return callback(null, true);
+    }
+    // Allow any origins in CORS_ORIGINS
+    if (ALLOWED_ORIGINS && ALLOWED_ORIGINS.includes(origin)) {
+      return callback(null, true);
+    }
     return callback(new Error('Not allowed by CORS'));
   },
   methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
@@ -164,6 +178,7 @@ app.use('/api/v1/cart', CartRouter);
 app.use('/api/v1/payment', paymentRoutesV1);
 app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/whatsapp', whatsappRoutes);
+app.use('/api/v1/lawfirms', lawFirmRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/api/invoices', invoiceRoutes);

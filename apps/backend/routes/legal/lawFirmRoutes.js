@@ -9,13 +9,9 @@ import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.
 
 const router = express.Router();
 
-// Protect all law firm routes with JWT auth
-router.use(verifyJwt);
-
-// POST   /api/v1/lawfirms             → create a new law firm (owner only)
+// POST   /api/v1/lawfirms             → create a new law firm (open registration)
 router.post(
   '/',
-  requireRoles('owner'),
   createLawFirm
 );
 

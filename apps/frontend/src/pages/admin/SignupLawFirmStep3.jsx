@@ -14,7 +14,7 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
   const [errors, setErrors]         = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
-  const { signup }                  = useAuth();
+  const { signup, login } = useAuth();
   const navigate                    = useNavigate();
 
   const handleInputChange = (e) => {
@@ -59,6 +59,7 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
     const [firstName, ...lastArr] = (lawFirmData.fullName || '').trim().split(' ');
     const lastName = lastArr.join(' ');
     const payload = {
+      name: lawFirmData.firmName, // Backend expects 'name' for LawFirm
       firmName: lawFirmData.firmName,
       adminName: lawFirmData.fullName,
       firstName,
@@ -69,9 +70,13 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
       password: lawFirmData.password,
       userType: 'firm',
       role: 'firm',
-      barId: lawFirmData.barId,
-      years: lawFirmData.years,
-      specialization: lawFirmData.specialization
+      barNumber: lawFirmData.barId, // Map barId to barNumber
+      yearsOfExperience: Number(lawFirmData.years), // Ensure number
+      specialties: [lawFirmData.specialization], // Array
+      firmAddress: lawFirmData.firmAddress,
+      regNumber: lawFirmData.regNumber,
+      cityState: lawFirmData.cityState,
+      website: lawFirmData.website || '',
     };
 
     // Debug: Log what's being sent
@@ -79,7 +84,7 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
     console.log('🔍 SignupLawFirmStep3: userType in data:', lawFirmData.userType);
 
     try {
-      const res = await fetch('/api/v1/lawfirms/register', {
+      const res = await fetch('/api/v1/lawfirms/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -88,10 +93,20 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
         const errJson = await res.json().catch(() => null);
         throw new Error((errJson && errJson.message) || `Signup failed (${res.status})`);
       }
-      setSuccessMsg('Law firm registered successfully! Redirecting...');
-      setTimeout(() => {
-        navigate('/firm/dashboard', { replace: true });
-      }, 1500);
+      // Only redirect if the backend returns a valid law firm object
+      const data = await res.json();
+      if ((res.status === 200 || res.status === 201) && data && data.user && data.token) {
+        setSuccessMsg('Law firm registered successfully! Logging you in...');
+        try {
+          // Attempt to log in the user automatically
+          await login(lawFirmData.email, lawFirmData.password);
+          navigate('/admin-dashboard', { replace: true });
+        } catch (loginErr) {
+          setErrors({ general: 'Signup succeeded, but auto-login failed. Please log in manually.' });
+        }
+      } else {
+        throw new Error('Signup failed: Invalid response from server');
+      }
     } catch (err) {
       setErrors({ general: err.message });
     } finally {
