@@ -8,7 +8,7 @@ import {
 } from 'react-icons/fa';
 import { Container, Row, Col, Form, Button, Card, Badge, ListGroup, Spinner } from 'react-bootstrap';
 import styled, { keyframes } from 'styled-components';
-import photo from '../assets/images/library-background.jpg';
+import libraryBg from '../../assets/images/library-background.jpg';
 
 // Animations
 const fadeIn = keyframes`
@@ -48,7 +48,7 @@ const ElibraryPage = styled.div`
 `;
 
 const ElibraryHero = styled.section`
-  background: linear-gradient(135deg, rgba(26, 54, 93, 0.8), rgba(26, 54, 93, 0.85)), url(${photo});
+  background: linear-gradient(135deg, rgba(26, 54, 93, 0.8), rgba(26, 54, 93, 0.85)), url(${libraryBg});
   background-size: cover;
   height: 500px;
   background-position: center;
