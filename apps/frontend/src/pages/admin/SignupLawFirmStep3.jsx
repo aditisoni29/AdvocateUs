@@ -2,6 +2,7 @@
 // src/pages/admin/SignupLawFirmStep3.jsx
 
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP3_VALIDATION_RULES, validateForm } from '../../utils/validation';
