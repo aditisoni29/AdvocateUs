@@ -38,6 +38,7 @@ const CalendarPage = () => {
   const [addType, setAddType] = useState('event');
   const [addForm, setAddForm] = useState({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
   const [showAllPanel, setShowAllPanel] = useState(false);
+  const [sidebarSearch, setSidebarSearch] = useState("");
 
   // Draggable FAB state
   const calendarPageRef = useRef(null);
@@ -488,7 +489,7 @@ const CalendarPage = () => {
         startTime: editForm.date + (editForm.time ? 'T' + editForm.time : ''),
         endTime: editForm.date + (editForm.endTime ? 'T' + editForm.endTime : ''),
       };
-      await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit._id}`, payload, {
+      await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
       toast.success('Event/Task updated!');
@@ -539,49 +540,30 @@ const CalendarPage = () => {
     );
   }
 
+  // Enhance the main calendar container
   return (
-    <div className="calendar-page" ref={calendarPageRef}>
-      <div className="calendar-header">
-        <h2>Your Legal Calendar</h2>
-        <p>Manage your appointments and legal schedule</p>
-
-        <div className="calendar-controls">
-          <div className="calendar-nav">
-            <button onClick={prevMonth} className="nav-btn">
-              <FaChevronLeft />
-            </button>
-            <h3>
-              {monthNames[currentMonth]} {currentYear}
-            </h3>
-            <button onClick={nextMonth} className="nav-btn">
-              <FaChevronRight />
-            </button>
-          </div>
-
-          <div className="view-options">
-            <button
-              className={`view-btn ${calendarView === 'week' ? 'active' : ''}`}
-              onClick={() => changeView('week')}
-            >
-              Week
-            </button>
-            <button
-              className={`view-btn ${calendarView === 'month' ? 'active' : ''}`}
-              onClick={() => changeView('month')}
-            >
-              Month
-            </button>
-            <button
-              className={`view-btn ${calendarView === 'year' ? 'active' : ''}`}
-              onClick={() => changeView('year')}
-            >
-              Year
-            </button>
+    <div className="calendar-page" ref={calendarPageRef} style={{ display: 'flex', gap: 40, alignItems: 'flex-start', maxWidth: 1400, margin: '0 auto', padding: '32px 0' }}>
+      <div style={{ flex: 2, background: '#fff', borderRadius: 20, boxShadow: '0 4px 24px rgba(0,0,0,0.08)', padding: 32, minWidth: 700 }}>
+        <div className="calendar-header" style={{ marginBottom: 32 }}>
+          <h2 style={{ fontSize: 36, fontWeight: 800, color: 'var(--primary-dark)', marginBottom: 4 }}>Your Legal Calendar</h2>
+          <p style={{ color: 'var(--text-light)', fontSize: 18, marginBottom: 0 }}>Manage your appointments and legal schedule</p>
+          <div className="calendar-controls" style={{ marginTop: 32, background: 'none', boxShadow: 'none', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="calendar-nav" style={{ gap: 16 }}>
+              <button onClick={prevMonth} className="nav-btn" style={{ fontSize: 22, background: '#f3f6fa', border: 'none', color: 'var(--primary)', width: 44, height: 44 }}>
+                <FaChevronLeft />
+              </button>
+              <span style={{ fontSize: 28, fontWeight: 700, color: 'var(--primary)' }}>{monthNames[currentMonth]} {currentYear}</span>
+              <button onClick={nextMonth} className="nav-btn" style={{ fontSize: 22, background: '#f3f6fa', border: 'none', color: 'var(--primary)', width: 44, height: 44 }}>
+                <FaChevronRight />
+              </button>
+            </div>
+            <div className="view-options" style={{ gap: 8 }}>
+              <button className={`view-btn ${calendarView === 'week' ? 'active' : ''}`} style={{ fontWeight: 600, fontSize: 16, padding: '8px 20px' }} onClick={() => changeView('week')}>Week</button>
+              <button className={`view-btn ${calendarView === 'month' ? 'active' : ''}`} style={{ fontWeight: 600, fontSize: 16, padding: '8px 20px' }} onClick={() => changeView('month')}>Month</button>
+              <button className={`view-btn ${calendarView === 'year' ? 'active' : ''}`} style={{ fontWeight: 600, fontSize: 16, padding: '8px 20px' }} onClick={() => changeView('year')}>Year</button>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="calendar-container">
         {calendarView === 'month' && (
           <div className="calendar-grid">
             {/* Calendar header with day names */}
@@ -743,241 +725,113 @@ const CalendarPage = () => {
           </div>
         </div>
       </div>
-
-      {/* Draggable FAB */}
-      <button
-        className="fab"
-        style={{
-          position: 'fixed',
-          left: fabPos.left !== undefined ? fabPos.left : undefined,
-          top: fabPos.top !== undefined ? fabPos.top : undefined,
-          right: fabPos.right !== undefined ? fabPos.right : undefined,
-          bottom: fabPos.bottom !== undefined ? fabPos.bottom : undefined,
-          zIndex: 2000,
-          background: 'var(--accent)',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '50%',
-          width: 64,
-          height: 64,
-          fontSize: '2.2rem',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.18)',
-          cursor: dragging ? 'grabbing' : 'grab',
-          userSelect: 'none',
-          transition: dragging ? 'none' : 'box-shadow 0.2s',
-        }}
-        onMouseDown={handleFabMouseDown}
-        onClick={e => {
-          if (!dragging) {
-            e.stopPropagation();
-            setShowAddMenu(v => !v);
-          }
-        }}
-        aria-label="Add"
-      >
-        <FaPlus />
-      </button>
-      {showAddMenu && (
-        <div
-          className="fab-menu show"
-          style={{
-            position: 'fixed',
-            left: (fabPos.left !== undefined ? fabPos.left : window.innerWidth - (fabPos.right ?? 32) - 64),
-            top: (fabPos.top !== undefined ? fabPos.top + 72 : window.innerHeight - (fabPos.bottom ?? 32)),
-            zIndex: 2100,
-            background: 'var(--background, #fff)',
-            borderRadius: 16,
-            boxShadow: '0 4px 24px rgba(0,0,0,0.18)',
-            width: 200,
-            minWidth: 160,
-            maxWidth: 240,
-            height: 'auto',
-            maxHeight: 130,
-            overflowY: 'auto',
-            padding: '12px 0',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-          onClick={e => e.stopPropagation()}
-        >
-          <button className="fab-menu-item" onClick={() => handleAddOption('task')}>
-            <span className="fab-icon fab-task"><FaTasks /></span> Add Task
-          </button>
-          <button className="fab-menu-item" onClick={() => handleAddOption('event')}>
-            <span className="fab-icon fab-event"><FaRegCalendarPlus /></span> Add Event
-          </button>
-        </div>
-      )}
-
-      {/* Add Task/Event Drawer */}
-      {showAddModal && (
-        <div className="drawer-form" style={{ position: 'fixed', top: 0, right: 0, height: '100%', width: 400, background: '#fff', zIndex: 1200, boxShadow: '-2px 0 16px rgba(0,0,0,0.12)', padding: 32, display: 'flex', flexDirection: 'column', transition: 'transform 0.3s', transform: 'translateX(0)' }}>
-          <button onClick={() => setShowAddModal(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: 'var(--primary)' }} aria-label="Close">&times;</button>
-          <h3 style={{ marginBottom: 24, marginTop: 0 }}>{addType === 'task' ? 'Add Task' : 'Add Event'}</h3>
-          <form onSubmit={handleAddSubmit} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ marginBottom: 16 }}>
-              <label>Title</label>
-              <input name="title" value={addForm.title} onChange={handleAddFormChange} required className="form-control" />
-            </div>
-            <div style={{ marginBottom: 16 }}>
-              <label>Date</label>
-              <input type="date" name="date" value={addForm.date} onChange={handleAddFormChange} required className="form-control" />
-            </div>
+      <aside style={{ width: 400, minWidth: 320, background: '#f9fafe', borderRadius: 20, boxShadow: '0 4px 24px rgba(0,0,0,0.08)', padding: 32, marginTop: 0, display: 'flex', flexDirection: 'column', gap: 32 }}>
+        <div style={{ marginBottom: 12 }}>
+          <h3 style={{ margin: 0, fontWeight: 800, color: 'var(--primary-dark)', fontSize: 26, letterSpacing: -1 }}>Add Event / Task</h3>
+          <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 16 }}>
+            <input name="title" value={addForm.title} onChange={handleAddFormChange} required className="form-control" placeholder="Title" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+            <input type="date" name="date" value={addForm.date} onChange={handleAddFormChange} required className="form-control" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+            <select name="type" value={addType} onChange={e => setAddType(e.target.value)} className="form-control" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }}>
+              <option value="event">Event</option>
+              <option value="task">Task</option>
+            </select>
             {addType === 'event' && (
               <>
-                <div style={{ marginBottom: 16 }}>
-                  <label>Start Time</label>
-                  <input type="time" name="time" value={addForm.time} onChange={handleAddFormChange} required className="form-control" />
-                </div>
-                <div style={{ marginBottom: 16 }}>
-                  <label>End Time</label>
-                  <input type="time" name="endTime" value={addForm.endTime} onChange={handleAddFormChange} required className="form-control" />
-                </div>
+                <input type="time" name="time" value={addForm.time} onChange={handleAddFormChange} required className="form-control" placeholder="Start Time" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+                <input type="time" name="endTime" value={addForm.endTime} onChange={handleAddFormChange} required className="form-control" placeholder="End Time" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
               </>
             )}
-            <div style={{ marginBottom: 16 }}>
-              <label>Description</label>
-              <textarea name="description" value={addForm.description} onChange={handleAddFormChange} className="form-control" />
-            </div>
+            <textarea name="description" value={addForm.description} onChange={handleAddFormChange} className="form-control" placeholder="Description" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8, minHeight: 60 }} />
             {addType === 'event' && (
-              <div style={{ marginBottom: 16 }}>
-                <label>Location</label>
-                <input name="location" value={addForm.location} onChange={handleAddFormChange} className="form-control" />
-              </div>
+              <input name="location" value={addForm.location} onChange={handleAddFormChange} className="form-control" placeholder="Location" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
             )}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" className="btn" onClick={() => setShowAddModal(false)}>Cancel</button>
-              <button type="submit" className="btn btn-primary">Add</button>
-            </div>
+            <button type="submit" className="btn btn-primary" style={{ marginTop: 8, fontSize: 18, fontWeight: 700, borderRadius: 8, background: 'var(--primary)', border: 'none', padding: '12px 0' }}>Add</button>
           </form>
         </div>
-      )}
-
-      {/* Collapsible All Events/Tasks Panel */}
-      <div style={{ marginTop: 24 }}>
-        <button
-          className="btn btn-secondary"
-          onClick={() => {
-            if (!showAllPanel) {
-              fetchAllEvents();
-            } else {
-              fetchEvents();
-            }
-            setShowAllPanel(v => !v);
-          }}
-        >
-          {showAllPanel ? 'Hide' : 'Show'} All Events & Tasks
-        </button>
-        {showAllPanel && (
-          <div style={{ marginTop: 12, background: '#fff', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', padding: 16 }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
-              <thead>
-                <tr style={{ background: 'var(--gray-light)' }}>
-                  <th style={{ padding: 8, textAlign: 'left', verticalAlign: 'middle' }}>Title</th>
-                  <th style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>Type</th>
-                  <th style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>Date</th>
-                  <th style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>Location</th>
-                  <th style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {events.length === 0 ? (
-                  <tr><td colSpan={5} style={{ textAlign: 'center', padding: 16, verticalAlign: 'middle' }}>No events or tasks found.</td></tr>
-                ) : (
-                  events.map((item, idx) => (
-                    <tr key={item.event_id || idx} style={{ borderBottom: '1px solid #eee' }}>
-                      <td style={{ padding: 8, textAlign: 'left', verticalAlign: 'middle' }}>{item.title}</td>
-                      <td style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>{item.type === 'task' ? 'Task' : 'Event'}</td>
-                      <td style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>{item.date ? new Date(item.date).toLocaleDateString() : ''}</td>
-                      <td style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>{item.type === 'event' ? item.location : ''}</td>
-                      <td style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>
-                        <button className="btn btn-sm" onClick={() => openViewModal(item)}>View</button>
-                        <button className="btn btn-sm" onClick={() => openEditModal(item)} style={{ marginLeft: 4 }}>Edit</button>
-                        <button className="btn btn-sm btn-danger" onClick={() => { setEventToDelete(item); setShowDeleteModal(true); }} style={{ marginLeft: 4 }}>Delete</button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {showDeleteModal && (
-        <div className="modal" style={{ position: 'fixed', top: 0, right: 0, width: 400, height: '100vh', background: 'rgba(0,0,0,0.15)', zIndex: 3000 }}>
-          <div className="modal-content" style={{ position: 'fixed', top: 0, right: 0, height: '100%', width: 400, background: '#fff', boxShadow: '-2px 0 16px rgba(0,0,0,0.12)', padding: 32, borderRadius: '8px 0 0 8px', minWidth: 320, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <h4>Delete Confirmation</h4>
-            <p>Are you sure you want to delete "{eventToDelete?.title}"?</p>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button className="btn btn-danger" onClick={handleDelete}>Yes, Delete</button>
-              <button className="btn" onClick={() => setShowDeleteModal(false)}>Cancel</button>
-            </div>
-          </div>
+        <hr style={{ border: 'none', borderTop: '1px solid #e3e8f0', margin: '24px 0' }} />
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          <h4 style={{ margin: '0 0 16px 0', color: 'var(--primary-dark)', fontWeight: 700, fontSize: 20 }}>Events on {selectedDate.toLocaleDateString()}</h4>
+          {getDayEvents(selectedDate).length === 0 ? (
+            <div style={{ color: '#888', fontStyle: 'italic', textAlign: 'center', marginTop: 24 }}>No events or tasks for this day.</div>
+          ) : (
+            getDayEvents(selectedDate).map((event, idx) => (
+              <div key={event.event_id || idx} className="event-card" style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: 18, padding: 18, borderLeft: `5px solid ${event.type === 'task' ? '#f4a259' : 'var(--primary)'}`, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  {event.type === 'task' ? <FaTasks style={{ color: '#f4a259', fontSize: 22 }} /> : <FaRegCalendarPlus style={{ color: 'var(--primary)', fontSize: 22 }} />}
+                  <div style={{ fontWeight: 700, fontSize: 18 }}>{event.title}</div>
+                </div>
+                <div style={{ fontSize: 15, color: '#666', margin: '2px 0' }}>
+                  {event.type === 'event' && event.start && `${formatTime(new Date(event.start))}${event.end ? ` - ${formatTime(new Date(event.end))}` : ''}`}
+                  {event.type === 'event' && event.location && <span> | {event.location}</span>}
+                </div>
+                {event.description && <div style={{ fontSize: 15, color: '#888', margin: '2px 0' }}>{event.description}</div>}
+                <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
+                  <button className="btn btn-sm" style={{ background: 'var(--primary)', color: '#fff', fontWeight: 600, borderRadius: 6, fontSize: 15, padding: '6px 18px' }} onClick={() => openViewModal(event)}>View</button>
+                  <button className="btn btn-sm" style={{ background: '#f3f6fa', color: '#333', fontWeight: 600, borderRadius: 6, fontSize: 15, padding: '6px 18px' }} onClick={() => openEditModal(event)}>Edit</button>
+                  <button className="btn btn-sm btn-danger" style={{ fontWeight: 600, borderRadius: 6, fontSize: 15, padding: '6px 18px' }} onClick={() => { setEventToDelete(event); setShowDeleteModal(true); }}>Delete</button>
+                </div>
+              </div>
+            ))
+          )}
         </div>
-      )}
+      </aside>
       {showViewEditModal && (
-        <div className="modal" style={{ position: 'fixed', top: 0, right: 0, width: 400, height: '100vh', background: 'rgba(0,0,0,0.15)', zIndex: 3000 }}>
-          <div className="modal-content" style={{ position: 'fixed', top: 0, right: 0, height: '100%', width: 400, background: '#fff', boxShadow: '-2px 0 16px rgba(0,0,0,0.12)', padding: 32, borderRadius: '8px 0 0 8px', minWidth: 340, maxWidth: 400, display: 'flex', flexDirection: 'column' }}>
-            <button onClick={() => setShowViewEditModal(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: 'var(--primary)' }} aria-label="Close">&times;</button>
+        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.18)', zIndex: 3000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="modal-content" style={{ background: '#fff', borderRadius: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.18)', padding: 36, minWidth: 340, maxWidth: 420, width: '100%', position: 'relative' }}>
+            <button onClick={() => setShowViewEditModal(false)} style={{ position: 'absolute', top: 18, right: 18, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: 'var(--primary)' }} aria-label="Close">&times;</button>
             {!editMode ? (
               <>
-                <h4>Event/Task Details</h4>
-                <div><b>Title:</b> {eventToViewEdit?.title}</div>
-                <div><b>Date:</b> {eventToViewEdit?.date ? new Date(eventToViewEdit.date).toLocaleDateString() : ''}</div>
+                <h3 style={{ marginBottom: 18, fontWeight: 800, color: 'var(--primary-dark)' }}>Event/Task Details</h3>
+                <div style={{ marginBottom: 10 }}><b>Title:</b> {eventToViewEdit?.title}</div>
+                <div style={{ marginBottom: 10 }}><b>Date:</b> {eventToViewEdit?.date ? new Date(eventToViewEdit.date).toLocaleDateString() : ''}</div>
                 {eventToViewEdit?.type === 'event' && (
                   <>
-                    <div><b>Time:</b> {eventToViewEdit?.startTime ? new Date(eventToViewEdit.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - {eventToViewEdit?.endTime ? new Date(eventToViewEdit.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</div>
-                    <div><b>Location:</b> {eventToViewEdit?.location}</div>
+                    <div style={{ marginBottom: 10 }}><b>Time:</b> {eventToViewEdit?.startTime ? new Date(eventToViewEdit.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - {eventToViewEdit?.endTime ? new Date(eventToViewEdit.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</div>
+                    <div style={{ marginBottom: 10 }}><b>Location:</b> {eventToViewEdit?.location}</div>
                   </>
                 )}
-                <div><b>Description:</b> {eventToViewEdit?.description}</div>
-                <div style={{ marginTop: 16, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                  <button className="btn btn-primary" onClick={() => openEditModal(eventToViewEdit)}>Edit</button>
-                  <button className="btn" onClick={() => setShowViewEditModal(false)}>Close</button>
+                <div style={{ marginBottom: 10 }}><b>Description:</b> {eventToViewEdit?.description}</div>
+                <div style={{ marginTop: 24, display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
+                  <button className="btn btn-primary" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => openEditModal(eventToViewEdit)}>Edit</button>
+                  <button className="btn btn-danger" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => { setEventToDelete(eventToViewEdit); setShowViewEditModal(false); setShowDeleteModal(true); }}>Delete</button>
+                  <button className="btn" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => setShowViewEditModal(false)}>Close</button>
                 </div>
               </>
             ) : (
               <>
-                <h4>Edit Event/Task</h4>
-                <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <div>
-                    <label>Title</label>
-                    <input name="title" value={editForm.title} onChange={handleEditFormChange} required className="form-control" />
-                  </div>
-                  <div>
-                    <label>Date</label>
-                    <input type="date" name="date" value={editForm.date} onChange={handleEditFormChange} required className="form-control" />
-                  </div>
+                <h3 style={{ marginBottom: 18, fontWeight: 800, color: 'var(--primary-dark)' }}>Edit Event/Task</h3>
+                <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <input name="title" value={editForm.title} onChange={handleEditFormChange} required className="form-control" placeholder="Title" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+                  <input type="date" name="date" value={editForm.date} onChange={handleEditFormChange} required className="form-control" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
                   {eventToViewEdit?.type === 'event' && (
                     <>
-                      <div>
-                        <label>Start Time</label>
-                        <input type="time" name="time" value={editForm.time} onChange={handleEditFormChange} required className="form-control" />
-                      </div>
-                      <div>
-                        <label>End Time</label>
-                        <input type="time" name="endTime" value={editForm.endTime} onChange={handleEditFormChange} required className="form-control" />
-                      </div>
+                      <input type="time" name="time" value={editForm.time} onChange={handleEditFormChange} required className="form-control" placeholder="Start Time" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+                      <input type="time" name="endTime" value={editForm.endTime} onChange={handleEditFormChange} required className="form-control" placeholder="End Time" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
                     </>
                   )}
-                  <div>
-                    <label>Description</label>
-                    <textarea name="description" value={editForm.description} onChange={handleEditFormChange} className="form-control" />
-                  </div>
+                  <textarea name="description" value={editForm.description} onChange={handleEditFormChange} className="form-control" placeholder="Description" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8, minHeight: 60 }} />
                   {eventToViewEdit?.type === 'event' && (
-                    <div>
-                      <label>Location</label>
-                      <input name="location" value={editForm.location} onChange={handleEditFormChange} className="form-control" />
-                    </div>
+                    <input name="location" value={editForm.location} onChange={handleEditFormChange} className="form-control" placeholder="Location" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
                   )}
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-                    <button type="button" className="btn" onClick={() => setEditMode(false)}>Cancel</button>
-                    <button type="submit" className="btn btn-primary">Save</button>
+                  <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 10 }}>
+                    <button type="submit" className="btn btn-primary" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }}>Save</button>
+                    <button type="button" className="btn" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => setEditMode(false)}>Cancel</button>
                   </div>
                 </form>
               </>
             )}
+          </div>
+        </div>
+      )}
+      {showDeleteModal && (
+        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.18)', zIndex: 3000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="modal-content" style={{ background: '#fff', borderRadius: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.18)', padding: 36, minWidth: 320, maxWidth: 400, width: '100%', position: 'relative' }}>
+            <h3 style={{ marginBottom: 18, fontWeight: 800, color: 'var(--primary-dark)' }}>Delete Confirmation</h3>
+            <p>Are you sure you want to delete <b>{eventToDelete?.title}</b>?</p>
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 24 }}>
+              <button className="btn btn-danger" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={handleDelete}>Yes, Delete</button>
+              <button className="btn" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => setShowDeleteModal(false)}>Cancel</button>
+            </div>
           </div>
         </div>
       )}

@@ -16,6 +16,7 @@ import DocumentFeatureCard from "../../components/admin/DocumentFeatureCard";
 import DocumentUploader from "../../components/admin/DocumentUploader";
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "../../components/admin/DocumentVersionControl";
+import { Link } from 'react-router-dom';
 
 import InvoiceBillingSystem from './InvoiceBillingSystem';
 
@@ -211,7 +212,7 @@ const CardHeader = styled.div`
   margin-bottom: 1.5rem;
 `;
 
-const ViewAll = styled.a`
+const ViewAll = styled(Link)`
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -228,7 +229,6 @@ const ViewAll = styled.a`
   &:hover {
     color: #8b5cf6; 
     text-decoration: none;
-
     svg {
       transform: translateX(2px);
     }
@@ -1013,7 +1013,7 @@ const Dashboard = () => {
         <ActivityCard>
           <CardHeader>
             <h3><FaFileAlt /> Recent Activity</h3>
-            <ViewAll href="/activity">
+            <ViewAll to="/activity">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
@@ -1038,7 +1038,7 @@ const Dashboard = () => {
         <CalendarCard>
           <CardHeader>
             <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <ViewAll href="/dashboard/calendar">
+            <ViewAll to="/dashboard/calendar">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
@@ -1064,7 +1064,7 @@ const Dashboard = () => {
         <TasksCard>
           <CardHeader>
             <h3><FaCheck /> Priority Tasks</h3>
-            <ViewAll href="/task-section">
+            <ViewAll to="/task-section">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>

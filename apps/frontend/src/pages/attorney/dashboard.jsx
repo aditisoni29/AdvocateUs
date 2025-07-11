@@ -16,8 +16,10 @@ import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
+import axios from "axios";
 
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
+import { Link } from 'react-router-dom';
 
 
 // Animations
@@ -211,7 +213,7 @@ const CardHeader = styled.div`
   margin-bottom: 1.5rem;
 `;
 
-const ViewAll = styled.a`
+const ViewAll = styled(Link)`
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -228,7 +230,6 @@ const ViewAll = styled.a`
   &:hover {
     color: #8b5cf6; 
     text-decoration: none;
-
     svg {
       transform: translateX(2px);
     }
@@ -822,18 +823,40 @@ const Dashboard = () => {
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
+  const [upcomingEvents, setUpcomingEvents] = useState([]);
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
 
-  useEffect(() => {
-    // This useEffect hook was previously used to set RGB CSS variables.
-    // As per your instruction to not change dashboard.jsx CSS, especially colors,
-    // and since the original styled components used hardcoded colors,
-    // this block is no longer needed.
-    // The BillingCard itself uses the --primary etc. variables, which are
-    // expected to be defined in your global CSS (e.g., app.css or billinginvoice.css)
-    // as per your initial root variable setup.
-  }, []);
-
+  // Fetch real events from backend
+  const fetchUpcomingEvents = async () => {
+    try {
+      const res = await axios.get("http://localhost:5001/api/calendarevent/events", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+        },
+      });
+      // Only future events, sorted by start time
+      const now = new Date();
+      const events = (res.data || [])
+        .map(event => ({
+          ...event,
+          start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+          date: event.date ? new Date(event.date) : undefined,
+        }))
+        .filter(event => {
+          const eventDate = event.start || event.date;
+          return eventDate && eventDate >= now;
+        })
+        .sort((a, b) => {
+          const aDate = a.start || a.date;
+          const bDate = b.start || b.date;
+          return aDate - bDate;
+        })
+        .slice(0, 3); // Show only next 3
+      setUpcomingEvents(events);
+    } catch (err) {
+      setUpcomingEvents([]);
+    }
+  };
 
   async function loadDocuments() {
     setLoadingDocs(true);
@@ -866,6 +889,7 @@ const Dashboard = () => {
     }, 1000);
 
     loadDocuments();
+    fetchUpcomingEvents();
   }, []);
 
   // Mock data
@@ -874,12 +898,6 @@ const Dashboard = () => {
     { id: 2, type: 'meeting', title: 'Client consultation', date: 'Yesterday', action: 'Meeting notes added' },
     { id: 3, type: 'case', title: 'Hernandez Estate', date: '2 days ago', action: 'New deadline set' },
     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
-  ];
-
-  const upcomingEvents = [
-    { id: 1, title: 'Case Hearing - Wilson v. State', date: 'Apr 18, 2025', time: '10:00 AM', location: 'County Courthouse' },
-    { id: 2, title: 'Client Meeting - Mark Johnson', date: 'Apr 19, 2025', time: '2:30 PM', location: 'Office' },
-    { id: 3, title: 'Conference Call - Johnson Legal Team', date: 'Apr 21, 2025', time: '11:00 AM', location: 'Virtual' }
   ];
 
   const docFeatures = [
@@ -1013,7 +1031,7 @@ const Dashboard = () => {
         <ActivityCard>
           <CardHeader>
             <h3><FaFileAlt /> Recent Activity</h3>
-            <ViewAll href="/activity">
+            <ViewAll to="/activity">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
@@ -1038,21 +1056,21 @@ const Dashboard = () => {
         <CalendarCard>
           <CardHeader>
             <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <ViewAll href="/calendar">
+            <ViewAll to="/calendar">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
           <EventsList>
             {upcomingEvents.map(event => (
-              <EventItem key={event.id}>
+              <EventItem key={event._id}>
                 <EventDate>
                   <FaCalendarAlt />
-                  <span>{event.date}</span>
+                  <span>{event.date ? new Date(event.date).toLocaleDateString() : new Date(event.start).toLocaleDateString()}</span>
                 </EventDate>
                 <EventDetails>
                   <h4>{event.title}</h4>
                   <EventMeta>
-                    <span><FaClock /> {event.time}</span>
+                    <span><FaClock /> {event.start ? new Date(event.start).toLocaleTimeString() : new Date(event.startTime).toLocaleTimeString()}</span>
                     <span>{event.location}</span>
                   </EventMeta>
                 </EventDetails>
@@ -1064,7 +1082,7 @@ const Dashboard = () => {
         <TasksCard>
           <CardHeader>
             <h3><FaCheck /> Priority Tasks</h3>
-            <ViewAll href="/task-section">
+            <ViewAll to="/task-section">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>

@@ -111,7 +111,6 @@ function App() {
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
-                <RoleBasedNavbar />
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
@@ -286,6 +285,14 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <DashboardLayout><DocumentsPage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/calendar"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "employee"]}>
+                          <DashboardLayout><CalendarPage /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
