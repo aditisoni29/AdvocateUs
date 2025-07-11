@@ -1,11 +1,8 @@
-// src/pages/SignupPage.jsx
 import { GoogleLogin } from '@react-oauth/google';
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import SignupLawFirmStep1 from './admin/SignupLawFirmStep1';
-import SignupLawFirmStep2 from './admin/SignupLawFirmStep2';
-import SignupLawFirmStep3 from './admin/SignupLawFirmStep3';
+import SignupLawFirm from './admin/SignupLawFirm';
 import SignupLawyer from './attorney/SignupLawyer';
 import SignupClient from './client/SignupClient';
 
@@ -17,93 +14,50 @@ const SignupPage = () => {
 
   // track steps for multi-step roles
   const [lawyerStep, setLawyerStep]   = useState(1);
-  const [lawFirmStep, setLawFirmStep] = useState(1);
+  // Remove lawFirmStep and lawFirmData state
 
-  // LIFTED STATE: Always define hooks at the top level!
-  const [lawFirmData, setLawFirmData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
-    userType: 'firm',
-    barId: '',
-    years: '',
-    specialization: '',
-    profilePic: null,
-  });
-
-  // reset step counters whenever the role changes
+  // Reset steps when role changes
   useEffect(() => {
     setLawyerStep(1);
-    setLawFirmStep(1);
+    // Remove setLawFirmStep(1)
   }, [accountType]);
 
-  const handleBackToTypeSelection = () => {
-    navigate('/signup');
-  };
+  const handleBackToTypeSelection = () => navigate('/signup');
 
-  let formContent    = null;
-  let progressIndicator = null;
-  let pageTitle      = "Create Your Account";
+  let formContent      = null;
+  let progressIndicator= null;
+  let pageTitle        = 'Create Your Account';
 
   switch (accountType) {
     case 'client':
-      pageTitle   = "Create Your User Account";
+      pageTitle = 'Create Your User Account';
       formContent = (
         <SignupClient
           role="client"
-          onSuccess={() => navigate('/client/dashboard')}
+          onSuccess={() => navigate('/login')}
         />
       );
       break;
 
     case 'lawyer':
-      pageTitle = "Create Your Attorney/Lawyer Account";
+      pageTitle = 'Create Your Attorney/Lawyer Account';
       formContent = (
-        <SignupLawyer />
+        <SignupLawyer
+          onSuccess={() => navigate('/login')}
+        />
       );
       break;
 
     case 'lawfirm':
-      pageTitle = "Create Your Business Account (Law Firm)";
-      if (lawFirmStep === 1) {
-        progressIndicator = "Step 1 of 3";
-        formContent = (
-          <SignupLawFirmStep1
-            lawFirmData={lawFirmData}
-            setLawFirmData={setLawFirmData}
-            onNext={() => setLawFirmStep(2)}
-          />
-        );
-      } else if (lawFirmStep === 2) {
-        progressIndicator = "Step 2 of 3";
-        formContent = (
-          <SignupLawFirmStep2
-            lawFirmData={lawFirmData}
-            setLawFirmData={setLawFirmData}
-            onNext={() => setLawFirmStep(3)}
-            onBack={() => setLawFirmStep(1)}
-          />
-        );
-      } else {
-        progressIndicator = "Step 3 of 3";
-        formContent = (
-          <SignupLawFirmStep3
-            lawFirmData={lawFirmData}
-            setLawFirmData={setLawFirmData}
-            onBack={() => setLawFirmStep(2)}
-            onSuccess={() => navigate('/firm/dashboard')}
-          />
-        );
-      }
+      pageTitle = 'Create Your Business Account (Law Firm)';
+      formContent = (
+        <SignupLawFirm />
+      );
       break;
 
     default:
       formContent = (
-        <p>
-          No account type selected. Please go back and select one.
-        </p>
+        <p>No account type selected. Please go back and select one.</p>
       );
   }
 
@@ -121,11 +75,11 @@ const SignupPage = () => {
 
           {formContent}
 
-          <div style={{ marginTop: '24px', textAlign: 'center' }}>
+          <div style={{ marginTop: 24, textAlign: 'center' }}>
             <button
               type="button"
               className="btn btn-primary btn-large"
-              style={{ marginRight: '10px' }}
+              style={{ marginRight: 10 }}
               onClick={handleBackToTypeSelection}
             >
               Back to Account Type
@@ -143,6 +97,7 @@ const SignupPage = () => {
               }}
               width="100%"
             />
+
             <button
               type="button"
               className="signup-btn-main"
@@ -160,7 +115,7 @@ const SignupPage = () => {
           </div>
 
           <div className="signup-login-link">
-            Already have an account? <a href="/loginPage">Sign in</a>
+            Already have an account? <Link to="/loginPage">Sign in</Link>
           </div>
         </div>
       </div>
@@ -190,7 +145,8 @@ const SignupPage = () => {
             Welcome to AdvocateUS Law Firm Portal
           </h2>
           <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
-            Register as a client, lawyer, or law firm to access your personalized legal dashboard and services.
+            Register as a client, lawyer, or law firm to access your personalized
+            legal dashboard and services.
           </p>
         </div>
       </div>

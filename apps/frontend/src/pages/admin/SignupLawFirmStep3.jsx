@@ -1,7 +1,7 @@
+
 // src/pages/admin/SignupLawFirmStep3.jsx
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP3_VALIDATION_RULES, validateForm } from '../../utils/validation';
@@ -11,10 +11,9 @@ const specializations = [
 ];
 
 const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) => {
-  const [errors, setErrors]         = useState({});
+  const [errors, setErrors] = useState({});
   const [isSubmitting, setSubmitting] = useState(false);
-  const { signup }                  = useAuth();
-  const navigate                    = useNavigate();
+  const { signup } = useAuth();
 
   const handleInputChange = (e) => {
     const { name, value, type, files } = e.target;
@@ -28,9 +27,10 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
   };
 
   const handleBlur = (e) => {
-    const allErrors = validateForm({ [e.target.name]: lawFirmData[e.target.name] }, {
-      [e.target.name]: LAW_FIRM_STEP3_VALIDATION_RULES[e.target.name]
-    });
+    const allErrors = validateForm(
+      { [e.target.name]: lawFirmData[e.target.name] },
+      { [e.target.name]: LAW_FIRM_STEP3_VALIDATION_RULES[e.target.name] }
+    );
     if (allErrors[e.target.name]) {
       setErrors(prev => ({ ...prev, [e.target.name]: allErrors[e.target.name] }));
     } else {
@@ -61,9 +61,8 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
     });
 
     try {
-      // use signup helper (which POSTs to /auth/register)
       await signup(payload);
-      onSuccess?.();                   // e.g. navigate to /firm/dashboard
+      onSuccess?.();
     } catch (err) {
       setErrors({ general: err.message });
     } finally {
@@ -83,7 +82,9 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
       <form onSubmit={handleSubmit} className="signup-form-main">
         {/* Bar Council ID */}
         <div>
-          <label className="signup-label-main">Bar Council ID <span style={{color:'red'}}>*</span></label>
+          <label className="signup-label-main">
+            Bar Council ID <span style={{ color: 'red' }}>*</span>
+          </label>
           <input
             className={`signup-input-main ${errors.barId ? 'signup-input-error' : ''}`}
             type="text"
@@ -99,7 +100,9 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
 
         {/* Years of Experience */}
         <div>
-          <label className="signup-label-main">Years of Experience <span style={{color:'red'}}>*</span></label>
+          <label className="signup-label-main">
+            Years of Experience <span style={{ color: 'red' }}>*</span>
+          </label>
           <input
             className={`signup-input-main ${errors.years ? 'signup-input-error' : ''}`}
             type="number"
@@ -117,7 +120,9 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
 
         {/* Specialization */}
         <div>
-          <label className="signup-label-main">Specialization <span style={{color:'red'}}>*</span></label>
+          <label className="signup-label-main">
+            Specialization <span style={{ color: 'red' }}>*</span>
+          </label>
           <select
             className={`signup-input-main ${errors.specialization ? 'signup-input-error' : ''}`}
             name="specialization"
@@ -175,3 +180,4 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
 };
 
 export default SignupLawFirmStep3;
+

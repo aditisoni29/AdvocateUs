@@ -1,7 +1,10 @@
 // src/contexts/client/AuthContext.jsx
+
 import axios from 'axios';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { handleApiError } from '../../utils/client/errorHandler';
+
 
 // Create Authentication Context
 export const AuthContext = createContext();
@@ -9,32 +12,29 @@ export const AuthContext = createContext();
 // Custom hook to use the auth context
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };
 
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading]         = useState(true);
   const [initialized, setInitialized] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError]             = useState('');
+  const navigate = useNavigate();
 
   // Create axios instance
   const api = useMemo(() => {
     const instance = axios.create({
       baseURL: 'http://localhost:5001/api/v1',
       timeout: 10000,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
     });
 
     // Attach token from localStorage
     instance.interceptors.request.use(config => {
       const token = localStorage.getItem('token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
+      if (token) config.headers.Authorization = `Bearer ${token}`;
       return config;
     });
 
@@ -42,42 +42,47 @@ export const AuthProvider = ({ children }) => {
     instance.interceptors.response.use(
       res => res,
       err => {
-        if (err.response?.status === 401) {
-          logout();
-        }
+        if (err.response?.status === 401) logout();
         return Promise.reject(handleApiError(err));
       }
     );
+
     return instance;
   }, []);
 
   // Logout helper
   const logout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
     localStorage.removeItem('userData');
     setCurrentUser(null);
   };
 
-  // Verify token on initial mount
+  // Verify token on initial mount by fetching profile
   useEffect(() => {
     const initializeAuth = async () => {
       setLoading(true);
+
       const token = localStorage.getItem('token');
+      const storedUser = localStorage.getItem('userData');
+
       if (token) {
         try {
-          const resp = await api.get('/auth/verify');
-          // resp.data may contain { user } or nested data
-          const payload = resp.data.user || resp.data.data?.user || resp.data.data;
-          if (!payload) {
-            throw new Error('Invalid verify response');
-          }
+          const resp = await api.get('/auth/profile');
+          const payload = resp.data.user || resp.data.data?.user;
+          if (!payload) throw new Error('Invalid profile response');
           setCurrentUser(payload);
           localStorage.setItem('userData', JSON.stringify(payload));
-        } catch (err) {
-          logout();
-          setError('Session expired. Please log in again.');
+        } catch {
+          // fallback to cached user if API fails
+          if (storedUser) {
+            setCurrentUser(JSON.parse(storedUser));
+          } else {
+            logout();
+          }
         }
       }
+
       setLoading(false);
       setInitialized(true);
     };
@@ -89,24 +94,28 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
-      const resp = await api.post('/auth/signup', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
-      const user = resp.data.user || resp.data.data?.user;
-      if (!token || !user) {
-        throw new Error('Invalid signup response');
-      }
-      localStorage.setItem('token', token);
+      const resp = await api.post(
+        '/auth/register',
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+
+      const accessToken  = resp.data.accessToken  || resp.data.token;
+      const refreshToken = resp.data.refreshToken || resp.data.data?.refreshToken;
+      const user         = resp.data.user         || resp.data.data?.user;
+      if (!accessToken || !user) throw new Error('Invalid signup response');
+
+      localStorage.setItem('token', accessToken);
+      if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
+      navigate('/login');
+
       return user;
     } catch (err) {
-      let msg = 'Signup failed. Please try again.';
-      if (err.response) {
-        if (err.response.status === 409) msg = 'Email already registered.';
-        else msg = err.response.data.message || msg;
-      }
+      const msg = err.response?.data?.error 
+               || err.response?.data?.message 
+               || 'Signup failed. Please try again.';
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -120,17 +129,20 @@ export const AuthProvider = ({ children }) => {
     setError('');
     try {
       const resp = await api.post('/auth/login', { email, password });
-      const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
-      const user = resp.data.user || resp.data.data?.user;
-      if (!token || !user) {
-        throw new Error('Invalid login response');
-      }
-      localStorage.setItem('token', token);
+      const accessToken  = resp.data.accessToken  || resp.data.token;
+      const refreshToken = resp.data.refreshToken || resp.data.data?.refreshToken;
+      const user         = resp.data.user         || resp.data.data?.user;
+      if (!accessToken || !user) throw new Error('Invalid login response');
+
+      localStorage.setItem('token', accessToken);
+      if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       return user;
     } catch (err) {
-      const msg = err.response?.data?.message || 'Invalid email or password';
+      const msg = err.response?.data?.error 
+               || err.response?.data?.message 
+               || 'Invalid email or password';
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -140,12 +152,10 @@ export const AuthProvider = ({ children }) => {
 
   // placeholders
   const requestPasswordReset = async email => {};
-  const resetPassword = async (t, p) => {};
+  const resetPassword        = async (t, p)   => {};
 
   // Don't render children until auth is initialized
-  if (!initialized) {
-    return null;
-  }
+  if (!initialized) return null;
 
   return (
     <AuthContext.Provider
@@ -159,7 +169,7 @@ export const AuthProvider = ({ children }) => {
         requestPasswordReset,
         resetPassword,
         isAuthenticated: !!currentUser,
-        api
+        api,
       }}
     >
       {!loading && children}

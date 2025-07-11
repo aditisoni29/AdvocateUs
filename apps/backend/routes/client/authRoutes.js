@@ -99,7 +99,7 @@ router.get('/csrf-token', (req, res) => {
 });
 
 // Signup route (using MongoDB)
-router.post('/signup', upload.single('idProof'), async (req, res) => {
+router.post('/signup', upload.single('profilePic'), async (req, res) => {
   try {
     console.log('Signup request body:', req.body);
     console.log('Signup file info:', req.file);
@@ -122,7 +122,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       email,
       phone,
       password,
-      idProof: req.file ? req.file.filename : undefined, // Save filename if uploaded
+      profilePic: req.file ? req.file.filename : undefined, // Save filename if uploaded
       role: role || 'client', // Default role to client if not provided
       createdAt: new Date()
     });
@@ -393,7 +393,7 @@ router.get('/me', async (req, res) => {
 });
 
 // Update user profile (protected route)
-router.patch('/me', upload.single('idProof'), async (req, res) => {
+router.patch('/me', upload.single('profilePic'), async (req, res) => {
   try {
     const userId = req.user.id;
     const updates = { ...req.body };

@@ -19,6 +19,7 @@ import { Server as SocketServer } from 'socket.io';
 
 // --- Legal routes (v1) ---
 import appointmentRoutesV1 from './routes/appointmentRoutes.js';
+import authRoutesV1 from './routes/auth.js';
 import availabilityRoutesV1 from './routes/availabilityRoutes.js';
 import calendarRoutesV1 from './routes/calendarEventRoutes.js';
 import causeListRoutes from './routes/causelistRoutes.js';
@@ -36,7 +37,6 @@ import imageRoutes from './routes/legal/image.routes.js';
 import mergePDFHandler from './routes/legal/merge.route.js';
 import splitPDFHandler from './routes/legal/split.route.js';
 import timeRoutes from './routes/legal/timeRoutes.js';
-import authRoutesV1 from './routes/auth.js';
 import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
@@ -162,7 +162,7 @@ app.use('/api/v1/whatsapp', whatsappRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/api/invoices', invoiceRoutes);
-// app.use('/api/auth', authRoutes); // Removing old client auth route
+ app.use('/api/auth', authRoutes); 
 app.use('/api/appointments', appointments);
 app.use('/api/lawyers', lawyers);
 app.use('/api/calendarevent', calendarEventRoutes);
