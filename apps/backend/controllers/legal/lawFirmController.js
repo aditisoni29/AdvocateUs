@@ -1,13 +1,60 @@
-import LawFirm from "../models/LawFirm.js";
-import User from "../models/user.js";
+import LawFirm from "../../models/legal/LawFirm.js";
+import User from "../../models/user.js";
+import jwt from "jsonwebtoken";
+import Firm from "../../models/user/Firm.js";
 
 // Create a new law firm
 export const createLawFirm = async (req, res) => {
   try {
-    const lawFirm = await LawFirm.create(req.body);
-    res.status(201).json(lawFirm);
+    // 1. Create the law firm (with all required fields)
+    const lawFirm = await LawFirm.create({
+      name: req.body.firmName,
+      // Add more fields if LawFirm model is extended in the future
+    });
+
+    // 2. Create the admin user for the law firm (Firm discriminator)
+    const { email, password, adminName, firstName, lastName, contact_phone, firmName, firmAddress, regNumber, cityState, website, barNumber, yearsOfExperience, specialties, phone } = req.body;
+    if (!email || !password || !adminName || !firstName || !lastName || !contact_phone || !firmName || !firmAddress || !regNumber || !cityState || !barNumber || !yearsOfExperience || !specialties || !phone) {
+      return res.status(400).json({ error: "All required fields must be provided for law firm admin user." });
+    }
+    const existingUser = await Firm.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ error: "A user with this email already exists." });
+    }
+    const adminUser = await Firm.create({
+      email,
+      password,
+      role: "firm",
+      lawFirm: lawFirm._id,
+      isEmailVerified: false,
+      isActive: true,
+      isDeleted: false,
+      firstName,
+      lastName,
+      contact_phone,
+      firmName,
+      firmAddress,
+      regNumber,
+      cityState,
+      website,
+      barNumber,
+      yearsOfExperience: yearsOfExperience,
+      specialties: specialties,
+      name: adminName,
+      phone: phone
+    });
+
+    // 3. Add the admin user to the law firm's members
+    lawFirm.members.push(adminUser._id);
+    await lawFirm.save();
+
+    // 4. Generate JWT token
+    const token = jwt.sign({ id: adminUser._id, role: adminUser.role, lawFirm: lawFirm._id }, process.env.JWT_SECRET || "your_secret_key", { expiresIn: "24h" });
+
+    // 5. Return token and user (like client/lawyer signup)
+    return res.status(201).json({ success: true, user: adminUser, token, lawFirm });
   } catch (err) {
-    res.status(400).json({ error: "Failed to create law firm" });
+    res.status(400).json({ error: err.message || "Failed to create law firm and admin user" });
   }
 };
 

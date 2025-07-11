@@ -14,7 +14,7 @@ const SignUp = () => {
     name: '',
     email: '',
     phone: '',
-    password: '',
+    password: '', 
     idProof: null,
     agreeTerms: false,
   });
@@ -162,6 +162,7 @@ const SignUp = () => {
       data.append('idProof', formData.idProof);
       data.append('agreeTerms', formData.agreeTerms ? 'true' : 'false');
       await signup(data);
+      console.log("Signed up successfully:", user);
       navigate('/dashboard');
     } catch (error) {
       setGeneralError(error.message || 'Registration failed.');

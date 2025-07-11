@@ -10,10 +10,12 @@ const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
-const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) => {
-  const [errors, setErrors] = useState({});
-  const [isSubmitting, setSubmitting] = useState(false);
-  const { signup } = useAuth();
+const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
+  const [errors, setErrors]         = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const { signup, login } = useAuth();
+  const navigate                    = useNavigate();
 
   const handleInputChange = (e) => {
     const { name, value, type, files } = e.target;
@@ -44,29 +46,72 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
+    setIsSubmitting(true);
 
     // run full-step3 validation
     const validationErrors = validateForm(lawFirmData, LAW_FIRM_STEP3_VALIDATION_RULES);
     if (Object.keys(validationErrors).length) {
       setErrors(validationErrors);
-      setSubmitting(false);
+      setIsSubmitting(false);
       return;
     }
 
-    // build FormData
-    const payload = new FormData();
-    Object.entries(lawFirmData).forEach(([key, val]) => {
-      if (val != null) payload.append(key, val);
-    });
+    // Build JSON payload for backend
+    const [firstName, ...lastArr] = (lawFirmData.fullName || '').trim().split(' ');
+    const lastName = lastArr.join(' ');
+    const payload = {
+      name: lawFirmData.firmName, // Backend expects 'name' for LawFirm
+      firmName: lawFirmData.firmName,
+      adminName: lawFirmData.fullName,
+      firstName,
+      lastName,
+      email: lawFirmData.email,
+      phone: lawFirmData.phone,
+      contact_phone: lawFirmData.phone,
+      password: lawFirmData.password,
+      userType: 'firm',
+      role: 'firm',
+      barNumber: lawFirmData.barId, // Map barId to barNumber
+      yearsOfExperience: Number(lawFirmData.years), // Ensure number
+      specialties: [lawFirmData.specialization], // Array
+      firmAddress: lawFirmData.firmAddress,
+      regNumber: lawFirmData.regNumber,
+      cityState: lawFirmData.cityState,
+      website: lawFirmData.website || '',
+    };
+
+    // Debug: Log what's being sent
+    console.log('🔍 SignupLawFirmStep3: lawFirmData being sent:', lawFirmData);
+    console.log('🔍 SignupLawFirmStep3: userType in data:', lawFirmData.userType);
 
     try {
-      await signup(payload);
-      onSuccess?.();
+      const res = await fetch('/api/v1/lawfirms/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
+        throw new Error((errJson && errJson.message) || `Signup failed (${res.status})`);
+      }
+      // Only redirect if the backend returns a valid law firm object
+      const data = await res.json();
+      if ((res.status === 200 || res.status === 201) && data && data.user && data.token) {
+        setSuccessMsg('Law firm registered successfully! Logging you in...');
+        try {
+          // Attempt to log in the user automatically
+          await login(lawFirmData.email, lawFirmData.password);
+          navigate('/admin-dashboard', { replace: true });
+        } catch (loginErr) {
+          setErrors({ general: 'Signup succeeded, but auto-login failed. Please log in manually.' });
+        }
+      } else {
+        throw new Error('Signup failed: Invalid response from server');
+      }
     } catch (err) {
       setErrors({ general: err.message });
     } finally {
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -139,14 +184,14 @@ const SignupLawFirmStep3 = ({ onBack, onSuccess, lawFirmData, setLawFirmData }) 
           {errors.specialization && <div className="signup-error-main">{errors.specialization}</div>}
         </div>
 
-        {/* Profile Picture */}
+        {/* ID Proof */}
         <div>
-          <label className="signup-label-main">Upload Profile Picture (optional)</label>
+          <label className="signup-label-main">Upload ID Proof (optional)</label>
           <input
             className="signup-input-main"
             type="file"
-            name="profilePic"
-            accept="image/*"
+            name="idProof"
+            accept="image/*,.pdf"
             onChange={handleInputChange}
           />
         </div>

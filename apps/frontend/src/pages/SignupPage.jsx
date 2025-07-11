@@ -16,7 +16,30 @@ const SignupPage = () => {
   const [lawyerStep, setLawyerStep]   = useState(1);
   // Remove lawFirmStep and lawFirmData state
 
+<<<<<<< HEAD
   // Reset steps when role changes
+=======
+  // LIFTED STATE: Always define hooks at the top level!
+  const [lawFirmData, setLawFirmData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+    userType: 'firm',
+    firmName: '',
+    firmAddress: '',
+    regNumber: '',
+    cityState: '',
+    website: '',
+    barId: '',
+    years: '',
+    specialization: '',
+    idProof: null,
+  });
+
+  // reset step counters whenever the role changes
+>>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
   useEffect(() => {
     setLawyerStep(1);
     // Remove setLawFirmStep(1)
@@ -42,17 +65,55 @@ const SignupPage = () => {
     case 'lawyer':
       pageTitle = 'Create Your Attorney/Lawyer Account';
       formContent = (
+<<<<<<< HEAD
         <SignupLawyer
           onSuccess={() => navigate('/login')}
         />
+=======
+        <SignupLawyer onSuccess={() => navigate('/attorney-dashboard')} />
+>>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
       );
       break;
 
     case 'lawfirm':
+<<<<<<< HEAD
       pageTitle = 'Create Your Business Account (Law Firm)';
       formContent = (
         <SignupLawFirm />
       );
+=======
+      pageTitle = "Create Your Business Account (Law Firm)";
+      if (lawFirmStep === 1) {
+        progressIndicator = "Step 1 of 3";
+        formContent = (
+          <SignupLawFirmStep1
+            lawFirmData={lawFirmData}
+            setLawFirmData={setLawFirmData}
+            onNext={() => setLawFirmStep(2)}
+          />
+        );
+      } else if (lawFirmStep === 2) {
+        progressIndicator = "Step 2 of 3";
+        formContent = (
+          <SignupLawFirmStep2
+            lawFirmData={lawFirmData}
+            setLawFirmData={setLawFirmData}
+            onNext={() => setLawFirmStep(3)}
+            onBack={() => setLawFirmStep(1)}
+          />
+        );
+      } else {
+        progressIndicator = "Step 3 of 3";
+        formContent = (
+          <SignupLawFirmStep3
+            lawFirmData={lawFirmData}
+            setLawFirmData={setLawFirmData}
+            onBack={() => setLawFirmStep(2)}
+            onSuccess={() => navigate('/admin-dashboard')}
+          />
+        );
+      }
+>>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
       break;
 
     default:

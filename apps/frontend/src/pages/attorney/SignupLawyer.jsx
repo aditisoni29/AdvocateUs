@@ -25,10 +25,10 @@ const initialStep2 = {
   years: '',
   specialization: '',
   cityState: '',
-  profilePic: null,
+  idProof: null,
 };
 
-const SignupLawyer = () => {
+const SignupLawyer = ({ onSuccess }) => {
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -72,18 +72,21 @@ const SignupLawyer = () => {
       payload.append('email', formData.email);
       payload.append('password', formData.password);
       payload.append('userType', 'attorney');
-      payload.append('contact_phone', formData.phone);
-      payload.append('barNumber', formData.barId);
-      payload.append('yearsOfExperience', formData.years);
-      payload.append('practiceAreas', JSON.stringify([formData.specialization]));
-      payload.append('mainOfficeLocation', formData.cityState);
-      if (formData.profilePic) {
-        payload.append('idProof', formData.profilePic);
+      payload.append('contact_phone', formData.phone); // correct field name
+      payload.append('barNumber', formData.barId); // correct field name
+      payload.append('yearsOfExperience', formData.years); // correct field name
+      payload.append('specialties', JSON.stringify([formData.specialization])); // correct type
+      if (formData.idProof) {
+        payload.append('idProof', formData.idProof);
       }
 
       await signup(payload);
-      // Redirect to login after successful registration
-      navigate('/login');
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        navigate('/attorney-dashboard');
+      }
+      console.log('[SignupLawyer] Registration successful');
     } catch (error) {
       setErrors({ general: error.message });
     } finally {

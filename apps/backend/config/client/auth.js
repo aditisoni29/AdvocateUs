@@ -9,6 +9,9 @@ import multer from 'multer';
 import nodemailer from 'nodemailer';
 import path from 'path';
 import User from '../../models/user.js'; // Import the User model
+import Client from '../../models/user/Client.js';
+import Lawyer from '../../models/user/Lawyer.js';
+import Firm from '../../models/user/Firm.js';
 
 const router = express.Router();
 
@@ -97,54 +100,80 @@ router.get('/csrf-token', (req, res) => {
 // Signup route (using MongoDB)
 router.post('/signup', upload.single('idProof'), async (req, res) => {
   try {
-    console.log('Signup request body:', req.body);
-    console.log('Signup file info:', req.file);
-    const { name, email, phone, password, role } = req.body;
+    const { userType } = req.body;
+    let user;
 
-    // Input validation
-    if (!name || !email || !phone || !password) {
-      return res.status(400).json({ message: 'All required fields are missing.' });
+    if (userType === 'client') {
+      if (!(req.body.fullName || req.body.name) || !req.body.email || !req.body.phone || !req.body.password) {
+        return res.status(400).json({ message: 'All required fields are missing for client.' });
+      }
+      user = new Client({
+        email: req.body.email,
+        password: req.body.password,
+        role: 'client',
+        name: req.body.fullName || req.body.name,
+        phone: req.body.phone,
+        idProof: req.file ? req.file.filename : undefined
+      });
+    } else if (userType === 'lawyer') {
+      if (!req.body.firstName || !req.body.lastName || !req.body.phone || !req.body.email || !req.body.password || !req.body.barId || !req.body.years || !req.body.specialization) {
+        return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
+      }
+      user = new Lawyer({
+        email: req.body.email,
+        password: req.body.password,
+        role: 'lawyer',
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        contact_phone: req.body.phone,
+        barNumber: req.body.barId,
+        yearsOfExperience: req.body.years,
+        specialties: [req.body.specialization],
+        idProof: req.file ? req.file.filename : undefined
+      });
+    } else if (userType === 'firm') {
+      if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
+        return res.status(400).json({ message: 'All required fields are missing for law firm.' });
+      }
+      // Split fullName into firstName and lastName for contact person
+      const nameParts = (req.body.fullName || '').trim().split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
+      user = new Firm({
+        email: req.body.email,
+        password: req.body.password,
+        role: 'firm',
+        firstName,
+        lastName,
+        contact_phone: req.body.phone,
+        firmName: req.body.firmName,
+        firmAddress: req.body.firmAddress,
+        regNumber: req.body.regNumber,
+        cityState: req.body.cityState,
+        website: req.body.website,
+        barNumber: req.body.barId,
+        yearsOfExperience: req.body.years,
+        specialties: [req.body.specialization],
+        idProof: req.file ? req.file.filename : undefined
+      });
+    } else {
+      return res.status(400).json({ message: 'Invalid user type.' });
     }
 
-    // Validate ID proof only if not creating a lawyer (lawyers require ID proof, clients might not depending on flow)
-    // For now, assuming ID proof is only for 'client' role signup via this route
-    if (!req.file && role !== 'lawyer') { // Adjust logic based on your app flow
-       return res.status(400).json({ message: 'ID proof file is required for this type of signup.' });
-    }
-
-    // Check if user already exists by email
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(409).json({ message: 'Email already registered.' });
-    }
-
-    // Create new user
-    const user = new User({
-      name,
-      email,
-      phone,
-      password,
-      idProof: req.file ? req.file.filename : undefined, // Save filename if uploaded
-      role: role || 'client', // Default role to client if not provided
-      createdAt: new Date()
-    });
-
-    // Mongoose pre-save middleware will hash the password
     await user.save();
 
     const token = jwt.sign(
-      { id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
+      { id: user._id, email: user.email, role: user.role },
       JWT_SECRET,
       { expiresIn: '7d' }
     );
 
     res.status(201).json({
       token,
-      user: { ...user.toJSON(), password: undefined } // Return user object without password
+      user: { ...user.toJSON(), password: undefined }
     });
   } catch (err) {
     console.error('Signup error:', err);
-    // Handle Mongoose validation errors
     if (err.name === 'ValidationError') {
       const messages = Object.values(err.errors).map(val => val.message);
       return res.status(400).json({ message: messages.join(', ') });

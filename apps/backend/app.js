@@ -41,6 +41,7 @@ import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
+import lawFirmRoutes from './routes/legal/lawFirmRoutes.js';
 
 // --- Client routes ---
 import appointments from './routes/appointmentRoutes.js';
@@ -53,6 +54,11 @@ import lawyers from './routes/client/lawyerRoutes.js';
 import rulesRouter from './routes/client/rules.js';
 import shareableLinks from './routes/client/shareableLinks.js';
 import invoiceRoutes from './routes/invoice.js';
+// import path from 'path';
+import fs from 'fs';
+
+
+
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -70,7 +76,20 @@ const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null,true);
+    console.log('[CORS DEBUG] Incoming origin:', origin);
+    // Always allow requests with no origin (proxy, curl, etc.)
+    if (!origin) return callback(null, true);
+    // Always allow localhost:3000 and localhost:5001
+    if (
+      origin.startsWith('http://localhost:3000') ||
+      origin.startsWith('http://localhost:5001')
+    ) {
+      return callback(null, true);
+    }
+    // Allow any origins in CORS_ORIGINS
+    if (ALLOWED_ORIGINS && ALLOWED_ORIGINS.includes(origin)) {
+      return callback(null, true);
+    }
     return callback(new Error('Not allowed by CORS'));
   },
   methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
@@ -151,7 +170,7 @@ app.use('/api/v1/invoices', invoiceRoutesV1);
 app.use('/api/v1/documents/version', versionRoutes);
 app.use('/api/v1/appointments', appointmentRoutesV1);
 app.use('/api/v1/attachments', attachmentRoutes);
-app.use('/api/v1/auth', authRoutesV1);
+app.use('/api/v1/auth', authRoutesV1); // Legal auth routes (register, login, etc.)
 app.use('/api/v1/lawyers', lawyerRoutesV1);
 app.use('/api/v1/causelists', causeListRoutes);
 app.use('/api/v1/cases', caseRoutes);
@@ -159,10 +178,15 @@ app.use('/api/v1/cart', CartRouter);
 app.use('/api/v1/payment', paymentRoutesV1);
 app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/whatsapp', whatsappRoutes);
+app.use('/api/v1/lawfirms', lawFirmRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/api/invoices', invoiceRoutes);
+<<<<<<< HEAD
  app.use('/api/auth', authRoutes); 
+=======
+app.use('/api/auth', authRoutes); // Client auth routes (signup, login, etc.)
+>>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
 app.use('/api/appointments', appointments);
 app.use('/api/lawyers', lawyers);
 app.use('/api/calendarevent', calendarEventRoutes);
@@ -193,6 +217,21 @@ app.post('/api/chatbot/query', async (req, res) => {
     res.status(500).json({ error: 'Chatbot API failure' });
   }
 });
+
+// Serve React frontend in production
+if (process.env.NODE_ENV === 'production') {
+  const frontendPath = path.join(process.cwd(), 'frontend', 'build');
+  app.use(express.static(frontendPath));
+
+  app.get('*', (req, res) => {
+    const indexFile = path.join(frontendPath, 'index.html');
+    if (fs.existsSync(indexFile)) {
+      res.sendFile(indexFile);
+    } else {
+      res.status(404).send('React build not found.');
+    }
+  });
+}
 
 // Global error handler
 app.use((err, req, res, next) => {

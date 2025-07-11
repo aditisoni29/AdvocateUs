@@ -12,12 +12,12 @@ import {
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
-import DocumentFeatureCard from "../components/DocumentFeatureCard";
-import DocumentUploader from "../components/DocumentUploader";
-import { listDocuments } from '../services/documentService';
-import DocumentVersionControl from "./Version";
+import DocumentFeatureCard from "../../components/admin/DocumentFeatureCard";
+import DocumentUploader from "../../components/admin/DocumentUploader";
+import { listDocuments } from '../../services/legal/documentService';
+import DocumentVersionControl from "../../components/admin/DocumentVersionControl";
 
-import InvoiceBillingSystem from '../pages/InvoiceBillingSystem'; // Adjusted import path
+import InvoiceBillingSystem from './InvoiceBillingSystem';
 
 
 // Animations
@@ -1038,7 +1038,7 @@ const Dashboard = () => {
         <CalendarCard>
           <CardHeader>
             <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <ViewAll href="/calendar">
+            <ViewAll href="/dashboard/calendar">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>

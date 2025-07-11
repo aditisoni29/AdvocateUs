@@ -118,11 +118,11 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
             <input 
               className="signup-input-main"
               type="file" 
-              name="profilePic"
-              accept="image/*" 
+              name="idProof"
+              accept="image/jpeg,image/png,application/pdf" 
               onChange={handleInputChange}
             />
-            {errors.profilePic && <div className="signup-error-main">{errors.profilePic}</div>}
+            {errors.idProof && <div className="signup-error-main">{errors.idProof}</div>}
           </div>
           
           <button 

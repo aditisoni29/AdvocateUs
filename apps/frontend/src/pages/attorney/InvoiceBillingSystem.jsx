@@ -35,6 +35,11 @@ const InvoiceBillingSystem = () => {
   });
 
   useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      // Optionally redirect to login or just return
+      return;
+    }
     fetchInvoices();
   }, []);
 

@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
-const SignupLawFirmStep2 = ({ onNext, onBack }) => {
+const SignupLawFirmStep2 = ({ lawFirmData, setLawFirmData, onNext, onBack }) => {
   const [formData, setFormData] = useState({
-    firmName: '',
-    firmAddress: '',
-    regNumber: '',
-    cityState: '',
-    website: ''
+    firmName: lawFirmData.firmName || '',
+    firmAddress: lawFirmData.firmAddress || '',
+    regNumber: lawFirmData.regNumber || '',
+    cityState: lawFirmData.cityState || '',
+    website: lawFirmData.website || ''
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,6 +54,12 @@ const SignupLawFirmStep2 = ({ onNext, onBack }) => {
       return;
     }
     
+    // Save data to parent state before moving to next step
+    setLawFirmData(prev => ({
+      ...prev,
+      ...formData
+    }));
+    
     setErrors({});
     if (onNext) onNext();
     setIsSubmitting(false);
@@ -67,17 +73,18 @@ const SignupLawFirmStep2 = ({ onNext, onBack }) => {
       </p>
       
       <form onSubmit={handleSubmit} className="signup-form-main">
+        {/* Firm Name */}
         <div>
           <label className="signup-label-main">Firm Name <span style={{color:'red'}}>*</span></label>
-          <input 
+          <input
             className={`signup-input-main ${errors.firmName ? 'signup-input-error' : ''}`}
-            type="text" 
+            type="text"
             name="firmName"
-            value={formData.firmName} 
+            value={formData.firmName}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
             placeholder="Enter your law firm name"
+            required
           />
           {errors.firmName && <div className="signup-error-main">{errors.firmName}</div>}
         </div>

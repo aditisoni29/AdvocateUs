@@ -13,7 +13,16 @@ const fetchCauselists = async () => {
   const lawyers = await User.find({ role: "lawyer" });
   for (const lawyer of lawyers) {
     try {
-      const advocateName = lawyer.name;
+      // Use firstName + lastName for lawyers, fallback to name for clients
+      const advocateName = lawyer.firstName && lawyer.lastName 
+        ? `${lawyer.firstName} ${lawyer.lastName}`.trim()
+        : lawyer.name || 'Unknown Lawyer';
+      
+      if (!advocateName || advocateName === 'Unknown Lawyer') {
+        console.log(`⚠️ Skipping lawyer ${lawyer._id} - no name found`);
+        continue;
+      }
+      
       console.log(`→ Fetching for ${advocateName}`);
 
       const { data: list } = await axios.get(
@@ -63,7 +72,10 @@ const fetchCauselists = async () => {
       }
 
     } catch (err) {
-      console.error(`❌ error processing ${lawyer.name}:`, err.message);
+      const lawyerName = lawyer.firstName && lawyer.lastName 
+        ? `${lawyer.firstName} ${lawyer.lastName}`.trim()
+        : lawyer.name || 'Unknown Lawyer';
+      console.error(`❌ error processing ${lawyerName}:`, err.message);
       // continue to next lawyer
     }
 
