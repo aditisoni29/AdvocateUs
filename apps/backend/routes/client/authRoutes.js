@@ -11,8 +11,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
-import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import Lawyer from '../../models/user/Lawyer.js';
 
 const router = express.Router();
 
@@ -100,15 +100,11 @@ router.get('/csrf-token', (req, res) => {
 });
 
 // Signup route (using MongoDB)
-<<<<<<< HEAD
-router.post('/signup', upload.single('profilePic'), async (req, res) => {
-=======
 router.post('/signup', upload.single('idProof'), async (req, res) => {
   console.log('=== SIGNUP ROUTE HIT ===');
   console.log('Request body:', req.body);
   console.log('Request file:', req.file);
   
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
   try {
     // Default to client if userType is not provided (for Signup.jsx component)
     const userType = req.body.userType || 'client';
@@ -217,27 +213,6 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       return res.status(400).json({ message: 'Invalid user type.' });
     }
 
-<<<<<<< HEAD
-    // Check if user already exists by email
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(409).json({ message: 'Email already registered.' });
-    }
-
-    // Create new user
-    const user = new User({
-      name,
-      email,
-      phone,
-      password,
-      profilePic: req.file ? req.file.filename : undefined, // Save filename if uploaded
-      role: role || 'client', // Default role to client if not provided
-      createdAt: new Date()
-    });
-
-    // Mongoose pre-save middleware will hash the password
-=======
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
     await user.save();
 
     const token = jwt.sign(

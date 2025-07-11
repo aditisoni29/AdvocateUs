@@ -33,15 +33,10 @@ export const AuthProvider = ({ children }) => {
 
     // Attach token from localStorage
     instance.interceptors.request.use(config => {
-<<<<<<< HEAD
-      const token = localStorage.getItem('token');
-      if (token) config.headers.Authorization = `Bearer ${token}`;
-=======
       const token = localStorage.getItem('authToken');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
       return config;
     });
 
@@ -59,12 +54,7 @@ export const AuthProvider = ({ children }) => {
 
   // Logout helper
   const logout = () => {
-<<<<<<< HEAD
-    localStorage.removeItem('token');
-    localStorage.removeItem('refreshToken');
-=======
     localStorage.removeItem('authToken');
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
     localStorage.removeItem('userData');
     setCurrentUser(null);
   };
@@ -73,14 +63,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       setLoading(true);
-<<<<<<< HEAD
-
-      const token = localStorage.getItem('token');
-      const storedUser = localStorage.getItem('userData');
-
-=======
       const token = localStorage.getItem('authToken');
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
       if (token) {
         try {
           const resp = await api.get('/auth/profile');
@@ -109,21 +92,6 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
-<<<<<<< HEAD
-      const resp = await api.post(
-        '/auth/register',
-        formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
-
-      const accessToken  = resp.data.accessToken  || resp.data.token;
-      const refreshToken = resp.data.refreshToken || resp.data.data?.refreshToken;
-      const user         = resp.data.user         || resp.data.data?.user;
-      if (!accessToken || !user) throw new Error('Invalid signup response');
-
-      localStorage.setItem('token', accessToken);
-      if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
-=======
       const resp = await api.post('/auth/signup', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
@@ -133,7 +101,6 @@ export const AuthProvider = ({ children }) => {
         throw new Error('Invalid signup response');
       }
       localStorage.setItem('authToken', token);
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       navigate('/login');
@@ -156,15 +123,6 @@ export const AuthProvider = ({ children }) => {
     setError('');
     try {
       const resp = await api.post('/auth/login', { email, password });
-<<<<<<< HEAD
-      const accessToken  = resp.data.accessToken  || resp.data.token;
-      const refreshToken = resp.data.refreshToken || resp.data.data?.refreshToken;
-      const user         = resp.data.user         || resp.data.data?.user;
-      if (!accessToken || !user) throw new Error('Invalid login response');
-
-      localStorage.setItem('token', accessToken);
-      if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
-=======
       const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
       if (!token || !user) {
@@ -173,7 +131,6 @@ export const AuthProvider = ({ children }) => {
       console.log('🔍 AuthContext: Login successful, user:', user);
       console.log('🔍 AuthContext: User role:', user.role);
       localStorage.setItem('authToken', token);
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       return user;

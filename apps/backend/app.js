@@ -34,6 +34,7 @@ import convertRouter from './routes/legal/convert.routes.js';
 import documentRoutesV1 from './routes/legal/document.routes.js';
 import genRouter from './routes/legal/gen.routes.js';
 import imageRoutes from './routes/legal/image.routes.js';
+import lawFirmRoutes from './routes/legal/lawFirmRoutes.js';
 import mergePDFHandler from './routes/legal/merge.route.js';
 import splitPDFHandler from './routes/legal/split.route.js';
 import timeRoutes from './routes/legal/timeRoutes.js';
@@ -41,7 +42,6 @@ import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
-import lawFirmRoutes from './routes/legal/lawFirmRoutes.js';
 
 // --- Client routes ---
 import appointments from './routes/appointmentRoutes.js';
@@ -182,11 +182,7 @@ app.use('/api/v1/lawfirms', lawFirmRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/api/invoices', invoiceRoutes);
-<<<<<<< HEAD
- app.use('/api/auth', authRoutes); 
-=======
 app.use('/api/auth', authRoutes); // Client auth routes (signup, login, etc.)
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
 app.use('/api/appointments', appointments);
 app.use('/api/lawyers', lawyers);
 app.use('/api/calendarevent', calendarEventRoutes);

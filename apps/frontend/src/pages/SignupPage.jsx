@@ -2,7 +2,6 @@ import { GoogleLogin } from '@react-oauth/google';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import SignupLawFirm from './admin/SignupLawFirm';
 import SignupLawyer from './attorney/SignupLawyer';
 import SignupClient from './client/SignupClient';
 
@@ -16,9 +15,6 @@ const SignupPage = () => {
   const [lawyerStep, setLawyerStep]   = useState(1);
   // Remove lawFirmStep and lawFirmData state
 
-<<<<<<< HEAD
-  // Reset steps when role changes
-=======
   // LIFTED STATE: Always define hooks at the top level!
   const [lawFirmData, setLawFirmData] = useState({
     fullName: '',
@@ -39,7 +35,6 @@ const SignupPage = () => {
   });
 
   // reset step counters whenever the role changes
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
   useEffect(() => {
     setLawyerStep(1);
     // Remove setLawFirmStep(1)
@@ -65,23 +60,11 @@ const SignupPage = () => {
     case 'lawyer':
       pageTitle = 'Create Your Attorney/Lawyer Account';
       formContent = (
-<<<<<<< HEAD
-        <SignupLawyer
-          onSuccess={() => navigate('/login')}
-        />
-=======
         <SignupLawyer onSuccess={() => navigate('/attorney-dashboard')} />
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
       );
       break;
 
     case 'lawfirm':
-<<<<<<< HEAD
-      pageTitle = 'Create Your Business Account (Law Firm)';
-      formContent = (
-        <SignupLawFirm />
-      );
-=======
       pageTitle = "Create Your Business Account (Law Firm)";
       if (lawFirmStep === 1) {
         progressIndicator = "Step 1 of 3";
@@ -113,7 +96,6 @@ const SignupPage = () => {
           />
         );
       }
->>>>>>> 6e4d705b812bc5c994885a6b3814b1ee07c0e724
       break;
 
     default:
