@@ -47,6 +47,9 @@ import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
 
 
+
+import messageRoutes from './routes/legal/messageRoutes.js';
+
 // --- Client routes ---
 import appointments from './routes/appointmentRoutes.js';
 import calendarEventRoutes from './routes/calendarEventRoutes.js';
@@ -227,6 +230,9 @@ app.use('/api/v1/payment', paymentRoutesV1);
 app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use('/api/v1/lawfirms', lawFirmRoutes);
+
+
+app.use('/api/v1/messages', messageRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/api/invoices', invoiceRoutes);
