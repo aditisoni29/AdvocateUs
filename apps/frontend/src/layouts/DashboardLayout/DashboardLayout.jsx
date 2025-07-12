@@ -57,7 +57,7 @@ const DashboardLayout = ({ children }) => {
   console.log('DashboardLayout - Current user role:', currentUser?.role);
   console.log('DashboardLayout - Current user:', currentUser);
 
-  if (currentUser.role === 'admin') {
+  if (currentUser.role === 'admin' || currentUser.role === 'firm') {
     console.log('DashboardLayout - Rendering AdminNavbar');
     return simpleLayout(AdminNavbar);
   }
