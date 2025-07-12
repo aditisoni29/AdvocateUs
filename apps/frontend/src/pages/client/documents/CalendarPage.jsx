@@ -38,7 +38,6 @@ const CalendarPage = () => {
   const [addType, setAddType] = useState('event');
   const [addForm, setAddForm] = useState({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
   const [showAllPanel, setShowAllPanel] = useState(false);
-  const [sidebarSearch, setSidebarSearch] = useState("");
 
   // Draggable FAB state
   const calendarPageRef = useRef(null);
@@ -80,9 +79,10 @@ const CalendarPage = () => {
           Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
       });
-      // Convert date fields to Date objects
+      // Convert date fields to Date objects and ensure event_id is present
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,
+        event_id: event.event_id || event._id, // fallback if event_id missing
         start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
         end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
         date: event.date ? new Date(event.date) : undefined,
@@ -92,6 +92,7 @@ const CalendarPage = () => {
       setEvents(eventsWithDates);
       console.log('Fetched events/tasks:', eventsWithDates);
     } catch (err) {
+      console.error('Failed to fetch events:', err);
       setEvents([]);
     }
   };
@@ -202,11 +203,14 @@ const CalendarPage = () => {
     if (!events || events.length === 0) return false;
 
     return events.some(event => {
-      const eventDate = event.start instanceof Date
-        ? event.start
-        : event.date instanceof Date
-          ? event.date
-          : undefined;
+      let eventDate = undefined;
+      if (event.date instanceof Date) eventDate = event.date;
+      else if (event.start instanceof Date) eventDate = event.start;
+      else if (event.startTime instanceof Date) eventDate = event.startTime;
+      else if (event.date) eventDate = new Date(event.date);
+      else if (event.start) eventDate = new Date(event.start);
+      else if (event.startTime) eventDate = new Date(event.startTime);
+      
       return (
         eventDate &&
         eventDate.getDate() === date.getDate() &&
@@ -222,11 +226,14 @@ const CalendarPage = () => {
 
     return events
       .filter(event => {
-        const eventDate = event.start instanceof Date
-          ? event.start
-          : event.date instanceof Date
-            ? event.date
-            : undefined;
+        let eventDate = undefined;
+        if (event.date instanceof Date) eventDate = event.date;
+        else if (event.start instanceof Date) eventDate = event.start;
+        else if (event.startTime instanceof Date) eventDate = event.startTime;
+        else if (event.date) eventDate = new Date(event.date);
+        else if (event.start) eventDate = new Date(event.start);
+        else if (event.startTime) eventDate = new Date(event.startTime);
+        
         return (
           eventDate &&
           eventDate.getDate() === date.getDate() &&
@@ -235,8 +242,22 @@ const CalendarPage = () => {
         );
       })
       .sort((a, b) => {
-        const aDate = a.start instanceof Date ? a.start : a.date instanceof Date ? a.date : 0;
-        const bDate = b.start instanceof Date ? b.start : b.date instanceof Date ? b.date : 0;
+        let aDate = 0;
+        if (a.date instanceof Date) aDate = a.date;
+        else if (a.start instanceof Date) aDate = a.start;
+        else if (a.startTime instanceof Date) aDate = a.startTime;
+        else if (a.date) aDate = new Date(a.date);
+        else if (a.start) aDate = new Date(a.start);
+        else if (a.startTime) aDate = new Date(a.startTime);
+        
+        let bDate = 0;
+        if (b.date instanceof Date) bDate = b.date;
+        else if (b.start instanceof Date) bDate = b.start;
+        else if (b.startTime instanceof Date) bDate = b.startTime;
+        else if (b.date) bDate = new Date(b.date);
+        else if (b.start) bDate = new Date(b.start);
+        else if (b.startTime) bDate = new Date(b.startTime);
+        
         return aDate - bDate;
       });
   };
@@ -267,11 +288,14 @@ const CalendarPage = () => {
   const getEventsForDate = (date) => {
     if (!events || events.length === 0) return [];
     return events.filter(event => {
-      const eventDate = event.start instanceof Date
-        ? event.start
-        : event.date instanceof Date
-          ? event.date
-          : undefined;
+      let eventDate = undefined;
+      if (event.date instanceof Date) eventDate = event.date;
+      else if (event.start instanceof Date) eventDate = event.start;
+      else if (event.startTime instanceof Date) eventDate = event.startTime;
+      else if (event.date) eventDate = new Date(event.date);
+      else if (event.start) eventDate = new Date(event.start);
+      else if (event.startTime) eventDate = new Date(event.startTime);
+      
       return (
         eventDate &&
         eventDate.getDate() === date.getDate() &&
@@ -279,8 +303,22 @@ const CalendarPage = () => {
         eventDate.getFullYear() === date.getFullYear()
       );
     }).sort((a, b) => {
-      const aDate = a.start instanceof Date ? a.start : a.date instanceof Date ? a.date : 0;
-      const bDate = b.start instanceof Date ? b.start : b.date instanceof Date ? b.date : 0;
+      let aDate = 0;
+      if (a.date instanceof Date) aDate = a.date;
+      else if (a.start instanceof Date) aDate = a.start;
+      else if (a.startTime instanceof Date) aDate = a.startTime;
+      else if (a.date) aDate = new Date(a.date);
+      else if (a.start) aDate = new Date(a.start);
+      else if (a.startTime) aDate = new Date(a.startTime);
+      
+      let bDate = 0;
+      if (b.date instanceof Date) bDate = b.date;
+      else if (b.start instanceof Date) bDate = b.start;
+      else if (b.startTime instanceof Date) bDate = b.startTime;
+      else if (b.date) bDate = new Date(b.date);
+      else if (b.start) bDate = new Date(b.start);
+      else if (b.startTime) bDate = new Date(b.startTime);
+      
       return aDate - bDate;
     });
   };
@@ -312,23 +350,35 @@ const CalendarPage = () => {
     setShowAddMenu(false);
     setShowAddModal(true);
   };
-  const handleAddFormChange = e => setAddForm(f => ({ ...f, [e.target.name]: e.target.value }));
+  // 1. Always open the add form when a date is clicked
+  const handleAddFormChange = e => {
+    const { name, value } = e.target;
+    setAddForm(f => ({ ...f, [name]: value }));
+  };
   const handleAddSubmit = async e => {
     e.preventDefault();
     try {
       let payload = {
         ...addForm,
         type: addType,
-        date: addForm.date + (addForm.time ? 'T' + addForm.time : ''),
         event_id: uuidv4(),
-        user_id: user?.id,
       };
+      
       if (addType === 'event') {
-        payload.startTime = addForm.date + (addForm.time ? 'T' + addForm.time : '');
-        payload.endTime = addForm.date + (addForm.endTime ? 'T' + addForm.endTime : '');
+        payload.date = addForm.date;
+        if (addForm.time) {
+          payload.startTime = addForm.date + 'T' + addForm.time;
+        }
+        if (addForm.endTime) {
+          payload.endTime = addForm.date + 'T' + addForm.endTime;
+        }
         payload.location = addForm.location;
       } else {
+        // For tasks, only use the date field
+        payload.date = addForm.date;
         delete payload.location;
+        delete payload.startTime;
+        delete payload.endTime;
       }
       const response = await axios.post('http://localhost:5001/api/calendarevent/events', payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` },
@@ -419,6 +469,9 @@ const CalendarPage = () => {
       else if (event.start instanceof Date) eventDate = event.start;
       else if (event.startTime instanceof Date) eventDate = event.startTime;
       else if (event.date) eventDate = new Date(event.date);
+      else if (event.start) eventDate = new Date(event.start);
+      else if (event.startTime) eventDate = new Date(event.startTime);
+      
       if (
         eventDate &&
         eventDate.getDate() === date.getDate() &&
@@ -447,11 +500,14 @@ const CalendarPage = () => {
       await axios.delete(`http://localhost:5001/api/calendarevent/events/${eventToDelete.event_id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
+      // Optimistically remove from UI
+      setEvents(prevEvents => prevEvents.filter(ev => ev.event_id !== eventToDelete.event_id));
       toast.success('Event/Task deleted!');
       setShowDeleteModal(false);
       setEventToDelete(null);
-      fetchEvents();
+      await fetchEvents();
     } catch (err) {
+      console.error('Failed to delete event:', err);
       toast.error('Failed to delete.');
     }
   };
@@ -486,17 +542,23 @@ const CalendarPage = () => {
         date: editForm.date,
         description: editForm.description,
         location: editForm.location,
-        startTime: editForm.date + (editForm.time ? 'T' + editForm.time : ''),
-        endTime: editForm.date + (editForm.endTime ? 'T' + editForm.endTime : ''),
       };
+      
+      if (editForm.time) {
+        payload.startTime = editForm.date + 'T' + editForm.time;
+      }
+      if (editForm.endTime) {
+        payload.endTime = editForm.date + 'T' + editForm.endTime;
+      }
       await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
       toast.success('Event/Task updated!');
       setShowViewEditModal(false);
       setEventToViewEdit(null);
-      fetchEvents();
+      await fetchEvents();
     } catch (err) {
+      console.error('Failed to update event:', err);
       toast.error('Failed to update.');
     }
   };
@@ -511,6 +573,7 @@ const CalendarPage = () => {
       });
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,
+        event_id: event.event_id || event._id, // fallback if event_id missing
         start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
         end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
         date: event.date ? new Date(event.date) : undefined,
@@ -519,6 +582,7 @@ const CalendarPage = () => {
       }));
       setEvents(eventsWithDates);
     } catch (err) {
+      console.error('Failed to fetch all events:', err);
       setEvents([]);
     }
   };
@@ -540,30 +604,49 @@ const CalendarPage = () => {
     );
   }
 
-  // Enhance the main calendar container
   return (
-    <div className="calendar-page" ref={calendarPageRef} style={{ display: 'flex', gap: 40, alignItems: 'flex-start', maxWidth: 1400, margin: '0 auto', padding: '32px 0' }}>
-      <div style={{ flex: 2, background: '#fff', borderRadius: 20, boxShadow: '0 4px 24px rgba(0,0,0,0.08)', padding: 32, minWidth: 700 }}>
-        <div className="calendar-header" style={{ marginBottom: 32 }}>
-          <h2 style={{ fontSize: 36, fontWeight: 800, color: 'var(--primary-dark)', marginBottom: 4 }}>Your Legal Calendar</h2>
-          <p style={{ color: 'var(--text-light)', fontSize: 18, marginBottom: 0 }}>Manage your appointments and legal schedule</p>
-          <div className="calendar-controls" style={{ marginTop: 32, background: 'none', boxShadow: 'none', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div className="calendar-nav" style={{ gap: 16 }}>
-              <button onClick={prevMonth} className="nav-btn" style={{ fontSize: 22, background: '#f3f6fa', border: 'none', color: 'var(--primary)', width: 44, height: 44 }}>
-                <FaChevronLeft />
-              </button>
-              <span style={{ fontSize: 28, fontWeight: 700, color: 'var(--primary)' }}>{monthNames[currentMonth]} {currentYear}</span>
-              <button onClick={nextMonth} className="nav-btn" style={{ fontSize: 22, background: '#f3f6fa', border: 'none', color: 'var(--primary)', width: 44, height: 44 }}>
-                <FaChevronRight />
-              </button>
-            </div>
-            <div className="view-options" style={{ gap: 8 }}>
-              <button className={`view-btn ${calendarView === 'week' ? 'active' : ''}`} style={{ fontWeight: 600, fontSize: 16, padding: '8px 20px' }} onClick={() => changeView('week')}>Week</button>
-              <button className={`view-btn ${calendarView === 'month' ? 'active' : ''}`} style={{ fontWeight: 600, fontSize: 16, padding: '8px 20px' }} onClick={() => changeView('month')}>Month</button>
-              <button className={`view-btn ${calendarView === 'year' ? 'active' : ''}`} style={{ fontWeight: 600, fontSize: 16, padding: '8px 20px' }} onClick={() => changeView('year')}>Year</button>
-            </div>
+    <div className="calendar-page" ref={calendarPageRef}>
+      <div className="calendar-header">
+        <h2>Your Legal Calendar</h2>
+        <p>Manage your appointments and legal schedule</p>
+
+        <div className="calendar-controls">
+          <div className="calendar-nav">
+            <button onClick={prevMonth} className="nav-btn">
+              <FaChevronLeft />
+            </button>
+            <h3>
+              {monthNames[currentMonth]} {currentYear}
+            </h3>
+            <button onClick={nextMonth} className="nav-btn">
+              <FaChevronRight />
+            </button>
+          </div>
+
+          <div className="view-options">
+            <button
+              className={`view-btn ${calendarView === 'week' ? 'active' : ''}`}
+              onClick={() => changeView('week')}
+            >
+              Week
+            </button>
+            <button
+              className={`view-btn ${calendarView === 'month' ? 'active' : ''}`}
+              onClick={() => changeView('month')}
+            >
+              Month
+            </button>
+            <button
+              className={`view-btn ${calendarView === 'year' ? 'active' : ''}`}
+              onClick={() => changeView('year')}
+            >
+              Year
+            </button>
           </div>
         </div>
+      </div>
+
+      <div className="calendar-container">
         {calendarView === 'month' && (
           <div className="calendar-grid">
             {/* Calendar header with day names */}
@@ -591,7 +674,33 @@ const CalendarPage = () => {
                                     ? 'selected'
                                     : ''
                                 }`}
-                    onClick={() => handleDateSelect(day.date)}
+                    style={{
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (day.currentMonth) {
+                        e.target.style.background = 'var(--gray-light)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (day.currentMonth) {
+                        e.target.style.background = '';
+                      }
+                    }}
+                    onClick={() => {
+                      setSelectedDate(day.date);
+                      const dateStr = dayjs(day.date).format('YYYY-MM-DD');
+                      const existingEvents = getDayEvents(day.date);
+                      
+                      if (existingEvents.length === 0) {
+                        setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+                        setAddType('event');
+                        setShowAddModal(true);
+                      } else {
+                        setShowAddModal(false); // Close the add form if open
+                      }
+                    }}
                   >
                     <span className="day-number">{day.day}</span>
                     <div style={{ display: 'flex', gap: 2, marginTop: 2, justifyContent: 'center' }}>
@@ -697,125 +806,250 @@ const CalendarPage = () => {
           </div>
           <div className="day-events">
             {selectedDayEvents.length > 0 ? (
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {selectedDayEvents.map((event, index) => (
-                  <li key={index} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: 8, borderRadius: 6, background: 'var(--gray-light)' }}>
-                    {event.type === 'task' ? (
-                      <span style={{ color: 'var(--secondary)', fontSize: 18 }}><FaTasks /></span>
-                    ) : (
-                      <span style={{ color: 'var(--primary)', fontSize: 18 }}><FaRegCalendarPlus /></span>
-                    )}
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600 }}>{event.title}</div>
-                      {event.type !== 'task' && event.start && (
-                        <div style={{ fontSize: 13, color: 'var(--text-light)' }}>{formatTime(new Date(event.start))}{event.end ? ` - ${formatTime(new Date(event.end))}` : ''}</div>
+              <>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                  {selectedDayEvents.map((event, index) => (
+                    <li 
+                      key={index} 
+                      style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: 10, 
+                        marginBottom: 12, 
+                        padding: 8, 
+                        borderRadius: 6, 
+                        background: 'var(--gray-light)',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => e.target.style.background = 'var(--gray-medium)'}
+                      onMouseLeave={(e) => e.target.style.background = 'var(--gray-light)'}
+                      onClick={() => openViewModal(event)}
+                    >
+                      {event.type === 'task' ? (
+                        <span style={{ color: 'var(--secondary)', fontSize: 18 }}><FaTasks /></span>
+                      ) : (
+                        <span style={{ color: 'var(--primary)', fontSize: 18 }}><FaRegCalendarPlus /></span>
                       )}
-                      {event.description && <div style={{ fontSize: 13, color: 'var(--text-light)' }}>{event.description}</div>}
-                    </div>
-                    <span style={{ fontSize: 12, color: 'var(--text-light)', fontWeight: 500 }}>{event.type === 'task' ? 'Task' : 'Event'}</span>
-                  </li>
-                ))}
-              </ul>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 600 }}>{event.title}</div>
+                        {event.type !== 'task' && event.startTime && (
+                          <div style={{ fontSize: 13, color: 'var(--text-light)' }}>{formatTime(new Date(event.startTime))}{event.endTime ? ` - ${formatTime(new Date(event.endTime))}` : ''}</div>
+                        )}
+                        {event.description && <div style={{ fontSize: 13, color: 'var(--text-light)' }}>{event.description}</div>}
+                      </div>
+                      <span style={{ fontSize: 12, color: 'var(--text-light)', fontWeight: 500 }}>{event.type === 'task' ? 'Task' : 'Event'}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div style={{ marginTop: 16, textAlign: 'center' }}>
+                  <button 
+                    className="btn btn-primary" 
+                    onClick={() => {
+                      const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+                      setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+                      setAddType('event');
+                      setShowAddModal(true);
+                    }}
+                  >
+                    <FaPlus style={{ marginRight: 8 }} />
+                    Add Another Event/Task
+                  </button>
+                </div>
+              </>
             ) : (
               <div className="no-events">
                 <p>No events or tasks for this day.</p>
-                <button className="btn btn-primary">Book an Appointment</button>
+                <button 
+                  className="btn btn-primary"
+                  onClick={() => {
+                    const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+                    setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+                    setAddType('event');
+                    setShowAddModal(true);
+                  }}
+                >
+                  <FaPlus style={{ marginRight: 8 }} />
+                  Add Event/Task
+                </button>
               </div>
             )}
           </div>
         </div>
       </div>
-      <aside style={{ width: 400, minWidth: 320, background: '#f9fafe', borderRadius: 20, boxShadow: '0 4px 24px rgba(0,0,0,0.08)', padding: 32, marginTop: 0, display: 'flex', flexDirection: 'column', gap: 32 }}>
-        <div style={{ marginBottom: 12 }}>
-          <h3 style={{ margin: 0, fontWeight: 800, color: 'var(--primary-dark)', fontSize: 26, letterSpacing: -1 }}>Add Event / Task</h3>
-          <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 16 }}>
-            <input name="title" value={addForm.title} onChange={handleAddFormChange} required className="form-control" placeholder="Title" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
-            <input type="date" name="date" value={addForm.date} onChange={handleAddFormChange} required className="form-control" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
-            <select name="type" value={addType} onChange={e => setAddType(e.target.value)} className="form-control" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }}>
-              <option value="event">Event</option>
-              <option value="task">Task</option>
-            </select>
+
+      {/* Add Task/Event Drawer */}
+      {showAddModal && (
+        <div className="drawer-form" style={{ position: 'fixed', top: 0, right: 0, height: '100%', width: 400, background: '#fff', zIndex: 1200, boxShadow: '-2px 0 16px rgba(0,0,0,0.12)', padding: 32, display: 'flex', flexDirection: 'column', transition: 'transform 0.3s', transform: 'translateX(0)' }}>
+          <button onClick={() => setShowAddModal(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: 'var(--primary)' }} aria-label="Close">&times;</button>
+          <h3 style={{ marginBottom: 24, marginTop: 0 }}>{addType === 'task' ? 'Add Task' : 'Add Event'}</h3>
+          <form onSubmit={handleAddSubmit} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ marginBottom: 16 }}>
+              <label>Type</label>
+              <select name="type" value={addType} onChange={e => setAddType(e.target.value)} className="form-control">
+                <option value="event">Event</option>
+                <option value="task">Task</option>
+              </select>
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <label>Title</label>
+              <input name="title" value={addForm.title} onChange={handleAddFormChange} required className="form-control" />
+            </div>
+            <div style={{ marginBottom: 16 }}>
+              <label>Date</label>
+              <input type="date" name="date" value={addForm.date} onChange={handleAddFormChange} required className="form-control" />
+            </div>
             {addType === 'event' && (
               <>
-                <input type="time" name="time" value={addForm.time} onChange={handleAddFormChange} required className="form-control" placeholder="Start Time" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
-                <input type="time" name="endTime" value={addForm.endTime} onChange={handleAddFormChange} required className="form-control" placeholder="End Time" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+                <div style={{ marginBottom: 16 }}>
+                  <label>Start Time</label>
+                  <input type="time" name="time" value={addForm.time} onChange={handleAddFormChange} className="form-control" />
+                </div>
+                <div style={{ marginBottom: 16 }}>
+                  <label>End Time</label>
+                  <input type="time" name="endTime" value={addForm.endTime} onChange={handleAddFormChange} className="form-control" />
+                </div>
               </>
             )}
-            <textarea name="description" value={addForm.description} onChange={handleAddFormChange} className="form-control" placeholder="Description" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8, minHeight: 60 }} />
+            <div style={{ marginBottom: 16 }}>
+              <label>Description</label>
+              <textarea name="description" value={addForm.description} onChange={handleAddFormChange} className="form-control" />
+            </div>
             {addType === 'event' && (
-              <input name="location" value={addForm.location} onChange={handleAddFormChange} className="form-control" placeholder="Location" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+              <div style={{ marginBottom: 16 }}>
+                <label>Location</label>
+                <input name="location" value={addForm.location} onChange={handleAddFormChange} className="form-control" />
+              </div>
             )}
-            <button type="submit" className="btn btn-primary" style={{ marginTop: 8, fontSize: 18, fontWeight: 700, borderRadius: 8, background: 'var(--primary)', border: 'none', padding: '12px 0' }}>Add</button>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+              <button type="button" className="btn" onClick={() => setShowAddModal(false)}>Cancel</button>
+              <button type="submit" className="btn btn-primary">Add</button>
+            </div>
           </form>
         </div>
-        <hr style={{ border: 'none', borderTop: '1px solid #e3e8f0', margin: '24px 0' }} />
-        <div style={{ flex: 1, overflowY: 'auto' }}>
-          <h4 style={{ margin: '0 0 16px 0', color: 'var(--primary-dark)', fontWeight: 700, fontSize: 20 }}>Events on {selectedDate.toLocaleDateString()}</h4>
-          {getDayEvents(selectedDate).length === 0 ? (
-            <div style={{ color: '#888', fontStyle: 'italic', textAlign: 'center', marginTop: 24 }}>No events or tasks for this day.</div>
-          ) : (
-            getDayEvents(selectedDate).map((event, idx) => (
-              <div key={event.event_id || idx} className="event-card" style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', marginBottom: 18, padding: 18, borderLeft: `5px solid ${event.type === 'task' ? '#f4a259' : 'var(--primary)'}`, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  {event.type === 'task' ? <FaTasks style={{ color: '#f4a259', fontSize: 22 }} /> : <FaRegCalendarPlus style={{ color: 'var(--primary)', fontSize: 22 }} />}
-                  <div style={{ fontWeight: 700, fontSize: 18 }}>{event.title}</div>
-                </div>
-                <div style={{ fontSize: 15, color: '#666', margin: '2px 0' }}>
-                  {event.type === 'event' && event.start && `${formatTime(new Date(event.start))}${event.end ? ` - ${formatTime(new Date(event.end))}` : ''}`}
-                  {event.type === 'event' && event.location && <span> | {event.location}</span>}
-                </div>
-                {event.description && <div style={{ fontSize: 15, color: '#888', margin: '2px 0' }}>{event.description}</div>}
-                <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
-                  <button className="btn btn-sm" style={{ background: 'var(--primary)', color: '#fff', fontWeight: 600, borderRadius: 6, fontSize: 15, padding: '6px 18px' }} onClick={() => openViewModal(event)}>View</button>
-                  <button className="btn btn-sm" style={{ background: '#f3f6fa', color: '#333', fontWeight: 600, borderRadius: 6, fontSize: 15, padding: '6px 18px' }} onClick={() => openEditModal(event)}>Edit</button>
-                  <button className="btn btn-sm btn-danger" style={{ fontWeight: 600, borderRadius: 6, fontSize: 15, padding: '6px 18px' }} onClick={() => { setEventToDelete(event); setShowDeleteModal(true); }}>Delete</button>
-                </div>
-              </div>
-            ))
-          )}
+      )}
+
+      {/* Collapsible All Events/Tasks Panel */}
+      <div style={{ marginTop: 24 }}>
+        <button
+          className="btn btn-secondary"
+          onClick={() => {
+            if (!showAllPanel) {
+              fetchAllEvents();
+            } else {
+              fetchEvents();
+            }
+            setShowAllPanel(v => !v);
+          }}
+        >
+          {showAllPanel ? 'Hide' : 'Show'} All Events & Tasks
+        </button>
+        {showAllPanel && (
+          <div style={{ marginTop: 12, background: '#fff', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', padding: 16 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+              <thead>
+                <tr style={{ background: 'var(--gray-light)' }}>
+                  <th style={{ padding: 8, textAlign: 'left', verticalAlign: 'middle' }}>Title</th>
+                  <th style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>Type</th>
+                  <th style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>Date</th>
+                  <th style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>Location</th>
+                  <th style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {events.length === 0 ? (
+                  <tr><td colSpan={5} style={{ textAlign: 'center', padding: 16, verticalAlign: 'middle' }}>No events or tasks found.</td></tr>
+                ) : (
+                  events.map((item, idx) => (
+                    <tr key={item.event_id || idx} style={{ borderBottom: '1px solid #eee' }}>
+                      <td style={{ padding: 8, textAlign: 'left', verticalAlign: 'middle' }}>{item.title}</td>
+                      <td style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>{item.type === 'task' ? 'Task' : 'Event'}</td>
+                      <td style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>{item.date ? new Date(item.date).toLocaleDateString() : ''}</td>
+                      <td style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>{item.type === 'event' ? item.location : ''}</td>
+                      <td style={{ padding: 8, textAlign: 'center', verticalAlign: 'middle' }}>
+                        <button className="btn btn-sm" onClick={() => openViewModal(item)}>View</button>
+                        <button className="btn btn-sm" onClick={() => openEditModal(item)} style={{ marginLeft: 4 }}>Edit</button>
+                        <button className="btn btn-sm btn-danger" onClick={() => { setEventToDelete(item); setShowDeleteModal(true); }} style={{ marginLeft: 4 }}>Delete</button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {showDeleteModal && (
+        <div className="modal" style={{ position: 'fixed', top: 0, right: 0, width: 400, height: '100vh', background: 'rgba(0,0,0,0.15)', zIndex: 3000 }}>
+          <div className="modal-content" style={{ position: 'fixed', top: 0, right: 0, height: '100%', width: 400, background: '#fff', boxShadow: '-2px 0 16px rgba(0,0,0,0.12)', padding: 32, borderRadius: '8px 0 0 8px', minWidth: 320, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <h4>Delete Confirmation</h4>
+            <p>Are you sure you want to delete "{eventToDelete?.title}"?</p>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button className="btn btn-danger" onClick={handleDelete}>Yes, Delete</button>
+              <button className="btn" onClick={() => setShowDeleteModal(false)}>Cancel</button>
+            </div>
+          </div>
         </div>
-      </aside>
+      )}
       {showViewEditModal && (
-        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.18)', zIndex: 3000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div className="modal-content" style={{ background: '#fff', borderRadius: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.18)', padding: 36, minWidth: 340, maxWidth: 420, width: '100%', position: 'relative' }}>
-            <button onClick={() => setShowViewEditModal(false)} style={{ position: 'absolute', top: 18, right: 18, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: 'var(--primary)' }} aria-label="Close">&times;</button>
+        <div className="modal" style={{ position: 'fixed', top: 0, right: 0, width: 400, height: '100vh', background: 'rgba(0,0,0,0.15)', zIndex: 3000 }}>
+          <div className="modal-content" style={{ position: 'fixed', top: 0, right: 0, height: '100%', width: 400, background: '#fff', boxShadow: '-2px 0 16px rgba(0,0,0,0.12)', padding: 32, borderRadius: '8px 0 0 8px', minWidth: 340, maxWidth: 400, display: 'flex', flexDirection: 'column' }}>
+            <button onClick={() => setShowViewEditModal(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: 'var(--primary)' }} aria-label="Close">&times;</button>
             {!editMode ? (
               <>
-                <h3 style={{ marginBottom: 18, fontWeight: 800, color: 'var(--primary-dark)' }}>Event/Task Details</h3>
-                <div style={{ marginBottom: 10 }}><b>Title:</b> {eventToViewEdit?.title}</div>
-                <div style={{ marginBottom: 10 }}><b>Date:</b> {eventToViewEdit?.date ? new Date(eventToViewEdit.date).toLocaleDateString() : ''}</div>
+                <h4>Event/Task Details</h4>
+                <div><b>Title:</b> {eventToViewEdit?.title}</div>
+                <div><b>Date:</b> {eventToViewEdit?.date ? new Date(eventToViewEdit.date).toLocaleDateString() : ''}</div>
                 {eventToViewEdit?.type === 'event' && (
                   <>
-                    <div style={{ marginBottom: 10 }}><b>Time:</b> {eventToViewEdit?.startTime ? new Date(eventToViewEdit.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - {eventToViewEdit?.endTime ? new Date(eventToViewEdit.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</div>
-                    <div style={{ marginBottom: 10 }}><b>Location:</b> {eventToViewEdit?.location}</div>
+                    <div><b>Time:</b> {eventToViewEdit?.startTime ? new Date(eventToViewEdit.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''} - {eventToViewEdit?.endTime ? new Date(eventToViewEdit.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</div>
+                    <div><b>Location:</b> {eventToViewEdit?.location}</div>
                   </>
                 )}
-                <div style={{ marginBottom: 10 }}><b>Description:</b> {eventToViewEdit?.description}</div>
-                <div style={{ marginTop: 24, display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-                  <button className="btn btn-primary" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => openEditModal(eventToViewEdit)}>Edit</button>
-                  <button className="btn btn-danger" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => { setEventToDelete(eventToViewEdit); setShowViewEditModal(false); setShowDeleteModal(true); }}>Delete</button>
-                  <button className="btn" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => setShowViewEditModal(false)}>Close</button>
+                <div><b>Description:</b> {eventToViewEdit?.description}</div>
+                <div style={{ marginTop: 16, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                  <button className="btn btn-primary" onClick={() => openEditModal(eventToViewEdit)}>Edit</button>
+                  <button className="btn" onClick={() => setShowViewEditModal(false)}>Close</button>
                 </div>
               </>
             ) : (
               <>
-                <h3 style={{ marginBottom: 18, fontWeight: 800, color: 'var(--primary-dark)' }}>Edit Event/Task</h3>
-                <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <input name="title" value={editForm.title} onChange={handleEditFormChange} required className="form-control" placeholder="Title" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
-                  <input type="date" name="date" value={editForm.date} onChange={handleEditFormChange} required className="form-control" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+                <h4>Edit Event/Task</h4>
+                <form onSubmit={handleEditSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div>
+                    <label>Title</label>
+                    <input name="title" value={editForm.title} onChange={handleEditFormChange} required className="form-control" />
+                  </div>
+                  <div>
+                    <label>Date</label>
+                    <input type="date" name="date" value={editForm.date} onChange={handleEditFormChange} required className="form-control" />
+                  </div>
                   {eventToViewEdit?.type === 'event' && (
                     <>
-                      <input type="time" name="time" value={editForm.time} onChange={handleEditFormChange} required className="form-control" placeholder="Start Time" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
-                      <input type="time" name="endTime" value={editForm.endTime} onChange={handleEditFormChange} required className="form-control" placeholder="End Time" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+                      <div>
+                        <label>Start Time</label>
+                        <input type="time" name="time" value={editForm.time} onChange={handleEditFormChange} className="form-control" />
+                      </div>
+                      <div>
+                        <label>End Time</label>
+                        <input type="time" name="endTime" value={editForm.endTime} onChange={handleEditFormChange} className="form-control" />
+                      </div>
                     </>
                   )}
-                  <textarea name="description" value={editForm.description} onChange={handleEditFormChange} className="form-control" placeholder="Description" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8, minHeight: 60 }} />
+                  <div>
+                    <label>Description</label>
+                    <textarea name="description" value={editForm.description} onChange={handleEditFormChange} className="form-control" />
+                  </div>
                   {eventToViewEdit?.type === 'event' && (
-                    <input name="location" value={editForm.location} onChange={handleEditFormChange} className="form-control" placeholder="Location" style={{ fontSize: 16, padding: '10px 12px', borderRadius: 8 }} />
+                    <div>
+                      <label>Location</label>
+                      <input name="location" value={editForm.location} onChange={handleEditFormChange} className="form-control" />
+                    </div>
                   )}
-                  <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 10 }}>
-                    <button type="submit" className="btn btn-primary" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }}>Save</button>
-                    <button type="button" className="btn" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => setEditMode(false)}>Cancel</button>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                    <button type="button" className="btn" onClick={() => setEditMode(false)}>Cancel</button>
+                    <button type="submit" className="btn btn-primary">Save</button>
                   </div>
                 </form>
               </>
@@ -823,18 +1057,42 @@ const CalendarPage = () => {
           </div>
         </div>
       )}
-      {showDeleteModal && (
-        <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.18)', zIndex: 3000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div className="modal-content" style={{ background: '#fff', borderRadius: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.18)', padding: 36, minWidth: 320, maxWidth: 400, width: '100%', position: 'relative' }}>
-            <h3 style={{ marginBottom: 18, fontWeight: 800, color: 'var(--primary-dark)' }}>Delete Confirmation</h3>
-            <p>Are you sure you want to delete <b>{eventToDelete?.title}</b>?</p>
-            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 24 }}>
-              <button className="btn btn-danger" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={handleDelete}>Yes, Delete</button>
-              <button className="btn" style={{ fontWeight: 700, fontSize: 16, borderRadius: 8 }} onClick={() => setShowDeleteModal(false)}>Cancel</button>
-            </div>
-          </div>
-        </div>
-      )}
+
+      {/* Floating Action Button for adding events/tasks */}
+      <div
+        className="fab"
+        style={{
+          position: 'fixed',
+          left: fabPos.left !== undefined ? fabPos.left : 'auto',
+          top: fabPos.top !== undefined ? fabPos.top : 'auto',
+          right: fabPos.right !== undefined ? fabPos.right : 32,
+          bottom: fabPos.bottom !== undefined ? fabPos.bottom : 32,
+          width: 64,
+          height: 64,
+          borderRadius: '50%',
+          background: 'var(--primary)',
+          color: 'white',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          zIndex: 1000,
+          fontSize: 24,
+          userSelect: 'none',
+          transition: dragging ? 'none' : 'all 0.2s ease'
+        }}
+        onMouseDown={handleFabMouseDown}
+        onClick={() => {
+          const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+          setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+          setAddType('event');
+          setShowAddModal(true);
+        }}
+        title="Add Event/Task"
+      >
+        <FaPlus />
+      </div>
     </div>
   );
 };
