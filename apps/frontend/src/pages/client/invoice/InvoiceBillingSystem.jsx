@@ -84,44 +84,43 @@ useEffect(() => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    e.stopPropagation(); // Prevent event bubbling
 
     console.log("SUBMITTING...");
-console.log("clientName:", formData.clientName);
-console.log("invoiceNumber:", formData.invoiceNumber);
-console.log("lawyerName:", formData.lawyerName);
-console.log("lawyerEmail:", formData.lawyerEmail);
-console.log("clientEmail:", formData.clientEmail);
+    console.log("clientName:", formData.clientName);
+    console.log("invoiceNumber:", formData.invoiceNumber);
+    console.log("lawyerName:", formData.lawyerName);
+    console.log("lawyerEmail:", formData.lawyerEmail);
+    console.log("clientEmail:", formData.clientEmail);
+    
     if (
-  !formData.clientName.trim() ||
-  !formData.invoiceNumber.trim() ||
-  !formData.lawyerName.trim() ||
-  !formData.lawyerEmail.trim() ||
-  !formData.clientEmail.trim()
-) {
-  addNotification('Please fill in all required fields', 'error');
-  return;
-}
+      !formData.clientName.trim() ||
+      !formData.invoiceNumber.trim() ||
+      !formData.lawyerName.trim() ||
+      !formData.lawyerEmail.trim() ||
+      !formData.clientEmail.trim()
+    ) {
+      addNotification('Please fill in all required fields', 'error');
+      return;
+    }
 
+    const invoicePayload = {
+      invoiceNumber: formData.invoiceNumber,
+      clientName: formData.clientName,
+      clientEmail: formData.clientEmail,
+      lawyerName: formData.lawyerName,
+      lawyerEmail: formData.lawyerEmail,
+      totalAmount: calculateTotal(),
+      dateIssued: formData.invoiceDate,
+      status: 'Pending',
+      services: formData.services.map(service => ({
+        description: service.description,
+        quantity: service.quantity,
+        price: service.price
+      }))
+    };
 
-
-const invoicePayload = {
-  invoiceNumber: formData.invoiceNumber,
-  clientName: formData.clientName,
-  clientEmail: formData.clientEmail,
-  lawyerName: formData.lawyerName,
-  lawyerEmail: formData.lawyerEmail,
-  totalAmount: calculateTotal(),
-  dateIssued: formData.invoiceDate,
-  status: 'Pending',
-  services: formData.services.map(service => ({
-    description: service.description,
-    quantity: service.quantity,
-    price: service.price
-  }))
-};
-
-console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
+    console.log("Posting invoice payload:", invoicePayload);
 
     try {
       await api.post('/', invoicePayload);
@@ -291,7 +290,14 @@ AdvocateUs`.trim();
       <div className="invoice-main-content-wrapper">
         {/* Create Invoice Modal */}
         {showCreateForm && (
-          <div className="invoice-modal-overlay">
+          <div 
+            className="invoice-modal-overlay"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setShowCreateForm(false);
+              }
+            }}
+          >
             <div className="invoice-modal-content">
               <div className="invoice-modal-header">
                 <h2 className="invoice-modal-title">Create New Invoice</h2>
@@ -383,32 +389,6 @@ AdvocateUs`.trim();
     />
   </div>
 </div>
-
-                <div>
-  <label className="invoice-form-label">Client Email *</label>
-  <input
-    type="email"
-    value={formData.clientEmail}
-    onChange={(e) =>
-      setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))
-    }
-    className="invoice-form-input"
-    required
-  />
-</div>
-
-
-                <div>
-                  <label className="invoice-form-label">
-                    Invoice Date
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.invoiceDate}
-                    onChange={(e) => setFormData(prev => ({ ...prev, invoiceDate: e.target.value }))}
-                    className="invoice-form-input"
-                  />
-                </div>
                 
 
                 <div>
@@ -556,27 +536,53 @@ AdvocateUs`.trim();
 
               <div className="invoice-detail-services-section">
                 <h3 className="invoice-detail-section-title">Services</h3>
-                <div className="invoice-table-responsive">
-                  <table className="invoice-detail-services-table">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse border border-gray-300">
                     <thead>
-                      <tr className="invoice-table-header-row">
-                        <th className="invoice-table-header">Description</th>
-                        <th className="invoice-table-header text-center">Quantity</th>
-                        <th className="invoice-table-header text-right">Price</th>
-                        <th className="invoice-table-header text-right">Total</th>
+                      <tr className="bg-gray-100">
+                        <th className="border border-gray-300 p-3 text-left text-sm font-semibold text-gray-700">Description</th>
+                        <th className="border border-gray-300 p-3 text-center text-sm font-semibold text-gray-700">Quantity</th>
+                        <th className="border border-gray-300 p-3 text-right text-sm font-semibold text-gray-700">Unit Price</th>
+                        <th className="border border-gray-300 p-3 text-right text-sm font-semibold text-gray-700">Total</th>
                       </tr>
                     </thead>
                     <tbody>
                       {selectedInvoice.services.map((service, index) => (
-                        <tr key={index}>
-                          <td className="invoice-table-cell">{service.description}</td>
-                          <td className="invoice-table-cell text-center">{service.quantity}</td>
-                          <td className="invoice-table-cell text-right">₹{service.price.toFixed(2)}</td>
-                          <td className="invoice-table-cell text-right">₹{(service.quantity * service.price).toFixed(2)}</td>
+                        <tr key={index} className="hover:bg-gray-50">
+                          <td className="border border-gray-300 p-3 text-sm text-gray-800">{service.description}</td>
+                          <td className="border border-gray-300 p-3 text-center text-sm text-gray-800">{service.quantity}</td>
+                          <td className="border border-gray-300 p-3 text-right text-sm text-gray-800">₹{service.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                          <td className="border border-gray-300 p-3 text-right text-sm text-gray-800">₹{(service.quantity * service.price).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+                
+                {/* Invoice Totals */}
+                <div className="mt-6 space-y-2">
+                  {(() => {
+                    const subtotal = selectedInvoice.services.reduce((sum, service) => sum + (service.quantity * service.price), 0);
+                    const tax = subtotal * 0.10; // 10% tax
+                    const grandTotal = subtotal + tax;
+                    
+                    return (
+                      <>
+                        <div className="flex justify-between items-center py-2 border-b border-gray-200">
+                          <span className="text-sm font-medium text-gray-700">Subtotal:</span>
+                          <span className="text-sm text-gray-800">₹{subtotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex justify-between items-center py-2 border-b border-gray-200">
+                          <span className="text-sm font-medium text-gray-700">Tax (10%):</span>
+                          <span className="text-sm text-gray-800">₹{tax.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="flex justify-between items-center py-3 bg-gray-50 px-4 rounded">
+                          <span className="text-base font-bold text-gray-900">Grand Total:</span>
+                          <span className="text-base font-bold text-gray-900">₹{grandTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 

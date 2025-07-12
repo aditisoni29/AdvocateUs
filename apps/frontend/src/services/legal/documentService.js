@@ -2,7 +2,7 @@
 import axios from "axios";
 
 // Make sure REACT_APP_API_URL ends in "/api/v1" and is set in your .env
-const API_BASE = (process.env.REACT_APP_API_URL || "").replace(/\/+$/, "");
+const API_BASE = (process.env.REACT_APP_API_URL || "http://localhost:5001/api/v1").replace(/\/+$/, "");
 const NGROK_SKIP = { "ngrok-skip-browser-warning": "1" };
 
 /**
@@ -16,14 +16,19 @@ export async function uploadDocument(file, extra = {}) {
   const url = `${API_BASE}/documents/upload`;
   console.log("[DEBUG][documentService] Uploading to:", url);
 
+  // Get auth token from localStorage
+  const token = localStorage.getItem('authToken');
+  const headers = { 
+    "Content-Type": "multipart/form-data",
+    ...NGROK_SKIP
+  };
+  
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   try {
-    const res = await axios.post(url, form, {
-      headers: { 
-        "Content-Type": "multipart/form-data",
-        ...NGROK_SKIP
-      },
-      // withCredentials: true, // if you need cookies/auth
-    });
+    const res = await axios.post(url, form, { headers });
     console.log("[DEBUG][documentService] uploadDocument response:", res.data);
     return res.data.document;
   } catch (err) {
@@ -39,8 +44,16 @@ export async function listDocuments() {
   const fullUrl = `${API_BASE}/documents?cb=${Date.now()}`;
   console.log("[DEBUG][documentService] GET →", fullUrl);
 
+  // Get auth token from localStorage
+  const token = localStorage.getItem('authToken');
+  const headers = { ...NGROK_SKIP };
+  
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   try {
-    const { data } = await axios.get(fullUrl, { headers: NGROK_SKIP });
+    const { data } = await axios.get(fullUrl, { headers });
     console.log("[DEBUG][documentService] response.data:", data);
 
     // normalize returned shape:
@@ -71,11 +84,16 @@ export async function getDocumentSignedUrl(docId) {
     fullUrl
   );
 
+  // Get auth token from localStorage
+  const token = localStorage.getItem('authToken');
+  const headers = { ...NGROK_SKIP };
+  
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   try {
-    const res = await axios.get(fullUrl, {
-      headers: NGROK_SKIP,
-      // withCredentials: true, // if you need cookies/auth
-    });
+    const res = await axios.get(fullUrl, { headers });
     console.log(
       "[DEBUG][documentService] Raw response.data from /view:", 
       res.data

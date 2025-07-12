@@ -41,6 +41,57 @@ function logAudit(userId, docId, action, ip) {
 
 // --- Routes ---
 
+// GET list all documents for the current user
+router.get('/', async (req, res, next) => {
+  try {
+    const { folder, search, sortBy = 'updatedAt', sortOrder = 'desc', page = 1, limit = 20 } = req.query;
+    
+    // Build query
+    const query = { ownerId: req.user._id };
+    
+    if (folder) {
+      query.folder = folder;
+    }
+    
+    if (search) {
+      query.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { tags: { $in: [new RegExp(search, 'i')] } }
+      ];
+    }
+    
+    // Build sort object
+    const sort = {};
+    sort[sortBy] = sortOrder === 'desc' ? -1 : 1;
+    
+    // Calculate pagination
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    
+    // Execute query
+    const documents = await Document.find(query)
+      .sort(sort)
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean();
+    
+    // Get total count for pagination
+    const total = await Document.countDocuments(query);
+    
+    res.json({
+      success: true,
+      data: documents,
+      pagination: {
+        page: parseInt(page),
+        limit: parseInt(limit),
+        total,
+        pages: Math.ceil(total / parseInt(limit))
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET upload form
 router.get('/upload', async (req, res, next) => {
   try {

@@ -85,44 +85,43 @@ const InvoiceBillingSystem = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    e.stopPropagation(); // Prevent event bubbling
 
     console.log("SUBMITTING...");
-console.log("clientName:", formData.clientName);
-console.log("invoiceNumber:", formData.invoiceNumber);
-console.log("lawyerName:", formData.lawyerName);
-console.log("lawyerEmail:", formData.lawyerEmail);
-console.log("clientEmail:", formData.clientEmail);
+    console.log("clientName:", formData.clientName);
+    console.log("invoiceNumber:", formData.invoiceNumber);
+    console.log("lawyerName:", formData.lawyerName);
+    console.log("lawyerEmail:", formData.lawyerEmail);
+    console.log("clientEmail:", formData.clientEmail);
+    
     if (
-  !formData.clientName.trim() ||
-  !formData.invoiceNumber.trim() ||
-  !formData.lawyerName.trim() ||
-  !formData.lawyerEmail.trim() ||
-  !formData.clientEmail.trim()
-) {
-  addNotification('Please fill in all required fields', 'error');
-  return;
-}
+      !formData.clientName.trim() ||
+      !formData.invoiceNumber.trim() ||
+      !formData.lawyerName.trim() ||
+      !formData.lawyerEmail.trim() ||
+      !formData.clientEmail.trim()
+    ) {
+      addNotification('Please fill in all required fields', 'error');
+      return;
+    }
 
+    const invoicePayload = {
+      invoiceNumber: formData.invoiceNumber,
+      clientName: formData.clientName,
+      clientEmail: formData.clientEmail,
+      lawyerName: formData.lawyerName,
+      lawyerEmail: formData.lawyerEmail,
+      totalAmount: calculateTotal(),
+      dateIssued: formData.invoiceDate,
+      status: 'Pending',
+      services: formData.services.map(service => ({
+        description: service.description,
+        quantity: service.quantity,
+        price: service.price
+      }))
+    };
 
-
-const invoicePayload = {
-  invoiceNumber: formData.invoiceNumber,
-  clientName: formData.clientName,
-  clientEmail: formData.clientEmail,
-  lawyerName: formData.lawyerName,
-  lawyerEmail: formData.lawyerEmail,
-  totalAmount: calculateTotal(),
-  dateIssued: formData.invoiceDate,
-  status: 'Pending',
-  services: formData.services.map(service => ({
-    description: service.description,
-    quantity: service.quantity,
-    price: service.price
-  }))
-};
-
-console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
+    console.log("Posting invoice payload:", invoicePayload);
 
     try {
       await api.post('/', invoicePayload);
@@ -292,7 +291,14 @@ AdvocateUs`.trim();
       <div className="invoice-main-content-wrapper">
         {/* Create Invoice Modal */}
         {showCreateForm && (
-          <div className="invoice-modal-overlay">
+          <div 
+            className="invoice-modal-overlay"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setShowCreateForm(false);
+              }
+            }}
+          >
             <div className="invoice-modal-content">
               <div className="invoice-modal-header">
                 <h2 className="invoice-modal-title">Create New Invoice</h2>

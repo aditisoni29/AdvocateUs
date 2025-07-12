@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../components/DocumentFeatureCard";
 import DocumentUploader from "../components/DocumentUploader";
-import { listDocuments } from '../services/documentService';
+import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
 import InvoiceBillingSystem from '../pages/InvoiceBillingSystem'; // Adjusted import path

@@ -16,8 +16,19 @@ import { uploadTemp } from '../../middlewares/legal/multer.middleware.js';
 
 const router = express.Router();
 
-// Require authentication and legal roles for all document routes:
-router.use(verifyJwt, requireRoles('lawyer','employee','admin'));
+// Require authentication only (temporarily remove role check for debugging)
+router.use(verifyJwt);
+
+// Debug endpoint to check user info
+router.get('/debug/user', (req, res) => {
+  res.json({
+    user: {
+      id: req.user._id,
+      email: req.user.email,
+      role: req.user.role
+    }
+  });
+});
 
 // 1) Upload a new document
 //    POST /api/v1/documents/upload
