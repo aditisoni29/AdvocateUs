@@ -323,7 +323,7 @@ const DropdownMenu = styled.div`
   z-index: 10;
   max-height: 300px;
   overflow-y: auto;
-  display: ${props => props.isOpen ? 'block' : 'none'};
+  display: ${props => props.$isOpen ? 'block' : 'none'};
 `;
 
 const DropdownItem = styled.button`
@@ -622,8 +622,8 @@ const AttorneyDetailCard = styled.div`
   justify-content: center;
   z-index: 1000;
   padding: 2rem;
-  opacity: ${props => props.isOpen ? 1 : 0};
-  visibility: ${props => props.isOpen ? 'visible' : 'hidden'};
+  opacity: ${props => props.$isOpen ? 1 : 0};
+  visibility: ${props => props.$isOpen ? 'visible' : 'hidden'};
   transition: all 0.3s ease;
 
   @media (max-width: 768px) {
@@ -644,7 +644,7 @@ const DetailCardContent = styled.div`
   overflow-y: auto;
   position: relative;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  animation: ${props => props.isOpen ? 'fadeInUp 0.4s ease' : 'none'};
+  animation: ${props => props.$isOpen ? 'fadeInUp 0.4s ease' : 'none'};
 
   @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(20px); }
@@ -1066,7 +1066,7 @@ const   OurAttorneys = () => {
                       }[sortBy]}
                       <FaChevronDown/>
                     </FilterHeader>
-                    <DropdownMenu isOpen={sortDropdownOpen}>
+                    <DropdownMenu $isOpen={sortDropdownOpen}>
                       {[
                         ['name-asc','Name (A–Z)'],
                         ['name-desc','Name (Z–A)'],
@@ -1098,7 +1098,7 @@ const   OurAttorneys = () => {
                       }[filterBy]}
                       <FaChevronDown/>
                     </FilterHeader>
-                    <DropdownMenu isOpen={filterDropdownOpen}>
+                    <DropdownMenu $isOpen={filterDropdownOpen}>
                       {[
                         ['all','All Attorneys'],
                         ['online','Online'],
@@ -1164,19 +1164,22 @@ const   OurAttorneys = () => {
           ) : (
             <div className="detail-wrapper">
               <button onClick={closeDetail}>← Back to List</button>
-              <DetailCardContent isOpen>
+              <DetailCardContent $isOpen>
                 <nav style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
                   {['profile','tasks','notifications','payments'].map(tab => (
                     <button
                       key={tab}
-                      onClick={() => setActiveTab(tab)}
-            style={{
-              border: 'none',
-              borderBottom: activeTab === tab ? '2px solid var(--primary)' : '2px solid transparent',
-              background: 'none',
-              padding: '0.5rem 0',
-              cursor: 'pointer'
-            }}
+                      onClick={() => {
+                        setActiveTab(tab);
+                        document.body.classList.remove('modal-open');
+                      }}
+                      style={{
+                        border: 'none',
+                        borderBottom: activeTab === tab ? '2px solid var(--primary)' : '2px solid transparent',
+                        background: 'none',
+                        padding: '0.5rem 0',
+                        cursor: 'pointer'
+                      }}
                     >
                       {tab.charAt(0).toUpperCase() + tab.slice(1)}
                     </button>

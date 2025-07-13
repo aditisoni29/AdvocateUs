@@ -9,7 +9,7 @@ import User from '../../models/User.js';
 const router = express.Router();
 
 // Apply authentication and ensure user is a lawyer/employee/admin
-router.use(verifyJwt, requireRoles('lawyer','employee','admin','firm'));
+router.use(verifyJwt, requireRoles('employee','admin','firm'));
 
 // — List all lawyers —
 // GET /api/v1/lawyers
@@ -40,7 +40,7 @@ router.get('/:id', async (req, res) => {
 
 // — Tasks —
 // POST create a task for a lawyer (admin only)
-router.post('/:id/tasks', requireRoles('admin'), async (req, res) => {
+router.post('/:id/tasks', requireRoles('admin','firm'), async (req, res) => {
   const task = new Task({ lawyerId: req.params.id, ...req.body });
   await task.save();
   res.status(201).json(task);
@@ -54,7 +54,7 @@ router.get('/:id/tasks', async (req, res) => {
 
 // — Notifications —
 // POST create notification (admin only)
-router.post('/:id/notifications', requireRoles('admin'), async (req, res) => {
+router.post('/:id/notifications', requireRoles('admin','firm'), async (req, res) => {
   const notification = new Notification({ lawyerId: req.params.id, ...req.body });
   await notification.save();
   res.status(201).json(notification);
@@ -68,7 +68,7 @@ router.get('/:id/notifications', async (req, res) => {
 
 // — Payments —
 // POST record a payment for lawyer (admin only)
-router.post('/:id/payments', requireRoles('admin'), async (req, res) => {
+router.post('/:id/payments', requireRoles('admin','firm'), async (req, res) => {
   const payment = new Payments({ lawyerId: req.params.id, ...req.body });
   await payment.save();
   res.status(201).json(payment);

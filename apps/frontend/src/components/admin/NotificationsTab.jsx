@@ -16,7 +16,6 @@ export default function NotificationsTab({ lawyerId }) {
   useEffect(() => {
     if (!lawyerId) return
 
-    let socket
     const load = async () => {
       setLoading(true)
       try {
@@ -31,10 +30,7 @@ export default function NotificationsTab({ lawyerId }) {
     load()
 
     // --- SOCKET.IO SETUP ---
-    socket = io(process.env.REACT_APP_API_URL, {
-      path: '/api/v1/socket.io',
-      withCredentials: true
-    })
+    const socket = io('http://localhost:5001');
 
     socket.on('connect', () => {
       socket.emit('joinLawyerRoom', lawyerId)

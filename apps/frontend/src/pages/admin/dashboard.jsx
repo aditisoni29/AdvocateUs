@@ -826,6 +826,36 @@ const Dashboard = () => {
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
   const { currentUser, isAuthenticated } = useAuth();
 
+  // Dynamic, persistent tasks state
+  const [tasks, setTasks] = useState(() => {
+    const saved = localStorage.getItem('adminTasks');
+    return saved
+      ? JSON.parse(saved)
+      : [
+          { id: 1, title: 'File motion in Wilson case', due: 'Due tomorrow', completed: false },
+          { id: 2, title: 'Prepare client documents', due: 'Due Apr 20', completed: false },
+          { id: 3, title: 'Review contract amendments', due: 'Completed', completed: false },
+          { id: 4, title: 'Contact expert witness', due: 'Due Apr 22', completed: false },
+        ];
+  });
+
+  // Save to localStorage on change
+  useEffect(() => {
+    localStorage.setItem('adminTasks', JSON.stringify(tasks));
+  }, [tasks]);
+
+  // Handle checkbox toggle
+  const handleToggle = (id) => {
+    setTasks(tasks => tasks.map(task =>
+      task.id === id ? { ...task, completed: !task.completed } : task
+    ));
+  };
+
+  // Calculate progress
+  const completedCount = tasks.filter(t => t.completed).length;
+  const progress = Math.round((completedCount / tasks.length) * 100);
+
+
   useEffect(() => {
     // This useEffect hook was previously used to set RGB CSS variables.
     // As per your instruction to not change dashboard.jsx CSS, especially colors,
@@ -1074,41 +1104,22 @@ const Dashboard = () => {
             <TaskProgress>
               <ProgressInfo>
                 <span>Overall Progress</span>
-                <span>68%</span>
+                <span>{progress}%</span>
               </ProgressInfo>
               <ProgressBar>
-                <ProgressFill style={{ width: '68%' }} />
+                <ProgressFill style={{ width: `${progress}%` }} />
               </ProgressBar>
             </TaskProgress>
             <TaskList>
-              <TaskItem>
-                <TaskCheckbox id="task1" />
-                <TaskLabel htmlFor="task1">
-                  <TaskTitle className="task-title">File motion in Wilson case</TaskTitle>
-                  <TaskDue>Due tomorrow</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task2" />
-                <TaskLabel htmlFor="task2">
-                  <TaskTitle className="task-title">Prepare client documents</TaskTitle>
-                  <TaskDue>Due Apr 20</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task3" checked readOnly />
-                <TaskLabel htmlFor="task3">
-                  <TaskTitle className="task-title">Review contract amendments</TaskTitle>
-                  <TaskDue>Completed</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task4" />
-                <TaskLabel htmlFor="task4">
-                  <TaskTitle className="task-title">Contact expert witness</TaskTitle>
-                  <TaskDue>Due Apr 22</TaskDue>
-                </TaskLabel>
-              </TaskItem>
+              {tasks.map(task => (
+                <TaskItem key={task.id}>
+                  <TaskCheckbox id={`task${task.id}`} checked={task.completed} onChange={() => handleToggle(task.id)} />
+                  <TaskLabel htmlFor={`task${task.id}`}>
+                    <TaskTitle className="task-title">{task.title}</TaskTitle>
+                    <TaskDue>{task.due}</TaskDue>
+                  </TaskLabel>
+                </TaskItem>
+              ))}
             </TaskList>
           </TasksContent>
         </TasksCard>
