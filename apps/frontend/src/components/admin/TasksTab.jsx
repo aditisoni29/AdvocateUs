@@ -1,15 +1,90 @@
-import { useEffect, useState } from 'react'
-import { toast } from 'react-toastify'
-import api from '../../services/legal/axios.js'
+import React, { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import api from '../../services/legal/axios.js';
 
-export default function TasksTab({ lawyerId }) {
-  const [tasks, setTasks] = useState([])
+const containerStyle = {
+  maxWidth: '900px',
+  margin: '40px auto',
+  padding: '2.5rem 3.5rem',
+  background: '#f8fafd',
+  borderRadius: '18px',
+  boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+  width: '100%',
+  boxSizing: 'border-box',
+};
+
+const formRowStyle = {
+  display: 'flex',
+  gap: '24px',
+  marginBottom: '24px',
+  flexWrap: 'wrap',
+};
+
+const labelStyle = {
+  fontWeight: 600,
+  marginBottom: '8px',
+  display: 'block',
+  fontSize: '1.05rem',
+};
+
+const inputStyle = {
+  padding: '12px 16px',
+  borderRadius: '8px',
+  border: '1px solid #d1d5db',
+  fontSize: '16px',
+  width: '100%',
+  boxSizing: 'border-box',
+};
+
+const buttonStyle = {
+  background: 'linear-gradient(90deg, #2563eb 0%, #1e40af 100%)',
+  color: '#fff',
+  fontWeight: 700,
+  fontSize: '18px',
+  border: 'none',
+  borderRadius: '8px',
+  padding: '14px 44px',
+  cursor: 'pointer',
+  margin: '0 auto',
+  display: 'block',
+  marginTop: '24px',
+  boxShadow: '0 2px 8px rgba(37,99,235,0.08)',
+  letterSpacing: '0.5px',
+};
+
+const cardTitleStyle = {
+  fontSize: '2.1rem',
+  fontWeight: 700,
+  marginBottom: '24px',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+};
+
+const emptyTasksStyle = {
+  textAlign: 'center',
+  color: '#6b7280',
+  fontSize: '1.15rem',
+  padding: '48px 0',
+};
+
+const taskCardStyle = {
+  background: '#fff',
+  borderRadius: '14px',
+  boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
+  padding: '22px 28px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+  border: '1px solid #e5e7eb',
+};
+
+function TasksTab({ lawyerId }) {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true)
-  const [form, setForm] = useState({
-    title: '',
-    description: '',
-    dueDate: ''
-  })
 
   useEffect(() => {
     if (!lawyerId) return
@@ -21,94 +96,89 @@ export default function TasksTab({ lawyerId }) {
       .finally(() => setLoading(false))
   }, [lawyerId])
 
-  const handleSubmit = async e => {
-    e.preventDefault()
-    if (!form.title || !form.description || !form.dueDate) return
+  // Change handleAssignTask to async
+  const handleAssignTask = async (e) => {
+    e.preventDefault();
+    if (!title.trim() || !description.trim() || !dueDate) return;
     try {
-      await api.post(`/lawyers/${lawyerId}/tasks`, form)
-      toast.success(`Task “${form.title}” assigned!`)
-      setForm({ title: '', description: '', dueDate: '' })
-      const { data } = await api.get(`/lawyers/${lawyerId}/tasks`)
-      setTasks(data)
+      await api.post(`/lawyers/${lawyerId}/tasks`, { title, description, dueDate });
+      toast.success(`Task “${title}” assigned!`);
+      setTitle('');
+      setDescription('');
+      setDueDate('');
+      const { data } = await api.get(`/lawyers/${lawyerId}/tasks`);
+      setTasks(data);
     } catch (err) {
-      toast.error('Failed to assign task: ' + (err.response?.data?.error || err.message))
+      toast.error('Failed to assign task: ' + (err.response?.data?.error || err.message));
     }
-  }
+  };
 
-  if (loading) return <div className="text-center py-8 text-lg text-gray-500">Loading tasks…</div>
+  if (loading) return <div style={{ textAlign: 'center', padding: '2rem', fontSize: '1.1rem', color: '#64748b' }}>Loading tasks…</div>
 
   return (
-    <div className="max-w-2xl mx-auto flex flex-col gap-12 items-center">
-      {/* New task form */}
-      <form onSubmit={handleSubmit} className="w-full bg-white p-8 rounded-xl shadow space-y-6">
-        <h3 className="text-xl font-bold mb-2 text-center">Assign New Task</h3>
-        <hr className="mb-4" />
-        <div className="flex flex-col gap-4">
-          <label className="block">
-            <span className="text-sm font-medium">Task Title</span>
-            <input
-              type="text"
-              className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 focus:ring focus:ring-blue-200"
-              placeholder="Enter task title"
-              value={form.title}
-              onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-              required
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium">Description</span>
-            <textarea
-              className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 focus:ring focus:ring-blue-200"
-              rows={4}
-              placeholder="Enter task description"
-              value={form.description}
-              onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-              required
-            />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium">Due Date</span>
-            <input
-              type="date"
-              className="mt-1 block w-full border border-gray-300 rounded px-3 py-2 focus:ring focus:ring-blue-200"
-              value={form.dueDate}
-              onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))}
-              required
-            />
-          </label>
+    <div>
+      <div style={containerStyle}>
+        <div style={cardTitleStyle}>
+          <span role="img" aria-label="assign">📝</span> Assign New Task
         </div>
-        <div className="flex justify-center pt-2">
-          <button
-            type="submit"
-            className="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition"
-          >
-            Assign Task
-          </button>
-        </div>
-      </form>
+        <form onSubmit={handleAssignTask}>
+          <div style={formRowStyle}>
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <label style={labelStyle}>Task Title</label>
+              <input
+                style={inputStyle}
+                type="text"
+                placeholder="Enter task title"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+              />
+            </div>
+            <div style={{ flex: 2, minWidth: 260 }}>
+              <label style={labelStyle}>Description</label>
+              <textarea
+                style={{ ...inputStyle, minHeight: 48 }}
+                placeholder="Enter task description"
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+              />
+            </div>
+            <div style={{ flex: 1, minWidth: 160 }}>
+              <label style={labelStyle}>Due Date</label>
+              <input
+                style={inputStyle}
+                type="date"
+                value={dueDate}
+                onChange={e => setDueDate(e.target.value)}
+              />
+            </div>
+          </div>
+          <button type="submit" style={buttonStyle}>Assign Task</button>
+        </form>
+      </div>
 
-      {/* Existing tasks */}
-      <div className="w-full bg-white p-8 rounded-xl shadow space-y-6">
-        <h3 className="text-xl font-bold mb-2 text-center">Existing Tasks</h3>
-        <hr className="mb-4" />
+      <div style={{ ...containerStyle, marginTop: 40 }}>
+        <div style={cardTitleStyle}>
+          <span role="img" aria-label="tasks">📋</span> Existing Tasks
+        </div>
+        <hr style={{ margin: '16px 0 32px 0' }} />
         {tasks.length === 0 ? (
-          <p className="text-gray-500 text-center">No tasks assigned yet.</p>
+          <div style={emptyTasksStyle}>No tasks assigned yet.</div>
         ) : (
-          <ul className="space-y-4">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {tasks.map(task => (
-              <li key={task._id} className="bg-gray-50 border border-gray-200 rounded-lg p-4 flex flex-col gap-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-lg font-semibold text-blue-900">{task.title}</span>
-                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
-                    Due: {new Date(task.dueDate).toLocaleDateString()}
-                  </span>
+              <div key={task._id || task.id} style={taskCardStyle}>
+                <div style={{ fontWeight: 600, fontSize: '1.18rem' }}>{task.title}</div>
+                <div style={{ color: '#374151', fontSize: '1.05rem' }}>{task.description}</div>
+                <div style={{ color: '#2563eb', fontWeight: 500, fontSize: '1rem', marginTop: 6 }}>
+                  Due: {task.dueDate}
                 </div>
-                <p className="text-gray-700 text-sm mt-1">{task.description}</p>
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </div>
-  )
+  );
 }
+
+export default TasksTab;

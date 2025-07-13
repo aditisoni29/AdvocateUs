@@ -1000,12 +1000,6 @@ const   OurAttorneys = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    return () => {
-      document.body.classList.remove('modal-open');
-    };
-  }, []);
-
   // sort
   const sorted = [...lawyers].sort((a, b) => {
     if (sortBy === 'name-asc')   return a.firstName.localeCompare(b.firstName);
@@ -1029,11 +1023,9 @@ const   OurAttorneys = () => {
   const selectLawyer = (l) => {
     setSelectedLawyer(l);
     setActiveTab('profile');
-    document.body.classList.add('modal-open');
   };
   const closeDetail = () => {
     setSelectedLawyer(null);
-    document.body.classList.remove('modal-open');
   };
 
   if (loading) return <p>Loading…</p>;
@@ -1166,34 +1158,75 @@ const   OurAttorneys = () => {
             </AttorneysGrid>
           ) : (
             <div className="detail-wrapper">
-              <button onClick={closeDetail}>← Back to List</button>
-              <DetailCardContent $isOpen>
-                <nav style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
+                <button
+                  onClick={closeDetail}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    background: '#f4f6fa',
+                    color: '#1a365d',
+                    border: 'none',
+                    borderRadius: '8px',
+                    padding: '8px 18px',
+                    fontSize: '1rem',
+                    fontWeight: 500,
+                    boxShadow: '0 2px 8px rgba(30,64,175,0.06)',
+                    cursor: 'pointer',
+                    marginBottom: 18,
+                    transition: 'background 0.2s, box-shadow 0.2s',
+                  }}
+                  onMouseOver={e => {
+                    e.currentTarget.style.background = '#e8ecf4';
+                    e.currentTarget.style.boxShadow = '0 4px 16px rgba(30,64,175,0.10)';
+                  }}
+                  onMouseOut={e => {
+                    e.currentTarget.style.background = '#f4f6fa';
+                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(30,64,175,0.06)';
+                  }}
+                >
+                  <span style={{ fontSize: '1.1rem', marginRight: 6 }}>←</span> Back to List
+                </button>
+                <nav
+                  style={{
+                    display: 'flex',
+                    gap: '2.2rem',
+                    marginBottom: '2.2rem',
+                    background: '#f4f6fa',
+                    borderRadius: '10px',
+                    padding: '8px 18px',
+                    boxShadow: '0 2px 8px rgba(30,64,175,0.04)',
+                  }}
+                >
                   {['profile','tasks','notifications','payments'].map(tab => (
                     <button
                       key={tab}
                       onClick={() => {
                         setActiveTab(tab);
-                        document.body.classList.remove('modal-open');
                       }}
-                      style={{
-                        border: 'none',
-                        borderBottom: activeTab === tab ? '2px solid var(--primary)' : '2px solid transparent',
-                        background: 'none',
-                        padding: '0.5rem 0',
-                        cursor: 'pointer'
-                      }}
+                     style={{
+                       border: 'none',
+                       background: 'none',
+                       padding: '8px 0',
+                       fontSize: '1.08rem',
+                       fontWeight: 500,
+                       color: activeTab === tab ? '#1a365d' : '#64748b',
+                       borderBottom: activeTab === tab ? '2.5px solid #2563eb' : '2.5px solid transparent',
+                       transition: 'color 0.2s, border-bottom 0.2s',
+                       cursor: 'pointer',
+                       outline: 'none',
+                       minWidth: 90,
+                     }}
                     >
                       {tab.charAt(0).toUpperCase() + tab.slice(1)}
                     </button>
                   ))}
                 </nav>
 
-                {activeTab === 'profile'       && <ProfileTab       lawyer={selectedLawyer} />}
-                {activeTab === 'tasks'         && <TasksTab         lawyerId={selectedLawyer._id} />}
-                {activeTab === 'notifications' && <NotificationsTab lawyerId={selectedLawyer._id} />}
-                {activeTab === 'payments'      && <PaymentsTab      lawyerId={selectedLawyer._id} />}
-              </DetailCardContent>
+              {activeTab === 'profile'       && selectedLawyer && <ProfileTab       lawyer={selectedLawyer} />}
+              {activeTab === 'tasks'         && selectedLawyer && <TasksTab         lawyerId={selectedLawyer._id} />}
+              {activeTab === 'notifications' && selectedLawyer && <NotificationsTab lawyerId={selectedLawyer._id} />}
+              {activeTab === 'payments'      && selectedLawyer && <PaymentsTab      lawyerId={selectedLawyer._id} />}
             </div>
           )}
         </AttorneysContainer>

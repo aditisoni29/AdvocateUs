@@ -6,80 +6,169 @@ import {
   PhoneIcon
 } from '@heroicons/react/24/outline';
 
+const cardStyle = {
+  maxWidth: '900px',
+  margin: '40px auto',
+  padding: '2.5rem 3.5rem',
+  background: '#fff',
+  borderRadius: '20px',
+  boxShadow: '0 4px 24px rgba(0,0,0,0.09)',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '2.5rem',
+  width: '100%',
+  boxSizing: 'border-box',
+};
+const avatarStyle = {
+  width: 96,
+  height: 96,
+  borderRadius: '50%',
+  objectFit: 'cover',
+  border: '2px solid #e5e7eb',
+  marginBottom: 10,
+};
+const nameStyle = {
+  fontSize: '2rem',
+  fontWeight: 700,
+  textAlign: 'center',
+  margin: 0,
+};
+const roleStyle = {
+  fontSize: '1.1rem',
+  color: '#6b7280',
+  textTransform: 'capitalize',
+  marginBottom: 8,
+};
+const infoBlockStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  fontSize: '1rem',
+  color: '#374151',
+  gap: 2,
+  width: '100%',
+};
+const infoLabelStyle = {
+  fontWeight: 600,
+  marginRight: 4,
+};
+const sectionTitleStyle = {
+  fontSize: '1.15rem',
+  fontWeight: 600,
+  marginBottom: 8,
+};
+const tagStyle = {
+  background: '#e0e7ff',
+  color: '#3730a3',
+  fontSize: '0.85rem',
+  fontWeight: 500,
+  padding: '3px 12px',
+  borderRadius: '999px',
+  marginRight: 6,
+  marginBottom: 6,
+  display: 'inline-block',
+};
+const tagGreenStyle = {
+  background: '#d1fae5',
+  color: '#047857',
+  fontSize: '0.85rem',
+  fontWeight: 500,
+  padding: '3px 12px',
+  borderRadius: '999px',
+  marginRight: 6,
+  marginBottom: 6,
+  display: 'inline-block',
+};
+const aboutStyle = {
+  color: '#374151',
+  fontSize: '1rem',
+  margin: 0,
+};
+const contactBlockStyle = {
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+  fontSize: '1rem',
+  color: '#4b5563',
+};
+const contactRowStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+};
+const hrStyle = {
+  width: '100%',
+  border: 0,
+  borderTop: '1px solid #e5e7eb',
+  margin: '0',
+};
+
 export default function ProfileTab({ lawyer }) {
   return (
-    <div style={{ padding: '4rem' }} className="max-w-md mx-auto bg-white rounded-xl shadow-md space-y-12 flex flex-col items-center">
+    <div style={cardStyle}>
       {/* Avatar, Name, Role, Bar Number, Experience */}
-      <div className="flex flex-col items-center space-y-2 w-full">
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
         <img
           src={lawyer.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(lawyer.firstName + ' ' + lawyer.lastName) + '&background=1a365d&color=fff&size=128'}
           alt="Avatar"
-          className="w-24 h-24 rounded-full object-cover border border-gray-200 mb-2"
+          style={avatarStyle}
         />
-        <h2 className="text-2xl font-bold text-center">{lawyer.firstName} {lawyer.lastName}</h2>
-        <span className="text-base text-gray-500 capitalize">{lawyer.role}</span>
-        <div className="flex flex-col items-center text-sm text-gray-700 mt-2 space-y-1 w-full">
-          <div className="w-full text-center">
-            <span className="font-semibold">Bar Number:</span> {lawyer.barNumber || '—'}
+        <h2 style={nameStyle}>{lawyer.firstName} {lawyer.lastName}</h2>
+        <span style={roleStyle}>{lawyer.role}</span>
+        <div style={infoBlockStyle}>
+          <div>
+            <span style={infoLabelStyle}>Bar Number:</span> {lawyer.barNumber || '—'}
           </div>
-          <div className="w-full text-center">
-            <span className="font-semibold">Experience:</span> {lawyer.yearsOfExperience ?? 0} years
+          <div>
+            <span style={infoLabelStyle}>Experience:</span> {lawyer.yearsOfExperience ?? 0} years
           </div>
         </div>
       </div>
 
-      <hr className="w-full border-t border-gray-200" />
+      <hr style={hrStyle} />
 
       {/* Practice Areas */}
-      <div className="w-full">
-        <h3 className="text-lg font-semibold mb-2">Practice Areas</h3>
-        <div className="flex flex-wrap gap-2">
+      <div style={{ width: '100%' }}>
+        <h3 style={sectionTitleStyle}>Practice Areas</h3>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 0 }}>
           {lawyer.practiceAreas?.length ? lawyer.practiceAreas.map((area, i) => (
-            <span
-              key={i}
-              className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded"
-            >
-              {area}
-            </span>
-          )) : <span className="text-gray-400">—</span>}
+            <span key={i} style={tagStyle}>{area}</span>
+          )) : <span style={{ color: '#9ca3af' }}>—</span>}
         </div>
       </div>
 
       {/* Specialties */}
-      <div className="w-full">
-        <h3 className="text-lg font-semibold mb-2">Specialties</h3>
-        <div className="flex flex-wrap gap-2">
+      <div style={{ width: '100%' }}>
+        <h3 style={sectionTitleStyle}>Specialties</h3>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 0 }}>
           {lawyer.specialties?.length ? lawyer.specialties.map((s, i) => (
-            <span
-              key={i}
-              className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded"
-            >
-              {s}
-            </span>
-          )) : <span className="text-gray-400">—</span>}
+            <span key={i} style={tagGreenStyle}>{s}</span>
+          )) : <span style={{ color: '#9ca3af' }}>—</span>}
         </div>
       </div>
 
-      <hr className="w-full border-t border-gray-200" />
+      <hr style={hrStyle} />
 
       {/* About */}
-      <div className="w-full">
-        <h3 className="text-lg font-semibold mb-2">About</h3>
-        <p className="text-gray-700">{lawyer.bio || 'No bio provided.'}</p>
+      <div style={{ width: '100%' }}>
+        <h3 style={sectionTitleStyle}>About</h3>
+        <p style={aboutStyle}>{lawyer.bio || 'No bio provided.'}</p>
       </div>
 
       {/* Contact */}
-      <div className="w-full space-y-2 text-sm text-gray-600">
-        <div className="flex items-center gap-2">
-          <EnvelopeIcon style={{ width: 20, height: 20 }} className="text-gray-500" />
+      <div style={contactBlockStyle}>
+        <div style={contactRowStyle}>
+          <EnvelopeIcon style={{ width: 20, height: 20, color: '#6b7280' }} />
           <span>{lawyer.email}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <PhoneIcon style={{ width: 20, height: 20 }} className="text-gray-500" />
+        <div style={contactRowStyle}>
+          <PhoneIcon style={{ width: 20, height: 20, color: '#6b7280' }} />
           <span>{lawyer.contact_phone || '—'}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <MapPinIcon style={{ width: 20, height: 20 }} className="text-gray-500" />
+        <div style={contactRowStyle}>
+          <MapPinIcon style={{ width: 20, height: 20, color: '#6b7280' }} />
           <span>{lawyer.address || '—'}</span>
         </div>
       </div>

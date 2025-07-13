@@ -1,22 +1,69 @@
 // src/components/PaymentTab.jsx
 import { useState } from "react";
-import styled from "styled-components";
 import { createOrder, verifyPayment } from "../../../services/legal/payment";
 import { loadRazorpay } from "../../../utils/legal/razorpay";
 
-const Form   = styled.form`padding:1.5rem;`;
-const Field  = styled.div`margin-bottom:1rem;`;
-const Label  = styled.label`display:block; font-weight:600; margin-bottom:.5rem;`;
-const Input  = styled.input`
-  width:100%; padding:.75rem; border:1px solid #ddd; border-radius:4px;
-`;
-const Button = styled.button`
-  padding:.75rem 1.5rem;
-  background:#1a365d; color:#fff; border:none; border-radius:4px;
-  cursor:pointer; &[disabled]{opacity:.6;cursor:not-allowed;}
-`;
+const containerStyle = {
+  maxWidth: '900px',
+  margin: '40px auto',
+  padding: '2.5rem 3.5rem',
+  background: '#f8fafd',
+  borderRadius: '18px',
+  boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+  width: '100%',
+  boxSizing: 'border-box',
+};
+const formStyle = {
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '28px',
+};
+const fieldStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+};
+const labelStyle = {
+  fontWeight: 600,
+  fontSize: '1.05rem',
+  marginBottom: '4px',
+};
+const inputStyle = {
+  padding: '12px 16px',
+  borderRadius: '8px',
+  border: '1px solid #d1d5db',
+  fontSize: '16px',
+  width: '100%',
+  boxSizing: 'border-box',
+};
+const buttonStyle = {
+  background: 'linear-gradient(90deg, #2563eb 0%, #1e40af 100%)',
+  color: '#fff',
+  fontWeight: 700,
+  fontSize: '18px',
+  border: 'none',
+  borderRadius: '8px',
+  padding: '14px 44px',
+  cursor: 'pointer',
+  margin: '0 auto',
+  display: 'block',
+  marginTop: '12px',
+  boxShadow: '0 2px 8px rgba(37,99,235,0.08)',
+  letterSpacing: '0.5px',
+};
+const titleStyle = {
+  fontSize: '2.1rem',
+  fontWeight: 700,
+  marginBottom: '32px',
+  textAlign: 'center',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  justifyContent: 'center',
+};
 
-export default function PaymentTab({ lawyerId, clientId }) {
+export default function PaymentsTab({ lawyerId, clientId }) {
   const [month, setMonth]     = useState("");
   const [amount, setAmount]   = useState("");
   const [loading, setLoading] = useState(false);
@@ -78,31 +125,35 @@ export default function PaymentTab({ lawyerId, clientId }) {
   };
 
   return (
-    <Form onSubmit={handlePay}>
-      <Field>
-        <Label>Payment Month</Label>
-        <Input
-          type="text"
-          placeholder="e.g. June 2025"
-          value={month}
-          onChange={e => setMonth(e.target.value)}
-          required
-        />
-      </Field>
-
-      <Field>
-        <Label>Amount (INR)</Label>
-        <Input
-          type="number"
-          value={amount}
-          placeholder="e.g. 12000"
-          onChange={e => setAmount(e.target.value)}
-        />
-      </Field>
-
-      <Button type="submit" disabled={loading}>
-        {loading ? "Processing…" : "Add Payment"}
-      </Button>
-    </Form>
+    <div style={containerStyle}>
+      <div style={titleStyle}>
+        <span role="img" aria-label="payment">💳</span> Add Payment
+      </div>
+      <form style={formStyle} onSubmit={handlePay}>
+        <div style={fieldStyle}>
+          <label style={labelStyle}>Payment Month</label>
+          <input
+            style={inputStyle}
+            type="month"
+            value={month}
+            onChange={e => setMonth(e.target.value)}
+            required
+          />
+        </div>
+        <div style={fieldStyle}>
+          <label style={labelStyle}>Amount (INR)</label>
+          <input
+            style={inputStyle}
+            type="number"
+            value={amount}
+            placeholder="e.g. 12000"
+            onChange={e => setAmount(e.target.value)}
+          />
+        </div>
+        <button type="submit" style={buttonStyle} disabled={loading}>
+          {loading ? "Processing…" : "Add Payment"}
+        </button>
+      </form>
+    </div>
   );
 }
