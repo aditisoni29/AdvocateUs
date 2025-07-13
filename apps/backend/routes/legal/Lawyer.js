@@ -9,7 +9,7 @@ import User from '../../models/User.js';
 const router = express.Router();
 
 // Apply authentication and ensure user is a lawyer/employee/admin
-router.use(verifyJwt, requireRoles('lawyer','employee','admin'));
+router.use(verifyJwt, requireRoles('lawyer','employee','admin','firm'));
 
 // — List all lawyers —
 // GET /api/v1/lawyers

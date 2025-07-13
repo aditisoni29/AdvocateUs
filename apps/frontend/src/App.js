@@ -17,7 +17,6 @@ import MainLayout from "./layouts/MainLayout/MainLayout";
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
 import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
-import RoleBasedNavbar from "./components/navbars/RoleBasedNavbar";
 import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
@@ -62,6 +61,9 @@ const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
 const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
+
+//legal specific routes
+const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -111,7 +113,7 @@ function App() {
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
-                <RoleBasedNavbar />
+                
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
@@ -366,6 +368,14 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm"]}>
                           <DashboardLayout><AdminDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                      <Route
+                      path="/LMD"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><LawyerDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
