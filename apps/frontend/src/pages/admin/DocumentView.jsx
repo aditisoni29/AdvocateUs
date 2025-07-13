@@ -1,6 +1,6 @@
 // src/components/AllPDFViewer.jsx
 import { useEffect, useState } from "react";
-import { getDocumentSignedUrl, listDocuments } from "../services/documentService";
+import documentService from "../../services/client/documentService";
 
 export default function AllPDFViewer() {
   const [docs, setDocs] = useState([]);
@@ -11,14 +11,14 @@ export default function AllPDFViewer() {
   useEffect(() => {
     (async () => {
       try {
-        const list = await listDocuments();                                  // raw documents
+        const { data: list } = await documentService.getUserDocuments();
         console.log("[DEBUG] listDocuments returned:", list);
 
         const withUrls = await Promise.all(
           list.map(async (d) => ({
             _id: d._id,
             title: d.title,
-            url: await getDocumentSignedUrl(d._id),
+            url: (await documentService.getDownloadUrl(d._id)).data.url,
           }))
         );
         console.log("[DEBUG] docsWithUrls:", withUrls);

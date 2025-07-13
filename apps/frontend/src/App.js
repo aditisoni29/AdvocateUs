@@ -115,6 +115,11 @@ const AuthRoute = ({ children }) => {
   return children;
 };
 
+const AllPDFViewer = React.lazy(() => import("./pages/admin/DocumentView"));
+const Collaboration = React.lazy(() => import("./pages/admin/Collaboration"));
+const PdfGenerationLanding = React.lazy(() => import("./pages/admin/gen"));
+const SignPDF = () => <div>Sign PDF Feature Coming Soon</div>;
+
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
@@ -127,7 +132,6 @@ function App() {
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
-                
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
@@ -390,6 +394,40 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm", "lawyer", "attorney"]}>
                           <DashboardLayout><LawyerDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    {/* Document Management System Feature Routes */}
+                    <Route
+                      path="/view-all"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client", "admin"]}>
+                          <DashboardLayout><AllPDFViewer /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/collaborate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer"]}>
+                          <DashboardLayout><Collaboration /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/sign"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client"]}>
+                          <DashboardLayout><SignPDF /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/generate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer"]}>
+                          <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
