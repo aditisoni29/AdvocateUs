@@ -103,6 +103,9 @@ const AllPDFViewer = React.lazy(() => import("./pages/admin/DocumentView"));
 const Collaboration = React.lazy(() => import("./pages/admin/Collaboration"));
 const PdfGenerationLanding = React.lazy(() => import("./pages/admin/gen"));
 const SignPDF = () => <div>Sign PDF Feature Coming Soon</div>;
+const ConvertPDF = React.lazy(() => import("./pages/admin/ConvertPDF"));
+const ManagePDFs = React.lazy(() => import("./pages/admin/managePDFs"));
+const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
@@ -407,6 +410,10 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route path="/convert" element={<ProtectedRoute><DashboardLayout><ConvertPDF /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/capture" element={<ProtectedRoute><DashboardLayout><CaptureFile /></DashboardLayout></ProtectedRoute>} />
 
                     {/* Payment Public Route */}
                     <Route path="/payment/:appointmentId" element={<PaymentPage />} />
