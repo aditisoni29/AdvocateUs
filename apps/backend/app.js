@@ -43,6 +43,7 @@ import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
 
+
 // --- Client routes ---
 import appointments from './routes/appointmentRoutes.js';
 import calendarEventRoutes from './routes/calendarEventRoutes.js';
