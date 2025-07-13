@@ -1138,7 +1138,10 @@ const   OurAttorneys = () => {
               {filtered.map(l => (
                 <AttorneyCard key={l._id} onClick={() => selectLawyer(l)}>
                   <AttorneyImageContainer>
-                    <AttorneyImage src={l.avatar || image} alt={`${l.firstName} ${l.lastName}`} />
+                    <AttorneyImage
+                      src={l.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(l.firstName + ' ' + l.lastName) + '&background=1a365d&color=fff&size=256&font-size=0.3'}
+                      alt={`${l.firstName} ${l.lastName}`}
+                    />
                     <AttorneySocial>
                       <a href={`mailto:${l.email}`}><FaEnvelope/></a>
                       <a href="#"><FaLinkedinIn/></a>
