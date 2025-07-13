@@ -199,7 +199,7 @@ app.post('/api/chatbot/query', async (req, res) => {
   try {
     const { data } = await axios.post(
       'https://openrouter.ai/api/v1/chat/completions',
-      { model: 'openai/gpt-3.5-turbo', messages: [{ role: 'user', content: query }], max_tokens: 150 },
+      { model: 'openrouter/auto', messages: [{ role: 'user', content: query }], max_tokens: 150 },
       { headers: {
         Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
         'Content-Type': 'application/json',
