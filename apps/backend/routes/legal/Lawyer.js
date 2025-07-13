@@ -5,6 +5,7 @@ import Notification from '../../models/legal/Notification.js';
 import Payments from '../../models/legal/Payment.js';
 import Task from '../../models/legal/Task.js';
 import User from '../../models/User.js';
+import onlineLawyers from '../../utils/legal/onlineLawyers.js'; // adjust path as needed
 
 const router = express.Router();
 
@@ -19,10 +20,10 @@ router.get('/', async (req, res) => {
     .select('-password -refreshToken')
     .lean();
 
-  // inject an isOnline boolean (replace with real logic!)
+  // Use real online status
   const withAvailability = lawyers.map(lawyer => ({
     ...lawyer,
-    isOnline: Math.random() > 0.5 // demo: half “online”
+    isOnline: onlineLawyers.has(lawyer._id.toString())
   }));
 
   res.json(withAvailability);

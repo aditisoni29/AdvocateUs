@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   FaBell,
   FaCalendarAlt,
@@ -17,6 +17,8 @@ import DocumentUploader from "../../components/attorney/DocumentUploader";
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
+import io from 'socket.io-client';
+import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 
 
@@ -823,6 +825,9 @@ const Dashboard = () => {
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
+  const API_URL = 'http://localhost:5001'; // or your backend URL
+  const socketRef = useRef();
+  const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
 
   useEffect(() => {
     // This useEffect hook was previously used to set RGB CSS variables.
@@ -833,6 +838,33 @@ const Dashboard = () => {
     // expected to be defined in your global CSS (e.g., app.css or billinginvoice.css)
     // as per your initial root variable setup.
   }, []);
+
+  useEffect(() => {
+    if (!currentUser?._id) return;
+
+    // Connect to Socket.IO
+    socketRef.current = io(API_URL, { path: '/socket.io' });
+
+    // Emit online status
+    socketRef.current.on('connect', () => {
+      console.log('Socket.IO connected:', socketRef.current.id);
+      socketRef.current.emit('lawyerOnline', currentUser._id);
+    });
+
+    // On window/tab close, emit offline and disconnect
+    const handleBeforeUnload = () => {
+      socketRef.current.emit('lawyerOffline', currentUser._id);
+      socketRef.current.disconnect();
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    // Cleanup on unmount
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      socketRef.current.emit('lawyerOffline', currentUser._id);
+      socketRef.current.disconnect();
+    };
+  }, [currentUser?._id]);
 
 
   async function loadDocuments() {
