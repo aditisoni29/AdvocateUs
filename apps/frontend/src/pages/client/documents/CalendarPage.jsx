@@ -497,7 +497,7 @@ const CalendarPage = () => {
   const handleDelete = async () => {
     if (!eventToDelete) return;
     try {
-      await axios.delete(`http://localhost:5001/api/calendarevent/events/${eventToDelete.event_id}`, {
+      await axios.delete(`http://localhost:5001/api/calendar/events/${eventToDelete.event_id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
       // Optimistically remove from UI
@@ -550,7 +550,7 @@ const CalendarPage = () => {
       if (editForm.endTime) {
         payload.endTime = editForm.date + 'T' + editForm.endTime;
       }
-      await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, {
+      await axios.put(`http://localhost:5001/api/calendar/events/${eventToViewEdit.event_id}`, payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
       toast.success('Event/Task updated!');
