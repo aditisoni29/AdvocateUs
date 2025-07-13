@@ -101,10 +101,10 @@ export default function PaymentsTab({ lawyerId, clientId }) {
           try {
             // include paymentMonth here for verification
             await verifyPayment({
-              razorpayOrderId:   orderId,
-              razorpayPaymentId: resp.razorpay_payment_id,
-              razorpaySignature: resp.razorpay_signature,
-              paymentMonth:      month
+              razorpay_order_id:   orderId,
+              razorpay_payment_id: resp.razorpay_payment_id,
+              razorpay_signature:  resp.razorpay_signature,
+              paymentMonth:        month
             });
             alert("Payment successful!");
           } catch (err) {

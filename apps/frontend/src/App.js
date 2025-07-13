@@ -83,12 +83,26 @@ const roleToDashboardPath = {
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
+  
+  // Debug log to see current user role
+  console.log('ProtectedRoute Debug:', {
+    isAuthenticated,
+    currentUserRole: currentUser?.role,
+    requiredRole,
+    pathname: window.location.pathname
+  });
+  
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (requiredRole) {
     const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
     if (!allowedRoles.includes(currentUser?.role)) {
       // Redirect to the correct dashboard for the user's role
       const redirectPath = roleToDashboardPath[currentUser?.role] || '/home';
+      console.log('Redirecting due to role mismatch:', {
+        userRole: currentUser?.role,
+        allowedRoles,
+        redirectPath
+      });
       return <Navigate to={redirectPath} replace />;
     }
   }
@@ -374,7 +388,7 @@ function App() {
                       <Route
                       path="/LMD"
                       element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <ProtectedRoute requiredRole={["admin", "firm", "lawyer", "attorney"]}>
                           <DashboardLayout><LawyerDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }

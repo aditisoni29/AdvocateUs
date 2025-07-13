@@ -983,7 +983,7 @@ const   OurAttorneys = () => {
   const [lawyers, setLawyers]       = useState([]);
   const [loading, setLoading]       = useState(true);
   const [sortDropdownOpen, setSortDropdownOpen]     = useState(false);
- const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
+  const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
   const [error, setError]           = useState(null);
   const [sortBy, setSortBy]         = useState('name-asc');
   const [filterBy, setFilterBy]     = useState('all');
@@ -991,6 +991,8 @@ const   OurAttorneys = () => {
   const [activeTab, setActiveTab]   = useState('profile');
   const sortRef = useRef();
   const filterRef = useRef();
+
+  console.log('LMD.jsx render', { selectedLawyer, activeTab });
 
   useEffect(() => {
     console.log("lawyerDashboard mounted");
@@ -1021,10 +1023,13 @@ const   OurAttorneys = () => {
   const onlineCount = lawyers.filter(l => l.isOnline).length;
 
   const selectLawyer = (l) => {
+    console.log('selectLawyer called with:', l);
     setSelectedLawyer(l);
     setActiveTab('profile');
+    console.log('After selectLawyer: selectedLawyer', l, 'activeTab', 'profile');
   };
   const closeDetail = () => {
+    console.log('closeDetail called');
     setSelectedLawyer(null);
   };
 
@@ -1158,6 +1163,8 @@ const   OurAttorneys = () => {
             </AttorneysGrid>
           ) : (
             <div className="detail-wrapper">
+              {console.log('selectedLawyer', selectedLawyer)}
+              {console.log('activeTab', activeTab)}
                 <button
                   onClick={closeDetail}
                   style={{
@@ -1202,7 +1209,14 @@ const   OurAttorneys = () => {
                     <button
                       key={tab}
                       onClick={() => {
+                        console.log('Tab button clicked:', tab);
+                        console.log('Current selectedLawyer:', selectedLawyer);
                         setActiveTab(tab);
+                        console.log('Tab changed to', tab);
+                        if (tab === 'notifications') {
+                          console.log('Notifications tab clicked!');
+                          console.log('selectedLawyer._id:', selectedLawyer?._id);
+                        }
                       }}
                      style={{
                        border: 'none',
@@ -1225,7 +1239,12 @@ const   OurAttorneys = () => {
 
               {activeTab === 'profile'       && selectedLawyer && <ProfileTab       lawyer={selectedLawyer} />}
               {activeTab === 'tasks'         && selectedLawyer && <TasksTab         lawyerId={selectedLawyer._id} />}
-              {activeTab === 'notifications' && selectedLawyer && <NotificationsTab lawyerId={selectedLawyer._id} />}
+              {activeTab === 'notifications' && selectedLawyer && (
+                <div>
+                  {console.log('Rendering NotificationsTab with lawyerId:', selectedLawyer._id)}
+                  <NotificationsTab lawyerId={selectedLawyer._id} />
+                </div>
+              )}
               {activeTab === 'payments'      && selectedLawyer && <PaymentsTab      lawyerId={selectedLawyer._id} />}
             </div>
           )}

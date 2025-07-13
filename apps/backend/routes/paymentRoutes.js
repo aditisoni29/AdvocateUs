@@ -23,6 +23,12 @@ router.post(
   paymentController.verifyPayment
 );
 
+router.post(
+  "/verify",
+  requireRoles("client", "firm"),
+  paymentController.verifyPayment
+);
+
 //  Lawyers, Employees & Admins can list all payments (legal view)
 router.get(
   "/history",
