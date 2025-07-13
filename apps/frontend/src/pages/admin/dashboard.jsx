@@ -11,6 +11,8 @@ import {
   FaUsers
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import Popup from 'reactjs-popup';
+import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/admin/DocumentFeatureCard";
 import DocumentUploader from "../../components/admin/DocumentUploader";
