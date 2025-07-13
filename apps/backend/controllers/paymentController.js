@@ -6,7 +6,7 @@ import Payment from "../models/paymentModels.js";
 // ✅ Create Razorpay Order
 const createOrder = async (req, res) => {
   try {
-    const { lawyerId, amount, caseId, clientId } = req.body;
+    const { lawyerId, amount, caseId, clientId, paymentMonth } = req.body; // <-- add paymentMonth
     const appointmentId = caseId;  // correctly map caseId to appointmentId
 
     const razorpay = new Razorpay({
@@ -26,6 +26,7 @@ const createOrder = async (req, res) => {
       clientId,
       lawyerId,
       appointmentId,
+      paymentMonth, // <-- add this line!
       razorpayOrderId: order.id,
       amount,
       status: 'PENDING'

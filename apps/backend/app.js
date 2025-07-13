@@ -93,7 +93,14 @@ app.use(cors({
     return callback(new Error('Not allowed by CORS'));
   },
   methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
-  allowedHeaders: ['Content-Type','Authorization','ngrok-skip-browser-warning','X-Requested-With','Accept'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'ngrok-skip-browser-warning',
+    'X-Requested-With',
+    'Accept',
+    'X-CSRF-Token' // <-- Added for CORS preflight
+  ],
   credentials: true
 }));
 
