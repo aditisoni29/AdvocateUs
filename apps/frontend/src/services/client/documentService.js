@@ -1,6 +1,6 @@
-import api from './api';
+import api from '../../config/api';
 
-const DOCUMENT_API = '/api/documents';
+const DOCUMENT_API = '/v1/documents';
 
 /**
  * Service for handling document-related operations
@@ -37,8 +37,11 @@ const documentService = {
    * @param {FormData} formData - Form data containing the file and metadata
    * @returns {Promise} Promise with the uploaded document data
    */
-  uploadDocument: async formData => {
-    return api.post(DOCUMENT_API, formData, {
+  uploadDocument: async (file, extra = {}) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    Object.entries(extra).forEach(([k, v]) => formData.append(k, v));
+    return api.post(`${DOCUMENT_API}/upload`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
