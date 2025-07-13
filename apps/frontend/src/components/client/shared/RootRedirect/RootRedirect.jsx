@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../../../context/client/AuthContext';
-import LoadingSpinner from '../../LoadingSpinner';
+import LoadingSpinner from '../../ui/Loader/LoadingSpinner';
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
