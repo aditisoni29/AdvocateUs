@@ -841,14 +841,18 @@ const [timeRecords, setTimeRecords] = useState(() => {
   const [attendanceMsg, setAttendanceMsg] = useState('');
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
 
- const handleClockToggle = () => {
+const handleClockToggle = () => {
   const now = new Date();
-  
+
   if (!isClockedIn) {
     // Clock In
     setClockInTime(now);
     setIsClockedIn(true);
     setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
+
+    // ⬇ Save to localStorage
+    localStorage.setItem('isClockedIn', 'true');
+    localStorage.setItem('clockInTime', now.toISOString());
   } else {
     // Clock Out
     const clockOutTime = now;
@@ -868,8 +872,13 @@ const [timeRecords, setTimeRecords] = useState(() => {
     setClockInTime(null);
     setIsClockedIn(false);
     setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+
+    // ⬇ Clear from localStorage
+    localStorage.removeItem('isClockedIn');
+    localStorage.removeItem('clockInTime');
   }
 };
+
 
 
   // ...rest of useEffect & return
@@ -900,24 +909,33 @@ const [timeRecords, setTimeRecords] = useState(() => {
       setLoadingDocs(false);
     }
   }
+useEffect(() => {
+  // Load persisted clock state
+  const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
+  const savedClockInTime = localStorage.getItem('clockInTime');
 
-  useEffect(() => {
-    // Simulate fetching user data
-    setTimeout(() => {
-      setUserData({
-        name: "Manu Mahawar",
-        accountType: "Attorney",
-        notifications: 3,
-        activeClients: 8,
-        pendingCases: 5,
-        activeMatters: 12,
-        profileImage: "https://res.cloudinary.com/deznpnojk/image/upload/v1749665414/lrr84iwg7yn4omrof00s.jpg"
-      });
-      setLoading(false);
-    }, 1000);
+  if (savedIsClockedIn && savedClockInTime) {
+    setIsClockedIn(true);
+    setClockInTime(new Date(savedClockInTime));
+    setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
+  }
 
-    loadDocuments();
-  }, []);
+  // Load documents and user data
+  loadDocuments();
+  setTimeout(() => {
+    setUserData({
+      name: "Manu Mahawar",
+      accountType: "Attorney",
+      notifications: 3,
+      activeClients: 8,
+      pendingCases: 5,
+      activeMatters: 12,
+      profileImage: "https://res.cloudinary.com/deznpnojk/image/upload/v1749665414/lrr84iwg7yn4omrof00s.jpg"
+    });
+    setLoading(false);
+  }, 1000);
+}, []);
+
 
   // Mock data
   const recentActivity = [
