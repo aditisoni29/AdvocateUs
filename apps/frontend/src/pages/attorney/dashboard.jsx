@@ -16,6 +16,9 @@ import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
+import Popup from 'reactjs-popup';
+import 'reactjs-popup/dist/index.css';
+
 
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 
@@ -117,49 +120,51 @@ const DashboardSubtitle = styled.p`
 
 const QuickActions = styled.div`
   display: flex;
-  gap: 1.25rem;
+  gap: 0.75rem;
 
   .btn {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    border-radius: 6px;
     font-weight: 600;
     transition: all 0.2s ease;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-    
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    border: 1px solid transparent;
+
+    &.btn-primary {
+      background-color: #1e3a8a;
+      color: white;
+      border-color: #1e3a8a;
+
+      &:hover {
+        background-color: #1e40af;
+      }
     }
-  }
 
-  .btn-primary {
-    background: linear-gradient(to right, var(--primary)); 
-    color: white;
-    border: none;
-  }
+    &.btn-secondary {
+      background-color: white;
+      color: #1e3a8a;
+      border: 1px solid #e2e8f0;
 
-  .btn-secondary {
-    background: white;
-    color: var(--primary); 
-    border: 1px solid #e2e8f0;
-    
-    &:hover {
-      border-color: #c7d2fe; 
+      &:hover {
+        background-color: #f3f4f6;
+        border-color: #cbd5e1;
+      }
     }
   }
 
   @media (max-width: 768px) {
-    width: 100%;
-    
+    flex-direction: column;
     .btn {
-      flex: 1;
+      width: 100%;
       justify-content: center;
     }
   }
 `;
+
+
 
 const DashboardGrid = styled.div`
   display: grid;
@@ -784,6 +789,8 @@ const BillingCard = styled(DashboardCard)`
     grid-column: span 1;
   }
 
+  
+
   /* Adjustments to make the BillingInvoicePage's internal elements fit nicely */
   & h1 { /* Targeting the H1 inside BillingInvoicePage */
     font-size: 1.75rem; /* Slightly smaller than dashboard H1 for hierarchy */
@@ -821,41 +828,49 @@ const Dashboard = () => {
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
+  const [isClockedIn, setIsClockedIn] = useState(false);
+const [clockInTime, setClockInTime] = useState(null);
+const [timeRecords, setTimeRecords] = useState(() => {
+  const saved = localStorage.getItem('timeRecords');
+  return saved ? JSON.parse(saved) : [];
+});
+
 
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
 
-  const handleClockIn = async () => {
-    try {
-      const res = await fetch(`${API_BASE}/time/clock-in`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ employeeId }),
-      });
-      const data = await res.json();
-      setAttendanceMsg(data.message);
-    } catch (err) {
-      console.error('Clock-in failed', err);
-      setAttendanceMsg('Clock-in failed');
-    }
-  };
+ const handleClockToggle = () => {
+  const now = new Date();
+  
+  if (!isClockedIn) {
+    // Clock In
+    setClockInTime(now);
+    setIsClockedIn(true);
+    setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
+  } else {
+    // Clock Out
+    const clockOutTime = now;
+    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000); // in minutes
 
-  const handleClockOut = async () => {
-    try {
-      const res = await fetch(`${API_BASE}/time/clock-out`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ employeeId }),
-      });
-      const data = await res.json();
-      setAttendanceMsg(data.message);
-    } catch (err) {
-      console.error('Clock-out failed', err);
-      setAttendanceMsg('Clock-out failed');
-    }
-  };
+    const newRecord = {
+      date: new Date(clockInTime).toLocaleDateString(),
+      clockIn: new Date(clockInTime).toLocaleTimeString(),
+      clockOut: clockOutTime.toLocaleTimeString(),
+      totalMinutes: duration
+    };
+
+    const updatedRecords = [newRecord, ...timeRecords];
+    setTimeRecords(updatedRecords);
+    localStorage.setItem('timeRecords', JSON.stringify(updatedRecords));
+
+    setClockInTime(null);
+    setIsClockedIn(false);
+    setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+  }
+};
+
 
   // ...rest of useEffect & return
 
@@ -993,36 +1008,78 @@ const Dashboard = () => {
       <h1>Welcome back, {userData.name}</h1>
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
     </WelcomeContainer>
-    <QuickActions>
-      <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
-        <FaPlus /> New Case
-      </button>
-      <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
-        <FaCalendarAlt /> Schedule
-      </button>
-    </QuickActions>
+ <QuickActions>
+  <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
+    <FaPlus /> New Case
+  </button>
+  <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
+    <FaCalendarAlt /> Schedule
+  </button>
+
+ <Popup>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+    <input
+      type="text"
+      placeholder="Employee ID"
+      value={employeeId}
+      onChange={(e) => setEmployeeId(e.target.value)}
+      style={{
+        padding: '0.5rem 0.75rem',
+        borderRadius: '6px',
+        border: '1px solid #e2e8f0',
+      }}
+    />
+    <button
+      onClick={handleClockToggle}
+      className={`btn ${isClockedIn ? 'btn-secondary' : 'btn-primary'}`}
+    >
+      {isClockedIn ? "Clock Out" : "Clock In"}
+    </button>
+    {attendanceMsg && (
+      <p style={{ color: attendanceMsg.includes('out') ? 'green' : 'blue', fontWeight: '500' }}>
+        {attendanceMsg}
+      </p>
+    )}
+  </div>
+</Popup>
+
+</QuickActions>
+
+
+
   </DashboardHeader>
+
+  <DashboardCard style={{ gridColumn: 'span 12' }}>
+  <h3><FaClock /> Your Recent Time Records</h3>
+  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
+    <thead>
+      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
+        <th>Date</th>
+        <th>Clock In</th>
+        <th>Clock Out</th>
+        <th>Total Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {timeRecords.length === 0 && (
+        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
+      )}
+      {timeRecords.map((rec, idx) => (
+        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
+          <td>{rec.clockIn}</td>
+          <td>{rec.clockOut}</td>
+          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</DashboardCard>
+
 
   <DashboardGrid>
 
-    {/* ✅ Clock In/Out Section */}
-    <DashboardCard style={{ gridColumn: 'span 12' }}>
-      <h3><FaClock /> Attendance</h3>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '400px' }}>
-        <input
-          type="text"
-          placeholder="Enter Employee ID"
-          value={employeeId}
-          onChange={(e) => setEmployeeId(e.target.value)}
-          style={{ padding: '0.75rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}
-        />
-        <div style={{ display: 'flex', gap: '1rem' }}>
-          <button onClick={handleClockIn} className="btn btn-primary">Clock In</button>
-          <button onClick={handleClockOut} className="btn btn-secondary">Clock Out</button>
-        </div>
-        <p style={{ color: attendanceMsg.includes('failed') ? 'red' : 'green', fontWeight: 'bold' }}>{attendanceMsg}</p>
-      </div>
-    </DashboardCard>
+    
 
     {/* Stats Section */}
     <StatsCard>

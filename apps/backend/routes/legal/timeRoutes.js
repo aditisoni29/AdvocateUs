@@ -47,4 +47,25 @@ router.get('/admin/employee/:id/work-times', async (req, res) => {
   res.status(200).json({ workTimes: times, leaveRequests: leaves });
 });
 
+
+// GET clock-in status
+router.get('/status/:employeeId', async (req, res) => {
+  const { employeeId } = req.params;
+  try {
+    const openEntry = await WorkTime.findOne({ employeeId, clockOut: null }).sort({ clockIn: -1 });
+    if (openEntry) {
+      return res.json({
+        isClockedIn: true,
+        clockInTime: openEntry.clockIn,
+        entryId: openEntry._id
+      });
+    }
+    res.json({ isClockedIn: false });
+  } catch (err) {
+    console.error('[STATUS ERROR]', err);
+    res.status(500).json({ message: 'Failed to check clock-in status' });
+  }
+});
+
+
 export default router;
