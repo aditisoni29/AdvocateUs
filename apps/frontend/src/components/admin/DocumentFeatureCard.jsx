@@ -19,9 +19,19 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId }) => {
     "Upload": "/upload",
   };
 
-  const handleClick = (e) => {
-    // Prevent double navigation if button is clicked
-    if (e.target.closest('.docfeature-btn')) return;
+  const handleCardClick = (e) => {
+    addRipple(e);
+    const route = routeMap[action];
+    if (!route || (action === "View PDF" && !isValidObjectId(docId))) {
+      alert("Please select a valid document first");
+      return;
+    }
+    navigate(route);
+  };
+
+  const handleButtonClick = (e) => {
+    e.stopPropagation();
+    addRipple(e);
     const route = routeMap[action];
     if (!route || (action === "View PDF" && !isValidObjectId(docId))) {
       alert("Please select a valid document first");
@@ -32,7 +42,7 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId }) => {
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
-      handleClick(e);
+      handleCardClick(e);
     }
   };
 
@@ -148,7 +158,7 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId }) => {
       <div
         className="docfeature-card"
         tabIndex={0}
-        onClick={e => { addRipple(e); handleClick(e); }}
+        onClick={handleCardClick}
         onKeyDown={handleKeyDown}
         role="button"
         aria-label={title + ' feature'}
@@ -159,7 +169,7 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId }) => {
         <button
           type="button"
           tabIndex={-1}
-          onClick={handleClick}
+          onClick={handleButtonClick}
           className="docfeature-btn"
         >
           {action}

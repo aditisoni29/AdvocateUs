@@ -51,7 +51,7 @@ const handleMulterError = (err, req, res, next) => {
 router.post(
   '/',
   verifyJwt,                                 // 1️⃣ must be authenticated
-  requireRoles('lawyer','employee','admin'),  // 2️⃣ must have one of these roles
+  requireRoles('lawyer','employee','admin','firm'),  // 2️⃣ must have one of these roles
   upload.single('file'),
   handleMulterError,
   compressPDFHandler

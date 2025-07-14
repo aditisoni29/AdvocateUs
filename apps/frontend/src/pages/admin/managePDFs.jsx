@@ -1,9 +1,10 @@
 import axios from 'axios';
 import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
+import { FaCompress, FaCut, FaFilePdf, FaLink } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
-const BACKEND_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
+const BACKEND_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
 const ManagePDFs = () => {
   const [mergeFiles, setMergeFiles] = useState([]);
   const [splitFile, setSplitFile] = useState(null);
@@ -35,8 +36,12 @@ const ManagePDFs = () => {
   const handleUpload = async (endpoint, formData, outputName) => {
     setUploadProgress(0);
     try {
+      const token = localStorage.getItem('authToken');
       const res = await axios.post(`${BACKEND_URL}${endpoint}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         responseType: 'blob',
         onUploadProgress: (progressEvent) => {
           const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -80,48 +85,190 @@ const ManagePDFs = () => {
   };
 
   return (
-    <div className="p-6">
-      <h2 className="text-3xl font-bold mb-8">📁 Manage Your PDFs</h2>
-
-      {uploadProgress > 0 && (
-        <div className="w-full bg-gray-200 h-4 rounded mb-6">
-          <div className="bg-blue-600 h-4 rounded" style={{ width: `${uploadProgress}%` }}></div>
+    <>
+      <style>{`
+        .managepdf-bg {
+          min-height: 100vh;
+          background: linear-gradient(135deg, #f8fafc 0%, #e0e7ef 100%);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-start;
+          padding: 48px 12px;
+        }
+        .managepdf-title {
+          font-size: 2.3rem;
+          font-weight: 900;
+          color: #1e293b;
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          margin-bottom: 38px;
+        }
+        .managepdf-card-section {
+          width: 100%;
+          max-width: 480px;
+          background: #fff;
+          border-radius: 24px;
+          box-shadow: 0 8px 32px rgba(30, 64, 175, 0.10), 0 2px 12px rgba(0,0,0,0.06);
+          border: 1.5px solid #e5e7eb;
+          padding: 32px 28px 28px 28px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-bottom: 36px;
+        }
+        .managepdf-section-title {
+          font-size: 1.3rem;
+          font-weight: 800;
+          color: #1e293b;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 12px;
+        }
+        .managepdf-dropzone {
+          border: 2px dashed #2563eb;
+          background: #f1f5f9;
+          border-radius: 14px;
+          padding: 28px 18px;
+          text-align: center;
+          color: #334155;
+          font-size: 1.08rem;
+          margin-bottom: 10px;
+          cursor: pointer;
+          transition: border-color 0.18s, background 0.18s;
+        }
+        .managepdf-dropzone:hover {
+          border-color: #1e40af;
+          background: #e0e7ef;
+        }
+        .managepdf-btn {
+          width: 100%;
+          margin-top: 10px;
+          padding: 14px 0;
+          border-radius: 12px;
+          font-size: 1.13rem;
+          font-weight: 700;
+          color: #fff;
+          background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
+          border: none;
+          box-shadow: 0 2px 8px rgba(37,99,235,0.10);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          cursor: pointer;
+          transition: background 0.18s, opacity 0.18s;
+        }
+        .managepdf-btn:disabled {
+          background: #cbd5e1;
+          color: #64748b;
+          cursor: not-allowed;
+          opacity: 0.7;
+        }
+        .managepdf-files-list {
+          margin-top: 10px;
+          width: 100%;
+          background: #f1f5f9;
+          border-radius: 8px;
+          padding: 10px 14px;
+          font-size: 1.01rem;
+          color: #334155;
+          box-shadow: 0 1.5px 6px rgba(30,64,175,0.06);
+        }
+        .managepdf-files-list li {
+          margin-bottom: 4px;
+          font-weight: 500;
+        }
+        .managepdf-progress {
+          width: 100%;
+          background: #e5e7eb;
+          border-radius: 12px;
+          height: 24px;
+          margin-bottom: 18px;
+          overflow: hidden;
+        }
+        .managepdf-progress-bar {
+          height: 100%;
+          background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
+          transition: width 0.3s;
+        }
+      `}</style>
+      <div className="managepdf-bg">
+        <div className="managepdf-title">
+          <FaFilePdf style={{ color: '#2563eb', fontSize: 38 }} /> Manage Your PDFs
         </div>
-      )}
 
-      <div className="mb-10">
-        <h3 className="text-2xl font-semibold mb-2">🔗 Merge PDFs</h3>
-        <div {...getMergeRootProps()} className="border border-dashed p-4 rounded cursor-pointer bg-white">
-          <input {...getMergeInputProps()} />
-          <p>Drag & drop PDFs here, or click to select</p>
+        {/* Merge PDFs Card */}
+        <div className="managepdf-card-section">
+          <div className="managepdf-section-title"><FaLink style={{ color: '#6366f1' }} /> Merge PDFs</div>
+          {uploadProgress > 0 && mergeFiles.length > 1 && (
+            <div className="managepdf-progress">
+              <div className="managepdf-progress-bar" style={{ width: `${uploadProgress}%` }}></div>
+            </div>
+          )}
+          <div {...getMergeRootProps()} className="managepdf-dropzone">
+            <input {...getMergeInputProps()} />
+            <p>Drag & drop PDFs here, or click to select</p>
+          </div>
+          {mergeFiles.length > 0 && (
+            <ul className="managepdf-files-list">
+              {mergeFiles.map((file, idx) => (
+                <li key={idx}>{file.name}</li>
+              ))}
+            </ul>
+          )}
+          <button onClick={handleMergeUpload} className="managepdf-btn">
+            <FaLink style={{ marginRight: 8 }} /> Merge Files
+          </button>
         </div>
-        <button onClick={handleMergeUpload} className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-          Merge Files
-        </button>
+
+        {/* Split PDF Card */}
+        <div className="managepdf-card-section">
+          <div className="managepdf-section-title"><FaCut style={{ color: '#a21caf' }} /> Split PDF</div>
+          {uploadProgress > 0 && splitFile && (
+            <div className="managepdf-progress">
+              <div className="managepdf-progress-bar" style={{ width: `${uploadProgress}%` }}></div>
+            </div>
+          )}
+          <div {...getSplitRootProps()} className="managepdf-dropzone">
+            <input {...getSplitInputProps()} />
+            <p>Drag & drop a PDF here, or click to select</p>
+          </div>
+          {splitFile && (
+            <ul className="managepdf-files-list">
+              <li>{splitFile.name}</li>
+            </ul>
+          )}
+          <button onClick={handleSplitUpload} className="managepdf-btn" style={{ background: 'linear-gradient(90deg, #a21caf 0%, #f472b6 100%)' }}>
+            <FaCut style={{ marginRight: 8 }} /> Split File
+          </button>
+        </div>
+
+        {/* Compress PDF Card */}
+        <div className="managepdf-card-section">
+          <div className="managepdf-section-title"><FaCompress style={{ color: '#22c55e' }} /> Compress PDF</div>
+          {uploadProgress > 0 && compressFile && (
+            <div className="managepdf-progress">
+              <div className="managepdf-progress-bar" style={{ width: `${uploadProgress}%` }}></div>
+            </div>
+          )}
+          <div {...getCompressRootProps()} className="managepdf-dropzone">
+            <input {...getCompressInputProps()} />
+            <p>Drag & drop a PDF here, or click to select</p>
+          </div>
+          {compressFile && (
+            <ul className="managepdf-files-list">
+              <li>{compressFile.name}</li>
+            </ul>
+          )}
+          <button onClick={handleCompressUpload} className="managepdf-btn" style={{ background: 'linear-gradient(90deg, #22c55e 0%, #16a34a 100%)' }}>
+            <FaCompress style={{ marginRight: 8 }} /> Compress File
+          </button>
+        </div>
       </div>
-
-      <div className="mb-10">
-        <h3 className="text-2xl font-semibold mb-2">✂️ Split PDF</h3>
-        <div {...getSplitRootProps()} className="border border-dashed p-4 rounded cursor-pointer bg-white">
-          <input {...getSplitInputProps()} />
-          <p>Drag & drop a PDF here, or click to select</p>
-        </div>
-        <button onClick={handleSplitUpload} className="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">
-          Split File
-        </button>
-      </div>
-
-      <div>
-        <h3 className="text-2xl font-semibold mb-2">📉 Compress PDF</h3>
-        <div {...getCompressRootProps()} className="border border-dashed p-4 rounded cursor-pointer bg-white">
-          <input {...getCompressInputProps()} />
-          <p>Drag & drop a PDF here, or click to select</p>
-        </div>
-        <button onClick={handleCompressUpload} className="mt-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
-          Compress File
-        </button>
-      </div>
-    </div>
+    </>
   );
 };
 
