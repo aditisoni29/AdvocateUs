@@ -11,6 +11,7 @@ import {
 import { useAuth } from '../../../hooks/client/useAuth';
 import DashboardLayout from '../../../layouts/DashboardLayout/DashboardLayout';
 import '../../../styles/pages/documents.css';
+import ClientNavbar from '../../../components/navbars/ClientNavbar';
 
 const DocumentsPage = () => {
   const { user } = useAuth();
@@ -171,7 +172,8 @@ const DocumentsPage = () => {
   };
 
   return (
-    <DashboardLayout>
+    <>
+      <ClientNavbar />
       <div className="documents-page">
         <div className="documents-header">
           <h1>Document Management</h1>
@@ -337,7 +339,7 @@ const DocumentsPage = () => {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </>
   );
 };
 
