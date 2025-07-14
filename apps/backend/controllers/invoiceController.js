@@ -34,7 +34,12 @@ const createInvoice = async (req, res) => {
       return res.status(400).json({ error: 'Invoice with this number already exists.' });
     }
 
-    const invoice = new Invoice(req.body);
+
+    const invoice = new Invoice({
+  ...req.body,
+  createdBy: req.user._id,   // ✅ Add creator
+  createdByRole: req.user.role  // Optional, for filtering by role
+});
     await invoice.save();
     res.status(201).json(invoice);
   } catch (err) {
@@ -45,12 +50,23 @@ const createInvoice = async (req, res) => {
 
 const getInvoices = async (req, res) => {
   try {
-    const invoices = await Invoice.find();
+    const user = req.user;
+    let query = {};
+
+    if (user.role === 'client' || user.role === 'firm') {
+      query.clientEmail = user.email;
+    } else if (['lawyer', 'employee'].includes(user.role)) {
+      query.createdBy = user._id;
+    } // admin sees all
+
+    const invoices = await Invoice.find(query);
+    console.log(`[getInvoices] Role: ${user.role} | Query:`, query);
     res.json(invoices);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
+
 
 const getInvoiceById = async (req, res) => {
   try {

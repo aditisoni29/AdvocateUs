@@ -70,6 +70,12 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', res.data.token);
       setCurrentUser(res.data.user);
 
+      console.log("Token:", res.data.token);
+console.log("User Role:", res.data.user.role);
+
+// console.log("Decoded user:", req.user);  // will help confirm role
+
+
       // Redirect based on role
       const { role: userRole } = res.data.user;
       switch (userRole) {
