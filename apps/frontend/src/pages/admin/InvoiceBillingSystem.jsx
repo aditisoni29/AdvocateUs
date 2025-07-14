@@ -48,18 +48,29 @@ useEffect(() => {
 
 
 const fetchInvoices = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    addNotification("You are not logged in", "error");
+    return;
+  }
+
   try {
-    const res = await api.get('/');
+    const res = await api.get('/', {
+      headers: {
+        Authorization: `Bearer ${token}` // ✅ Ensure token is passed on reload too
+      }
+    });
+
     if (!res.data || !Array.isArray(res.data)) {
-      throw new Error("Invalid API response");
+      throw new Error("Invalid data from API");
     }
 
     if (res.data.length === 0) {
-      console.warn("No invoices found for user");
+      console.warn("API returned empty array — skipping overwrite");
       return;
     }
 
-    const formatted = res.data.map((invoice) => ({
+    const converted = res.data.map((invoice) => ({
       id: invoice._id,
       invoiceNumber: invoice.invoiceNumber,
       clientName: invoice.clientName,
@@ -67,26 +78,35 @@ const fetchInvoices = async () => {
       lawyerName: invoice.lawyerName,
       lawyerEmail: invoice.lawyerEmail,
       totalAmount: invoice.totalAmount,
-      dateIssued: invoice.dateIssued?.split('T')[0] || '',
+      dateIssued: invoice.dateIssued.split('T')[0],
       status: invoice.status,
-      services: invoice.services
+      services: invoice.services.map((s) => ({
+        description: s.description,
+        quantity: s.quantity,
+        price: s.price
+      }))
     }));
 
-    setInvoices(formatted);
-    localStorage.setItem('invoices', JSON.stringify(formatted));
+    setInvoices(converted);
+    localStorage.setItem('invoices', JSON.stringify(converted));
   } catch (err) {
-    console.error("Failed to load invoices", err);
-    const fallback = localStorage.getItem('invoices');
-    if (fallback) {
+    console.error("API failed:", err);
+    addNotification("Could not refresh invoices — showing cached data", "error");
+
+    const cached = localStorage.getItem('invoices');
+    if (cached) {
       try {
-        const parsed = JSON.parse(fallback);
-        setInvoices(parsed);
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          setInvoices(parsed);
+        }
       } catch (e) {
-        console.warn("Fallback parse failed", e);
+        console.warn("Failed to parse fallback cache", e);
       }
     }
   }
 };
+
 
 
 
