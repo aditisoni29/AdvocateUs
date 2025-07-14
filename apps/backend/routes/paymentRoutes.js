@@ -14,12 +14,18 @@ router.use(verifyJwt);
 //  Clients can create orders & verify their own payments
 router.post(
   "/create-order",
-  requireRoles("client"),
+  requireRoles("client", "firm"),
   paymentController.createOrder
 );
 router.post(
   "/verify-payment",
-  requireRoles("client"),
+  requireRoles("client", "firm"),
+  paymentController.verifyPayment
+);
+
+router.post(
+  "/verify",
+  requireRoles("client", "firm"),
   paymentController.verifyPayment
 );
 

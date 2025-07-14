@@ -1,5 +1,4 @@
 // src/pages/LoginPage.jsx
-
 import { motion } from 'framer-motion';
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
@@ -10,6 +9,7 @@ import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
 const LoginPage = () => {
   const { login, isAuthenticated, currentUser } = useAuth();
   const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -32,7 +32,7 @@ const LoginPage = () => {
     return <Navigate to={dashboardPath} replace />;
   }
 
-  const handleInputChange = (e) => {
+  const handleInputChange = e => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -43,7 +43,7 @@ const LoginPage = () => {
     }
   };
 
-  const handleBlur = (e) => {
+  const handleBlur = e => {
     const { name } = e.target;
     const fieldErrors = validateForm(
       { [name]: formData[name] },
@@ -56,8 +56,8 @@ const LoginPage = () => {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async e => {
+    e?.preventDefault();
     setIsSubmitting(true);
 
     const validationErrors = validateForm(formData, LOGIN_VALIDATION_RULES);
@@ -70,7 +70,7 @@ const LoginPage = () => {
 
     try {
       const user = await login(formData.email, formData.password);
-      
+
       console.log('🔍 Login successful, user data:', user);
       console.log('🔍 User role:', user.role);
 
@@ -85,7 +85,6 @@ const LoginPage = () => {
       const dashboardPath = roleToDashboardPath[user.role] || '/home';
       console.log('🔍 Redirecting to:', dashboardPath);
       navigate(dashboardPath);
-
     } catch (apiError) {
       setErrors({ general: apiError.message || 'An unexpected error occurred. Please try again.' });
     } finally {
@@ -102,7 +101,8 @@ const LoginPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <form onSubmit={handleSubmit} className="signup-form-main">
+          {/* Force form not to navigate away */}
+          <form action="#" onSubmit={handleSubmit} className="signup-form-main">
             <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 8 }}>
               Sign In
             </h2>
@@ -175,8 +175,10 @@ const LoginPage = () => {
 
             {errors.general && <div className="signup-error-main" style={{ textAlign: 'center' }}>{errors.general}</div>}
 
+            {/* now just a normal button, so never do a full form submit */}
             <motion.button
-              type="submit"
+              type="button"
+              onClick={handleSubmit}
               className="btn btn-primary btn-large"
               disabled={isSubmitting}
               whileHover={{ scale: 1.03 }}

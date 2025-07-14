@@ -16,6 +16,8 @@ import express from 'express';
 import helmet from 'helmet';
 import http from 'http';
 import { Server as SocketServer } from 'socket.io';
+import onlineLawyers from './utils/legal/onlineLawyers.js'; // adjust path if needed
+
 
 // --- Legal routes (v1) ---
 import appointmentRoutesV1 from './routes/appointmentRoutes.js';
@@ -42,6 +44,7 @@ import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
+
 
 // --- Client routes ---
 import appointments from './routes/appointmentRoutes.js';
@@ -93,7 +96,14 @@ app.use(cors({
     return callback(new Error('Not allowed by CORS'));
   },
   methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
-  allowedHeaders: ['Content-Type','Authorization','ngrok-skip-browser-warning','X-Requested-With','Accept'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'ngrok-skip-browser-warning',
+    'X-Requested-With',
+    'Accept',
+    'X-CSRF-Token' // <-- Added for CORS preflight
+  ],
   credentials: true
 }));
 
@@ -131,8 +141,29 @@ const io = new SocketServer(server, {
 app.use((req, res, next) => { req.io = io; next(); });
 
 // Socket.IO handlers
+const socketToLawyer = new Map();
 io.on('connection', socket => {
   console.log('Socket connected:', socket.id);
+
+  // When a lawyer comes online
+  socket.on('lawyerOnline', (lawyerId) => {
+    if (lawyerId) {
+      onlineLawyers.add(lawyerId);
+      socketToLawyer.set(socket.id, lawyerId);
+    }
+  });
+
+  // When a lawyer explicitly goes offline
+  socket.on('lawyerOffline', (lawyerId) => {
+    if (lawyerId) {
+      onlineLawyers.delete(lawyerId);
+      // Remove mapping if present
+      for (const [sid, lid] of socketToLawyer.entries()) {
+        if (lid === lawyerId) socketToLawyer.delete(sid);
+      }
+    }
+  });
+
   // Legal events
   socket.on('joinLawyerRoom', id => socket.join(`lawyer_${id}`));
   socket.on('leaveLawyerRoom', id => socket.leave(`lawyer_${id}`));
@@ -149,7 +180,15 @@ io.on('connection', socket => {
   // Client events
   socket.on('joinDoc', docId => socket.join(docId));
   socket.on('leaveDoc', docId => socket.leave(docId));
-  socket.on('disconnect', () => console.log('Socket disconnected:', socket.id));
+  // On disconnect, clean up
+  socket.on('disconnect', () => {
+    const lawyerId = socketToLawyer.get(socket.id);
+    if (lawyerId) {
+      onlineLawyers.delete(lawyerId);
+      socketToLawyer.delete(socket.id);
+    }
+    console.log('Socket disconnected:', socket.id);
+  });
 });
 
 // --- Mount Legal routes under /api/v1 ---
@@ -199,7 +238,7 @@ app.post('/api/chatbot/query', async (req, res) => {
   try {
     const { data } = await axios.post(
       'https://openrouter.ai/api/v1/chat/completions',
-      { model: 'openai/gpt-3.5-turbo', messages: [{ role: 'user', content: query }], max_tokens: 150 },
+      { model: 'openrouter/auto', messages: [{ role: 'user', content: query }], max_tokens: 150 },
       { headers: {
         Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
         'Content-Type': 'application/json',

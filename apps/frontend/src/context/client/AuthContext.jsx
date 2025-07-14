@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }) => {
 
     // Attach token from localStorage
     instance.interceptors.request.use(config => {
-      const token = localStorage.getItem('authToken');
+      const token = localStorage.getItem('token');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -53,7 +53,7 @@ export const AuthProvider = ({ children }) => {
 
   // Logout helper
   const logout = () => {
-    localStorage.removeItem('authToken');
+    localStorage.removeItem('token');
     localStorage.removeItem('userData');
     setCurrentUser(null);
   };
@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       setLoading(true);
-      const token = localStorage.getItem('authToken');
+      const token = localStorage.getItem('token');
       if (token) {
         try {
           const resp = await api.get('/auth/verify');
@@ -97,7 +97,7 @@ export const AuthProvider = ({ children }) => {
       if (!token || !user) {
         throw new Error('Invalid signup response');
       }
-      localStorage.setItem('authToken', token);
+      localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       return user;
@@ -127,7 +127,7 @@ export const AuthProvider = ({ children }) => {
       }
       console.log('🔍 AuthContext: Login successful, user:', user);
       console.log('🔍 AuthContext: User role:', user.role);
-      localStorage.setItem('authToken', token);
+      localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       return user;

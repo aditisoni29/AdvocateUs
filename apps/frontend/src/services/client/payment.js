@@ -1,26 +1,21 @@
-import axios from "axios";
+import api from '../../config/api';
 
-const api = axios.create({
-  baseURL: process.env.REACT_APP_API_BASE_URL,
-  withCredentials: true,
-});
 export const fetchAppointment = async (appointmentId) => {
-  const response = await api.get(`/appointments/${appointmentId}`);
+  const response = await api.get(`v1/appointments/${appointmentId}`);
   return response.data;
 };
 
-
-export const createOrder = async (lawyerId, amount, caseId, clientId) => {
-  const response = await api.post("/payment/create-order", {
+export const createOrder = async (lawyerId, amount, paymentMonth, clientId) => {
+  const response = await api.post("v1/payment/create-order", {
     lawyerId,
     amount,
-    caseId,
+    paymentMonth,
     clientId,
   });
   return response.data;
 };
 
 export const verifyPayment = async (verificationData) => {
-  const response = await api.post("/payment/verify", verificationData);
+  const response = await api.post("v1/payment/verify", verificationData);
   return response.data;
 };

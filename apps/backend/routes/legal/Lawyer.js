@@ -5,11 +5,12 @@ import Notification from '../../models/legal/Notification.js';
 import Payments from '../../models/legal/Payment.js';
 import Task from '../../models/legal/Task.js';
 import User from '../../models/User.js';
+import onlineLawyers from '../../utils/legal/onlineLawyers.js'; // adjust path as needed
 
 const router = express.Router();
 
 // Apply authentication and ensure user is a lawyer/employee/admin
-router.use(verifyJwt, requireRoles('lawyer','employee','admin'));
+router.use(verifyJwt, requireRoles('employee','admin','firm','lawyer'));
 
 // — List all lawyers —
 // GET /api/v1/lawyers
@@ -19,10 +20,10 @@ router.get('/', async (req, res) => {
     .select('-password -refreshToken')
     .lean();
 
-  // inject an isOnline boolean (replace with real logic!)
+  // Use real online status
   const withAvailability = lawyers.map(lawyer => ({
     ...lawyer,
-    isOnline: Math.random() > 0.5 // demo: half “online”
+    isOnline: onlineLawyers.has(lawyer._id.toString())
   }));
 
   res.json(withAvailability);
@@ -40,7 +41,7 @@ router.get('/:id', async (req, res) => {
 
 // — Tasks —
 // POST create a task for a lawyer (admin only)
-router.post('/:id/tasks', requireRoles('admin'), async (req, res) => {
+router.post('/:id/tasks', requireRoles('admin','firm'), async (req, res) => {
   const task = new Task({ lawyerId: req.params.id, ...req.body });
   await task.save();
   res.status(201).json(task);
@@ -52,9 +53,23 @@ router.get('/:id/tasks', async (req, res) => {
   res.json(tasks);
 });
 
+// PATCH update a task's status
+router.patch('/:lawyerId/tasks/:taskId', async (req, res) => {
+  const { lawyerId, taskId } = req.params;
+  const { completed } = req.body;
+  const status = completed ? 'completed' : 'pending';
+  const task = await Task.findOneAndUpdate(
+    { _id: taskId, lawyerId },
+    { status },
+    { new: true }
+  );
+  if (!task) return res.status(404).json({ success: false, message: 'Task not found' });
+  res.json({ success: true, task });
+});
+
 // — Notifications —
 // POST create notification (admin only)
-router.post('/:id/notifications', requireRoles('admin'), async (req, res) => {
+router.post('/:id/notifications', requireRoles('admin','firm'), async (req, res) => {
   const notification = new Notification({ lawyerId: req.params.id, ...req.body });
   await notification.save();
   res.status(201).json(notification);
@@ -68,7 +83,7 @@ router.get('/:id/notifications', async (req, res) => {
 
 // — Payments —
 // POST record a payment for lawyer (admin only)
-router.post('/:id/payments', requireRoles('admin'), async (req, res) => {
+router.post('/:id/payments', requireRoles('admin','firm'), async (req, res) => {
   const payment = new Payments({ lawyerId: req.params.id, ...req.body });
   await payment.save();
   res.status(201).json(payment);
