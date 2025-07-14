@@ -14,8 +14,9 @@ import { useNavigate } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/admin/DocumentFeatureCard";
 import DocumentUploader from "../../components/admin/DocumentUploader";
-import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "../../components/admin/DocumentVersionControl";
+import { useAuth } from '../../context/client/AuthContext';
+import { listDocuments } from '../../services/legal/documentService';
 
 import InvoiceBillingSystem from './InvoiceBillingSystem';
 
@@ -823,6 +824,7 @@ const Dashboard = () => {
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
+  const { currentUser, isAuthenticated } = useAuth();
 
   useEffect(() => {
     // This useEffect hook was previously used to set RGB CSS variables.
