@@ -31,6 +31,7 @@ const ResetPassword = lazy(() => import("./components/client/features/auth/Reset
 const Dashboard = lazy(() => import("./pages/client/dashboard/Dashboard"));
 const Profile = lazy(() => import("./components/client/features/profile/Profile"));
 const NotFound = lazy(() => import("./components/client/shared/NotFound/NotFound"));
+const DocumentView =lazy(()=>import("./pages/admin/DocumentView"))
 
 const Home = lazy(() => import("./pages/client/static/Home"));
 const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
@@ -434,6 +435,7 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route path="/view-all/:docId" element={<ProtectedRoute><DashboardLayout><DocumentView /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/convert" element={<ProtectedRoute><DashboardLayout><ConvertPDF /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />

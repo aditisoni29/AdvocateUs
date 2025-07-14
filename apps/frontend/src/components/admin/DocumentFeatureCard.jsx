@@ -1,10 +1,14 @@
 import { useNavigate } from "react-router-dom";
 
+function isValidObjectId(id) {
+  return /^[a-f\d]{24}$/i.test(id);
+}
+
 const DocumentFeatureCard = ({ title, api, description, action, docId }) => {
   const navigate = useNavigate();
 
   const routeMap = {
-    "View PDF":"/view-all",
+    "View PDF": docId ? `/view-all/${docId}` : null,
     "Convert File": "/convert",
     "Manage PDFs": "/merge-split",
     "Start Signing": "/sign",
@@ -16,13 +20,13 @@ const DocumentFeatureCard = ({ title, api, description, action, docId }) => {
   };
 
   const handleClick = () => {
-  const route = routeMap[action];
-  if (!route) {
-    alert("Please select a document first");
-    return;
-  }
-  navigate(route);
-};
+    const route = routeMap[action];
+    if (!route || (action === "View PDF" && !isValidObjectId(docId))) {
+      alert("Please select a valid document first");
+      return;
+    }
+    navigate(route);
+  };
 
   return (
     <div className="flex flex-col justify-between h-full bg-gray-50 border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition">

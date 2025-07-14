@@ -13,14 +13,18 @@ export default function DocumentVersionControl({ docId }) {
   const [rollingBack, setRollingBack] = useState(false);
 
   // just the API host (no trailing slash)
-  const API_BASE = process.env.REACT_APP_API_URL.replace(/\/+$/, '');
+  const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
 
   // 1️⃣ Fetch version history
   const fetchVersions = async () => {
     if (!docId) return;
     try {
+      const token = localStorage.getItem('authToken');
       const res = await axios.get(
-        `${API_BASE}/${docId}/versions`
+        `${API_BASE}/documents/${docId}/versions`,
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
       );
       setVersions(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
@@ -44,10 +48,16 @@ export default function DocumentVersionControl({ docId }) {
     form.append('changeSummary', 'User uploaded new version');
 
     try {
+      const token = localStorage.getItem('authToken');
       await axios.put(
         `${API_BASE}/version/${docId}`,
         form,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        }
       );
       toast.success('Version saved');
       setFile(null);
@@ -64,8 +74,13 @@ export default function DocumentVersionControl({ docId }) {
   const handleRollback = async (versionNumber) => {
     setRollingBack(true);
     try {
+      const token = localStorage.getItem('authToken');
       await axios.post(
-        `${API_BASE}/version/${docId}/rollback/${versionNumber}`
+        `${API_BASE}/version/${docId}/rollback/${versionNumber}`,
+        {},
+        {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        }
       );
       toast.success(`Rolled back to v${versionNumber}`);
       fetchVersions();
