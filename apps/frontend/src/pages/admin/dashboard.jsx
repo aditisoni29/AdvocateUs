@@ -954,18 +954,21 @@ useEffect(() => {
 
   // Load documents and user data
   loadDocuments();
-  setTimeout(() => {
-    setUserData({
-      name: "Manu Mahawar",
-      accountType: "Attorney",
-      notifications: 3,
-      activeClients: 8,
-      pendingCases: 5,
-      activeMatters: 12,
-      profileImage: "https://res.cloudinary.com/deznpnojk/image/upload/v1749665414/lrr84iwg7yn4omrof00s.jpg"
+  const token = localStorage.getItem('authToken');
+  fetch('http://localhost:5001/api/auth/me', {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+  })
+    .then(res => res.json())
+    .then(data => {
+      setUserData(data.user || data);
+      setLoading(false);
+    })
+    .catch(err => {
+      console.error('Failed to fetch user data', err);
+      setLoading(false);
     });
-    setLoading(false);
-  }, 1000);
 }, []);
 
 
@@ -1051,11 +1054,12 @@ useEffect(() => {
     );
   }
 
+  console.log('userData:', userData);
   return (
    <DashboardPage>
   <DashboardHeader>
     <WelcomeContainer>
-      <h1>Welcome back, {userData.name}</h1>
+      <h1>Welcome back, {userData?.firmName || ""}</h1>
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
     </WelcomeContainer>
  <QuickActions>
@@ -1191,7 +1195,7 @@ useEffect(() => {
             <FaUsers />
           </StatIcon>
           <StatInfo>
-            <h4>{userData.activeClients}</h4>
+            <h4>{userData?.activeClients ?? 0}</h4>
             <p>Active Clients</p>
           </StatInfo>
         </StatItem>
@@ -1200,7 +1204,7 @@ useEffect(() => {
             <FaFileAlt />
           </StatIcon>
           <StatInfo>
-            <h4>{userData.pendingCases}</h4>
+            <h4>{userData?.pendingCases ?? 0}</h4>
             <p>Pending Cases</p>
           </StatInfo>
         </StatItem>
@@ -1209,7 +1213,7 @@ useEffect(() => {
             <FaChartLine />
           </StatIcon>
           <StatInfo>
-            <h4>{userData.activeMatters}</h4>
+            <h4>{userData?.activeMatters ?? 0}</h4>
             <p>Active Matters</p>
           </StatInfo>
         </StatItem>
@@ -1218,7 +1222,7 @@ useEffect(() => {
             <FaBell />
           </StatIcon>
           <StatInfo>
-            <h4>{userData.notifications}</h4>
+            <h4>{userData?.notifications ?? 0}</h4>
             <p>Notifications</p>
           </StatInfo>
         </StatItem>

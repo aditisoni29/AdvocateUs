@@ -10,7 +10,7 @@ import onlineLawyers from '../../utils/legal/onlineLawyers.js'; // adjust path a
 const router = express.Router();
 
 // Apply authentication and ensure user is a lawyer/employee/admin
-router.use(verifyJwt, requireRoles('employee','admin','firm'));
+router.use(verifyJwt, requireRoles('employee','admin','firm','lawyer'));
 
 // — List all lawyers —
 // GET /api/v1/lawyers
@@ -51,6 +51,20 @@ router.post('/:id/tasks', requireRoles('admin','firm'), async (req, res) => {
 router.get('/:id/tasks', async (req, res) => {
   const tasks = await Task.find({ lawyerId: req.params.id });
   res.json(tasks);
+});
+
+// PATCH update a task's status
+router.patch('/:lawyerId/tasks/:taskId', async (req, res) => {
+  const { lawyerId, taskId } = req.params;
+  const { completed } = req.body;
+  const status = completed ? 'completed' : 'pending';
+  const task = await Task.findOneAndUpdate(
+    { _id: taskId, lawyerId },
+    { status },
+    { new: true }
+  );
+  if (!task) return res.status(404).json({ success: false, message: 'Task not found' });
+  res.json({ success: true, task });
 });
 
 // — Notifications —

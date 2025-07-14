@@ -11,18 +11,18 @@ import {
   FaUsers
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
+import Popup from 'reactjs-popup';
+import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
+import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
-import Popup from 'reactjs-popup';
-import 'reactjs-popup/dist/index.css';
 
 
 import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
-import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 
 
 // Animations
@@ -836,6 +836,8 @@ const [timeRecords, setTimeRecords] = useState(() => {
   const saved = localStorage.getItem('timeRecords');
   return saved ? JSON.parse(saved) : [];
 });
+const [tasks, setTasks] = useState([]);
+const [tasksLoading, setTasksLoading] = useState(true);
 
 
   // 👇 ADD THESE 3 LINES HERE
@@ -874,6 +876,28 @@ const [timeRecords, setTimeRecords] = useState(() => {
     setIsClockedIn(false);
     setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
   }
+};
+
+const handleTaskToggle = (taskId, currentStatus) => {
+  const token = localStorage.getItem('authToken');
+  fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify({ status: !currentStatus }),
+  })
+    .then(res => res.json())
+    .then(() => {
+      setTasksLoading(true);
+      fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      })
+        .then(res => res.json())
+        .then(data => setTasks(Array.isArray(data) ? data : data.tasks || []))
+        .finally(() => setTasksLoading(false));
+    });
 };
 
 
@@ -934,22 +958,41 @@ const [timeRecords, setTimeRecords] = useState(() => {
   }
 
   useEffect(() => {
-    // Simulate fetching user data
-    setTimeout(() => {
-      setUserData({
-        name: "Manu Mahawar",
-        accountType: "Attorney",
-        notifications: 3,
-        activeClients: 8,
-        pendingCases: 5,
-        activeMatters: 12,
-        profileImage: "https://res.cloudinary.com/deznpnojk/image/upload/v1749665414/lrr84iwg7yn4omrof00s.jpg"
-      });
-      setLoading(false);
-    }, 1000);
-
     loadDocuments();
+    const token = localStorage.getItem('authToken');
+    fetch('http://localhost:5001/api/auth/me', {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    })
+      .then(res => res.json())
+      .then(data => {
+        setUserData(data.user || data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error('Failed to fetch user data', err);
+        setLoading(false);
+      });
   }, []);
+
+  useEffect(() => {
+    if (!currentUser?._id) return;
+    setTasksLoading(true);
+    const token = localStorage.getItem('authToken');
+    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    })
+      .then(res => res.json())
+      .then(data => {
+        console.log('Fetched tasks:', data);
+        setTasks(Array.isArray(data) ? data : data.tasks || []);
+      })
+      .catch(err => console.error('Failed to load tasks', err))
+      .finally(() => setTasksLoading(false));
+  }, [currentUser?._id]);
 
   // Mock data
   const recentActivity = [
@@ -1037,7 +1080,7 @@ const [timeRecords, setTimeRecords] = useState(() => {
    <DashboardPage>
   <DashboardHeader>
     <WelcomeContainer>
-      <h1>Welcome back, {userData.name}</h1>
+      <h1>Welcome back, {userData?.firstName} {userData?.lastName}</h1>
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
     </WelcomeContainer>
  <QuickActions>
@@ -1221,41 +1264,49 @@ const [timeRecords, setTimeRecords] = useState(() => {
             <TaskProgress>
               <ProgressInfo>
                 <span>Overall Progress</span>
-                <span>68%</span>
+                <span>
+                  {tasks.length
+                    ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                    : '0%'}
+                </span>
               </ProgressInfo>
               <ProgressBar>
-                <ProgressFill style={{ width: '68%' }} />
+                <ProgressFill
+                  style={{
+                    width: tasks.length
+                      ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                      : '0%',
+                  }}
+                />
               </ProgressBar>
             </TaskProgress>
             <TaskList>
-              <TaskItem>
-                <TaskCheckbox id="task1" />
-                <TaskLabel htmlFor="task1">
-                  <TaskTitle className="task-title">File motion in Wilson case</TaskTitle>
-                  <TaskDue>Due tomorrow</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task2" />
-                <TaskLabel htmlFor="task2">
-                  <TaskTitle className="task-title">Prepare client documents</TaskTitle>
-                  <TaskDue>Due Apr 20</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task3" checked readOnly />
-                <TaskLabel htmlFor="task3">
-                  <TaskTitle className="task-title">Review contract amendments</TaskTitle>
-                  <TaskDue>Completed</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task4" />
-                <TaskLabel htmlFor="task4">
-                  <TaskTitle className="task-title">Contact expert witness</TaskTitle>
-                  <TaskDue>Due Apr 22</TaskDue>
-                </TaskLabel>
-              </TaskItem>
+              {/* Debug: Plain visible checkbox to test reload behavior */}
+              <div style={{marginBottom: '1rem'}}>
+                <input type="checkbox" /> Plain test checkbox (should not reload page)
+              </div>
+              {tasksLoading ? (
+                <div>Loading tasks…</div>
+              ) : tasks.length === 0 ? (
+                <div>No tasks assigned.</div>
+              ) : (
+                tasks.map(task => (
+                  <TaskItem key={task._id}>
+                    <TaskCheckbox
+                      id={`task${task._id}`}
+                      checked={task.status === 'completed'}
+                      onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
+                      style={{position: 'static', opacity: 1, marginRight: '1rem'}} // Make visible for debugging
+                    />
+                    <TaskLabel htmlFor={`task${task._id}`}>
+                      <TaskTitle className="task-title">{task.title}</TaskTitle>
+                      <TaskDue>
+                        {task.status === 'completed' ? 'Completed' : `Due ${task.dueDate}`}
+                      </TaskDue>
+                    </TaskLabel>
+                  </TaskItem>
+                ))
+              )}
             </TaskList>
           </TasksContent>
         </TasksCard>
