@@ -16,7 +16,6 @@ import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/admin/DocumentFeatureCard";
 import DocumentUploader from "../../components/admin/DocumentUploader";
-import DocumentVersionControl from "../../components/admin/DocumentVersionControl";
 import { useAuth } from '../../context/client/AuthContext';
 import { listDocuments } from '../../services/legal/documentService';
 
@@ -1341,6 +1340,7 @@ useEffect(() => {
               value={selectedDocId}
               onChange={e => setSelectedDocId(e.target.value)}
             >
+              <option value="">Select a document</option>
               {docs.map(doc => (
                 <option key={doc._id} value={doc._id}>
                   {doc.metadata?.title || doc.fileUrl.split("/").pop()}
@@ -1368,12 +1368,7 @@ useEffect(() => {
             ))}
           </div>
           
-          {selectedDocId && (
-            <div className="version-history">
-              <h4>Version History</h4>
-              <DocumentVersionControl docId={selectedDocId} />
-            </div>
-          )}
+          
         </DocumentCard>
       </DashboardGrid>
     </DashboardPage>
