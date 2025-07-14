@@ -33,7 +33,6 @@ const Profile = lazy(() => import("./components/client/features/profile/Profile"
 const NotFound = lazy(() => import("./components/client/shared/NotFound/NotFound"));
 
 const Home = lazy(() => import("./pages/client/static/Home"));
-const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
 const ServicesPage = lazy(() => import("./pages/client/static/ServicesPage"));
 const NotFoundPage = lazy(() => import("./pages/client/errors/NotFoundPage"));
 const ProfilePage = lazy(() => import("./pages/client/profile/ProfilePage"));
@@ -60,16 +59,22 @@ const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
 const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
-const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
-
-//legal specific routes
-const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
-
-// ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
+
+// --- ADMIN LAZY IMPORTS ---
+const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
+const AdminClientManagement = lazy(() => import("./pages/admin/ClientManagement"));
+const AdminInviteEmployee = lazy(() => import("./pages/admin/InviteEmployee"));
+const AdminELibrary = lazy(() => import("./pages/admin/elibrary"));
+const AdminReports = lazy(() => import("./pages/admin/reports"));
+const AdminProfile = lazy(() => import("./pages/admin/profile"));
+const AdminSettings = lazy(() => import("./pages/admin/settings"));
+const AdminFirmSettings = lazy(() => import("./pages/admin/firm-settings"));
+const AdminInvoiceBilling = lazy(() => import("./pages/admin/InvoiceBillingSystem"));
+const LawyerDashboard = lazy(() => import("./pages/admin/LMD"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -83,26 +88,11 @@ const roleToDashboardPath = {
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
-  
-  // Debug log to see current user role
-  console.log('ProtectedRoute Debug:', {
-    isAuthenticated,
-    currentUserRole: currentUser?.role,
-    requiredRole,
-    pathname: window.location.pathname
-  });
-  
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (requiredRole) {
     const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
     if (!allowedRoles.includes(currentUser?.role)) {
-      // Redirect to the correct dashboard for the user's role
       const redirectPath = roleToDashboardPath[currentUser?.role] || '/home';
-      console.log('Redirecting due to role mismatch:', {
-        userRole: currentUser?.role,
-        allowedRoles,
-        redirectPath
-      });
       return <Navigate to={redirectPath} replace />;
     }
   }
@@ -116,9 +106,8 @@ const AuthRoute = ({ children }) => {
 };
 
 function App() {
-  // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
-  
+
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <Toaster position="top-center" reverseOrder={false} />
@@ -127,14 +116,14 @@ function App() {
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
-                
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
+                    {/* Public/Main */}
                     <Route path="/" element={<RootRedirect />} />
                     <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
                     <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
-                    
-                    {/* Find Lawyers Route */}
+
+                    {/* Find Lawyers */}
                     <Route 
                       path="/find-lawyers" 
                       element={
@@ -144,7 +133,7 @@ function App() {
                       } 
                     />
 
-                    {/* Auth Routes */}
+                    {/* Auth */}
                     <Route element={<AuthLayout />}>
                       <Route path="/login" element={<LoginPage />} />
                       <Route path="/loginPage" element={<LoginPage />} />
@@ -155,7 +144,7 @@ function App() {
                       <Route path="/reset-password" element={<ResetPassword />} />
                     </Route>
 
-                    {/* Protected Routes - Client Dashboard */}
+                    {/* Client Dashboard */}
                     <Route
                       path="/dashboard"
                       element={
@@ -260,8 +249,6 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                    
-                    {/* General book appointment route */}
                     <Route
                       path="/book-appointment"
                       element={
@@ -270,8 +257,6 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                    
-                    {/* Specific lawyer book appointment route */}
                     <Route
                       path="/book-appointment/:lawyerId"
                       element={
@@ -280,7 +265,6 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                    
                     <Route
                       path="/chat/:lawyerId"
                       element={
@@ -306,7 +290,7 @@ function App() {
                       }
                     />
 
-                    {/* Attorney Routes */}
+                    {/* Attorney */}
                     <Route
                       path="/attorney-dashboard"
                       element={
@@ -315,8 +299,6 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                    
-                    {/* ADDED: Attorney-specific routes */}
                     <Route
                       path="/attorney/clients"
                       element={
@@ -349,8 +331,6 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                    
-                    {/* ADDED: Attorney profile/settings routes */}
                     <Route
                       path="/attorney/profile"
                       element={
@@ -376,7 +356,7 @@ function App() {
                       }
                     />
 
-                    {/* Admin/Firm Routes */}
+                    {/* ADMIN ROUTES - All paths match AdminNavbar */}
                     <Route
                       path="/admin-dashboard"
                       element={
@@ -385,8 +365,72 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                      <Route
-                      path="/LMD"
+                    <Route
+                      path="/admin/client-management"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminClientManagement /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/invite-employee"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminInviteEmployee /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/elibrary"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminELibrary /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/reports"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminReports /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/profile"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminProfile /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/settings"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminSettings /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/firm-settings"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminFirmSettings /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/invoice-billing"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminInvoiceBilling /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/lmd"
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm", "lawyer", "attorney"]}>
                           <DashboardLayout><LawyerDashboard /></DashboardLayout>

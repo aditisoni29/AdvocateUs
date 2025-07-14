@@ -1,9 +1,9 @@
 // --- src/pages/ClientManagement.js ---
 import React, { useState, useEffect, useCallback } from 'react';
-import api from '../api/clientManagementApi';
-import ClientList from '../components/clients/ClientList';
-import ClientForm from '../components/clients/ClientForm';
-import ClientDetails from '../components/clients/ClientDetails';
+import api from '../../api/legal/clientManagementApi';
+import ClientList from '../../components/admin/clients/ClientList';
+import ClientForm from '../../components/admin/clients/ClientForm';
+import ClientDetails from '../../components/admin/clients/ClientDetails';
 // Removed these imports as they are now handled within ClientDetails
 // import TagManager from '../components/clients/TagManager';
 // import ConsentHistory from '../components/clients/ConsentHistory';

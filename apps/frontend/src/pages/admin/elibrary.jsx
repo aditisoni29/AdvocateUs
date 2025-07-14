@@ -8,7 +8,7 @@ import {
 } from 'react-icons/fa';
 import { Container, Row, Col, Form, Button, Card, Badge, ListGroup, Spinner } from 'react-bootstrap';
 import styled, { keyframes } from 'styled-components';
-import photo from '../assets/images/library-background.jpg';
+import photo from '../../assets/images/library-background.jpg';
 
 // Animations
 const fadeIn = keyframes`
