@@ -17,7 +17,6 @@ import MainLayout from "./layouts/MainLayout/MainLayout";
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
 import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
-import RoleBasedNavbar from "./components/navbars/RoleBasedNavbar";
 import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
@@ -63,6 +62,9 @@ const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
+//legal specific routes
+const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
+
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
@@ -81,12 +83,26 @@ const roleToDashboardPath = {
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
+  
+  // Debug log to see current user role
+  console.log('ProtectedRoute Debug:', {
+    isAuthenticated,
+    currentUserRole: currentUser?.role,
+    requiredRole,
+    pathname: window.location.pathname
+  });
+  
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (requiredRole) {
     const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
     if (!allowedRoles.includes(currentUser?.role)) {
       // Redirect to the correct dashboard for the user's role
       const redirectPath = roleToDashboardPath[currentUser?.role] || '/home';
+      console.log('Redirecting due to role mismatch:', {
+        userRole: currentUser?.role,
+        allowedRoles,
+        redirectPath
+      });
       return <Navigate to={redirectPath} replace />;
     }
   }
@@ -119,6 +135,7 @@ function App() {
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
+                
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
@@ -373,6 +390,14 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm"]}>
                           <DashboardLayout><AdminDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                      <Route
+                      path="/LMD"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm", "lawyer", "attorney"]}>
+                          <DashboardLayout><LawyerDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/client/AuthContext';
 import logo from '../../assets/images/logo.png';
+import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
 const AdminNavbar = () => {
@@ -18,6 +18,7 @@ const AdminNavbar = () => {
     { to: '/invite-employee', label: 'Invite Employee' },
     { to: '/elibrary', label: 'E-Library' },
     { to: '/reports', label: 'Reports' },
+    { to: '/LMD', label: 'Lawyer Management Dashboard' }
   ];
 
   const handleLogout = () => {

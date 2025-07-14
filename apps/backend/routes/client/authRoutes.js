@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import csrf from 'csurf';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import fs from 'fs';
@@ -95,7 +96,8 @@ router.get('/health', (req, res) => {
 });
 
 // CSRF Token endpoint - no CSRF protection needed for this endpoint
-router.get('/csrf-token', (req, res) => {
+const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
+router.get('/csrf-token', csrfProtection, (req, res) => {
   res.json({ token: req.csrfToken() });
 });
 

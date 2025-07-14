@@ -6,9 +6,7 @@ import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 
 
 export const verifyJwt = asyncHandler(async (req, res, next) => {
-  const token =
-    req.cookies?.accessToken ||
-    req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
+  const token = req.cookies?.accessToken || req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
 
   if (!token) {
     throw new ApiError(401, "Unauthorized: No token provided");
@@ -18,15 +16,10 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);
   } catch (err) {
-    if (err.name === "TokenExpiredError") {
-      throw new ApiError(401, "Token expired");
-    }
-    throw new ApiError(401, "Invalid token");
+    return next(new ApiError(401, 'Invalid or expired token'));
   }
 
-  const user = await User.findById(payload._id).select(
-    "-password -refreshToken"
-  );
+  const user = await User.findById(payload._id).select("-password -refreshToken");
   if (!user) {
     throw new ApiError(401, "User not found");
   }
@@ -34,6 +27,8 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
   req.user = user;
   next();
 });
+
+
 
 
 export function requireAuth(req, res, next) {
@@ -44,15 +39,15 @@ export function requireAuth(req, res, next) {
 }
 
 
-export const requireRoles = (...roles) => (req, res, next) => {
-  if (!req.user) {
-    throw new ApiError(401, "Not authenticated");
-  }
-  if (!roles.includes(req.user.role)) {
-    throw new ApiError(403, "Forbidden: insufficient permissions");
-  }
-  next();
-};
+// export const requireRoles = (...roles) => (req, res, next) => {
+//   if (!req.user) {
+//     throw new ApiError(401, "Not authenticated");
+//   }
+//   if (!roles.includes(req.user.role)) {
+//     throw new ApiError(403, "Forbidden: insufficient permissions");
+//   }
+//   next();
+// };
 
 
 export const verifyFirebaseAuth = asyncHandler(async (req, res, next) => {
@@ -64,3 +59,17 @@ export const verifyFirebaseAuth = asyncHandler(async (req, res, next) => {
   req.user = decoded;
   next();
 });
+export const requireRoles = (...roles) => (req, res, next) => {
+  if (!req.user) {
+    console.log("[AUTH CHECK] User not present");
+    throw new ApiError(401, "Not authenticated");
+  }
+
+  console.log("[AUTH CHECK] User role:", req.user.role);
+  if (!roles.includes(req.user.role)) {
+    console.log("[AUTH CHECK] Forbidden - role not allowed:", req.user.role);
+    throw new ApiError(403, "Forbidden: insufficient permissions");
+  }
+
+  next();
+};

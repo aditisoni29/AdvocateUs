@@ -5,7 +5,7 @@ import axios from 'axios';
 const getBaseURL = () => {
   if (typeof window !== 'undefined') {
     // Running in browser (frontend)
-    return process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/api/invoices';
+    return process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/api/v1/invoices';
   } else {
     // Running in Node.js (backend)
     return process.env.BACKEND_API_BASE_URL || 'http://localhost:5001/api/invoices';
@@ -21,18 +21,15 @@ const api = axios.create({
   withCredentials: true,
 });
 
-// Attach token
 api.interceptors.request.use(
   (config) => {
-    const token = typeof window !== 'undefined'
-      ? localStorage.getItem('accessToken') || localStorage.getItem('token')
-      : null;
-
+    const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
   (error) => Promise.reject(error)
 );
+
 
 let isLoggingOut = false;
 // Handle 401 for frontend (browser only)
