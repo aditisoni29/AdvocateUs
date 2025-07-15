@@ -32,6 +32,7 @@ const Dashboard = lazy(() => import("./pages/client/dashboard/Dashboard"));
 const Profile = lazy(() => import("./components/client/features/profile/Profile"));
 const NotFound = lazy(() => import("./components/client/shared/NotFound/NotFound"));
 const DocumentView =lazy(()=>import("./pages/admin/DocumentView"))
+const Generate =lazy(()=>import("./pages/admin/gen"))
 
 const Home = lazy(() => import("./pages/client/static/Home"));
 const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
@@ -405,17 +406,17 @@ function App() {
 
                     {/* Document Management System Feature Routes */}
                     <Route
-                      path="/view-all"
+                      path="/view-all/:docId"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "client", "admin"]}>
-                          <DashboardLayout><AllPDFViewer /></DashboardLayout>
+                        <ProtectedRoute requiredRole={["lawyer", "client", "admin","firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
                     <Route
                       path="/collaborate"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer"]}>
+                        <ProtectedRoute requiredRole={["lawyer","firm"]}>
                           <DashboardLayout><Collaboration /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -431,17 +432,18 @@ function App() {
                     <Route
                       path="/generate"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer"]}>
+                        <ProtectedRoute requiredRole={["lawyer","admin","firm"]}>
                           <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
+
+                    {/* DMS  Routes */}
                     <Route path="/view-all/:docId" element={<ProtectedRoute><DashboardLayout><DocumentView /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/convert" element={<ProtectedRoute><DashboardLayout><ConvertPDF /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/capture" element={<ProtectedRoute><DashboardLayout><CaptureFile /></DashboardLayout></ProtectedRoute>} />
-
                     {/* Payment Public Route */}
                     <Route path="/payment/:appointmentId" element={<PaymentPage />} />
 
