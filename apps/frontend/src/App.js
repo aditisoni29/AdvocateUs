@@ -70,6 +70,12 @@ const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"))
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
+const InviteEmployee = lazy(() => import("./components/admin/InviteEmployee"));
+const LMD = lazy(() => import("./pages/admin/LMD"));
+const AdminProfile = lazy(() => import("./pages/admin/profile"));
+const AdminSettings = lazy(() => import("./pages/admin/Settings"));
+const FirmSettings = lazy(() => import("./pages/admin/FirmSettings"));
+const Reports = lazy(() => import("./pages/admin/Reports"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -385,11 +391,75 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                      <Route
-                      path="/LMD"
+                    <Route
+                      path="/admin/client-management"
                       element={
-                        <ProtectedRoute requiredRole={["admin", "firm", "lawyer", "attorney"]}>
-                          <DashboardLayout><LawyerDashboard /></DashboardLayout>
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><ClientManagement /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/invite-employee"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><InviteEmployee /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/elibrary"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><ELibrary /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/lmd"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><LMD /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/invoice-billing"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/profile"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminProfile /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/settings"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminSettings /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/firm-settings"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><FirmSettings /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/reports"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><Reports /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />

@@ -13,12 +13,12 @@ const AdminNavbar = () => {
   const isActive = (path) => location.pathname === path;
 
   const navLinks = [
-    { to: '/dashboard', label: 'Dashboard' },
-    { to: '/manage-users', label: 'Manage Users' },
-    { to: '/invite-employee', label: 'Invite Employee' },
-    { to: '/elibrary', label: 'E-Library' },
-    { to: '/reports', label: 'Reports' },
-    { to: '/LMD', label: 'Lawyer Management Dashboard' }
+    { to: '/admin-dashboard', label: 'Dashboard' },
+    { to: '/admin/client-management', label: 'Manage Users' },
+    { to: '/admin/invite-employee', label: 'Invite Employee' },
+    { to: '/admin/elibrary', label: 'E-Library' },
+    { to: '/admin/reports', label: 'Reports' },
+    { to: '/admin/lmd', label: 'Lawyer Management Dashboard' }
   ];
 
   const handleLogout = () => {
@@ -31,7 +31,7 @@ const AdminNavbar = () => {
       <div className="navbar-container">
         <div className="navbar-content">
           {/* Logo */}
-          <Link to="/dashboard" className="navbar-logo">
+          <Link to="/admin-dashboard" className="navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />
             <span className="navbar-logo-text">AdvocateUs</span>
           </Link>
@@ -69,28 +69,28 @@ const AdminNavbar = () => {
               {userMenuOpen && (
                 <div className="navbar-user-dropdown">
                   <Link
-                    to="/profile"
+                    to="/admin/profile"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
                     Profile
                   </Link>
                   <Link
-                    to="/settings"
+                    to="/admin/settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
                     Settings
                   </Link>
                   <Link
-                    to="/firm-settings"
+                    to="/admin/firm-settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
                     Firm Settings
                   </Link>
                   <Link
-                    to="/billing"
+                    to="/admin/invoice-billing"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
@@ -141,28 +141,28 @@ const AdminNavbar = () => {
             </ul>
             <div className="navbar-mobile-auth">
               <Link
-                to="/profile"
+                to="/admin/profile"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Profile
               </Link>
               <Link
-                to="/settings"
+                to="/admin/settings"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Settings
               </Link>
               <Link
-                to="/firm-settings"
+                to="/admin/firm-settings"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Firm Settings
               </Link>
               <Link
-                to="/billing"
+                to="/admin/invoice-billing"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -182,4 +182,4 @@ const AdminNavbar = () => {
   );
 };
 
-export default AdminNavbar; 
+export default AdminNavbar;

@@ -10,7 +10,8 @@ import {
 import api from '../../services/api/invoiceApi';
  // ✅ CORRECT
 import generatePDF from '../../utils/generatePDF'; // ✅ Correct
-import ClientNavbar from '../../../components/navbars/ClientNavbar';
+
+
 
 
 const InvoiceBillingSystem = () => {
@@ -247,63 +248,63 @@ AdvocateUs`.trim();
  
 
   return (
-    <>
-      <ClientNavbar />
-      <div className="invoice-billing-system">
-        {/* Header */}
-        <header className="invoice-header">
-          <div className="invoice-header-content">
-            <div className="invoice-logo-section">
-              <h1 className="invoice-logo-title">AdvocateUs</h1>
-              <span className="invoice-separator">|</span>
-              <span className="invoice-subtitle">Invoice Billing</span>
-            </div>
-            <button
-              onClick={() => setShowCreateForm(true)}
-              className="invoice-create-btn"
-            >
-              <Plus className="w-5 h-5" />
-              <span>Create Invoice</span>
-            </button>
+    <div className="invoice-billing-system">
+      {/* Header */}
+      <header className="invoice-header">
+        <div className="invoice-header-content">
+          <div className="invoice-logo-section">
+            <h1 className="invoice-logo-title">AdvocateUs</h1>
+            <span className="invoice-separator">|</span>
+            <span className="invoice-subtitle">Invoice Billing</span>
           </div>
-        </header>
-        {/* Notifications */}
-        <div className="invoice-notifications-container">
-          {notifications.map(notification => (
-            <div
-              key={notification.id}
-              className={`invoice-notification ${
-                notification.type === 'error'
-                  ? 'invoice-notification-error'
-                  : 'invoice-notification-success'
-              }`}
-            >
-              {notification.type === 'error' ? (
-                <AlertCircle className="w-5 h-5" />
-              ) : (
-                <Check className="w-5 h-5" />
-              )}
-              <span>{notification.message}</span>
-            </div>
-          ))}
+          <button
+            onClick={() => setShowCreateForm(true)}
+            className="invoice-create-btn"
+          >
+            <Plus className="w-5 h-5" />
+            <span>Create Invoice</span>
+          </button>
         </div>
-        <div className="invoice-main-content-wrapper">
-          {/* Create Invoice Modal */}
-          {showCreateForm && (
-            <div className="invoice-modal-overlay">
-              <div className="invoice-modal-content">
-                <div className="invoice-modal-header">
-                  <h2 className="invoice-modal-title">Create New Invoice</h2>
-                  <button
-                    onClick={() => setShowCreateForm(false)}
-                    className="invoice-modal-close-btn"
-                  >
-                    <X className="w-6 h-6" />
-                  </button>
-                </div>
+      </header>
 
-                <form onSubmit={handleSubmit} className="invoice-form">
-                  <div className="invoice-form-grid">
+      {/* Notifications */}
+      <div className="invoice-notifications-container">
+        {notifications.map(notification => (
+          <div
+            key={notification.id}
+            className={`invoice-notification ${
+              notification.type === 'error'
+                ? 'invoice-notification-error'
+                : 'invoice-notification-success'
+            }`}
+          >
+            {notification.type === 'error' ? (
+              <AlertCircle className="w-5 h-5" />
+            ) : (
+              <Check className="w-5 h-5" />
+            )}
+            <span>{notification.message}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="invoice-main-content-wrapper">
+        {/* Create Invoice Modal */}
+        {showCreateForm && (
+          <div className="invoice-modal-overlay">
+            <div className="invoice-modal-content">
+              <div className="invoice-modal-header">
+                <h2 className="invoice-modal-title">Create New Invoice</h2>
+                <button
+                  onClick={() => setShowCreateForm(false)}
+                  className="invoice-modal-close-btn"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} className="invoice-form">
+                <div className="invoice-form-grid">
   <div>
     <label className="invoice-form-label">Client Name *</label>
     <input
@@ -770,7 +771,7 @@ AdvocateUs`.trim();
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
