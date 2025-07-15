@@ -14,10 +14,10 @@ const AttorneyNavbar = () => {
 
   const navLinks = [
     { to: '/attorney-dashboard', label: 'Dashboard' },
-    { to: '/my-clients', label: 'My Clients' },
-    { to: '/cases', label: 'Cases' },
-    { to: '/elibrary', label: 'E-Library' },
-    { to: '/causelist', label: 'Cause List' },
+    { to: '/attorney/clients', label: 'My Clients' },
+    { to: '/attorney/cases', label: 'Cases' },
+    { to: '/attorney/elibrary', label: 'E-Library' },
+    { to: '/attorney/causelist', label: 'Cause List' },
   ];
 
   const handleLogout = () => {
@@ -68,21 +68,21 @@ const AttorneyNavbar = () => {
               {userMenuOpen && (
                 <div className="navbar-user-dropdown">
                   <Link
-                    to="/profile"
+                    to="/attorney/profile"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
                     Profile
                   </Link>
                   <Link
-                    to="/settings"
+                    to="/attorney/settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
                     Settings
                   </Link>
                   <Link
-                    to="/availability"
+                    to="/attorney/availability"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
@@ -133,21 +133,21 @@ const AttorneyNavbar = () => {
             </ul>
             <div className="navbar-mobile-auth">
               <Link
-                to="/profile"
+                to="/attorney/profile"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Profile
               </Link>
               <Link
-                to="/settings"
+                to="/attorney/settings"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Settings
               </Link>
               <Link
-                to="/availability"
+                to="/attorney/availability"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >

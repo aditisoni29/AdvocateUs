@@ -1281,10 +1281,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
               </ProgressBar>
             </TaskProgress>
             <TaskList>
-              {/* Debug: Plain visible checkbox to test reload behavior */}
-              <div style={{marginBottom: '1rem'}}>
-                <input type="checkbox" /> Plain test checkbox (should not reload page)
-              </div>
               {tasksLoading ? (
                 <div>Loading tasks…</div>
               ) : tasks.length === 0 ? (
@@ -1296,7 +1292,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
                       id={`task${task._id}`}
                       checked={task.status === 'completed'}
                       onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
-                      style={{position: 'static', opacity: 1, marginRight: '1rem'}} // Make visible for debugging
                     />
                     <TaskLabel htmlFor={`task${task._id}`}>
                       <TaskTitle className="task-title">{task.title}</TaskTitle>

@@ -76,6 +76,8 @@ const AdminProfile = lazy(() => import("./pages/admin/profile"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings"));
 const FirmSettings = lazy(() => import("./pages/admin/FirmSettings"));
 const Reports = lazy(() => import("./pages/admin/Reports"));
+const AttorneySettings = lazy(() => import("./pages/attorney/settings"));
+const AttorneyAvailability = lazy(() => import("./pages/attorney/availability"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -356,7 +358,7 @@ function App() {
                       }
                     />
                     
-                    {/* ADDED: Attorney profile/settings routes */}
+                    {/* ADDED: Attorney profile/settings routes */}                
                     <Route
                       path="/attorney/profile"
                       element={
@@ -369,7 +371,7 @@ function App() {
                       path="/attorney/settings"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><SettingsPage /></DashboardLayout>
+                          <DashboardLayout><AttorneySettings /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -377,7 +379,7 @@ function App() {
                       path="/attorney/availability"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><SettingsPage /></DashboardLayout>
+                          <DashboardLayout><AttorneyAvailability /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
