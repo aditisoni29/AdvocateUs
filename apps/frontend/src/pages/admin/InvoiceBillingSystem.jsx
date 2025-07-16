@@ -60,6 +60,50 @@ const fetchInvoices = async () => {
     }
 
     const formatted = res.data.map((invoice) => ({
+
+  // Fallback from cache
+  const saved = localStorage.getItem('invoices');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        setInvoices(parsed);
+      }
+    } catch (e) {
+      console.warn("Failed to parse saved invoices", e);
+    }
+  }
+
+  // Re-fetch from backend
+  fetchInvoices();
+}, []);
+
+
+
+const fetchInvoices = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    addNotification("You are not logged in", "error");
+    return;
+  }
+
+  try {
+    const res = await api.get('/', {
+      headers: {
+        Authorization: `Bearer ${token}` // ✅ Ensure token is passed on reload too
+      }
+    });
+
+    if (!res.data || !Array.isArray(res.data)) {
+      throw new Error("Invalid data from API");
+    }
+
+    if (res.data.length === 0) {
+      console.warn("API returned empty array — skipping overwrite");
+      return;
+    }
+
+    const converted = res.data.map((invoice) => ({
       id: invoice._id,
       invoiceNumber: invoice.invoiceNumber,
       clientName: invoice.clientName,
@@ -83,10 +127,33 @@ const fetchInvoices = async () => {
         setInvoices(parsed);
       } catch (e) {
         console.warn("Fallback parse failed", e);
+      services: invoice.services.map((s) => ({
+        description: s.description,
+        quantity: s.quantity,
+        price: s.price
+      }))
+    }));
+
+    setInvoices(converted);
+    localStorage.setItem('invoices', JSON.stringify(converted));
+  } catch (err) {
+    console.error("API failed:", err);
+    addNotification("Could not refresh invoices — showing cached data", "error");
+
+    const cached = localStorage.getItem('invoices');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          setInvoices(parsed);
+        }
+      } catch (e) {
+        console.warn("Failed to parse fallback cache", e);
       }
     }
   }
 };
+
 
 
 

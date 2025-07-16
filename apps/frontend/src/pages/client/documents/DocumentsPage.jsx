@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  FaDownload,
   FaFileAlt,
   FaFilePdf,
-  FaDownload,
-  FaTrashAlt,
-  FaUpload,
   FaFolderOpen,
   FaSearch,
+  FaTrashAlt,
+  FaUpload,
 } from 'react-icons/fa';
+import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../hooks/client/useAuth';
-import DashboardLayout from '../../../layouts/DashboardLayout/DashboardLayout';
-import '../../../styles/pages/documents.css';
 import documentService from '../../../services/client/documentService';
+import '../../../styles/pages/documents.css';
 
 const DocumentsPage = () => {
   const { user } = useAuth();
@@ -156,7 +156,8 @@ const DocumentsPage = () => {
   };
 
   return (
-    <DashboardLayout>
+    <>
+      <ClientNavbar />
       <div className="documents-page">
         <div className="documents-header">
           <h1>Document Management</h1>
@@ -322,7 +323,7 @@ const DocumentsPage = () => {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </>
   );
 };
 

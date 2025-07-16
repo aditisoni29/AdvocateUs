@@ -73,6 +73,14 @@ const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"))
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
+const InviteEmployee = lazy(() => import("./components/admin/InviteEmployee"));
+const LMD = lazy(() => import("./pages/admin/LMD"));
+const AdminProfile = lazy(() => import("./pages/admin/profile"));
+const AdminSettings = lazy(() => import("./pages/admin/Settings"));
+const FirmSettings = lazy(() => import("./pages/admin/FirmSettings"));
+const Reports = lazy(() => import("./pages/admin/Reports"));
+const AttorneySettings = lazy(() => import("./pages/attorney/settings"));
+const AttorneyAvailability = lazy(() => import("./pages/attorney/availability"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -360,7 +368,7 @@ function App() {
                       }
                     />
                     
-                    {/* ADDED: Attorney profile/settings routes */}
+                    {/* ADDED: Attorney profile/settings routes */}                
                     <Route
                       path="/attorney/profile"
                       element={
@@ -373,7 +381,7 @@ function App() {
                       path="/attorney/settings"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><SettingsPage /></DashboardLayout>
+                          <DashboardLayout><AttorneySettings /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -381,7 +389,7 @@ function App() {
                       path="/attorney/availability"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><SettingsPage /></DashboardLayout>
+                          <DashboardLayout><AttorneyAvailability /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -395,11 +403,75 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                      <Route
-                      path="/LMD"
+                    <Route
+                      path="/admin/client-management"
                       element={
-                        <ProtectedRoute requiredRole={["admin", "firm", "lawyer", "attorney"]}>
-                          <DashboardLayout><LawyerDashboard /></DashboardLayout>
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><ClientManagement /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/invite-employee"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><InviteEmployee /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/elibrary"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><ELibrary /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/lmd"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><LMD /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/invoice-billing"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/profile"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminProfile /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/settings"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminSettings /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/firm-settings"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><FirmSettings /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/reports"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><Reports /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
