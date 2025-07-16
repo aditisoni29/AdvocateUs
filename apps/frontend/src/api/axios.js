@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -28,7 +28,7 @@ api.interceptors.response.use(
   (error) => {
     if (error.response) {
       if (error.response.status === 401) {
-        window.location.href = '/login';
+        //window.location.href = '/login';
       } else if (error.response.status === 403) {
         window.location.href = '/unauthorized';
       }

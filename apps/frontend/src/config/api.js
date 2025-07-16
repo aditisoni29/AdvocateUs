@@ -32,23 +32,13 @@ const getCsrfToken = async () => {
 
 // Request interceptor
 api.interceptors.request.use(
-  async (config) => {
-    // Get token from localStorage
-    const token = localStorage.getItem('authToken');
+  (config) => {
+    // Get token from localStorage (check both 'authToken' and 'token')
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-
-    // Add CSRF token for non-GET requests that are not auth routes
-    if (config.method !== 'get' && !config.url.startsWith('/auth/')) {
-      try {
-        const token = await getCsrfToken();
-        config.headers['X-CSRF-Token'] = token;
-      } catch (error) {
-        console.error('Failed to get CSRF token:', error);
-      }
-    }
-
+    // No CSRF logic for API routes
     return config;
   },
   (error) => {

@@ -60,7 +60,7 @@ const handleMulterError = (err, req, res, next) => {
 router.post(
   "/",
   verifyJwt,                                // must be authenticated
-  requireRoles("lawyer","employee","admin"),// only internal/legal roles
+  requireRoles("lawyer","employee","admin","firm"),// only internal/legal roles
   upload.single("file"),
   handleMulterError,
   convertToPDF

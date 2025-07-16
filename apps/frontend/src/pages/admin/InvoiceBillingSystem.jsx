@@ -24,19 +24,86 @@ const InvoiceBillingSystem = () => {
     services: [{ description: '', quantity: 1, price: 0 }]
   });
 
-  useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-    if (!token) {
-      // Optionally redirect to login or just return
-      return;
-    }
-    fetchInvoices();
-  }, []);
+useEffect(() => {
+  const token = localStorage.getItem('token');
+  if (!token) return;
 
-  const fetchInvoices = async () => {
+  // Fallback from cache
+  const saved = localStorage.getItem('invoices');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        setInvoices(parsed);
+      }
+    } catch (e) {
+      console.warn("Failed to parse saved invoices", e);
+    }
+  }
+
+  // Re-fetch from backend
+  fetchInvoices();
+}, []);
+
+
+
+const fetchInvoices = async () => {
   try {
     const res = await api.get('/');
-    const convertedData = res.data.map((invoice) => ({
+    if (!res.data || !Array.isArray(res.data)) {
+      throw new Error("Invalid API response");
+    }
+
+    if (res.data.length === 0) {
+      console.warn("No invoices found for user");
+      return;
+    }
+
+    const formatted = res.data.map((invoice) => ({
+
+  // Fallback from cache
+  const saved = localStorage.getItem('invoices');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        setInvoices(parsed);
+      }
+    } catch (e) {
+      console.warn("Failed to parse saved invoices", e);
+    }
+  }
+
+  // Re-fetch from backend
+  fetchInvoices();
+}, []);
+
+
+
+const fetchInvoices = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    addNotification("You are not logged in", "error");
+    return;
+  }
+
+  try {
+    const res = await api.get('/', {
+      headers: {
+        Authorization: `Bearer ${token}` // ✅ Ensure token is passed on reload too
+      }
+    });
+
+    if (!res.data || !Array.isArray(res.data)) {
+      throw new Error("Invalid data from API");
+    }
+
+    if (res.data.length === 0) {
+      console.warn("API returned empty array — skipping overwrite");
+      return;
+    }
+
+    const converted = res.data.map((invoice) => ({
       id: invoice._id,
       invoiceNumber: invoice.invoiceNumber,
       clientName: invoice.clientName,
@@ -44,20 +111,50 @@ const InvoiceBillingSystem = () => {
       lawyerName: invoice.lawyerName,
       lawyerEmail: invoice.lawyerEmail,
       totalAmount: invoice.totalAmount,
-      dateIssued: invoice.dateIssued.split('T')[0],
+      dateIssued: invoice.dateIssued?.split('T')[0] || '',
       status: invoice.status,
-      services: invoice.services.map(service => ({
-        description: service.description,
-        quantity: service.quantity,
-        price: service.price
+      services: invoice.services
+    }));
+
+    setInvoices(formatted);
+    localStorage.setItem('invoices', JSON.stringify(formatted));
+  } catch (err) {
+    console.error("Failed to load invoices", err);
+    const fallback = localStorage.getItem('invoices');
+    if (fallback) {
+      try {
+        const parsed = JSON.parse(fallback);
+        setInvoices(parsed);
+      } catch (e) {
+        console.warn("Fallback parse failed", e);
+      services: invoice.services.map((s) => ({
+        description: s.description,
+        quantity: s.quantity,
+        price: s.price
       }))
     }));
-    setInvoices(convertedData);
+
+    setInvoices(converted);
+    localStorage.setItem('invoices', JSON.stringify(converted));
   } catch (err) {
-    console.error(err);
-    addNotification("Failed to load invoices", 'error');
+    console.error("API failed:", err);
+    addNotification("Could not refresh invoices — showing cached data", "error");
+
+    const cached = localStorage.getItem('invoices');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          setInvoices(parsed);
+        }
+      } catch (e) {
+        console.warn("Failed to parse fallback cache", e);
+      }
+    }
   }
 };
+
+
 
 
   const addNotification = (message, type = 'success') => {
@@ -74,57 +171,67 @@ const InvoiceBillingSystem = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
+  if (
+    !formData.clientName.trim() ||
+    !formData.invoiceNumber.trim() ||
+    !formData.lawyerName.trim() ||
+    !formData.lawyerEmail.trim() ||
+    !formData.clientEmail.trim()
+  ) {
+    addNotification('Please fill in all required fields', 'error');
+    return;
+  }
 
-    console.log("SUBMITTING...");
-console.log("clientName:", formData.clientName);
-console.log("invoiceNumber:", formData.invoiceNumber);
-console.log("lawyerName:", formData.lawyerName);
-console.log("lawyerEmail:", formData.lawyerEmail);
-console.log("clientEmail:", formData.clientEmail);
-    if (
-  !formData.clientName.trim() ||
-  !formData.invoiceNumber.trim() ||
-  !formData.lawyerName.trim() ||
-  !formData.lawyerEmail.trim() ||
-  !formData.clientEmail.trim()
-) {
-  addNotification('Please fill in all required fields', 'error');
-  return;
-}
+  const invoicePayload = {
+    invoiceNumber: formData.invoiceNumber,
+    clientName: formData.clientName,
+    clientEmail: formData.clientEmail,
+    lawyerName: formData.lawyerName,
+    lawyerEmail: formData.lawyerEmail,
+    totalAmount: calculateTotal(),
+    dateIssued: formData.invoiceDate,
+    status: 'Pending',
+    services: formData.services.map(service => ({
+      description: service.description,
+      quantity: service.quantity,
+      price: service.price
+    }))
+  };
 
+  const token = localStorage.getItem('token');
+  if (!token) {
+    addNotification('You are not logged in', 'error');
+    return;
+  }
 
+  try {
+    const res = await api.post('/', invoicePayload, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
 
-const invoicePayload = {
-  invoiceNumber: formData.invoiceNumber,
-  clientName: formData.clientName,
-  clientEmail: formData.clientEmail,
-  lawyerName: formData.lawyerName,
-  lawyerEmail: formData.lawyerEmail,
-  totalAmount: calculateTotal(),
-  dateIssued: formData.invoiceDate,
-  status: 'Pending',
-  services: formData.services.map(service => ({
-    description: service.description,
-    quantity: service.quantity,
-    price: service.price
-  }))
+    // ✅ Add newly created invoice to state and localStorage
+    const newInvoice = {
+      id: res.data._id,
+      ...invoicePayload
+    };
+
+    const updatedInvoices = [...invoices, newInvoice];
+    setInvoices(updatedInvoices);
+    localStorage.setItem('invoices', JSON.stringify(updatedInvoices));
+
+    addNotification("Invoice created successfully");
+    setShowCreateForm(false);
+    resetForm();
+  } catch (err) {
+    console.error(err);
+    addNotification("Failed to create invoice", 'error');
+  }
 };
 
-console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
-
-    try {
-      await api.post('/', invoicePayload);
-      addNotification("Invoice created successfully");
-      setShowCreateForm(false);
-      resetForm();
-      fetchInvoices();
-    } catch (err) {
-      console.error(err);
-      addNotification("Failed to create invoice", 'error');
-    }
-  };
 
   const resetForm = () => {
     setFormData({

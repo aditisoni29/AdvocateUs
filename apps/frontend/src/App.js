@@ -17,7 +17,6 @@ import MainLayout from "./layouts/MainLayout/MainLayout";
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
 import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
-import RoleBasedNavbar from "./components/navbars/RoleBasedNavbar";
 import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
@@ -32,6 +31,8 @@ const ResetPassword = lazy(() => import("./components/client/features/auth/Reset
 const Dashboard = lazy(() => import("./pages/client/dashboard/Dashboard"));
 const Profile = lazy(() => import("./components/client/features/profile/Profile"));
 const NotFound = lazy(() => import("./components/client/shared/NotFound/NotFound"));
+const DocumentView =lazy(()=>import("./pages/admin/DocumentView"))
+const Generate =lazy(()=>import("./pages/admin/gen"))
 
 const Home = lazy(() => import("./pages/client/static/Home"));
 const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
@@ -43,6 +44,7 @@ const SettingsPrivacyPage = lazy(() => import("./pages/client/profile/SettingsPr
 
 const FindLawyersPage = lazy(() => import("./pages/client/lawyers/FindLawyersPage"));
 const LawyerDetailPage = lazy(() => import("./pages/client/lawyers/LawyerDetailPage"));
+const Version = lazy(()=> import("./pages/admin/Version"))
 
 const BookAppointmentPage = lazy(() => import("./pages/client/appointments/BookAppointmentPage"));
 const AppointmentsPage = lazy(() => import("./pages/client/appointments/AppointmentsPage"));
@@ -63,11 +65,22 @@ const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
+//legal specific routes
+const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
+
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
+const InviteEmployee = lazy(() => import("./components/admin/InviteEmployee"));
+const LMD = lazy(() => import("./pages/admin/LMD"));
+const AdminProfile = lazy(() => import("./pages/admin/profile"));
+const AdminSettings = lazy(() => import("./pages/admin/Settings"));
+const FirmSettings = lazy(() => import("./pages/admin/FirmSettings"));
+const Reports = lazy(() => import("./pages/admin/Reports"));
+const AttorneySettings = lazy(() => import("./pages/attorney/settings"));
+const AttorneyAvailability = lazy(() => import("./pages/attorney/availability"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -81,12 +94,26 @@ const roleToDashboardPath = {
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
+  
+  // Debug log to see current user role
+  console.log('ProtectedRoute Debug:', {
+    isAuthenticated,
+    currentUserRole: currentUser?.role,
+    requiredRole,
+    pathname: window.location.pathname
+  });
+  
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (requiredRole) {
     const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
     if (!allowedRoles.includes(currentUser?.role)) {
       // Redirect to the correct dashboard for the user's role
       const redirectPath = roleToDashboardPath[currentUser?.role] || '/home';
+      console.log('Redirecting due to role mismatch:', {
+        userRole: currentUser?.role,
+        allowedRoles,
+        redirectPath
+      });
       return <Navigate to={redirectPath} replace />;
     }
   }
@@ -98,6 +125,14 @@ const AuthRoute = ({ children }) => {
   if (isAuthenticated) return <Navigate to="/home" replace />;
   return children;
 };
+
+const AllPDFViewer = React.lazy(() => import("./pages/admin/DocumentView"));
+const Collaboration = React.lazy(() => import("./pages/admin/Collaboration"));
+const PdfGenerationLanding = React.lazy(() => import("./pages/admin/gen"));
+const SignPDF = () => <div>Sign PDF Feature Coming Soon</div>;
+const ConvertPDF = React.lazy(() => import("./pages/admin/ConvertPDF"));
+const ManagePDFs = React.lazy(() => import("./pages/admin/managePDFs"));
+const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
@@ -111,7 +146,6 @@ function App() {
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
-                <RoleBasedNavbar />
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
@@ -334,7 +368,7 @@ function App() {
                       }
                     />
                     
-                    {/* ADDED: Attorney profile/settings routes */}
+                    {/* ADDED: Attorney profile/settings routes */}                
                     <Route
                       path="/attorney/profile"
                       element={
@@ -347,7 +381,7 @@ function App() {
                       path="/attorney/settings"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><SettingsPage /></DashboardLayout>
+                          <DashboardLayout><AttorneySettings /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -355,7 +389,7 @@ function App() {
                       path="/attorney/availability"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><SettingsPage /></DashboardLayout>
+                          <DashboardLayout><AttorneyAvailability /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -369,7 +403,181 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route
+                      path="/admin/client-management"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><ClientManagement /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/invite-employee"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><InviteEmployee /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/elibrary"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><ELibrary /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/lmd"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><LMD /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/invoice-billing"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/profile"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminProfile /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/settings"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminSettings /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/firm-settings"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><FirmSettings /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/reports"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><Reports /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/view-document/:id"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
 
+                    {/* Document Management System Feature Routes */}
+                    <Route
+                      path="/view-all/:docId"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client", "admin","firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/collaborate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","firm"]}>
+                          <DashboardLayout><Collaboration /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/sign"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client"]}>
+                          <DashboardLayout><SignPDF /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/generate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","admin","firm"]}>
+                          <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/view-document/:id"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
+
+                    {/* Document Management System Feature Routes */}
+                    <Route
+                      path="/view-all/:docId"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client", "admin","firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/collaborate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","firm"]}>
+                          <DashboardLayout><Collaboration /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/sign"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client"]}>
+                          <DashboardLayout><SignPDF /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/generate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","admin","firm"]}>
+                          <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+<Route
+                      path="/versions/:docId"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+                          <DashboardLayout>
+                            <Version />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    {/* DMS  Routes */}
+                    <Route path="/convert" element={<ProtectedRoute><DashboardLayout><ConvertPDF /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/capture" element={<ProtectedRoute><DashboardLayout><CaptureFile /></DashboardLayout></ProtectedRoute>} />
                     {/* Payment Public Route */}
                     <Route path="/payment/:appointmentId" element={<PaymentPage />} />
 

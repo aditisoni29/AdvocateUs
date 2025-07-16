@@ -2,7 +2,7 @@ import { doc, setDoc } from 'firebase/firestore';
 import { motion } from 'framer-motion';
 import { FiEdit3, FiMessageCircle, FiUsers } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
-import { db } from '../components/firebase'; // Adjust path based on actual location
+import { db } from '../../firebase';
 
 const RealTimeCollaborationLanding = () => {
   const navigate = useNavigate();

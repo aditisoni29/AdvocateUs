@@ -11,6 +11,7 @@ import {
   FaFileAlt,
 } from 'react-icons/fa';
 import '../../../styles/pages/profile.css';
+import ClientNavbar from '../../../components/navbars/ClientNavbar';
 
 const Profile = () => {
   const [user, setUser] = useState(null);
@@ -198,210 +199,213 @@ const Profile = () => {
   }
 
   return (
-    <div className="profile-container">
-      <div className="profile-header">
-        <h1>My Profile</h1>
-        <p>Manage your account information and view your cases</p>
-      </div>
-
-      <div className="profile-content">
-        <div className='upper-box'>
-        <div className="profile-sidebar" id="upper-box">
-          {/* <div className="profile-section"> */}
-            <div className="profile-card-header">
-              <div className="profile-avatar">
-                {user.fullName
-                  .split(' ')
-                  .map(name => name[0])
-                  .join('')}
-              </div>
-              <h2 className='header-user-name' >{user.fullName}</h2>
-              <div className="member-since">Member since {user.joinedDate}</div>
-            </div>
-          {/* </div> */}
+    <>
+      <ClientNavbar />
+      <div className="profile-page">
+        <div className="profile-header">
+          <h1>My Profile</h1>
+          <p>Manage your account information and view your cases</p>
         </div>
-        <div className="profile-info-card" id="upper-box">              
-            <button
-              className="edit-button"
-              onClick={() => setIsEditing(!isEditing)}
-              title="Edit Profile"
-            >
-              <FaPen />
-            </button>
-            <h3>Personal Information</h3>
-            {isEditing ? (
-              <ul className="profile-details-list">
-                <li>
-                  <FaUser /> <strong>Full Name:</strong>{' '}
-                  <input
-                    type="text"
-                    value={editedUser.fullName}
-                    name="fullName"
-                    onChange={handleChange}
-                  />
-                </li>
-                <li>
-                  <FaEnvelope /> <strong>Email:</strong>{' '}
-                  <input
-                    type="email"
-                    value={editedUser.email}
-                    name="email"
-                    onChange={handleChange}
-                  />
-                </li>
-                <li>
-                  <FaPhone /> <strong>Phone:</strong>{' '}
-                  <input type="tel" value={editedUser.phone} name="phone" onChange={handleChange} />
-                </li>
-                <li>
-                  <FaIdCard /> <strong>ID Proof:</strong>{' '}
-                  <input
-                    type="text"
-                    value={editedUser.idProof}
-                    name="idProof"
-                    onChange={handleChange}
-                  />
-                </li>
-                <li>
-                  <FaIdCard  /> <strong>Address:</strong>{' '}
-                  <input
-                    type="text"
-                    value={editedUser.address}
-                    name="address"
-                    onChange={handleChange}
-                  />
-                </li>
-                <li>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={handleSave}
-                    disabled={isLoading}
-                  >
-                    {isLoading ? 'Saving...' : 'Save'}
-                  </button>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={handleCancel}
-                    disabled={isLoading}
-                    style={{ marginLeft: '0.5rem' }}
-                  >
-                    Cancel
-                  </button>
-                </li>
-              </ul>
-            ) : (
-              <ul className="profile-details-list">
-                <li className='li-name'>
-                  <FaUser /> <strong>Full Name:</strong> {user.fullName}
-                </li>
-                <li className='li-email'>
-                  <FaEnvelope /> <strong>Email:</strong> {user.email}
-                </li>
-                <li>
-                  <FaPhone /> <strong>Phone:</strong> {user.phone}
-                </li>
-                <li>
-                  <FaIdCard /> <strong>ID Proof:</strong> {user.idProof}
-                </li>
-                <li className='li-address'>
-                  <FaIdCard /> <strong>Address:</strong> {user.address}
-                </li>
 
-              </ul>
-            )}
-          </div>
-        </div>
-        <div className="profile-main">
-
-          <div className="profile-section" id="card-appointment" >
-            <div className="section-header" >
-              <h3>Upcoming Appointments</h3>
-              <a href="/appointments" className="view-all">
-                View All
-              </a>
-            </div>
-        <div className="appointments-container">
-            <div className="appointments-list">
-              {upcomingAppointments.length > 0 ? (
-                upcomingAppointments.map(appointment => (
-                  <div className="appointment-card" key={appointment.id}>
-                    <div className="appointment-info">
-                      <div className="appointment-primary">
-                        <h4>{appointment.type}</h4>
-                        <p className="appointment-lawyer">with {appointment.lawyerName}</p>
-                      </div>
-                      <div className="appointment-details">
-                        <p>
-                          <FaCalendarAlt className="detail-icon" />
-                          {appointment.date}
-                        </p>
-                        <p>
-                          <FaClock className="detail-icon" />
-                          {appointment.time}
-                        </p>
-                      </div>
-                    </div>
-                    <div className={`appointment-status ${appointment.status}`}>
-                      {appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="empty-state">
-                  <p>You don't have any upcoming appointments</p>
-                  <a href="/find-lawyers" className="btn btn-primary">
-                    Find a Lawyer
-                  </a>
+        <div className="profile-content">
+          <div className='upper-box'>
+          <div className="profile-sidebar" id="upper-box">
+            {/* <div className="profile-section"> */}
+              <div className="profile-card-header">
+                <div className="profile-avatar">
+                  {user.fullName
+                    .split(' ')
+                    .map(name => name[0])
+                    .join('')}
                 </div>
+                <h2 className='header-user-name' >{user.fullName}</h2>
+                <div className="member-since">Member since {user.joinedDate}</div>
+              </div>
+            {/* </div> */}
+          </div>
+          <div className="profile-info-card" id="upper-box">              
+              <button
+                className="edit-button"
+                onClick={() => setIsEditing(!isEditing)}
+                title="Edit Profile"
+              >
+                <FaPen />
+              </button>
+              <h3>Personal Information</h3>
+              {isEditing ? (
+                <ul className="profile-details-list">
+                  <li>
+                    <FaUser /> <strong>Full Name:</strong>{' '}
+                    <input
+                      type="text"
+                      value={editedUser.fullName}
+                      name="fullName"
+                      onChange={handleChange}
+                    />
+                  </li>
+                  <li>
+                    <FaEnvelope /> <strong>Email:</strong>{' '}
+                    <input
+                      type="email"
+                      value={editedUser.email}
+                      name="email"
+                      onChange={handleChange}
+                    />
+                  </li>
+                  <li>
+                    <FaPhone /> <strong>Phone:</strong>{' '}
+                    <input type="tel" value={editedUser.phone} name="phone" onChange={handleChange} />
+                  </li>
+                  <li>
+                    <FaIdCard /> <strong>ID Proof:</strong>{' '}
+                    <input
+                      type="text"
+                      value={editedUser.idProof}
+                      name="idProof"
+                      onChange={handleChange}
+                    />
+                  </li>
+                  <li>
+                    <FaIdCard  /> <strong>Address:</strong>{' '}
+                    <input
+                      type="text"
+                      value={editedUser.address}
+                      name="address"
+                      onChange={handleChange}
+                    />
+                  </li>
+                  <li>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={handleSave}
+                      disabled={isLoading}
+                    >
+                      {isLoading ? 'Saving...' : 'Save'}
+                    </button>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={handleCancel}
+                      disabled={isLoading}
+                      style={{ marginLeft: '0.5rem' }}
+                    >
+                      Cancel
+                    </button>
+                  </li>
+                </ul>
+              ) : (
+                <ul className="profile-details-list">
+                  <li className='li-name'>
+                    <FaUser /> <strong>Full Name:</strong> {user.fullName}
+                  </li>
+                  <li className='li-email'>
+                    <FaEnvelope /> <strong>Email:</strong> {user.email}
+                  </li>
+                  <li>
+                    <FaPhone /> <strong>Phone:</strong> {user.phone}
+                  </li>
+                  <li>
+                    <FaIdCard /> <strong>ID Proof:</strong> {user.idProof}
+                  </li>
+                  <li className='li-address'>
+                    <FaIdCard /> <strong>Address:</strong> {user.address}
+                  </li>
+
+                </ul>
               )}
             </div>
-         </div>
           </div>
+          <div className="profile-main">
 
-          <div className="profile-section">
-            <div className="section-header">
-              <h3>Recent Cases</h3>
-              <a href="/cases" className="view-all">
-                View All
-              </a>
-            </div>
-
-            <div className="cases-list">
-              {recentCases.length > 0 ? (
-                recentCases.map(caseItem => (
-                  <div className="case-card" key={caseItem.id}>
-                    <div className="case-info">
-                      <div className="case-primary">
-                        <h4>{caseItem.title}</h4>
-                        <p className="case-date">
-                          <FaCalendarAlt className="detail-icon" />
-                          {caseItem.date}
-                        </p>
-                      </div>
-                      <div className="case-details">
-                        <p className="case-lawyer">Lawyer: {caseItem.lawyer}</p>
-                        <div className={`case-status ${caseItem.status.replace(' ', '-')}`}>
-                          {caseItem.status.charAt(0).toUpperCase() + caseItem.status.slice(1)}
+            <div className="profile-section" id="card-appointment" >
+              <div className="section-header" >
+                <h3>Upcoming Appointments</h3>
+                <a href="/appointments" className="view-all">
+                  View All
+                </a>
+              </div>
+          <div className="appointments-container">
+              <div className="appointments-list">
+                {upcomingAppointments.length > 0 ? (
+                  upcomingAppointments.map(appointment => (
+                    <div className="appointment-card" key={appointment.id}>
+                      <div className="appointment-info">
+                        <div className="appointment-primary">
+                          <h4>{appointment.type}</h4>
+                          <p className="appointment-lawyer">with {appointment.lawyerName}</p>
+                        </div>
+                        <div className="appointment-details">
+                          <p>
+                            <FaCalendarAlt className="detail-icon" />
+                            {appointment.date}
+                          </p>
+                          <p>
+                            <FaClock className="detail-icon" />
+                            {appointment.time}
+                          </p>
                         </div>
                       </div>
+                      <div className={`appointment-status ${appointment.status}`}>
+                        {appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                      </div>
                     </div>
-                    <div className="case-actions">
-                      <button className="btn btn-secondary btn-sm">
-                        <FaFileAlt /> View Details
-                      </button>
-                    </div>
+                  ))
+                ) : (
+                  <div className="empty-state">
+                    <p>You don't have any upcoming appointments</p>
+                    <a href="/find-lawyers" className="btn btn-primary">
+                      Find a Lawyer
+                    </a>
                   </div>
-                ))
-              ) : (
-                <div className="empty-state">
-                  <p>You don't have any recent cases</p>
-                </div>
-              )}
+                )}
+              </div>
+           </div>
+            </div>
+
+            <div className="profile-section">
+              <div className="section-header">
+                <h3>Recent Cases</h3>
+                <a href="/cases" className="view-all">
+                  View All
+                </a>
+              </div>
+
+              <div className="cases-list">
+                {recentCases.length > 0 ? (
+                  recentCases.map(caseItem => (
+                    <div className="case-card" key={caseItem.id}>
+                      <div className="case-info">
+                        <div className="case-primary">
+                          <h4>{caseItem.title}</h4>
+                          <p className="case-date">
+                            <FaCalendarAlt className="detail-icon" />
+                            {caseItem.date}
+                          </p>
+                        </div>
+                        <div className="case-details">
+                          <p className="case-lawyer">Lawyer: {caseItem.lawyer}</p>
+                          <div className={`case-status ${caseItem.status.replace(' ', '-')}`}>
+                            {caseItem.status.charAt(0).toUpperCase() + caseItem.status.slice(1)}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="case-actions">
+                        <button className="btn btn-secondary btn-sm">
+                          <FaFileAlt /> View Details
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="empty-state">
+                    <p>You don't have any recent cases</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

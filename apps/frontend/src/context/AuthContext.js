@@ -1,5 +1,6 @@
+// src/context/AuthContext.js
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../api/axios';
+import api from '../api/axios'; // Axios instance with baseURL and headers
 import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext();
@@ -7,7 +8,7 @@ const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
@@ -17,8 +18,8 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem('token');
     if (token) {
       api.get('/auth/me')
-        .then(res => setUser(res.data.user))
-        .catch(() => setUser(null))
+        .then(res => setCurrentUser(res.data.user))
+        .catch(() => setCurrentUser(null))
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
@@ -32,13 +33,16 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.post('/auth/login', { email, password });
       localStorage.setItem('token', res.data.token);
-      setUser(res.data.user);
+      setCurrentUser(res.data.user);
+
       // Redirect based on role
-      switch (res.data.user.role) {
+      const { role } = res.data.user;
+      switch (role) {
         case 'client':
           navigate('/client/dashboard');
           break;
         case 'attorney':
+        case 'lawyer':
           navigate('/attorney/dashboard');
           break;
         case 'employee':
@@ -57,21 +61,29 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Register function (role-specific)
+  // Register function
   const register = async (role, data) => {
     setLoading(true);
     setError(null);
     try {
-      let endpoint = `/auth/register/${role}`;
-      const res = await api.post(endpoint, data);
+      const res = await api.post(`/auth/register/${role}`, data);
       localStorage.setItem('token', res.data.token);
-      setUser(res.data.user);
+      setCurrentUser(res.data.user);
+
+      console.log("Token:", res.data.token);
+console.log("User Role:", res.data.user.role);
+
+// console.log("Decoded user:", req.user);  // will help confirm role
+
+
       // Redirect based on role
-      switch (res.data.user.role) {
+      const { role: userRole } = res.data.user;
+      switch (userRole) {
         case 'client':
           navigate('/client/dashboard');
           break;
         case 'attorney':
+        case 'lawyer':
           navigate('/attorney/dashboard');
           break;
         case 'employee':
@@ -90,10 +102,10 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Logout function
+  // Logout
   const logout = async () => {
     localStorage.removeItem('token');
-    setUser(null);
+    setCurrentUser(null);
     setLoading(false);
     navigate('/login');
     try {
@@ -102,14 +114,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   const value = {
-    user,
+    currentUser,
     loading,
     error,
     login,
     register,
     logout,
     setError,
-    setUser,
+    setCurrentUser,
   };
 
   return (
@@ -117,4 +129,4 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-}; 
+};
