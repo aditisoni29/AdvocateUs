@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { FiUploadCloud } from 'react-icons/fi';
-import { uploadDocument } from '../services/documentService';
+import { uploadDocument } from '../../services/client/documentService';
 
 const DocumentUploadForm = () => {
   const [selectedFiles, setSelectedFiles] = useState([]);

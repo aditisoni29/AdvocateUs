@@ -2,7 +2,7 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import io from 'socket.io-client';
-import FolderPickerModal from '../components/FolderPickerModal';
+// import FolderPickerModal from '../../components/admin/FolderPickerModal';
 
 export default function CaptureFile() {
   const [incomingFile, setIncomingFile] = useState(null);
@@ -70,13 +70,14 @@ export default function CaptureFile() {
         </p>
       )}
 
-      <FolderPickerModal
+      {/* TODO: Restore FolderPickerModal import and usage when the component is available. */}
+      {/* <FolderPickerModal
         isOpen   ={showModal}
         fileName ={incomingFile?.filename}
         folders  ={folders}
         onSelect ={handleSelectFolder}
         onClose  ={() => setShowModal(false)}
-      />
+      /> */}
     </div>
   );
 }

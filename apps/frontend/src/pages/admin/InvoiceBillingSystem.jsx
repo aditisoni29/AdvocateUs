@@ -48,6 +48,39 @@ useEffect(() => {
 
 
 const fetchInvoices = async () => {
+  try {
+    const res = await api.get('/');
+    if (!res.data || !Array.isArray(res.data)) {
+      throw new Error("Invalid API response");
+    }
+
+    if (res.data.length === 0) {
+      console.warn("No invoices found for user");
+      return;
+    }
+
+    const formatted = res.data.map((invoice) => ({
+
+  // Fallback from cache
+  const saved = localStorage.getItem('invoices');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        setInvoices(parsed);
+      }
+    } catch (e) {
+      console.warn("Failed to parse saved invoices", e);
+    }
+  }
+
+  // Re-fetch from backend
+  fetchInvoices();
+}, []);
+
+
+
+const fetchInvoices = async () => {
   const token = localStorage.getItem('token');
   if (!token) {
     addNotification("You are not logged in", "error");
@@ -78,8 +111,22 @@ const fetchInvoices = async () => {
       lawyerName: invoice.lawyerName,
       lawyerEmail: invoice.lawyerEmail,
       totalAmount: invoice.totalAmount,
-      dateIssued: invoice.dateIssued.split('T')[0],
+      dateIssued: invoice.dateIssued?.split('T')[0] || '',
       status: invoice.status,
+      services: invoice.services
+    }));
+
+    setInvoices(formatted);
+    localStorage.setItem('invoices', JSON.stringify(formatted));
+  } catch (err) {
+    console.error("Failed to load invoices", err);
+    const fallback = localStorage.getItem('invoices');
+    if (fallback) {
+      try {
+        const parsed = JSON.parse(fallback);
+        setInvoices(parsed);
+      } catch (e) {
+        console.warn("Fallback parse failed", e);
       services: invoice.services.map((s) => ({
         description: s.description,
         quantity: s.quantity,

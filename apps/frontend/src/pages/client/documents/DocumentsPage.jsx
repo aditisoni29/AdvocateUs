@@ -1,17 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  FaDownload,
   FaFileAlt,
   FaFilePdf,
-  FaDownload,
-  FaTrashAlt,
-  FaUpload,
   FaFolderOpen,
   FaSearch,
+  FaTrashAlt,
+  FaUpload,
 } from 'react-icons/fa';
-import { useAuth } from '../../../hooks/client/useAuth';
-import DashboardLayout from '../../../layouts/DashboardLayout/DashboardLayout';
-import '../../../styles/pages/documents.css';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
+import { useAuth } from '../../../hooks/client/useAuth';
+import documentService from '../../../services/client/documentService';
+import '../../../styles/pages/documents.css';
+import documentService from '../../../services/client/documentService';
 
 const DocumentsPage = () => {
   const { user } = useAuth();
@@ -109,39 +110,23 @@ const DocumentsPage = () => {
     return 0;
   });
 
-  const handleUpload = e => {
+  const handleUpload = async (e) => {
     e.preventDefault();
-    // This would be replaced with actual upload functionality
+    const fileInput = e.target;
+    const file = fileInput.files[0];
+    if (!file) return;
     setIsUploading(true);
-
-    const simulateUpload = () => {
-      let progress = 0;
-      const interval = setInterval(() => {
-        progress += 10;
-        setUploadProgress(progress);
-
-        if (progress >= 100) {
-          clearInterval(interval);
-          setIsUploading(false);
-          setUploadProgress(0);
-
-          // Add a mock document after upload completes
-          const newDoc = {
-            id: documents.length + 1,
-            name: 'Newly Uploaded Document.pdf',
-            type: 'pdf',
-            size: '1.2 MB',
-            uploadedDate: new Date().toISOString().split('T')[0],
-            lastModified: new Date().toISOString().split('T')[0],
-            sharedWith: [],
-          };
-
-          setDocuments([newDoc, ...documents]);
-        }
-      }, 300);
-    };
-
-    simulateUpload();
+    setUploadProgress(0);
+    try {
+      await documentService.uploadDocument(file, { title: file.name, uploadedBy: 'devUser123' });
+      // Optionally show a toast here
+      // Refresh document list (implement your fetch logic here)
+    } catch (err) {
+      // Optionally show error toast
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(100);
+    }
   };
 
   const handleDeleteDocument = id => {

@@ -31,6 +31,8 @@ const ResetPassword = lazy(() => import("./components/client/features/auth/Reset
 const Dashboard = lazy(() => import("./pages/client/dashboard/Dashboard"));
 const Profile = lazy(() => import("./components/client/features/profile/Profile"));
 const NotFound = lazy(() => import("./components/client/shared/NotFound/NotFound"));
+const DocumentView =lazy(()=>import("./pages/admin/DocumentView"))
+const Generate =lazy(()=>import("./pages/admin/gen"))
 
 const Home = lazy(() => import("./pages/client/static/Home"));
 const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
@@ -42,6 +44,7 @@ const SettingsPrivacyPage = lazy(() => import("./pages/client/profile/SettingsPr
 
 const FindLawyersPage = lazy(() => import("./pages/client/lawyers/FindLawyersPage"));
 const LawyerDetailPage = lazy(() => import("./pages/client/lawyers/LawyerDetailPage"));
+const Version = lazy(()=> import("./pages/admin/Version"))
 
 const BookAppointmentPage = lazy(() => import("./pages/client/appointments/BookAppointmentPage"));
 const AppointmentsPage = lazy(() => import("./pages/client/appointments/AppointmentsPage"));
@@ -123,6 +126,14 @@ const AuthRoute = ({ children }) => {
   return children;
 };
 
+const AllPDFViewer = React.lazy(() => import("./pages/admin/DocumentView"));
+const Collaboration = React.lazy(() => import("./pages/admin/Collaboration"));
+const PdfGenerationLanding = React.lazy(() => import("./pages/admin/gen"));
+const SignPDF = () => <div>Sign PDF Feature Coming Soon</div>;
+const ConvertPDF = React.lazy(() => import("./pages/admin/ConvertPDF"));
+const ManagePDFs = React.lazy(() => import("./pages/admin/managePDFs"));
+const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
+
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
@@ -135,7 +146,6 @@ function App() {
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
-                
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
@@ -465,7 +475,109 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route
+                      path="/admin/view-document/:id"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
 
+                    {/* Document Management System Feature Routes */}
+                    <Route
+                      path="/view-all/:docId"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client", "admin","firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/collaborate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","firm"]}>
+                          <DashboardLayout><Collaboration /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/sign"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client"]}>
+                          <DashboardLayout><SignPDF /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/generate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","admin","firm"]}>
+                          <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/view-document/:id"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
+
+                    {/* Document Management System Feature Routes */}
+                    <Route
+                      path="/view-all/:docId"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client", "admin","firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/collaborate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","firm"]}>
+                          <DashboardLayout><Collaboration /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/sign"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client"]}>
+                          <DashboardLayout><SignPDF /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/generate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","admin","firm"]}>
+                          <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+<Route
+                      path="/versions/:docId"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+                          <DashboardLayout>
+                            <Version />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+                    {/* DMS  Routes */}
+                    <Route path="/convert" element={<ProtectedRoute><DashboardLayout><ConvertPDF /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
+                    <Route path="/capture" element={<ProtectedRoute><DashboardLayout><CaptureFile /></DashboardLayout></ProtectedRoute>} />
                     {/* Payment Public Route */}
                     <Route path="/payment/:appointmentId" element={<PaymentPage />} />
 
