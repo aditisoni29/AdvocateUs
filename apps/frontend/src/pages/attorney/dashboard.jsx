@@ -907,7 +907,7 @@ const handleClockToggle = () => {
 
 
 const handleTaskToggle = (taskId, currentStatus) => {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem('authToken') || localStorage.getItem('token');
   fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
     method: 'PATCH',
     headers: {
@@ -987,7 +987,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
   useEffect(() => {
     loadDocuments();
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch('http://localhost:5001/api/auth/me', {
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -1007,7 +1007,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   useEffect(() => {
     if (!currentUser?._id) return;
     setTasksLoading(true);
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
       headers: {
         'Authorization': `Bearer ${token}`,
