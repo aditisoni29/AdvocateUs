@@ -830,7 +830,7 @@ const Dashboard = () => {
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
-  const [isClockedIn, setIsClockedIn] = useState(false);
+ const [isClockedIn, setIsClockedIn] = useState(false);
 const [clockInTime, setClockInTime] = useState(null);
 const [timeRecords, setTimeRecords] = useState(() => {
   const saved = localStorage.getItem('timeRecords');
@@ -848,18 +848,36 @@ const [tasksLoading, setTasksLoading] = useState(true);
   const socketRef = useRef();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
 
- const handleClockToggle = () => {
+  useEffect(() => {
+  const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
+  const savedClockInTime = localStorage.getItem('clockInTime');
+
+  if (savedIsClockedIn && savedClockInTime) {
+    setIsClockedIn(true);
+    setClockInTime(new Date(savedClockInTime));
+    setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
+  }
+}, []);
+
+
+const handleClockToggle = () => {
   const now = new Date();
-  
+
   if (!isClockedIn) {
-    // Clock In
     setClockInTime(now);
     setIsClockedIn(true);
     setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
+
+    localStorage.setItem('isClockedIn', 'true');
+    localStorage.setItem('clockInTime', now.toISOString());
+
+    // ⬇ Emit online status
+    if (socketRef.current && currentUser?._id) {
+      socketRef.current.emit('lawyerOnline', currentUser._id);
+    }
   } else {
-    // Clock Out
     const clockOutTime = now;
-    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000); // in minutes
+    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000);
 
     const newRecord = {
       date: new Date(clockInTime).toLocaleDateString(),
@@ -875,8 +893,18 @@ const [tasksLoading, setTasksLoading] = useState(true);
     setClockInTime(null);
     setIsClockedIn(false);
     setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+
+    localStorage.removeItem('isClockedIn');
+    localStorage.removeItem('clockInTime');
+
+    // ⬇ Emit offline status
+    if (socketRef.current && currentUser?._id) {
+      socketRef.current.emit('lawyerOffline', currentUser._id);
+    }
   }
 };
+
+
 
 const handleTaskToggle = (taskId, currentStatus) => {
   const token = localStorage.getItem('authToken');
@@ -1090,39 +1118,119 @@ const handleTaskToggle = (taskId, currentStatus) => {
   <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
     <FaCalendarAlt /> Schedule
   </button>
+  
 
- <Popup>
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-    <input
-      type="text"
-      placeholder="Employee ID"
-      value={employeeId}
-      onChange={(e) => setEmployeeId(e.target.value)}
-      style={{
-        padding: '0.5rem 0.75rem',
-        borderRadius: '6px',
-        border: '1px solid #e2e8f0',
-      }}
-    />
+<Popup
+  trigger={
+    <button className="btn btn-secondary">
+      <FaClock /> Clock In/Out
+    </button>
+  }
+  position="bottom right"
+  closeOnDocumentClick
+>
+  <div
+    style={{
+      padding: '1.25rem',
+      backgroundColor: 'white',
+      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+      border: '1px solid #e2e8f0',
+      borderRadius: '10px',
+      minWidth: '260px',
+      fontFamily: 'inherit'
+    }}
+  >
+    <div style={{ marginBottom: '0.75rem' }}>
+      <label style={{ fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+        Employee ID
+      </label>
+      <input
+        type="text"
+        value={employeeId}
+        onChange={(e) => setEmployeeId(e.target.value)}
+        placeholder="Enter ID"
+        style={{
+          marginTop: '0.35rem',
+          width: '100%',
+          padding: '0.5rem 0.75rem',
+          borderRadius: '8px',
+          border: '1px solid #cbd5e1',
+          fontSize: '0.95rem'
+        }}
+      />
+    </div>
+
     <button
       onClick={handleClockToggle}
-      className={`btn ${isClockedIn ? 'btn-secondary' : 'btn-primary'}`}
+      style={{
+        width: '100%',
+        backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
+        color: 'white',
+        padding: '0.65rem',
+        fontWeight: 600,
+        border: 'none',
+        borderRadius: '8px',
+        fontSize: '0.95rem',
+        cursor: 'pointer',
+        marginBottom: attendanceMsg ? '0.75rem' : 0,
+        transition: 'background 0.3s ease'
+      }}
     >
-      {isClockedIn ? "Clock Out" : "Clock In"}
+      {isClockedIn ? 'Clock Out' : 'Clock In'}
     </button>
+
     {attendanceMsg && (
-      <p style={{ color: attendanceMsg.includes('out') ? 'green' : 'blue', fontWeight: '500' }}>
+      <div
+        style={{
+          backgroundColor: attendanceMsg.includes('out') ? '#dcfce7' : '#e0f2fe',
+          color: attendanceMsg.includes('out') ? '#166534' : '#075985',
+          padding: '0.5rem 0.75rem',
+          borderRadius: '6px',
+          fontSize: '0.875rem',
+          fontWeight: 500
+        }}
+      >
         {attendanceMsg}
-      </p>
+      </div>
     )}
   </div>
 </Popup>
+
 
 </QuickActions>
 
 
 
+
   </DashboardHeader>
+
+
+<DashboardCard style={{ gridColumn: 'span 12' }}>
+  <h3><FaClock /> Your Recent Time Records</h3>
+  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
+    <thead>
+      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
+        <th>Date</th>
+        <th>Clock In</th>
+        <th>Clock Out</th>
+        <th>Total Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {timeRecords.length === 0 && (
+        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
+      )}
+      {timeRecords.map((rec, idx) => (
+        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
+          <td>{rec.clockIn}</td>
+          <td>{rec.clockOut}</td>
+          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</DashboardCard>
 
   <DashboardCard style={{ gridColumn: 'span 12' }}>
   <h3><FaClock /> Your Recent Time Records</h3>
@@ -1373,13 +1481,4 @@ const handleTaskToggle = (taskId, currentStatus) => {
 };
 
 export default Dashboard;
-
-
-
-
-
-
-
-
-
 

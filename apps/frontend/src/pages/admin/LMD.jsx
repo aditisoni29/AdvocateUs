@@ -6,6 +6,7 @@ import NotificationsTab from '../../components/admin/NotificationsTab.jsx';
 import PaymentsTab from '../../components/admin/PaymentGateway/PaymentsTab.jsx';
 import ProfileTab from '../../components/admin/ProfileTab.jsx';
 import TasksTab from '../../components/admin/TasksTab.jsx';
+import io from 'socket.io-client';
 import api from '../../services/legal/axios.js';
 const GlobalStyle = createGlobalStyle`
   body {
@@ -991,6 +992,8 @@ const   OurAttorneys = () => {
   const [activeTab, setActiveTab]   = useState('profile');
   const sortRef = useRef();
   const filterRef = useRef();
+  const [onlineStatuses, setOnlineStatuses] = useState({});
+
 
   console.log('LMD.jsx render', { selectedLawyer, activeTab });
 
@@ -1001,6 +1004,24 @@ const   OurAttorneys = () => {
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+  const socket = io('http://localhost:5001', { path: '/socket.io' });
+
+  socket.on('lawyerStatusChanged', ({ lawyerId, status }) => {
+    console.log(`Lawyer ${lawyerId} is now ${status}`);
+
+    // Update local state to reflect the change in UI
+    setOnlineStatuses(prev => ({
+      ...prev,
+      [lawyerId]: status === 'online'
+    }));
+  });
+
+  return () => {
+    socket.disconnect();
+  };
+}, []);
 
   // sort
   const sorted = [...lawyers].sort((a, b) => {

@@ -9,101 +9,158 @@ import Olivia from '../assets/images/olivia.jpg';
 import Robert from '../assets/images/robert.jpg';
 fetch("/api/our-attorney")
 
+const isCurrentlyClockedIn = (attorney) => {
+  if (!attorney.timeRecords || attorney.timeRecords.length === 0) return false;
+  const latest = attorney.timeRecords[0]; // assume first is latest
+  return latest.clockIn && !latest.clockOut;
+};
+
+
 const OurAttorneys = () => {
   const [activeFilter, setActiveFilter] = useState('all');
 
-  const attorneys = [
-    {
-      id: 1,
-      name: "Sarah Johnson",
-      image: sarahImg,
-      title: "Senior Partner",
-      specialties: ["Family Law", "Estate Planning"],
-      experience: "15+ years",
-      education: "Harvard Law School, J.D.",
-      bio: "Sarah specializes in complex family law matters and estate planning. With over 15 years of experience, she brings compassion and strategic thinking to every case.",
-      contact: {
-        email: "sjohnson@legalfirm.com",
-        linkedin: "sarahjohnson",
-        twitter: "sarahjlaw"
-      }
+ const attorneys = [
+  {
+    id: 1,
+    name: "Sarah Johnson",
+    image: sarahImg,
+    title: "Senior Partner",
+    specialties: ["Family Law", "Estate Planning"],
+    experience: "15+ years",
+    education: "Harvard Law School, J.D.",
+    bio: "Sarah specializes in complex family law matters and estate planning. With over 15 years of experience, she brings compassion and strategic thinking to every case.",
+    contact: {
+      email: "sjohnson@legalfirm.com",
+      linkedin: "sarahjohnson",
+      twitter: "sarahjlaw"
     },
-    {
-      id: 2,
-      name: "Michael Chen",
-      image: Michael,
-      title: "Partner",
-      specialties: ["Corporate Law", "Mergers & Acquisitions"],
-      experience: "12+ years",
-      education: "Yale Law School, J.D.",
-      bio: "Michael's practice focuses on corporate transactions, mergers and acquisitions. He brings a sharp analytical mind and thorough approach to complex business matters.",
-      contact: {
-        email: "mchen@legalfirm.com",
-        linkedin: "michaelchen",
-        twitter: "mchenlaw"
+    timeRecords: [
+      {
+        date: "2025-07-16",
+        clockIn: "09:00",
+        clockOut: null, // Online
+        totalMinutes: 240
       }
+    ]
+  },
+  {
+    id: 2,
+    name: "Michael Chen",
+    image: Michael,
+    title: "Partner",
+    specialties: ["Corporate Law", "Mergers & Acquisitions"],
+    experience: "12+ years",
+    education: "Yale Law School, J.D.",
+    bio: "Michael's practice focuses on corporate transactions, mergers and acquisitions. He brings a sharp analytical mind and thorough approach to complex business matters.",
+    contact: {
+      email: "mchen@legalfirm.com",
+      linkedin: "michaelchen",
+      twitter: "mchenlaw"
     },
-    {
-      id: 3,
-      name: "Amanda Rodriguez",
-      image: Amanda,
-      title: "Associate",
-      specialties: ["Intellectual Property", "Technology Law"],
-      experience: "8+ years",
-      education: "Stanford Law School, J.D.",
-      bio: "Amanda specializes in intellectual property and technology law. Her background in computer science gives her unique insight into tech-related legal challenges.",
-      contact: {
-        email: "arodriguez@legalfirm.com",
-        linkedin: "amandarodriguez",
-        twitter: "arodriguezlaw"
+    timeRecords: [
+      {
+        date: "2025-07-16",
+        clockIn: "09:00",
+        clockOut: null, // Online
+        totalMinutes: 240
       }
+    ]
+  },
+  {
+    id: 3,
+    name: "Amanda Rodriguez",
+    image: Amanda,
+    title: "Associate",
+    specialties: ["Intellectual Property", "Technology Law"],
+    experience: "8+ years",
+    education: "Stanford Law School, J.D.",
+    bio: "Amanda specializes in intellectual property and technology law. Her background in computer science gives her unique insight into tech-related legal challenges.",
+    contact: {
+      email: "arodriguez@legalfirm.com",
+      linkedin: "amandarodriguez",
+      twitter: "arodriguezlaw"
     },
-    {
-      id: 4,
-      name: "James Wilson",
-      image: James,
-      title: "Partner",
-      specialties: ["Criminal Defense", "Civil Litigation"],
-      experience: "20+ years",
-      education: "Columbia Law School, J.D.",
-      bio: "James is a seasoned litigator with extensive courtroom experience. He has successfully defended clients in high-profile criminal cases and complex civil disputes.",
-      contact: {
-        email: "jwilson@legalfirm.com",
-        linkedin: "jameswilson",
-        twitter: "jwilsonlaw"
+    timeRecords: [
+      {
+        date: "2025-07-16",
+        clockIn: "09:00",
+        clockOut: null, // Online
+        totalMinutes: 240
       }
+    ]
+  },
+  {
+    id: 4,
+    name: "James Wilson",
+    image: James,
+    title: "Partner",
+    specialties: ["Criminal Defense", "Civil Litigation"],
+    experience: "20+ years",
+    education: "Columbia Law School, J.D.",
+    bio: "James is a seasoned litigator with extensive courtroom experience. He has successfully defended clients in high-profile criminal cases and complex civil disputes.",
+    contact: {
+      email: "jwilson@legalfirm.com",
+      linkedin: "jameswilson",
+      twitter: "jwilsonlaw"
     },
-    {
-      id: 5,
-      name: "Olivia Thompson",
-      image: Olivia,
-      title: "Senior Associate",
-      specialties: ["Employment Law", "Discrimination Cases"],
-      experience: "10+ years",
-      education: "University of Chicago Law School, J.D.",
-      bio: "Olivia focuses on employment law and workplace discrimination cases. She is passionate about fighting for employee rights and workplace fairness.",
-      contact: {
-        email: "othompson@legalfirm.com",
-        linkedin: "oliviathompson",
-        twitter: "othompsonlaw"
+    timeRecords: [
+      {
+        date: "2025-07-15",
+        clockIn: "08:30",
+        clockOut: "17:00", // Offline
+        totalMinutes: 510
       }
+    ]
+  },
+  {
+    id: 5,
+    name: "Olivia Thompson",
+    image: Olivia,
+    title: "Senior Associate",
+    specialties: ["Employment Law", "Discrimination Cases"],
+    experience: "10+ years",
+    education: "University of Chicago Law School, J.D.",
+    bio: "Olivia focuses on employment law and workplace discrimination cases. She is passionate about fighting for employee rights and workplace fairness.",
+    contact: {
+      email: "othompson@legalfirm.com",
+      linkedin: "oliviathompson",
+      twitter: "othompsonlaw"
     },
-    {
-      id: 6,
-      name: "Robert Patel",
-      image: Robert,
-      title: "Associate",
-      specialties: ["Immigration Law", "International Business"],
-      experience: "7+ years",
-      education: "Georgetown Law, J.D.",
-      bio: "Robert specializes in immigration law and international business matters. His multilingual skills and cultural awareness are valuable assets to his practice.",
-      contact: {
-        email: "rpatel@legalfirm.com",
-        linkedin: "robertpatel",
-        twitter: "rpatellaw"
+    timeRecords: [
+      {
+        date: "2025-07-15",
+        clockIn: "09:00",
+        clockOut: "17:30", // Offline
+        totalMinutes: 510
       }
-    }
-  ];
+    ]
+  },
+  {
+    id: 6,
+    name: "Robert Patel",
+    image: Robert,
+    title: "Associate",
+    specialties: ["Immigration Law", "International Business"],
+    experience: "7+ years",
+    education: "Georgetown Law, J.D.",
+    bio: "Robert specializes in immigration law and international business matters. His multilingual skills and cultural awareness are valuable assets to his practice.",
+    contact: {
+      email: "rpatel@legalfirm.com",
+      linkedin: "robertpatel",
+      twitter: "rpatellaw"
+    },
+    timeRecords: [
+      {
+        date: "2025-07-15",
+        clockIn: "10:00",
+        clockOut: "18:00", // Offline
+        totalMinutes: 480
+      }
+    ]
+  }
+];
+
+{console.log(attorney.name, isCurrentlyClockedIn(attorney))}
 
   // Get unique specialty areas for filter
   const allSpecialties = [...new Set(attorneys.flatMap(attorney => attorney.specialties))];
@@ -165,6 +222,17 @@ const OurAttorneys = () => {
               key={attorney.id}
               aria-labelledby={`attorney-name-${attorney.id}`}
             >
+ <div
+  className={`inline-block px-3 py-1 rounded-full text-sm font-semibold mb-2 
+    ${isCurrentlyClockedIn(attorney)
+      ? 'bg-green-100 text-green-600'
+      : 'bg-red-100 text-red-600'}
+  `}
+>
+  {isCurrentlyClockedIn(attorney) ? 'Online' : 'Offline'}
+</div>
+
+
               <div className="attorney-image-container">
                 <img 
                   src={attorney.image} 

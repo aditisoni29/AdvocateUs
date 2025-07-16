@@ -145,24 +145,31 @@ const socketToLawyer = new Map();
 io.on('connection', socket => {
   console.log('Socket connected:', socket.id);
 
-  // When a lawyer comes online
-  socket.on('lawyerOnline', (lawyerId) => {
-    if (lawyerId) {
-      onlineLawyers.add(lawyerId);
-      socketToLawyer.set(socket.id, lawyerId);
-    }
-  });
+ // When a lawyer comes online
+socket.on('lawyerOnline', (lawyerId) => {
+  if (lawyerId) {
+    onlineLawyers.add(lawyerId);
+    socketToLawyer.set(socket.id, lawyerId);
 
-  // When a lawyer explicitly goes offline
-  socket.on('lawyerOffline', (lawyerId) => {
-    if (lawyerId) {
-      onlineLawyers.delete(lawyerId);
-      // Remove mapping if present
-      for (const [sid, lid] of socketToLawyer.entries()) {
-        if (lid === lawyerId) socketToLawyer.delete(sid);
-      }
+    // 🔔 Broadcast to all clients (like LMD dashboard)
+    io.emit('lawyerStatusChanged', { lawyerId, status: 'online' });
+  }
+});
+
+// When a lawyer explicitly goes offline
+socket.on('lawyerOffline', (lawyerId) => {
+  if (lawyerId) {
+    onlineLawyers.delete(lawyerId);
+    // Remove mapping
+    for (const [sid, lid] of socketToLawyer.entries()) {
+      if (lid === lawyerId) socketToLawyer.delete(sid);
     }
-  });
+
+    // 🔔 Broadcast to all clients (like LMD dashboard)
+    io.emit('lawyerStatusChanged', { lawyerId, status: 'offline' });
+  }
+});
+
 
   // Legal events
   socket.on('joinLawyerRoom', id => socket.join(`lawyer_${id}`));
