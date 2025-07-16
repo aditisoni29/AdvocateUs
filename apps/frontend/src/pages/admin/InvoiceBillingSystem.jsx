@@ -654,27 +654,55 @@ AdvocateUs`.trim();
 
               <div className="invoice-detail-services-section">
                 <h3 className="invoice-detail-section-title">Services</h3>
-                <div className="invoice-table-responsive">
-                  <table className="invoice-detail-services-table">
+                <div className="overflow-x-auto">
+                  <table className="w-full border border-gray-300 text-sm">
                     <thead>
-                      <tr className="invoice-table-header-row">
-                        <th className="invoice-table-header">Description</th>
-                        <th className="invoice-table-header text-center">Quantity</th>
-                        <th className="invoice-table-header text-right">Price</th>
-                        <th className="invoice-table-header text-right">Total</th>
+                      <tr className="bg-gray-100">
+                        <th className="border p-2 text-left font-bold">Description</th>
+                        <th className="border p-2 text-center font-bold">Quantity</th>
+                        <th className="border p-2 text-right font-bold">Unit Price</th>
+                        <th className="border p-2 text-right font-bold">Total</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {selectedInvoice.services.map((service, index) => (
-                        <tr key={index}>
-                          <td className="invoice-table-cell">{service.description}</td>
-                          <td className="invoice-table-cell text-center">{service.quantity}</td>
-                          <td className="invoice-table-cell text-right">₹{service.price.toFixed(2)}</td>
-                          <td className="invoice-table-cell text-right">₹{(service.quantity * service.price).toFixed(2)}</td>
+                      {selectedInvoice.services.map((service, idx) => (
+                        <tr key={idx}>
+                          <td className="border p-2">{service.description}</td>
+                          <td className="border p-2 text-center">{service.quantity}</td>
+                          <td className="border p-2 text-right">
+                            ₹{service.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
+                          <td className="border p-2 text-right">
+                            ₹{(service.quantity * service.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                  {/* Subtotal, Tax, Total rows */}
+                  <div className="flex flex-col items-end mt-4 space-y-1">
+                    {/* Subtotal */}
+                    <div className="flex w-full max-w-md justify-between">
+                      <span className="font-medium">Subtotal</span>
+                      <span>
+                        ₹{selectedInvoice.services.reduce((sum, s) => sum + s.quantity * s.price, 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    {/* Tax (10%) */}
+                    <div className="flex w-full max-w-md justify-between">
+                      <span className="font-medium">Tax (10%)</span>
+                      <span>
+                        ₹{(selectedInvoice.services.reduce((sum, s) => sum + s.quantity * s.price, 0) * 0.10).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    {/* Total */}
+                    <div className="flex w-full max-w-md justify-between border-t border-gray-300 pt-2 mt-2">
+                      <span className="font-bold text-lg">Total</span>
+                      <span className="font-bold text-lg">
+                        ₹{(selectedInvoice.services.reduce((sum, s) => sum + s.quantity * s.price, 0) * 1.10).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
