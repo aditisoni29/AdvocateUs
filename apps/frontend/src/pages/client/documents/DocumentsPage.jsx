@@ -12,7 +12,6 @@ import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../hooks/client/useAuth';
 import documentService from '../../../services/client/documentService';
 import '../../../styles/pages/documents.css';
-import documentService from '../../../services/client/documentService';
 
 const DocumentsPage = () => {
   const { user } = useAuth();
