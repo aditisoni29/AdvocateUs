@@ -1024,7 +1024,7 @@ useEffect(() => {
       action: "Generate Doc",
     },
     {
-      title: "�� Version Control",
+      title: "📜 Version Control",
       icon: <FaHistory style={{ color: '#fbbf24' }} />, 
       description: "Track document versions & history.",
       action: "View History",
@@ -1358,10 +1358,17 @@ useEffect(() => {
                 icon={f.icon}
                 docId={selectedDocId}
                 onClick={
-                  f.title === "📜 Version Control"
+                  f.title === "📄 PDF Viewing & Collaboration"
+                    ? () => {
+                        if (selectedDocId) {
+                          navigate(`/admin/view-document/${selectedDocId}`);
+                        }
+                      }
+                    : f.title === "📜 Version Control"
                     ? () => navigate(`/versions/${selectedDocId}`)
                     : undefined
                 }
+                disabled={f.title === "📄 PDF Viewing & Collaboration" && !selectedDocId}
               />
             ))}
           </div>
