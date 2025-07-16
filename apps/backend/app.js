@@ -20,6 +20,7 @@ import onlineLawyers from './utils/legal/onlineLawyers.js'; // adjust path if ne
 
 
 // --- Legal routes (v1) ---
+import clientRoutes from './routes/legal/clientRoutes.js';
 import appointmentRoutesV1 from './routes/appointmentRoutes.js';
 import authRoutesV1 from './routes/auth.js';
 import availabilityRoutesV1 from './routes/availabilityRoutes.js';
@@ -203,6 +204,7 @@ app.use('/api/v1/calendar', calendarRoutesV1);
 app.use('/api/v1/client-docs', clientDocumentRoutes);
 app.use('/api/v1/clients', clientDocumentRoutes);
 app.use('/api/v1/availability', availabilityRoutesV1);
+app.use('/api/v1/clients', clientRoutes);
 app.use('/api/v1/videos', videoRoutes);
 app.use('/api/v1/image', imageRoutes);
 app.use('/api/v1/documents', documentRoutesV1);

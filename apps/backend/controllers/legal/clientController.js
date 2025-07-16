@@ -1,9 +1,14 @@
-import Client from "../models/Client.js";
+import Client from "../../models/legal/Client.js";
+
 
 // Create a new client
 export const createClient = async (req, res) => {
   try {
-    const client = new Client(req.body);
+    const client = new Client({
+      ...req.body,
+      created_by: req.user._id,
+      associated_lawyers: [req.user._id]
+    });
     await client.save();
     res.status(201).json(client);
   } catch (err) {

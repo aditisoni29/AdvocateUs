@@ -1,108 +1,159 @@
-import React from 'react';
-import TagManager from './TagManager';
-import ConsentHistory from './ConsentHistory';
-import CommunicationLogs from './CommunicationLogs';
-import DocumentVault from './DocumentVault';
-import TimelineView from './TimelineView';
-import { FaUser, FaEnvelope, FaPhone, FaBuilding, FaStickyNote, FaIdCard, FaMapMarkerAlt, FaCheckCircle, FaClock, FaPauseCircle, FaTags, FaFileAlt, FaHistory, FaComments, FaArrowLeft, FaEdit } from 'react-icons/fa';
+import {
+  FaBuilding,
+  FaCheckCircle,
+  FaEnvelope,
+  FaIdCard,
+  FaMapMarkerAlt,
+  FaPhone,
+  FaStickyNote,
+  FaUser,
+  FaTags,
+  FaFolder,
+  FaHistory,
+  FaComments,
+  FaClock
+} from 'react-icons/fa';
 
-const ClientDetails = ({ client, onEdit, onBack, tags, setTags, availableTags, documents, setDocuments }) => {
+import CommunicationLogs from './CommunicationLogs';
+import ConsentHistory from './ConsentHistory';
+import DocumentVault from './DocumentVault';
+import TagManager from './TagManager';
+import TimelineView from './TimelineView';
+
+import '../../../styles/pages/clientmanagement.css';
+
+const ClientDetails = ({
+  client,
+  onEdit,
+  onBack,
+  tags,
+  setTags,
+  availableTags,
+  documents,
+  setDocuments
+}) => {
   if (!client) return null;
 
-  const handleSaveChanges = async () => {
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/clients/${client._id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tags, documents })
-      });
+  function getCookie(name) {
+  const cookieStr = document.cookie;
+  const cookies = cookieStr.split(';');
+  for (let cookie of cookies) {
+    const [key, value] = cookie.trim().split('=');
+    if (key === name) return decodeURIComponent(value);
+  }
+  return '';
+}
 
-      if (!res.ok) throw new Error('Failed to save changes');
-      alert('Changes saved successfully.');
-    } catch (error) {
-      console.error(error);
-      alert('Failed to save changes to backend.');
+
+const handleSaveChanges = async () => {
+  const token = localStorage.getItem('token');
+  const csrfToken = getCookie('XSRF-TOKEN'); // or check your backend for cookie name
+
+  try {
+  const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/clients/${client._id}`, {
+  method: 'PUT',
+  credentials: 'include', // important to send cookies
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CSRF-Token': getCookie('XSRF-TOKEN') // get CSRF token from cookies
+  },
+  body: JSON.stringify({ tags, documents })
+});
+
+// Helper to get cookie value
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+  return match ? match[2] : null;
+}
+
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      console.error('Server response:', data);
+      alert(`Failed to save changes. ${data.message || 'Unknown error'}`);
+    } else {
+      alert('Changes saved successfully!');
     }
-  };
+  } catch (error) {
+    console.error(error);
+    alert('Failed to save changes.');
+  }
+};
 
-  const statusBadge = (
-    <span className={`badge status-${client.status}`}>{client.status}</span>
-  );
 
   return (
-    <div className="card w-full max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-center mb-8">
-        <h2 className="text-3xl font-bold text-center md:text-left text-gray-800 flex items-center gap-2">
-          <FaUser className="icon" /> Client Details
-        </h2>
-        <div className="flex gap-3 mt-4 md:mt-0">
-          <button onClick={onEdit} className="btn btn-secondary flex items-center gap-2" title="Edit client">
-            <FaEdit /> Edit
-          </button>
-          <button onClick={onBack} className="btn btn-secondary flex items-center gap-2" title="Back to list">
-            <FaArrowLeft /> Back
-          </button>
-        </div>
-      </div>
-
-      {/* Info Grid */}
-      <div className="card-grid mb-6">
-        <div className="space-y-3">
-          <p><FaUser className="icon mr-2" /><span className="font-medium text-gray-600">Name:</span> {client.name}</p>
-          <p><FaEnvelope className="icon mr-2" /><span className="font-medium text-gray-600">Email:</span> {client.email}</p>
-          <p><FaPhone className="icon mr-2" /><span className="font-medium text-gray-600">Phone:</span> {client.phone}</p>
-          <p><FaCheckCircle className="icon mr-2" /><span className="font-medium text-gray-600">Status:</span> {statusBadge}</p>
-          <p><FaStickyNote className="icon mr-2" /><span className="font-medium text-gray-600">Notes:</span> {client.notes}</p>
-        </div>
-        <div className="space-y-3">
-          <p><FaBuilding className="icon mr-2" /><span className="font-medium text-gray-600">Company:</span> {client.company}</p>
-          <p><FaClock className="icon mr-2" /><span className="font-medium text-gray-600">Type:</span> {client.type}</p>
-          <p><FaMapMarkerAlt className="icon mr-2" /><span className="font-medium text-gray-600">Address:</span> {client.address}</p>
-          <p><FaIdCard className="icon mr-2" /><span className="font-medium text-gray-600">PAN/Aadhar:</span> {client.pan_or_aadhar}</p>
-        </div>
-      </div>
-
-      <div className="section-divider" />
-
-      {/* Sections */}
-      <div className="card-grid">
-        {/* Left Side */}
-        <div className="bg-gray-50 p-6 rounded-2xl shadow-inner">
-          <div className="section-header"><FaTags className="icon" /> Tags</div>
-          <TagManager
-            tags={tags}
-            availableTags={availableTags}
-            onAddTag={(tag) => { if (tag && !tags.includes(tag)) setTags([...tags, tag]); }}
-            onRemoveTag={(tag) => setTags(tags.filter(t => t !== tag))}
-          />
-          <div className="section-header"><FaHistory className="icon" /> Consent History</div>
-          <ConsentHistory consents={client.consents || []} />
-          <div className="section-header"><FaComments className="icon" /> Communication Logs</div>
-          <CommunicationLogs logs={client.communication_log || []} />
+    <div className="main-content-area">
+      <div className="client-details-container">
+        {/* Header */}
+        <div className="header-section">
+          <h2 className="page-title">Client Details</h2>
+          <div className="action-buttons">
+            <button className="edit-btn" onClick={onEdit}>Edit</button>
+            <button className="back-btn" onClick={onBack}>Back</button>
+          </div>
         </div>
 
-        {/* Right Side */}
-        <div className="bg-gray-50 p-6 rounded-2xl shadow-inner">
-          <div className="section-header"><FaFileAlt className="icon" /> Documents</div>
-          <DocumentVault
-            documents={documents}
-            setDocuments={setDocuments}
-            selectedClient={client}
-          />
-          <div className="section-header"><FaClock className="icon" /> Timeline</div>
-          <TimelineView timeline={client.timeline || []} />
+        {/* Basic Info Grid */}
+        <div className="client-info-grid">
+          <div>
+            <p className="info-item"><FaUser /><strong>Name:</strong> {client.name}</p>
+            <p className="info-item"><FaEnvelope /><strong>Email:</strong> {client.email}</p>
+            <p className="info-item"><FaPhone /><strong>Phone:</strong> {client.phone}</p>
+            <p className={`info-item status-${client.status}`}><FaCheckCircle /><strong>Status:</strong> {client.status}</p>
+            <p className="info-item"><FaStickyNote /><strong>Notes:</strong> {client.notes || 'none'}</p>
+          </div>
+          <div>
+            <p className="info-item"><FaBuilding /><strong>Company:</strong> {client.company || 'none'}</p>
+            <p className="info-item"><FaIdCard /><strong>Type:</strong> {client.type}</p>
+            <p className="info-item"><FaMapMarkerAlt /><strong>Address:</strong> {client.address || '-'}</p>
+            <p className="info-item"><FaIdCard /><strong>PAN/Aadhar:</strong> {client.pan_or_aadhar || '-'}</p>
+          </div>
         </div>
-      </div>
 
-      {/* Save Button */}
-      <div className="mt-10 flex justify-center">
-        <button
-          onClick={handleSaveChanges}
-          className="btn btn-primary px-6 py-3 rounded-full shadow-lg flex items-center gap-2"
-        >
-          <FaCheckCircle /> Save Changes
-        </button>
+        {/* Cards Grid */}
+        <div className="details-section">
+          {/* Left column */}
+          <div className="detail-card">
+            <h3 className="section-title"><FaTags /> Tags</h3>
+            <TagManager
+              tags={tags}
+              availableTags={availableTags}
+              onAddTag={(tag) => tag && !tags.includes(tag) && setTags([...tags, tag])}
+              onRemoveTag={(tag) => setTags(tags.filter(t => t !== tag))}
+            />
+
+            <div className="section-box">
+              <h3 className="section-title"><FaHistory /> Consent History</h3>
+              <ConsentHistory consents={client.consents || []} />
+            </div>
+
+            <div className="section-box">
+              <h3 className="section-title"><FaComments /> Communication Logs</h3>
+              <CommunicationLogs logs={client.communication_log || []} />
+            </div>
+          </div>
+
+          {/* Right column */}
+          <div className="detail-card">
+            <h3 className="section-title"><FaFolder /> Document Vault</h3>
+            <DocumentVault
+              documents={documents}
+              setDocuments={setDocuments}
+              selectedClient={client}
+            />
+
+            <div className="section-box">
+              <h3 className="section-title"><FaClock /> Timeline</h3>
+              <TimelineView timeline={client.timeline || []} />
+            </div>
+          </div>
+        </div>
+
+        {/* Save Button */}
+        <div className="save-btn-container fixed-bottom">
+          <button className="save-btn" onClick={handleSaveChanges}>Save Changes</button>
+        </div>
       </div>
     </div>
   );

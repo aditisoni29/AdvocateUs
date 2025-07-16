@@ -126,6 +126,8 @@ const AuthRoute = ({ children }) => {
   return children;
 };
 
+
+
 const AllPDFViewer = React.lazy(() => import("./pages/admin/DocumentView"));
 const Collaboration = React.lazy(() => import("./pages/admin/Collaboration"));
 const PdfGenerationLanding = React.lazy(() => import("./pages/admin/gen"));
