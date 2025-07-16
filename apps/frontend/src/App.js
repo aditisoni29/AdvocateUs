@@ -518,6 +518,49 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route
+                      path="/admin/view-document/:id"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
+
+                    {/* Document Management System Feature Routes */}
+                    <Route
+                      path="/view-all/:docId"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client", "admin","firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/collaborate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","firm"]}>
+                          <DashboardLayout><Collaboration /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/sign"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "client"]}>
+                          <DashboardLayout><SignPDF /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/generate"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer","admin","firm"]}>
+                          <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
 
 <Route
                       path="/versions/:docId"
