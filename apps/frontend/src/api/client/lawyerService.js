@@ -1,28 +1,23 @@
+
 import api from '../../config/api';
 
-/**
- * Service for handling lawyer related API calls
- */
 class LawyerService {
-  /**
-   * Get all lawyers with optional filters
-   * @param {Object} filters - Filter parameters for lawyers
-   * @returns {Promise} - API response with lawyers data
-   */
-  async getLawyers(filters = {}) {
+  async getLawyers(filters = {}, search = '', page = 1, limit = 10) {
     try {
-      const response = await api.get('/lawyers', { params: filters });
-      return response.data;
+      const params = {
+        ...filters,
+        search: search.trim() || undefined,
+        page: parseInt(page, 10),
+        limit: parseInt(limit, 10),
+      };
+      const response = await api.get('/lawyers', { params });
+      return response.data || { lawyers: [], total: 0 };
     } catch (error) {
-      throw this.handleError(error);
+      console.error('API Error:', error);
+      throw new Error(error.response?.data?.message || 'Failed to fetch lawyers');
     }
   }
 
-  /**
-   * Get details of a specific lawyer
-   * @param {string} id - ID of the lawyer
-   * @returns {Promise} - API response with lawyer data
-   */
   async getLawyerById(id) {
     try {
       const response = await api.get(`/lawyers/${id}`);
@@ -32,13 +27,6 @@ class LawyerService {
     }
   }
 
-  /**
-   * Get lawyer reviews
-   * @param {string} lawyerId - ID of the lawyer
-   * @param {number} page - Page number for pagination
-   * @param {number} limit - Number of reviews per page
-   * @returns {Promise} - API response with reviews data
-   */
   async getLawyerReviews(lawyerId, page = 1, limit = 10) {
     try {
       const response = await api.get(`/lawyers/${lawyerId}/reviews`, {
@@ -50,12 +38,6 @@ class LawyerService {
     }
   }
 
-  /**
-   * Submit a review for a lawyer
-   * @param {string} lawyerId - ID of the lawyer
-   * @param {Object} reviewData - Review data including rating and comment
-   * @returns {Promise} - API response with submitted review data
-   */
   async submitReview(lawyerId, reviewData) {
     try {
       const response = await api.post(`/lawyers/${lawyerId}/reviews`, reviewData);
@@ -65,12 +47,6 @@ class LawyerService {
     }
   }
 
-  /**
-   * Get available time slots for a lawyer on a specific date
-   * @param {string} lawyerId - ID of the lawyer
-   * @param {string} date - Date in YYYY-MM-DD format
-   * @returns {Promise} - API response with available slots
-   */
   async getAvailableSlots(lawyerId, date) {
     try {
       const response = await api.get(`/lawyers/${lawyerId}/availability`, { params: { date } });
@@ -80,12 +56,6 @@ class LawyerService {
     }
   }
 
-  /**
-   * Book an appointment with a lawyer
-   * @param {string} lawyerId - ID of the lawyer
-   * @param {Object} appointmentData - Appointment details
-   * @returns {Promise} - API response with booked appointment data
-   */
   async bookAppointment(lawyerId, appointmentData) {
     try {
       const response = await api.post(`/appointments/${lawyerId}`, appointmentData);
@@ -95,11 +65,6 @@ class LawyerService {
     }
   }
 
-  /**
-   * Get all appointments for the current user
-   * @param {Object} filters - Filter parameters for appointments
-   * @returns {Promise} - API response with appointments data
-   */
   async getUserAppointments(filters = {}) {
     try {
       const response = await api.get('/appointments', { params: filters });
@@ -109,11 +74,6 @@ class LawyerService {
     }
   }
 
-  /**
-   * Cancel an appointment
-   * @param {string} appointmentId - ID of the appointment to cancel
-   * @returns {Promise} - API response
-   */
   async cancelAppointment(appointmentId) {
     try {
       const response = await api.put(`/appointments/${appointmentId}/cancel`);
@@ -123,12 +83,6 @@ class LawyerService {
     }
   }
 
-  /**
-   * Reschedule an appointment
-   * @param {string} appointmentId - ID of the appointment
-   * @param {Object} newSchedule - New appointment details
-   * @returns {Promise} - API response with updated appointment data
-   */
   async rescheduleAppointment(appointmentId, newSchedule) {
     try {
       const response = await api.put(`/appointments/${appointmentId}/reschedule`, newSchedule);
@@ -138,30 +92,9 @@ class LawyerService {
     }
   }
 
-  /**
-   * Search lawyers by name, specialization, location, etc.
-   * @param {string} query - Search query
-   * @param {Object} filters - Additional filters
-   * @returns {Promise} - API response with search results
-   */
-  async searchLawyers(query, filters = {}) {
-    try {
-      const response = await api.get('/lawyers/search', { params: { query, ...filters } });
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  /**
-   * Handle API errors
-   * @param {Object} error - Axios error object
-   * @returns {Error} - Throws a new error with a user-friendly message
-   */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
-    return new Error(errorMessage);
+    return new Error(error.response?.data?.message || 'An unexpected error occurred');
   }
 }
 

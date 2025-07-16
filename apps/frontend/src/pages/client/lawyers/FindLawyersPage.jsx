@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaSearch, FaFilter, FaStar, FaMapMarkerAlt, FaBriefcase, FaGavel } from 'react-icons/fa';
 import '../../../styles/pages/findlawyer.css';
+import lawyerService from '../../../api/client/lawyerService';
 
 const FindLawyers = () => {
   const navigate = useNavigate();
   const [lawyers, setLawyers] = useState([]);
-  const [filteredLawyers, setFilteredLawyers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
     specialization: '',
@@ -16,155 +17,76 @@ const FindLawyers = () => {
     rating: '',
   });
   const [showFilters, setShowFilters] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const limit = 10;
 
-  // Mock data - replace with API call in production
+  // Fetch all lawyers on mount
   useEffect(() => {
-    const fetchLawyers = async () => {
+    const fetchInitialLawyers = async () => {
+      setLoading(true);
+      setError(null);
       try {
-        // In production, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 500)); // Simulate network delay
-        const mockLawyers = [
-          {
-            id: 1,
-            name: 'Rebecca Johnson',
-            image: '/src/assets/images/lawyer1.jpg',
-            specialization: 'Corporate Law',
-            location: 'New York, NY',
-            experience: 12,
-            rating: 4.9,
-            reviews: 124,
-            hourlyRate: '$250',
-            about:
-              'Specialized in corporate law with extensive experience in mergers and acquisitions.',
-            availability: 'Available next week',
-          },
-          {
-            id: 2,
-            name: 'Michael Chen',
-            image: '/src/assets/images/lawyer2.jpg',
-            specialization: 'Criminal Defense',
-            location: 'Chicago, IL',
-            experience: 8,
-            rating: 4.7,
-            reviews: 98,
-            hourlyRate: '$200',
-            about: 'Passionate criminal defense attorney with a track record of successful cases.',
-            availability: 'Available tomorrow',
-          },
-          {
-            id: 3,
-            name: 'Sarah Williams',
-            image: '/src/assets/images/lawyer3.jpg',
-            specialization: 'Family Law',
-            location: 'Los Angeles, CA',
-            experience: 15,
-            rating: 4.8,
-            reviews: 156,
-            hourlyRate: '$225',
-            about: 'Compassionate family law attorney specializing in divorces and child custody.',
-            availability: 'Available next week',
-          },
-          {
-            id: 4,
-            name: 'James Rodriguez',
-            image: '/src/assets/images/lawyer4.jpg',
-            specialization: 'Intellectual Property',
-            location: 'San Francisco, CA',
-            experience: 10,
-            rating: 4.6,
-            reviews: 87,
-            hourlyRate: '$275',
-            about: 'Expert in patent law and intellectual property protection strategies.',
-            availability: 'Available in 3 days',
-          },
-          {
-            id: 5,
-            name: 'Aisha Patel',
-            image: '/src/assets/images/lawyer5.jpg',
-            specialization: 'Immigration Law',
-            location: 'Miami, FL',
-            experience: 7,
-            rating: 4.8,
-            reviews: 76,
-            hourlyRate: '$190',
-            about:
-              'Dedicated immigration attorney helping clients navigate complex immigration issues.',
-            availability: 'Available tomorrow',
-          },
-          {
-            id: 6,
-            name: 'Robert Thompson',
-            image: '/src/assets/images/lawyer6.jpg',
-            specialization: 'Personal Injury',
-            location: 'Houston, TX',
-            experience: 20,
-            rating: 4.9,
-            reviews: 210,
-            hourlyRate: '$300',
-            about:
-              'Experienced personal injury lawyer with a history of securing significant settlements.',
-            availability: 'Available next week',
-          },
-        ];
-
-        setLawyers(mockLawyers);
-        setFilteredLawyers(mockLawyers);
-        setLoading(false);
-      } catch (error) {
-        console.error('Error fetching lawyers:', error);
+        const data = await lawyerService.getLawyers({}, '', 1, limit);
+        const lawyerList = Array.isArray(data) ? data : data.lawyers || [];
+        const total = Array.isArray(data) ? data.length : data.total || lawyerList.length;
+        setLawyers(lawyerList);
+        setTotalPages(Math.ceil(total / limit));
+      } catch (err) {
+        setError('Failed to fetch initial lawyers. Please try again.');
+        setLawyers([]);
+      } finally {
         setLoading(false);
       }
     };
-
-    fetchLawyers();
+    fetchInitialLawyers();
   }, []);
 
-  useEffect(() => {
-    applyFilters();
-  }, [searchTerm, filters]);
-
-  const applyFilters = () => {
+  // Filter lawyers client-side
+  const getFilteredLawyers = () => {
     let filtered = [...lawyers];
-
-    // Apply search term
-    if (searchTerm) {
-      filtered = filtered.filter(
-        lawyer =>
-          lawyer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          lawyer.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          lawyer.location.toLowerCase().includes(searchTerm.toLowerCase())
+    if (searchTerm.trim()) {
+      const term = searchTerm.trim().toLowerCase();
+      filtered = filtered.filter(lawyer =>
+        (lawyer.name && lawyer.name.toLowerCase().includes(term)) ||
+        (lawyer.specialties && lawyer.specialties.join(',').toLowerCase().includes(term)) ||
+        (lawyer.location && lawyer.location.toLowerCase().includes(term))
       );
     }
-
-    // Apply filters
     if (filters.specialization) {
-      filtered = filtered.filter(lawyer => lawyer.specialization === filters.specialization);
+      filtered = filtered.filter(lawyer =>
+        (Array.isArray(lawyer.specialties) && lawyer.specialties.includes(filters.specialization)) ||
+        lawyer.specialization === filters.specialization
+      );
     }
-
     if (filters.location) {
-      filtered = filtered.filter(lawyer => lawyer.location.includes(filters.location));
+      filtered = filtered.filter(lawyer => lawyer.location === filters.location);
     }
-
     if (filters.experience) {
-      const minExperience = parseInt(filters.experience);
-      filtered = filtered.filter(lawyer => lawyer.experience >= minExperience);
+      filtered = filtered.filter(lawyer =>
+        Number(lawyer.yearsOfExperience || lawyer.experience || 0) >= Number(filters.experience)
+      );
     }
-
     if (filters.rating) {
-      const minRating = parseFloat(filters.rating);
-      filtered = filtered.filter(lawyer => lawyer.rating >= minRating);
+      filtered = filtered.filter(lawyer => Number(lawyer.rating || 0) >= Number(filters.rating));
     }
-
-    setFilteredLawyers(filtered);
+    return filtered;
   };
 
-  const handleInputChange = e => {
+  const filteredLawyers = getFilteredLawyers();
+
+  // Remove this useEffect that fetches lawyers on search/filter change
+  // useEffect(() => { ... }, [searchTerm, filters, currentPage]);
+  // Instead, always filter client-side using getFilteredLawyers()
+
+  const handleInputChange = (e) => {
     const { name, value } = e.target;
+    setCurrentPage(1);
     if (name === 'searchTerm') {
       setSearchTerm(value);
     } else {
-      setFilters(prevFilters => ({
-        ...prevFilters,
+      setFilters((prev) => ({
+        ...prev,
         [name]: value,
       }));
     }
@@ -178,14 +100,18 @@ const FindLawyers = () => {
       experience: '',
       rating: '',
     });
-    setFilteredLawyers(lawyers);
+    setCurrentPage(1);
   };
 
-  const handleBookAppointment = lawyerId => {
+  const handleBookAppointment = (lawyerId) => {
     navigate(`/book-appointment/${lawyerId}`);
   };
 
-  const renderStars = rating => {
+  const handlePageChange = (page) => {
+    if (page >= 1 && page <= totalPages) setCurrentPage(page);
+  };
+
+  const renderStars = (rating) => {
     const stars = [];
     for (let i = 1; i <= 5; i++) {
       stars.push(<FaStar key={i} className={i <= rating ? 'star filled' : 'star'} />);
@@ -195,13 +121,10 @@ const FindLawyers = () => {
 
   return (
     <div className="find-lawyers-container">
-      {/* Hero Section */}
       <section className="find-lawyers-hero">
         <div className="find-lawyers-hero-content">
           <h1>Find the Right Lawyer for Your Case</h1>
-          <p>
-            Browse our network of experienced lawyers across various specializations
-          </p>
+          <p>Browse our network of experienced lawyers across various specializations</p>
         </div>
       </section>
 
@@ -230,11 +153,7 @@ const FindLawyers = () => {
             <div className="filters-grid">
               <div className="filter-group">
                 <label>Specialization</label>
-                <select
-                  name="specialization"
-                  value={filters.specialization}
-                  onChange={handleInputChange}
-                >
+                <select name="specialization" value={filters.specialization} onChange={handleInputChange}>
                   <option value="">All Specializations</option>
                   <option value="Corporate Law">Corporate Law</option>
                   <option value="Criminal Defense">Criminal Defense</option>
@@ -244,7 +163,6 @@ const FindLawyers = () => {
                   <option value="Personal Injury">Personal Injury</option>
                 </select>
               </div>
-
               <div className="filter-group">
                 <label>Location</label>
                 <select name="location" value={filters.location} onChange={handleInputChange}>
@@ -257,7 +175,6 @@ const FindLawyers = () => {
                   <option value="Houston">Houston</option>
                 </select>
               </div>
-
               <div className="filter-group">
                 <label>Experience (Years)</label>
                 <select name="experience" value={filters.experience} onChange={handleInputChange}>
@@ -268,7 +185,6 @@ const FindLawyers = () => {
                   <option value="20">20+ Years</option>
                 </select>
               </div>
-
               <div className="filter-group">
                 <label>Rating</label>
                 <select name="rating" value={filters.rating} onChange={handleInputChange}>
@@ -279,7 +195,6 @@ const FindLawyers = () => {
                 </select>
               </div>
             </div>
-
             <div className="filter-buttons">
               <button className="btn clear-filters" onClick={resetFilters}>
                 Clear Filters
@@ -290,50 +205,64 @@ const FindLawyers = () => {
       </div>
 
       {loading ? (
-        <div className="loading">Loading lawyers...</div>
+        <div className="loading-spinner-container">
+          <div className="loading-spinner"></div>
+          <div>Loading lawyers...</div>
+        </div>
+      ) : filteredLawyers.length === 0 && error ? (
+        <div className="no-results">
+          <h3 style={{ color: '#d32f2f' }}>Error: {error}</h3>
+          <p>Unable to fetch lawyers. Please try again later.</p>
+        </div>
       ) : filteredLawyers.length === 0 ? (
         <div className="no-results">
           <h3>No lawyers match your search criteria</h3>
           <p>Try adjusting your filters or search term</p>
-          <button className="btn btn-primary" onClick={resetFilters}>
-            Reset Filters
-          </button>
         </div>
       ) : (
         <div className="lawyers-grid">
-          {filteredLawyers.map(lawyer => (
+          {filteredLawyers.map((lawyer) => (
             <div className="lawyer-card" key={lawyer.id}>
               <div className="lawyer-image-container">
                 <div
                   className="lawyer-image"
-                  style={{ backgroundImage: `url(${lawyer.image})` }}
+                  style={{
+                    backgroundImage: `url(${lawyer.profileImage || lawyer.image || '/default-avatar.png'})`,
+                  }}
                 ></div>
               </div>
               <div className="lawyer-info">
-                <h3 className="lawyer-name">{lawyer.name}</h3>
+                <h3 className="lawyer-name">{lawyer.name || 'N/A'}</h3>
                 <div className="lawyer-specialization">
                   <FaGavel className="info-icon" />
-                  <span>{lawyer.specialization}</span>
+                  <span>
+                    {Array.isArray(lawyer.specialties)
+                      ? lawyer.specialties.join(', ')
+                      : lawyer.specialization || 'N/A'}
+                  </span>
                 </div>
                 <div className="lawyer-location">
                   <FaMapMarkerAlt className="info-icon" />
-                  <span>{lawyer.location}</span>
+                  <span>{lawyer.location || 'N/A'}</span>
                 </div>
                 <div className="lawyer-experience">
                   <FaBriefcase className="info-icon" />
-                  <span>{lawyer.experience} years experience</span>
+                  <span>{lawyer.yearsOfExperience || lawyer.experience || 'N/A'} years experience</span>
                 </div>
+                {/* Always keep the reviews inside .lawyer-info */}
                 <div className="lawyer-rating">
-                  <div className="stars">{renderStars(lawyer.rating)}</div>
+                  <div className="stars">{renderStars(lawyer.rating || 0)}</div>
                   <span className="rating-number">
-                    {lawyer.rating} ({lawyer.reviews} reviews)
+                    {lawyer.rating || 'N/A'} ({lawyer.reviewsCount || lawyer.reviews || 0} reviews)
                   </span>
                 </div>
                 <div className="lawyer-rate">
-                  <span className="rate">{lawyer.hourlyRate}/hour</span>
+                  <span className="rate">
+                    ${lawyer.consultationFee || lawyer.hourlyRate || 'N/A'}/hour
+                  </span>
                 </div>
                 <div className="lawyer-availability">
-                  <span className="availability">{lawyer.availability}</span>
+                  <span className="availability">{lawyer.availability || 'N/A'}</span>
                 </div>
                 <button
                   className="btn btn-primary book-btn"
@@ -348,11 +277,29 @@ const FindLawyers = () => {
       )}
 
       <div className="lawyer-pagination">
-        <button className="pagination-button active">1</button>
-        <button className="pagination-button">2</button>
-        <button className="pagination-button">3</button>
-        <button className="pagination-button">4</button>
-        <button className="pagination-button">Next &rarr;</button>
+        <button
+          className="pagination-button"
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+        >
+          ← Previous
+        </button>
+        {[...Array(totalPages)].map((_, index) => (
+          <button
+            key={index + 1}
+            className={`pagination-button ${currentPage === index + 1 ? 'active' : ''}`}
+            onClick={() => handlePageChange(index + 1)}
+          >
+            {index + 1}
+          </button>
+        ))}
+        <button
+          className="pagination-button"
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+        >
+          Next →
+        </button>
       </div>
     </div>
   );
