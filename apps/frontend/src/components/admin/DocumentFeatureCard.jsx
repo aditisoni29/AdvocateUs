@@ -8,7 +8,7 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId }) => {
   const navigate = useNavigate();
 
   const routeMap = {
-    "View PDF": docId ? `/view-all/${docId}` : null,
+    "View PDF": docId ? `/admin/view-document/${docId}` : null,
     "Convert File": "/convert",
     "Manage PDFs": "/merge-split",
     "Start Signing": "/sign",

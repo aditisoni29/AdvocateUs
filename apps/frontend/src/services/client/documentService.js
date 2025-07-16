@@ -83,7 +83,7 @@ const documentService = {
    * @returns {Promise} Promise with the signed URL data
    */
   getDownloadUrl: async documentId => {
-    return api.get(`${DOCUMENT_API}/${documentId}/download`);
+    return api.get(`${DOCUMENT_API}/${documentId}/view`);
   },
 
   /**

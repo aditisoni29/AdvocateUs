@@ -44,6 +44,7 @@ const SettingsPrivacyPage = lazy(() => import("./pages/client/profile/SettingsPr
 
 const FindLawyersPage = lazy(() => import("./pages/client/lawyers/FindLawyersPage"));
 const LawyerDetailPage = lazy(() => import("./pages/client/lawyers/LawyerDetailPage"));
+const Version = lazy(()=> import("./pages/admin/Version"))
 
 const BookAppointmentPage = lazy(() => import("./pages/client/appointments/BookAppointmentPage"));
 const AppointmentsPage = lazy(() => import("./pages/client/appointments/AppointmentsPage"));
@@ -402,6 +403,15 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route
+                      path="/admin/view-document/:id"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><DocumentView /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    
 
                     {/* Document Management System Feature Routes */}
                     <Route
@@ -437,8 +447,18 @@ function App() {
                       }
                     />
 
+<Route
+                      path="/versions/:docId"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+                          <DashboardLayout>
+                            <Version />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
                     {/* DMS  Routes */}
-                    <Route path="/view-all/:docId" element={<ProtectedRoute><DashboardLayout><DocumentView /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/convert" element={<ProtectedRoute><DashboardLayout><ConvertPDF /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
