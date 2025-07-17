@@ -6,7 +6,6 @@ import ClientForm from '../../components/attorney/clients/ClientForm';
 import ClientList from '../../components/attorney/clients/ClientList';
 import { useNavigate } from 'react-router-dom';
 
-
 const ClientManagement = () => {
   const [clients, setClients] = useState([]);
   const [filteredClients, setFilteredClients] = useState([]);
@@ -23,7 +22,6 @@ const ClientManagement = () => {
   const [tags, setTags] = useState([]);
   const [availableTags] = useState(["VIP", "Corporate", "Litigation", "New"]);
   const [documents, setDocuments] = useState([]);
-  // Add highlight state for selected client
   const [highlightedClientId, setHighlightedClientId] = useState(null);
 
   const navigate = useNavigate();
@@ -42,7 +40,6 @@ const ClientManagement = () => {
         setClients(list);
         setFilteredClients(list);
       } catch (err) {
-        console.error('Error fetching clients:', err);
         setError('Failed to load clients. Please try again later.');
       } finally {
         setLoading(false);
@@ -146,7 +143,6 @@ const ClientManagement = () => {
       setClients(list);
       setFilteredClients(list);
     } catch (err) {
-      console.error('Error deleting client:', err);
       setError('Failed to delete client.');
     } finally {
       setLoading(false);
@@ -161,49 +157,45 @@ const ClientManagement = () => {
     setHighlightedClientId(client._id); // highlight on view
   };
 
-const renderClientList = () => (
-  <div className="main-content-area">
-    <div className="list-header">
-      <h1 className="page-title">Client Management</h1>
-      <button
-        onClick={() => {
-          resetForm();
-          setCurrentView('create');
-        }}
-        className="add-client-button"
-      >
-        Add New Client
-      </button>
-    </div>
+  const renderClientList = () => (
+    <div className="main-content-area">
+      <div className="list-header">
+        <h1 className="page-title">Client Management</h1>
+        <button
+          onClick={() => {
+            resetForm();
+            setCurrentView('create');
+          }}
+          className="add-client-button"
+        >
+          Add New Client
+        </button>
+      </div>
 
-    <div className="search-container">
-      <input
-        type="text"
-        placeholder="Search by name, email or company..."
-        className="search-input"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
+      <div className="search-container">
+        <input
+          type="text"
+          placeholder="Search by name, email or company..."
+          className="search-input"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
+      <ClientList
+        clients={filteredClients}
+        loading={loading}
+        error={error}
+        onView={handleViewClient}
+        onEdit={prepareEditForm}
+        onDelete={handleDelete}
+        highlightedClientId={highlightedClientId}
       />
     </div>
-
-    <ClientList
-      clients={filteredClients}
-      onView={handleViewClient}
-      onEdit={prepareEditForm}
-      onDelete={handleDelete}
-      highlightedClientId={highlightedClientId}
-    />
-  </div>
-);
+  );
 
   return (
-    <div className="client-management-container" style={{ minHeight: '100vh', background: '#f3f4f6', padding: '2rem 0', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-      {loading && (
-        <div className="loading-overlay">
-          <div className="spinner" />
-        </div>
-      )}
-
+    <div className="client-management-container">
       {error && (
         <div
           className="error-banner"

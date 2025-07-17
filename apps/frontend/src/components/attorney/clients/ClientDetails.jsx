@@ -12,7 +12,9 @@ import {
   FaHistory,
   FaComments,
   FaClock,
-  FaCreditCard
+  FaCreditCard,
+  FaCalendarPlus,
+  FaFileInvoice
 } from 'react-icons/fa';
 
 import CommunicationLogs from './CommunicationLogs';
@@ -167,13 +169,52 @@ function getCookie(name) {
               <h3 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1.2rem', fontWeight: 700, color: '#1f2937', marginBottom: '1rem', borderBottom: '1px solid #e5e7eb', paddingBottom: '0.5rem' }}><FaClock /> Timeline</h3>
               <TimelineView timeline={client.timeline || []} />
             </div>
-            {/* Payment Section (moved after Timeline) */}
-            <div style={{ marginBottom: 0 }}>
-              <h3 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1.2rem', fontWeight: 700, color: '#1f2937', marginBottom: '1rem', borderBottom: '1px solid #e5e7eb', paddingBottom: '0.5rem' }}><FaCreditCard /> Payment</h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', justifyContent: 'space-between' }}>
-                <span style={{ color: '#374151', fontSize: '1rem' }}>Manage payments for this client.</span>
-                <button className="add-payment-btn" style={{ background: '#10b981', color: '#fff', fontWeight: 700, fontSize: '1rem', padding: '0.6rem 1.5rem', borderRadius: '0.5rem', border: 'none', cursor: 'pointer', transition: 'background 0.2s' }} onClick={onAddPayment}>Add Payment</button>
+            {/* Symmetrical Action Buttons Section (after Timeline) */}
+            <div className="client-action-buttons-section" style={{ margin: '2rem 0 0 0', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '1.2rem',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  width: '100%',
+                  maxWidth: 500,
+                }}
+              >
+                <button
+                  className="action-btn book-appointment-btn"
+                  style={{ flex: 1, minWidth: 120, background: '#3b82f6', color: '#fff', fontWeight: 700, fontSize: '1rem', padding: '0.6rem 1.5rem', borderRadius: '0.5rem', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}
+                  onClick={() => alert('Book Appointment clicked!')}
+                >
+                  <FaCalendarPlus /> Book Appointment
+                </button>
+                <button
+                  className="action-btn chat-btn"
+                  style={{ flex: 1, minWidth: 120, background: '#f59e0b', color: '#fff', fontWeight: 700, fontSize: '1rem', padding: '0.6rem 1.5rem', borderRadius: '0.5rem', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}
+                  onClick={() => alert('Chat clicked!')}
+                >
+                  <FaComments /> Chat
+                </button>
+                <button
+                  className="action-btn send-invoice-btn"
+                  style={{ flex: 1, minWidth: 120, background: '#2563eb', color: '#fff', fontWeight: 700, fontSize: '1rem', padding: '0.6rem 1.5rem', borderRadius: '0.5rem', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}
+                  onClick={() => alert('Send Invoice clicked!')}
+                >
+                  <FaFileInvoice /> Send Invoice
+                </button>
               </div>
+              <style>{`
+                @media (max-width: 600px) {
+                  .client-action-buttons-section > div {
+                    flex-direction: column !important;
+                    gap: 0.75rem !important;
+                  }
+                  .client-action-buttons-section button {
+                    width: 100%;
+                    justify-content: center;
+                  }
+                }
+              `}</style>
             </div>
           </div>
         </div>
