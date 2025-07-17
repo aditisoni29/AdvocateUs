@@ -137,6 +137,7 @@ const ConvertPDF = React.lazy(() => import("./pages/admin/ConvertPDF"));
 const ManagePDFs = React.lazy(() => import("./pages/admin/managePDFs"));
 const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
+const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
@@ -394,6 +395,14 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
                           <DashboardLayout><AttorneyAvailability /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/attorney/rcs"
+                      element={
+                        <ProtectedRoute requiredRole={["attorney", "lawyer"]}>
+                          <RcsChatRoom />
                         </ProtectedRoute>
                       }
                     />

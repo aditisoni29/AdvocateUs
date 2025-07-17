@@ -17,7 +17,7 @@ import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
-import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
+// import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
@@ -840,7 +840,7 @@ const [timeRecords, setTimeRecords] = useState(() => {
 });
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
-const [rcsOpen, setRcsOpen] = useState(false);
+// Remove rcsOpen state, we will use navigation
 
 
   // 👇 ADD THESE 3 LINES HERE
@@ -1210,7 +1210,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   </div>
 </Popup>
 
-<button className="btn btn-secondary" onClick={() => setRcsOpen(true)}>
+<button className="btn btn-secondary" onClick={() => navigate('/attorney/rcs')}>
   <FaComments /> Open RCS Chat
 </button>
 
@@ -1494,12 +1494,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
           )}
         </DocumentCard>
       </DashboardGrid>
-      {rcsOpen && (
-        <RcsChatRoom
-          currentUser={currentUser}
-          onClose={() => setRcsOpen(false)}
-        />
-      )}
     </DashboardPage>
   );
 };

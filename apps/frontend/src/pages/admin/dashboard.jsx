@@ -1147,7 +1147,7 @@ useEffect(() => {
 <Popup
   trigger={
     <button className="btn btn-secondary" onClick={() => navigate('/admin/rcs-chat')}>
-      <FaComments /> Open RCS Chat
+      <FaComments /> Open Messages
     </button>
   }
   position="bottom right"
@@ -1164,7 +1164,7 @@ useEffect(() => {
       fontFamily: 'inherit'
     }}
   >
-    <h3>Open RCS Chat</h3>
+    <h3>Messages</h3>
     <p>Connect with your legal team in real-time.</p>
     <button
       onClick={() => navigate('/admin/rcs-chat')}
