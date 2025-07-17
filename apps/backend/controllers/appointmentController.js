@@ -45,7 +45,8 @@ export const getAppointmentById = async (req, res) => {
 
 export const bookAppointment = async (req, res) => {
   const { lawyer_id, date, time, mode, notes } = req.body;
-  const client_id = req.user.userId;
+ const client_id = req.user._id;
+
 
   try {
     // Load lawyer for timezone and calendar info
@@ -61,9 +62,11 @@ export const bookAppointment = async (req, res) => {
     // 1. Validate: slot is within lawyer's availability
     const dayOfWeek = dayjs(startDt).day();
     const availability = await LawyerAvailability.findOne({ lawyer_id, day_of_week: dayOfWeek });
-    if (!availability || !availability.available_slots.includes(time)) {
-      return res.status(400).json({ error: "Selected time not in available slots" });
-    }
+   const slotKey = `${time}|${mode}`;
+if (!availability || !availability.available_slots.includes(slotKey)) {
+  return res.status(400).json({ error: "Selected time not in available slots" });
+}
+
 
     // 2. Check if slot still free
     const free = await isSlotAvailable(lawyer_id, startDt, endDt);
@@ -100,26 +103,26 @@ export const bookAppointment = async (req, res) => {
     await appointment.save();
 
     // 5. Notify client & lawyer
-    const client = await User.findById(client_id);
-    sendEmail(client.contact_email, "Appointment Confirmed", `
-      Hi ${client.name},
-      Your appointment with ${lawyer.name} on ${date} at ${time} is confirmed.
-      Mode: ${mode}.
-    `);
-    sendEmail(lawyer.contact_email, "New Appointment Booked", `
-      You have a new appointment with ${client.name} on ${date} at ${time}.
-    `);
+    // const client = await User.findById(client_id);
+    // sendEmail(client.contact_email, "Appointment Confirmed", `
+    //   Hi ${client.name},
+    //   Your appointment with ${lawyer.name} on ${date} at ${time} is confirmed.
+    //   Mode: ${mode}.
+    // `);
+    // sendEmail(lawyer.contact_email, "New Appointment Booked", `
+    //   You have a new appointment with ${client.name} on ${date} at ${time}.
+    // `);
 
-    if (client.contact_phone) {
-      sendWhatsAppMessage(client.contact_phone,
-        `Your appointment w/ ${lawyer.name} is confirmed for ${date} ${time}.`
-      );
-    }
-    if (lawyer.contact_phone) {
-      sendWhatsAppMessage(lawyer.contact_phone,
-        `New appointment w/ ${client.name} on ${date} ${time}.`
-      );
-    }
+    // if (client.contact_phone) {
+    //   sendWhatsAppMessage(client.contact_phone,
+    //     `Your appointment w/ ${lawyer.name} is confirmed for ${date} ${time}.`
+    //   );
+    // }
+    // if (lawyer.contact_phone) {
+    //   sendWhatsAppMessage(lawyer.contact_phone,
+    //     `New appointment w/ ${client.name} on ${date} ${time}.`
+    //   );
+    // }
 
     // 6. Emit real-time update
     io.to(`lawyer_${lawyer_id}`).emit("slotBooked", {
@@ -146,7 +149,8 @@ export const getAppointmentsForLawyer = async (req, res) => {
 };
 
 export const getAppointmentsForClient = async (req, res) => {
-  const client_id = req.user.userId;
+  const client_id = req.user._id; // _id is correct, since req.user is a Mongoose object
+;
   try {
     const appts = await Appointment.find({ client_id }).sort({ start_datetime: 1 });
     return res.json({ appointments: appts });
@@ -230,5 +234,72 @@ export const updateAppointmentStatus = async (req, res) => {
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Failed to update appointment" });
+  }
+};
+
+
+export const getPendingAppointments = async (req, res) => {
+  try {
+    const lawyerId = req.user._id;
+
+    const appointments = await Appointment.find({
+      lawyer_id: lawyerId,
+      status: 'pending'
+    }).populate('client_id', 'name email phone');
+
+    const formatted = appointments.map(app => ({
+      _id: app._id,
+      clientName: app.client_id.name,
+      clientEmail: app.client_id.email,
+      clientPhone: app.client_id.phone || '',
+      requestedDateTime: app.start_datetime,
+      message: app.notes || '',
+      createdAt: app.createdAt
+    }));
+
+    res.status(200).json(formatted);
+  } catch (err) {
+    console.error("Error fetching pending appointments:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+export const acceptAppointment = async (req, res) => {
+  try {
+    const lawyerId = req.user._id;
+    const appointment = await Appointment.findById(req.params.id);
+
+    if (!appointment || appointment.lawyer_id.toString() !== lawyerId.toString()) {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+
+    appointment.status = 'accepted';
+    await appointment.save();
+
+    return res.status(200).json({ message: 'Appointment accepted' });
+  } catch (err) {
+    console.error("Error accepting appointment:", err);
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+
+export const declineAppointment = async (req, res) => {
+  try {
+    const lawyerId = req.user._id;
+    const appointment = await Appointment.findById(req.params.id);
+
+    if (!appointment || appointment.lawyer_id.toString() !== lawyerId.toString()) {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+
+    appointment.status = 'declined';
+    await appointment.save();
+
+    return res.status(200).json({ message: 'Appointment declined' });
+  } catch (err) {
+    console.error("Error declining appointment:", err);
+    return res.status(500).json({ message: 'Server error' });
   }
 };
