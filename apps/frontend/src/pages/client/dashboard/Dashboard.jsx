@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaCalendarCheck,
@@ -11,26 +11,34 @@ import {
 } from 'react-icons/fa';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import '../../../styles/pages/dashboard.css';
+import axios from 'axios';
 
 const Dashboard = () => {
-  const [upcomingAppointments, setUpcomingAppointments] = useState([
-    {
-      id: 1,
-      lawyer: 'John Doe',
-      specialty: 'Family Law',
-      date: '2025-05-10',
-      time: '10:00 AM',
-      status: 'confirmed',
-    },
-    {
-      id: 2,
-      lawyer: 'Jane Smith',
-      specialty: 'Corporate Law',
-      date: '2025-05-15',
-      time: '2:30 PM',
-      status: 'pending',
-    },
-  ]);
+  const [upcomingEvents, setUpcomingEvents] = useState([]);
+
+  // Fetch upcoming events from backend
+  const fetchUpcomingEvents = async () => {
+    try {
+      const res = await axios.get('http://localhost:5001/api/calendarevent/events', {
+        headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
+      });
+      // Filter for future events and sort by date
+      const now = new Date();
+      const events = (res.data || [])
+        .filter(ev => new Date(ev.date) >= now)
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .slice(0, 5); // Show next 5 events
+      setUpcomingEvents(events);
+    } catch (err) {
+      setUpcomingEvents([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchUpcomingEvents();
+    const interval = setInterval(fetchUpcomingEvents, 10000); // Poll every 10s
+    return () => clearInterval(interval);
+  }, []);
 
   const [activeCases, setActiveCases] = useState([
     {
@@ -129,38 +137,37 @@ const Dashboard = () => {
           <div className="dashboard-card">
             <div className="card-header">
               <h3>
-                <FaCalendarCheck /> Upcoming Appointments
+                <FaCalendarCheck /> Upcoming Events
               </h3>
-              {/* CORRECTED: Changed from /appointments to /dashboard/appointments */}
-              <Link to="/dashboard/appointments" className="view-all">
+              <Link to="/calendar" className="view-all">
                 View All
               </Link>
             </div>
             <div className="card-content">
-              {upcomingAppointments.length > 0 ? (
+              {upcomingEvents.length > 0 ? (
                 <ul className="appointment-list">
-                  {upcomingAppointments.map(appointment => (
-                    <li key={appointment.id} className="appointment-item">
+                  {upcomingEvents.map(event => (
+                    <li key={event.event_id || event._id} className="appointment-item">
                       <div className="appointment-details">
-                        <h4>{appointment.lawyer}</h4>
-                        <p className="specialty">{appointment.specialty}</p>
+                        <h4>{event.title}</h4>
+                        <p className="specialty">{event.description || ''}</p>
                         <div className="appointment-meta">
                           <span className="meta-item">
-                            <FaCalendarCheck /> {appointment.date}
+                            <FaCalendarCheck /> {new Date(event.date).toLocaleDateString()}
                           </span>
                           <span className="meta-item">
-                            <FaClock /> {appointment.time}
+                            <FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}
                           </span>
                         </div>
                       </div>
-                      <div className={`appointment-status status-${appointment.status}`}>
-                        {appointment.status}
+                      <div className={`appointment-status status-${event.status || ''}`}>
+                        {event.status || ''}
                       </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="empty-message">No upcoming appointments</p>
+                <p className="empty-message">No upcoming events</p>
               )}
             </div>
             <div className="card-footer">

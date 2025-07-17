@@ -851,7 +851,7 @@ const Dashboard = () => {
           const bDate = b.start || b.date;
           return aDate - bDate;
         })
-        .slice(0, 3); // Show only next 3
+        .slice(0, 5); // Show only next 5
       setUpcomingEvents(events);
     } catch (err) {
       setUpcomingEvents([]);
@@ -890,6 +890,12 @@ const Dashboard = () => {
 
     loadDocuments();
     fetchUpcomingEvents();
+  }, []);
+
+  useEffect(() => {
+    fetchUpcomingEvents();
+    const interval = setInterval(fetchUpcomingEvents, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   // Mock data
@@ -1056,26 +1062,28 @@ const Dashboard = () => {
         <CalendarCard>
           <CardHeader>
             <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <ViewAll to="/calendar">
-              View All <FaChevronRight />
-            </ViewAll>
+            <Link to="/calendar" className="view-all">View All</Link>
           </CardHeader>
           <EventsList>
-            {upcomingEvents.map(event => (
-              <EventItem key={event._id}>
-                <EventDate>
-                  <FaCalendarAlt />
-                  <span>{event.date ? new Date(event.date).toLocaleDateString() : new Date(event.start).toLocaleDateString()}</span>
-                </EventDate>
-                <EventDetails>
-                  <h4>{event.title}</h4>
-                  <EventMeta>
-                    <span><FaClock /> {event.start ? new Date(event.start).toLocaleTimeString() : new Date(event.startTime).toLocaleTimeString()}</span>
-                    <span>{event.location}</span>
-                  </EventMeta>
-                </EventDetails>
-              </EventItem>
-            ))}
+            {upcomingEvents.length > 0 ? (
+              upcomingEvents.map(event => (
+                <EventItem key={event.event_id || event._id}>
+                  <EventDate>
+                    <FaCalendarAlt />
+                    <span>{new Date(event.date).toLocaleDateString()}</span>
+                  </EventDate>
+                  <EventDetails>
+                    <h4>{event.title}</h4>
+                    <EventMeta>
+                      <span><FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}</span>
+                      <span>{event.location || ''}</span>
+                    </EventMeta>
+                  </EventDetails>
+                </EventItem>
+              ))
+            ) : (
+              <p className="empty-message">No upcoming events</p>
+            )}
           </EventsList>
         </CalendarCard>
 

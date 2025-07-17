@@ -38,6 +38,7 @@ const CalendarPage = () => {
   const [addType, setAddType] = useState('event');
   const [addForm, setAddForm] = useState({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
   const [showAllPanel, setShowAllPanel] = useState(false);
+  const [hideAll, setHideAll] = useState(false);
 
   // Draggable FAB state
   const calendarPageRef = useRef(null);
@@ -355,6 +356,44 @@ const CalendarPage = () => {
     const { name, value } = e.target;
     setAddForm(f => ({ ...f, [name]: value }));
   };
+  // Unified real-time polling for events
+  useEffect(() => {
+    if (hideAll) {
+      setEvents([]);
+      return;
+    }
+    let interval;
+    const poll = async () => {
+      if (showAllPanel) {
+        // Poll all events for admin/global view
+        try {
+          const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+            headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+          });
+          const eventsWithDates = (res.data || []).map(event => ({
+            ...event,
+            event_id: event.event_id || event._id,
+            start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+            end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
+            date: event.date ? new Date(event.date) : undefined,
+            startTime: event.startTime ? new Date(event.startTime) : undefined,
+            endTime: event.endTime ? new Date(event.endTime) : undefined,
+          }));
+          setEvents(eventsWithDates);
+        } catch (err) {
+          setEvents([]);
+        }
+      } else {
+        // Poll only user's events
+        await fetchEvents();
+      }
+    };
+    poll();
+    interval = setInterval(poll, 10000);
+    return () => clearInterval(interval);
+  }, [showAllPanel, hideAll]);
+
+  // After add/edit/delete, always call the correct fetch
   const handleAddSubmit = async e => {
     e.preventDefault();
     try {
@@ -363,7 +402,6 @@ const CalendarPage = () => {
         type: addType,
         event_id: uuidv4(),
       };
-      
       if (addType === 'event') {
         payload.date = addForm.date;
         if (addForm.time) {
@@ -374,19 +412,34 @@ const CalendarPage = () => {
         }
         payload.location = addForm.location;
       } else {
-        // For tasks, only use the date field
         payload.date = addForm.date;
         delete payload.location;
         delete payload.startTime;
         delete payload.endTime;
       }
-      const response = await axios.post('http://localhost:5001/api/calendarevent/events', payload, {
+      await axios.post('http://localhost:5001/api/calendarevent/events', payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` },
       });
-      console.log('Added event/task (from backend):', response.data);
       setShowAddModal(false);
       setAddForm({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
-      fetchEvents();
+      if (showAllPanel) {
+        // If panel is open, poll all events
+        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+        });
+        const eventsWithDates = (res.data || []).map(event => ({
+          ...event,
+          event_id: event.event_id || event._id,
+          start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+          end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
+          date: event.date ? new Date(event.date) : undefined,
+          startTime: event.startTime ? new Date(event.startTime) : undefined,
+          endTime: event.endTime ? new Date(event.endTime) : undefined,
+        }));
+        setEvents(eventsWithDates);
+      } else {
+        await fetchEvents();
+      }
       toast.success(`${addType === 'task' ? 'Task' : 'Event'} added!`);
     } catch (err) {
       toast.error('Failed to add.');
@@ -497,15 +550,30 @@ const CalendarPage = () => {
   const handleDelete = async () => {
     if (!eventToDelete) return;
     try {
-      await axios.delete(`http://localhost:5001/api/calendar/events/${eventToDelete.event_id}`, {
+      await axios.delete(`http://localhost:5001/api/calendarevent/events/${eventToDelete.event_id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
-      // Optimistically remove from UI
       setEvents(prevEvents => prevEvents.filter(ev => ev.event_id !== eventToDelete.event_id));
       toast.success('Event/Task deleted!');
       setShowDeleteModal(false);
       setEventToDelete(null);
-      await fetchEvents();
+      if (showAllPanel) {
+        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+        });
+        const eventsWithDates = (res.data || []).map(event => ({
+          ...event,
+          event_id: event.event_id || event._id,
+          start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+          end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
+          date: event.date ? new Date(event.date) : undefined,
+          startTime: event.startTime ? new Date(event.startTime) : undefined,
+          endTime: event.endTime ? new Date(event.endTime) : undefined,
+        }));
+        setEvents(eventsWithDates);
+      } else {
+        await fetchEvents();
+      }
     } catch (err) {
       console.error('Failed to delete event:', err);
       toast.error('Failed to delete.');
@@ -543,20 +611,35 @@ const CalendarPage = () => {
         description: editForm.description,
         location: editForm.location,
       };
-      
       if (editForm.time) {
         payload.startTime = editForm.date + 'T' + editForm.time;
       }
       if (editForm.endTime) {
         payload.endTime = editForm.date + 'T' + editForm.endTime;
       }
-      await axios.put(`http://localhost:5001/api/calendar/events/${eventToViewEdit.event_id}`, payload, {
+      await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
       toast.success('Event/Task updated!');
       setShowViewEditModal(false);
       setEventToViewEdit(null);
-      await fetchEvents();
+      if (showAllPanel) {
+        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+        });
+        const eventsWithDates = (res.data || []).map(event => ({
+          ...event,
+          event_id: event.event_id || event._id,
+          start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+          end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
+          date: event.date ? new Date(event.date) : undefined,
+          startTime: event.startTime ? new Date(event.startTime) : undefined,
+          endTime: event.endTime ? new Date(event.endTime) : undefined,
+        }));
+        setEvents(eventsWithDates);
+      } else {
+        await fetchEvents();
+      }
     } catch (err) {
       console.error('Failed to update event:', err);
       toast.error('Failed to update.');
@@ -586,6 +669,21 @@ const CalendarPage = () => {
       setEvents([]);
     }
   };
+
+  // Real-time polling for all events/tasks when panel is open
+  useEffect(() => {
+    let interval;
+    if (showAllPanel) {
+      const poll = async () => {
+        await fetchAllEvents();
+      };
+      poll();
+      interval = setInterval(poll, 10000); // Poll every 10s
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [showAllPanel]);
 
   if (loading) {
     return (
@@ -934,17 +1032,19 @@ const CalendarPage = () => {
         <button
           className="btn btn-secondary"
           onClick={() => {
-            if (!showAllPanel) {
-              fetchAllEvents();
+            if (!hideAll) {
+              setHideAll(true);
+              setShowAllPanel(false);
+              setEvents([]);
             } else {
-              fetchEvents();
+              setHideAll(false);
+              setShowAllPanel(true);
             }
-            setShowAllPanel(v => !v);
           }}
         >
-          {showAllPanel ? 'Hide' : 'Show'} All Events & Tasks
+          {hideAll ? 'Show' : 'Hide'} All Events & Tasks
         </button>
-        {showAllPanel && (
+        {showAllPanel && !hideAll && (
           <div style={{ marginTop: 12, background: '#fff', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', padding: 16 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
               <thead>
