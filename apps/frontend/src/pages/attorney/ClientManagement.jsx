@@ -4,6 +4,7 @@ import '../../styles/pages/clientmanagement.css';
 import ClientDetails from '../../components/attorney/clients/ClientDetails';
 import ClientForm from '../../components/attorney/clients/ClientForm';
 import ClientList from '../../components/attorney/clients/ClientList';
+import { useNavigate } from 'react-router-dom';
 
 
 const ClientManagement = () => {
@@ -22,6 +23,10 @@ const ClientManagement = () => {
   const [tags, setTags] = useState([]);
   const [availableTags] = useState(["VIP", "Corporate", "Litigation", "New"]);
   const [documents, setDocuments] = useState([]);
+  // Add highlight state for selected client
+  const [highlightedClientId, setHighlightedClientId] = useState(null);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const load = async () => {
@@ -153,6 +158,7 @@ const ClientManagement = () => {
     setTags(client.tags || []);
     setDocuments(client.documents || []);
     setCurrentView('view');
+    setHighlightedClientId(client._id); // highlight on view
   };
 
 const renderClientList = () => (
@@ -185,19 +191,39 @@ const renderClientList = () => (
       onView={handleViewClient}
       onEdit={prepareEditForm}
       onDelete={handleDelete}
+      highlightedClientId={highlightedClientId}
     />
   </div>
 );
 
   return (
-    <div className="client-management-container">
+    <div className="client-management-container" style={{ minHeight: '100vh', background: '#f3f4f6', padding: '2rem 0', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
       {loading && (
         <div className="loading-overlay">
           <div className="spinner" />
         </div>
       )}
 
-      {error && <div className="error-banner">{error}</div>}
+      {error && (
+        <div
+          className="error-banner"
+          style={{
+            color: '#b91c1c',
+            background: '#fee2e2',
+            border: '1px solid #fca5a5',
+            borderRadius: '0.5rem',
+            padding: '1rem 2rem',
+            marginBottom: '1.5rem',
+            fontWeight: 600,
+            textAlign: 'center',
+            maxWidth: '600px',
+            alignSelf: 'center',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
+          }}
+        >
+          {error}
+        </div>
+      )}
 
       {currentView === 'list' && renderClientList()}
 
@@ -228,6 +254,8 @@ const renderClientList = () => (
           documents={documents}
           setDocuments={setDocuments}
           availableTags={availableTags}
+          isHighlighted={selectedClient._id === highlightedClientId}
+          onAddPayment={() => navigate('/payment')}
         />
       )}
     </div>
