@@ -26,7 +26,7 @@ dayjs.extend(utc);
 const USER_ID = "user123"; // Replace with actual user logic if needed
 
 const CalendarPage = () => {
-  const { user } = useAuth();
+  const { currentUser } = useAuth();
   const { data: appointments, loading, error } = useFetch('/api/appointments');
 
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -37,6 +37,7 @@ const CalendarPage = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [addType, setAddType] = useState('event');
   const [addForm, setAddForm] = useState({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
+  // Set showAllPanel to true by default for admin users
   const [showAllPanel, setShowAllPanel] = useState(false);
   const [hideAll, setHideAll] = useState(false);
 
@@ -685,6 +686,18 @@ const CalendarPage = () => {
     };
   }, [showAllPanel]);
 
+  // Role-based permissions
+  const canEdit = currentUser && ['lawyer', 'attorney', 'admin', 'firm'].includes(currentUser.role);
+
+  // Ensure showAllPanel is set to true for admin/firm after currentUser loads
+  useEffect(() => {
+    console.log('DEBUG: currentUser', currentUser, 'showAllPanel', showAllPanel);
+    if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'firm')) {
+      console.log('DEBUG: Setting showAllPanel to true for admin/firm');
+      setShowAllPanel(true);
+    }
+  }, [currentUser]);
+
   if (loading) {
     return (
       <div className="calendar-loading">
@@ -791,7 +804,7 @@ const CalendarPage = () => {
                       const dateStr = dayjs(day.date).format('YYYY-MM-DD');
                       const existingEvents = getDayEvents(day.date);
                       
-                      if (existingEvents.length === 0) {
+                      if (canEdit && existingEvents.length === 0) {
                         setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
                         setAddType('event');
                         setShowAddModal(true);
@@ -940,9 +953,29 @@ const CalendarPage = () => {
                     </li>
                   ))}
                 </ul>
-                <div style={{ marginTop: 16, textAlign: 'center' }}>
+                {canEdit && (
+                  <div style={{ marginTop: 16, textAlign: 'center' }}>
+                    <button 
+                      className="btn btn-primary" 
+                      onClick={() => {
+                        const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+                        setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+                        setAddType('event');
+                        setShowAddModal(true);
+                      }}
+                    >
+                      <FaPlus style={{ marginRight: 8 }} />
+                      Add Another Event/Task
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="no-events">
+                <p>No events or tasks for this day.</p>
+                {canEdit && (
                   <button 
-                    className="btn btn-primary" 
+                    className="btn btn-primary"
                     onClick={() => {
                       const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
                       setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
@@ -951,25 +984,9 @@ const CalendarPage = () => {
                     }}
                   >
                     <FaPlus style={{ marginRight: 8 }} />
-                    Add Another Event/Task
+                    Add Event/Task
                   </button>
-                </div>
-              </>
-            ) : (
-              <div className="no-events">
-                <p>No events or tasks for this day.</p>
-                <button 
-                  className="btn btn-primary"
-                  onClick={() => {
-                    const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
-                    setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
-                    setAddType('event');
-                    setShowAddModal(true);
-                  }}
-                >
-                  <FaPlus style={{ marginRight: 8 }} />
-                  Add Event/Task
-                </button>
+                )}
               </div>
             )}
           </div>
@@ -977,7 +994,7 @@ const CalendarPage = () => {
       </div>
 
       {/* Add Task/Event Drawer */}
-      {showAddModal && (
+      {canEdit && showAddModal && (
         <div className="drawer-form" style={{ position: 'fixed', top: 0, right: 0, height: '100%', width: 400, background: '#fff', zIndex: 1200, boxShadow: '-2px 0 16px rgba(0,0,0,0.12)', padding: 32, display: 'flex', flexDirection: 'column', transition: 'transform 0.3s', transform: 'translateX(0)' }}>
           <button onClick={() => setShowAddModal(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: 'var(--primary)' }} aria-label="Close">&times;</button>
           <h3 style={{ marginBottom: 24, marginTop: 0 }}>{addType === 'task' ? 'Add Task' : 'Add Event'}</h3>

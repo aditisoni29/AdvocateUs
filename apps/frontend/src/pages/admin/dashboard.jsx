@@ -920,7 +920,7 @@ const handleClockToggle = () => {
 
 
 
-  // Real-time polling for upcoming events
+  // Real-time polling for upcoming events and tasks
   useEffect(() => {
     const fetchUpcomingEvents = async () => {
       try {
@@ -928,11 +928,12 @@ const handleClockToggle = () => {
           headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
         });
         const now = new Date();
-        const events = (res.data || [])
-          .filter(ev => new Date(ev.date) >= now)
+        // Filter for both events and tasks, and sort by date/time
+        const items = (res.data || [])
+          .filter(ev => (ev.type === 'event' || ev.type === 'task') && new Date(ev.date) >= now)
           .sort((a, b) => new Date(a.date) - new Date(b.date))
-          .slice(0, 5); // Show next 5 events
-        setUpcomingEvents(events);
+          .slice(0, 5); // Show next 5 items
+        setUpcomingEvents(items);
       } catch (err) {
         setUpcomingEvents([]);
       }
@@ -1273,10 +1274,6 @@ useEffect(() => {
             <Link
               to="/calendar"
               className="view-all"
-              onClick={e => {
-                e.preventDefault();
-                navigate('/calendar');
-              }}
             >
               View All
             </Link>
@@ -1294,29 +1291,13 @@ useEffect(() => {
                     <EventMeta>
                       <span><FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}</span>
                       <span>{event.location || ''}</span>
+                      <span style={{ color: event.type === 'task' ? 'orange' : 'var(--primary)', fontWeight: 600, marginLeft: 8 }}>{event.type === 'task' ? 'Task' : 'Event'}</span>
                     </EventMeta>
                   </EventDetails>
-                  <button
-                    style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#e53e3e', cursor: 'pointer', fontSize: 16 }}
-                    title="Delete Event"
-                    onClick={async () => {
-                      if (!window.confirm('Are you sure you want to delete this event?')) return;
-                      try {
-                        await axios.delete(`http://localhost:5001/api/calendarevent/events/${event.event_id || event._id}`, {
-                          headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
-                        });
-                        setUpcomingEvents(prev => prev.filter(ev => (ev.event_id || ev._id) !== (event.event_id || event._id)));
-                      } catch (err) {
-                        alert('Failed to delete event.');
-                      }
-                    }}
-                  >
-                    🗑
-                  </button>
                 </EventItem>
               ))
             ) : (
-              <p className="empty-message">No upcoming events</p>
+              <p className="empty-message">No upcoming events or tasks</p>
             )}
           </EventsList>
         </CalendarCard>
@@ -1424,13 +1405,3 @@ useEffect(() => {
 };
 
 export default Dashboard;
-
-
-
-
-
-
-
-
-
-

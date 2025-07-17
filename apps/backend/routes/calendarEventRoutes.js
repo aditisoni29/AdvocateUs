@@ -54,7 +54,7 @@ router.get(
  */
 router.post(
   '/events',
-  requireRoles('client','lawyer','admin'),
+  requireRoles('lawyer','attorney','admin','firm'),
   async (req, res) => {
     try {
       const { event_id, title, date, type, location, description, startTime, endTime } = req.body;
@@ -84,7 +84,7 @@ router.post(
  */
 router.put(
   '/events/:event_id',
-  requireRoles('client','lawyer','admin'),
+  requireRoles('lawyer','attorney','admin','firm'),
   async (req, res) => {
     try {
       const { event_id } = req.params;
@@ -111,7 +111,7 @@ router.put(
  */
 router.delete(
   '/events/:event_id',
-  requireRoles('client','lawyer','admin'),
+  requireRoles('lawyer','attorney','admin','firm'),
   async (req, res) => {
     try {
       const { event_id } = req.params;
