@@ -11,6 +11,7 @@ export const SocketProvider = ({ children }) => {
 
   useEffect(() => {
     console.log('SocketProvider: token from useAuth:', token);
+    socket.disconnect(); // Always disconnect before attempting to connect
     if (token) {
       connectWithToken(token);
       socket.on('connect', () => setIsConnected(true));

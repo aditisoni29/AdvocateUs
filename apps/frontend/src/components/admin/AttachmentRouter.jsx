@@ -1,17 +1,17 @@
 // components/AttachmentRouter.jsx
 import { useEffect, useState } from 'react';
-import io from 'socket.io-client';
+import { useSocket } from '../../context/SocketContext';
 
 export default function AttachmentRouter() {
   const [pending, setPending] = useState(null);
-  const socket = io(import.meta.env.REACT_APP_API_URL);
+  const { socket, isConnected } = useSocket();
 
   useEffect(() => {
-    socket.on('attachment:pending', data => {
-      setPending(data);
-    });
-    return () => socket.off('attachment:pending');
-  }, []);
+    if (!isConnected) return;
+    const handlePending = data => setPending(data);
+    socket.on('attachment:pending', handlePending);
+    return () => socket.off('attachment:pending', handlePending);
+  }, [isConnected, socket]);
 
   if (!pending) return null;
 

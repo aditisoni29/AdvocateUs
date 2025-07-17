@@ -9,7 +9,8 @@ const SOCKET_URL = "http://localhost:5001";
 const socket = io(SOCKET_URL, {
   transports: ["websocket"],
   autoConnect: false,         // Manual connect to control timing
-  withCredentials: true,      // Required if you're using cookies/sessions
+  withCredentials: true,  
+  // query: { token }    // Required if you're using cookies/sessions
 });
 
 console.trace('Socket instance created, autoConnect:', socket.io.opts.autoConnect);
@@ -34,9 +35,11 @@ export function connectWithToken(token) {
     return;
   }
   if (socket.connected) {
+    console.log("Disconnecting before reconnect...");
     socket.disconnect();
   }
-  socket.io.opts.auth = { token };
+  // Set the query property here, right before connecting
+  socket.io.opts.query = { token };
   socket.connect();
 }
 

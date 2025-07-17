@@ -153,8 +153,10 @@ const io = new SocketServer(server, {
 // Socket.IO JWT authentication middleware
 io.use(async (socket, next) => {
   try {
+    // Debug: log the full handshake
+    console.log('[Socket.IO Auth] handshake:', socket.handshake);
     // Always extract token from socket.handshake.auth.token (matches frontend)
-    const token = socket.handshake.auth?.token;
+    const token = socket.handshake.query?.token;
     console.log('[Socket.IO Auth] Received token:', token);
     if (!token) {
       return next(new Error('Unauthorized: No token provided'));
