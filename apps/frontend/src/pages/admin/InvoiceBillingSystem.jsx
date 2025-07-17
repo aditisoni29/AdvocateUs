@@ -24,19 +24,86 @@ const InvoiceBillingSystem = () => {
     services: [{ description: '', quantity: 1, price: 0 }]
   });
 
-  useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-    if (!token) {
-      // Optionally redirect to login or just return
-      return;
-    }
-    fetchInvoices();
-  }, []);
+useEffect(() => {
+  const token = localStorage.getItem('token');
+  if (!token) return;
 
-  const fetchInvoices = async () => {
+  // Fallback from cache
+  const saved = localStorage.getItem('invoices');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        setInvoices(parsed);
+      }
+    } catch (e) {
+      console.warn("Failed to parse saved invoices", e);
+    }
+  }
+
+  // Re-fetch from backend
+  fetchInvoices();
+}, []);
+
+
+
+const fetchInvoices = async () => {
   try {
     const res = await api.get('/');
-    const convertedData = res.data.map((invoice) => ({
+    if (!res.data || !Array.isArray(res.data)) {
+      throw new Error("Invalid API response");
+    }
+
+    if (res.data.length === 0) {
+      console.warn("No invoices found for user");
+      return;
+    }
+
+    const formatted = res.data.map((invoice) => ({
+
+  // Fallback from cache
+  const saved = localStorage.getItem('invoices');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        setInvoices(parsed);
+      }
+    } catch (e) {
+      console.warn("Failed to parse saved invoices", e);
+    }
+  }
+
+  // Re-fetch from backend
+  fetchInvoices();
+}, []);
+
+
+
+const fetchInvoices = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    addNotification("You are not logged in", "error");
+    return;
+  }
+
+  try {
+    const res = await api.get('/', {
+      headers: {
+        Authorization: `Bearer ${token}` // ✅ Ensure token is passed on reload too
+      }
+    });
+
+    if (!res.data || !Array.isArray(res.data)) {
+      throw new Error("Invalid data from API");
+    }
+
+    if (res.data.length === 0) {
+      console.warn("API returned empty array — skipping overwrite");
+      return;
+    }
+
+    const converted = res.data.map((invoice) => ({
       id: invoice._id,
       invoiceNumber: invoice.invoiceNumber,
       clientName: invoice.clientName,
@@ -44,20 +111,50 @@ const InvoiceBillingSystem = () => {
       lawyerName: invoice.lawyerName,
       lawyerEmail: invoice.lawyerEmail,
       totalAmount: invoice.totalAmount,
-      dateIssued: invoice.dateIssued.split('T')[0],
+      dateIssued: invoice.dateIssued?.split('T')[0] || '',
       status: invoice.status,
-      services: invoice.services.map(service => ({
-        description: service.description,
-        quantity: service.quantity,
-        price: service.price
+      services: invoice.services
+    }));
+
+    setInvoices(formatted);
+    localStorage.setItem('invoices', JSON.stringify(formatted));
+  } catch (err) {
+    console.error("Failed to load invoices", err);
+    const fallback = localStorage.getItem('invoices');
+    if (fallback) {
+      try {
+        const parsed = JSON.parse(fallback);
+        setInvoices(parsed);
+      } catch (e) {
+        console.warn("Fallback parse failed", e);
+      services: invoice.services.map((s) => ({
+        description: s.description,
+        quantity: s.quantity,
+        price: s.price
       }))
     }));
-    setInvoices(convertedData);
+
+    setInvoices(converted);
+    localStorage.setItem('invoices', JSON.stringify(converted));
   } catch (err) {
-    console.error(err);
-    addNotification("Failed to load invoices", 'error');
+    console.error("API failed:", err);
+    addNotification("Could not refresh invoices — showing cached data", "error");
+
+    const cached = localStorage.getItem('invoices');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          setInvoices(parsed);
+        }
+      } catch (e) {
+        console.warn("Failed to parse fallback cache", e);
+      }
+    }
   }
 };
+
+
 
 
   const addNotification = (message, type = 'success') => {
@@ -74,57 +171,67 @@ const InvoiceBillingSystem = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
+  if (
+    !formData.clientName.trim() ||
+    !formData.invoiceNumber.trim() ||
+    !formData.lawyerName.trim() ||
+    !formData.lawyerEmail.trim() ||
+    !formData.clientEmail.trim()
+  ) {
+    addNotification('Please fill in all required fields', 'error');
+    return;
+  }
 
-    console.log("SUBMITTING...");
-console.log("clientName:", formData.clientName);
-console.log("invoiceNumber:", formData.invoiceNumber);
-console.log("lawyerName:", formData.lawyerName);
-console.log("lawyerEmail:", formData.lawyerEmail);
-console.log("clientEmail:", formData.clientEmail);
-    if (
-  !formData.clientName.trim() ||
-  !formData.invoiceNumber.trim() ||
-  !formData.lawyerName.trim() ||
-  !formData.lawyerEmail.trim() ||
-  !formData.clientEmail.trim()
-) {
-  addNotification('Please fill in all required fields', 'error');
-  return;
-}
+  const invoicePayload = {
+    invoiceNumber: formData.invoiceNumber,
+    clientName: formData.clientName,
+    clientEmail: formData.clientEmail,
+    lawyerName: formData.lawyerName,
+    lawyerEmail: formData.lawyerEmail,
+    totalAmount: calculateTotal(),
+    dateIssued: formData.invoiceDate,
+    status: 'Pending',
+    services: formData.services.map(service => ({
+      description: service.description,
+      quantity: service.quantity,
+      price: service.price
+    }))
+  };
 
+  const token = localStorage.getItem('token');
+  if (!token) {
+    addNotification('You are not logged in', 'error');
+    return;
+  }
 
+  try {
+    const res = await api.post('/', invoicePayload, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
 
-const invoicePayload = {
-  invoiceNumber: formData.invoiceNumber,
-  clientName: formData.clientName,
-  clientEmail: formData.clientEmail,
-  lawyerName: formData.lawyerName,
-  lawyerEmail: formData.lawyerEmail,
-  totalAmount: calculateTotal(),
-  dateIssued: formData.invoiceDate,
-  status: 'Pending',
-  services: formData.services.map(service => ({
-    description: service.description,
-    quantity: service.quantity,
-    price: service.price
-  }))
+    // ✅ Add newly created invoice to state and localStorage
+    const newInvoice = {
+      id: res.data._id,
+      ...invoicePayload
+    };
+
+    const updatedInvoices = [...invoices, newInvoice];
+    setInvoices(updatedInvoices);
+    localStorage.setItem('invoices', JSON.stringify(updatedInvoices));
+
+    addNotification("Invoice created successfully");
+    setShowCreateForm(false);
+    resetForm();
+  } catch (err) {
+    console.error(err);
+    addNotification("Failed to create invoice", 'error');
+  }
 };
 
-console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
-
-    try {
-      await api.post('/', invoicePayload);
-      addNotification("Invoice created successfully");
-      setShowCreateForm(false);
-      resetForm();
-      fetchInvoices();
-    } catch (err) {
-      console.error(err);
-      addNotification("Failed to create invoice", 'error');
-    }
-  };
 
   const resetForm = () => {
     setFormData({
@@ -547,27 +654,55 @@ AdvocateUs`.trim();
 
               <div className="invoice-detail-services-section">
                 <h3 className="invoice-detail-section-title">Services</h3>
-                <div className="invoice-table-responsive">
-                  <table className="invoice-detail-services-table">
+                <div className="overflow-x-auto">
+                  <table className="w-full border border-gray-300 text-sm">
                     <thead>
-                      <tr className="invoice-table-header-row">
-                        <th className="invoice-table-header">Description</th>
-                        <th className="invoice-table-header text-center">Quantity</th>
-                        <th className="invoice-table-header text-right">Price</th>
-                        <th className="invoice-table-header text-right">Total</th>
+                      <tr className="bg-gray-100">
+                        <th className="border p-2 text-left font-bold">Description</th>
+                        <th className="border p-2 text-center font-bold">Quantity</th>
+                        <th className="border p-2 text-right font-bold">Unit Price</th>
+                        <th className="border p-2 text-right font-bold">Total</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {selectedInvoice.services.map((service, index) => (
-                        <tr key={index}>
-                          <td className="invoice-table-cell">{service.description}</td>
-                          <td className="invoice-table-cell text-center">{service.quantity}</td>
-                          <td className="invoice-table-cell text-right">₹{service.price.toFixed(2)}</td>
-                          <td className="invoice-table-cell text-right">₹{(service.quantity * service.price).toFixed(2)}</td>
+                      {selectedInvoice.services.map((service, idx) => (
+                        <tr key={idx}>
+                          <td className="border p-2">{service.description}</td>
+                          <td className="border p-2 text-center">{service.quantity}</td>
+                          <td className="border p-2 text-right">
+                            ₹{service.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
+                          <td className="border p-2 text-right">
+                            ₹{(service.quantity * service.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                  {/* Subtotal, Tax, Total rows */}
+                  <div className="flex flex-col items-end mt-4 space-y-1">
+                    {/* Subtotal */}
+                    <div className="flex w-full max-w-md justify-between">
+                      <span className="font-medium">Subtotal</span>
+                      <span>
+                        ₹{selectedInvoice.services.reduce((sum, s) => sum + s.quantity * s.price, 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    {/* Tax (10%) */}
+                    <div className="flex w-full max-w-md justify-between">
+                      <span className="font-medium">Tax (10%)</span>
+                      <span>
+                        ₹{(selectedInvoice.services.reduce((sum, s) => sum + s.quantity * s.price, 0) * 0.10).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    {/* Total */}
+                    <div className="flex w-full max-w-md justify-between border-t border-gray-300 pt-2 mt-2">
+                      <span className="font-bold text-lg">Total</span>
+                      <span className="font-bold text-lg">
+                        ₹{(selectedInvoice.services.reduce((sum, s) => sum + s.quantity * s.price, 0) * 1.10).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
 

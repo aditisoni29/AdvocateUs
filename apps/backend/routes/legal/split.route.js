@@ -57,7 +57,7 @@ const handleMulterError = (err, req, res, next) => {
 router.post(
   '/',
   verifyJwt,
-  requireRoles('lawyer','employee','admin'),
+  requireRoles('lawyer','employee','admin','firm'),
   upload.single('file'),
   handleMulterError,
   splitPDFHandler

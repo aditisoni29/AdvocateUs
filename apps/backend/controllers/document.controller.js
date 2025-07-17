@@ -5,11 +5,13 @@ import fs from 'fs';
 import { uploadToS3 } from '../middlewares/uploadS3.js';
 import Document from '../models/legal/document.model.js';
 
+console.log("[DEBUG] AWS_REGION at runtime (document.controller.js):", process.env.AWS_REGION);
 // Initialize AWS S3 client for generating signed URLs
 const s3 = new AWS.S3({
   accessKeyId:     process.env.AWS_ACCESS_KEY_ID,
   secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
   region:          process.env.AWS_REGION,
+  signatureVersion: 'v4', // Ensure AWS4-HMAC-SHA256 is used
 });
 
 /**

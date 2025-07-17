@@ -1,13 +1,19 @@
 /* SignupGlobal.css - fresh styles for all signup pages */
+.navbar {
+  left: 0;
+  right: 0;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  z-index: 100;
+}
+.signup-split-container {
+  margin-top: 88px;
+  padding-top: 0;
+}
 .signup-main {
-    max-width: 420px;
-    margin: 48px auto;
-    padding: 32px 28px;
-    border-radius: 16px;
-    background: #f9fafd;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
-    border: 1px solid #e3e8ee;
-  }
+  padding-top: 88px;
+}
   .signup-heading {
     font-size: 2.2rem;
     font-weight: 800;
@@ -119,16 +125,6 @@
     font-size: 1.04rem;
     margin-top: 18px;
     text-align: center;
-  }
-  .signup-split-container {
-    display: flex;
-    min-height: 600px;
-    background: #f6f8fb;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 8px 32px rgba(34,44,64,0.10);
-    margin: 48px auto;
-    max-width: 980px;
   }
   .signup-split-left {
     flex: 1;

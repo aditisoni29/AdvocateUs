@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import csrf from 'csurf';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import fs from 'fs';
@@ -11,8 +12,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
-import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import Lawyer from '../../models/user/Lawyer.js';
 
 const router = express.Router();
 
@@ -95,7 +96,8 @@ router.get('/health', (req, res) => {
 });
 
 // CSRF Token endpoint - no CSRF protection needed for this endpoint
-router.get('/csrf-token', (req, res) => {
+const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
+router.get('/csrf-token', csrfProtection, (req, res) => {
   res.json({ token: req.csrfToken() });
 });
 
@@ -478,7 +480,7 @@ router.get('/me', async (req, res) => {
 });
 
 // Update user profile (protected route)
-router.patch('/me', upload.single('idProof'), async (req, res) => {
+router.patch('/me', upload.single('profilePic'), async (req, res) => {
   try {
     const userId = req.user.id;
     const updates = { ...req.body };

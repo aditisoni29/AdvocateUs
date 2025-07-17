@@ -29,7 +29,7 @@ const BackToTop = () => {
     container: {
       position: 'fixed',
       right: '20px',
-      bottom: '20px',
+      bottom: '90px', // was 20px, now 90px to avoid overlap with Help Desk
       zIndex: 1000
     },
     button: {

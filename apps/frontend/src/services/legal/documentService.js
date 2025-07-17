@@ -2,8 +2,18 @@
 import axios from "axios";
 
 // Make sure REACT_APP_API_URL ends in "/api/v1" and is set in your .env
-const API_BASE = (process.env.REACT_APP_API_URL || "").replace(/\/+$/, "");
+const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
 const NGROK_SKIP = { "ngrok-skip-browser-warning": "1" };
+
+// Helper to get headers with auth token
+function getAuthHeaders(extraHeaders = {}) {
+  const token = localStorage.getItem('authToken');
+  return {
+    ...NGROK_SKIP,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extraHeaders,
+  };
+}
 
 /**
  * Upload a new document (POST /api/v1/documents/upload).
@@ -18,11 +28,7 @@ export async function uploadDocument(file, extra = {}) {
 
   try {
     const res = await axios.post(url, form, {
-      headers: { 
-        "Content-Type": "multipart/form-data",
-        ...NGROK_SKIP
-      },
-      // withCredentials: true, // if you need cookies/auth
+      headers: getAuthHeaders({ "Content-Type": "multipart/form-data" }),
     });
     console.log("[DEBUG][documentService] uploadDocument response:", res.data);
     return res.data.document;
@@ -40,7 +46,7 @@ export async function listDocuments() {
   console.log("[DEBUG][documentService] GET →", fullUrl);
 
   try {
-    const { data } = await axios.get(fullUrl, { headers: NGROK_SKIP });
+    const { data } = await axios.get(fullUrl, { headers: getAuthHeaders() });
     console.log("[DEBUG][documentService] response.data:", data);
 
     // normalize returned shape:
@@ -73,8 +79,7 @@ export async function getDocumentSignedUrl(docId) {
 
   try {
     const res = await axios.get(fullUrl, {
-      headers: NGROK_SKIP,
-      // withCredentials: true, // if you need cookies/auth
+      headers: getAuthHeaders(),
     });
     console.log(
       "[DEBUG][documentService] Raw response.data from /view:", 

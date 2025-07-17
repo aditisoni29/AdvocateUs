@@ -53,13 +53,20 @@ const DashboardLayout = ({ children }) => {
     </>
   );
 
-  if (currentUser.role === 'admin') {
+  // Debug logging
+  console.log('DashboardLayout - Current user role:', currentUser?.role);
+  console.log('DashboardLayout - Current user:', currentUser);
+
+  if (currentUser.role === 'admin' || currentUser.role === 'firm') {
+    console.log('DashboardLayout - Rendering AdminNavbar');
     return simpleLayout(AdminNavbar);
   }
   if (currentUser.role === 'attorney' || currentUser.role === 'lawyer') {
+    console.log('DashboardLayout - Rendering AttorneyNavbar');
     return simpleLayout(AttorneyNavbar);
   }
   if (currentUser.role === 'employee') {
+    console.log('DashboardLayout - Rendering EmployeeNavbar');
     return simpleLayout(EmployeeNavbar);
   }
 

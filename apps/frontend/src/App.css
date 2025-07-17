@@ -4466,3 +4466,389 @@ body {
   padding-right: 16px;
   box-sizing: border-box;
 }
+
+
+/* ClientManagement Styles */
+.client-management-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  background: #f9fafb;
+}
+
+.client-management-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.client-management-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.client-management-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.client-management-search input[type="text"] {
+  padding: 0.5rem 2.5rem 0.5rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #fff;
+  transition: border 0.2s;
+}
+
+.client-management-search input[type="text"]:focus {
+  border: 1.5px solid #3b82f6;
+  outline: none;
+}
+
+.client-management-search svg {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.client-management-add-btn {
+  background: #3b82f6;
+  color: #fff;
+  padding: 0.5rem 1.2rem;
+  border-radius: 6px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.client-management-add-btn:hover {
+  background: #2563eb;
+}
+
+.client-management-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(30,41,59,0.04);
+  margin-bottom: 2rem;
+}
+
+.client-management-table th, .client-management-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.client-management-table th {
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.client-management-table tr {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.client-management-table tr:last-child {
+  border-bottom: none;
+}
+
+.client-management-table td {
+  font-size: 1rem;
+  color: #334155;
+}
+
+.client-management-table .status-active {
+  background: #dcfce7;
+  color: #166534;
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.client-management-table .status-inactive {
+  background: #f1f5f9;
+  color: #64748b;
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.client-management-table .status-pending {
+  background: #fef9c3;
+  color: #92400e;
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.client-management-table .action-btn {
+  background: none;
+  border: none;
+  color: #3b82f6;
+  font-weight: 500;
+  cursor: pointer;
+  margin-right: 0.5rem;
+  transition: color 0.2s;
+}
+
+.client-management-table .action-btn:last-child {
+  margin-right: 0;
+}
+
+.client-management-table .action-btn:hover {
+  color: #2563eb;
+}
+
+/* Form Styles */
+.client-management-form {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(30,41,59,0.04);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.client-management-form label {
+  display: block;
+  font-size: 0.95rem;
+  color: #334155;
+  margin-bottom: 0.3rem;
+  font-weight: 500;
+}
+
+.client-management-form input,
+.client-management-form select,
+.client-management-form textarea {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+  margin-bottom: 1.2rem;
+  background: #f8fafc;
+  transition: border 0.2s;
+}
+
+.client-management-form input:focus,
+.client-management-form select:focus,
+.client-management-form textarea:focus {
+  border: 1.5px solid #3b82f6;
+  outline: none;
+  background: #fff;
+}
+
+.client-management-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.client-management-form .btn {
+  padding: 0.5rem 1.2rem;
+  border-radius: 6px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.client-management-form .btn-primary {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.client-management-form .btn-primary:hover {
+  background: #2563eb;
+}
+
+.client-management-form .btn-secondary {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.client-management-form .btn-secondary:hover {
+  background: #cbd5e1;
+}
+
+/* Detail View Styles */
+.client-management-detail {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(30,41,59,0.04);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.client-management-detail h3 {
+  font-size: 1.1rem;
+  color: #64748b;
+  margin-bottom: 0.2rem;
+  font-weight: 500;
+}
+
+.client-management-detail p {
+  font-size: 1.1rem;
+  color: #1e293b;
+  margin-bottom: 1.2rem;
+}
+
+.client-management-detail .detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.client-management-detail .detail-label {
+  color: #64748b;
+  font-size: 0.95rem;
+  min-width: 120px;
+  font-weight: 500;
+}
+
+.client-management-detail .detail-value {
+  color: #1e293b;
+  font-size: 1.1rem;
+}
+
+/* Error and Success States */
+.client-management-error {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 1rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+}
+
+.client-management-success {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 1rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  .client-management-container {
+    padding: 1rem 0.2rem;
+  }
+  .client-management-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .client-management-table th, .client-management-table td {
+    padding: 0.5rem 0.5rem;
+    font-size: 0.95rem;
+  }
+  .client-management-form, .client-management-detail {
+    padding: 1rem;
+  }
+  .client-management-detail .detail-row {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .client-management-container {
+    padding: 0.5rem 0.1rem;
+    max-width: 100vw;
+  }
+  .client-management-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .client-management-title {
+    font-size: 1.3rem;
+    text-align: left;
+  }
+  .client-management-search input[type="text"] {
+    font-size: 0.95rem;
+    padding: 0.5rem 2rem 0.5rem 0.8rem;
+  }
+  .client-management-add-btn {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.6rem 0;
+    font-size: 1rem;
+  }
+  .client-management-table {
+    font-size: 0.95rem;
+    min-width: 600px;
+    overflow-x: auto;
+    display: block;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .client-management-table th, .client-management-table td {
+    padding: 0.4rem 0.3rem;
+    font-size: 0.9rem;
+  }
+  .client-management-form, .client-management-detail {
+    padding: 0.5rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .client-management-form label, .client-management-detail h3 {
+    font-size: 0.95rem;
+  }
+  .client-management-form input, .client-management-form select, .client-management-form textarea {
+    font-size: 0.95rem;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.7rem;
+  }
+  .client-management-form .form-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .client-management-form .btn {
+    width: 100%;
+    font-size: 1rem;
+    padding: 0.7rem 0;
+  }
+  .client-management-detail .detail-row {
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+  }
+  .client-management-detail .detail-label {
+    min-width: 90px;
+    font-size: 0.9rem;
+  }
+  .client-management-detail .detail-value {
+    font-size: 1rem;
+  }
+  .client-management-error, .client-management-success {
+    font-size: 0.95rem;
+    padding: 0.7rem;
+    margin-bottom: 1rem;
+  }
+}

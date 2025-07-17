@@ -17,6 +17,7 @@ const ClientNavbar = () => {
     { to: '/services', label: 'Services' },
     { to: '/find-lawyers', label: 'Find Lawyers' }, // Changed from '/lawyers' to '/find-lawyers'
     { to: '/dashboard', label: 'Dashboard' },
+    { to: '/dashboard/billing', label: 'Invoices' }, // Added Invoices link
   ];
 
   const handleLogout = () => {

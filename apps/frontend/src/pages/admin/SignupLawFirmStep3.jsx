@@ -1,3 +1,4 @@
+
 // src/pages/admin/SignupLawFirmStep3.jsx
 
 import React, { useState } from 'react';
@@ -29,9 +30,10 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
   };
 
   const handleBlur = (e) => {
-    const allErrors = validateForm({ [e.target.name]: lawFirmData[e.target.name] }, {
-      [e.target.name]: LAW_FIRM_STEP3_VALIDATION_RULES[e.target.name]
-    });
+    const allErrors = validateForm(
+      { [e.target.name]: lawFirmData[e.target.name] },
+      { [e.target.name]: LAW_FIRM_STEP3_VALIDATION_RULES[e.target.name] }
+    );
     if (allErrors[e.target.name]) {
       setErrors(prev => ({ ...prev, [e.target.name]: allErrors[e.target.name] }));
     } else {
@@ -126,7 +128,9 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
       <form onSubmit={handleSubmit} className="signup-form-main">
         {/* Bar Council ID */}
         <div>
-          <label className="signup-label-main">Bar Council ID <span style={{color:'red'}}>*</span></label>
+          <label className="signup-label-main">
+            Bar Council ID <span style={{ color: 'red' }}>*</span>
+          </label>
           <input
             className={`signup-input-main ${errors.barId ? 'signup-input-error' : ''}`}
             type="text"
@@ -142,7 +146,9 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
 
         {/* Years of Experience */}
         <div>
-          <label className="signup-label-main">Years of Experience <span style={{color:'red'}}>*</span></label>
+          <label className="signup-label-main">
+            Years of Experience <span style={{ color: 'red' }}>*</span>
+          </label>
           <input
             className={`signup-input-main ${errors.years ? 'signup-input-error' : ''}`}
             type="number"
@@ -160,7 +166,9 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
 
         {/* Specialization */}
         <div>
-          <label className="signup-label-main">Specialization <span style={{color:'red'}}>*</span></label>
+          <label className="signup-label-main">
+            Specialization <span style={{ color: 'red' }}>*</span>
+          </label>
           <select
             className={`signup-input-main ${errors.specialization ? 'signup-input-error' : ''}`}
             name="specialization"
@@ -218,3 +226,4 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
 };
 
 export default SignupLawFirmStep3;
+

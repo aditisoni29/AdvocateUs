@@ -1,7 +1,13 @@
+// src/pages/admin/SignupLawyer.jsx
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
-import { LAWYER_REGISTRATION_VALIDATION_RULES, LAWYER_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
+import {
+  LAWYER_REGISTRATION_VALIDATION_RULES,
+  LAWYER_STEP2_VALIDATION_RULES,
+  validateForm
+} from '../../utils/validation';
 import SignupLawyerStep1 from './SignupLawyerStep1';
 import SignupLawyerStep2 from './SignupLawyerStep2';
 
@@ -13,6 +19,7 @@ const initialStep1 = {
   confirmPassword: '',
   userType: 'attorney',
 };
+
 const initialStep2 = {
   barId: '',
   years: '',
@@ -32,9 +39,8 @@ const SignupLawyer = ({ onSuccess }) => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleNext = () => {
-    // Validate step 1 fields
     const validationErrors = validateForm(formData, LAWYER_REGISTRATION_VALIDATION_RULES);
-    if (Object.keys(validationErrors).length > 0) {
+    if (Object.keys(validationErrors).length) {
       setErrors(validationErrors);
       return;
     }
@@ -43,21 +49,23 @@ const SignupLawyer = ({ onSuccess }) => {
   };
 
   const handleSubmit = async () => {
-    console.log('[SignupLawyer] handleSubmit called');
-    // Validate step 2 fields
+    // Step-2 validation
     const validationErrors = validateForm(formData, LAWYER_STEP2_VALIDATION_RULES);
-    console.log('[SignupLawyer] validationErrors:', validationErrors);
-    if (Object.keys(validationErrors).length > 0) {
+    if (Object.keys(validationErrors).length) {
       setErrors(validationErrors);
-      console.log('[SignupLawyer] Validation failed, not submitting');
       return;
     }
+
     setErrors({});
     setIsSubmitting(true);
+
     try {
-      // Map frontend fields to backend fields
-      const [firstName, ...lastNameArr] = formData.fullName.trim().split(' ');
-      const lastName = lastNameArr.join(' ');
+      // Split fullName into firstName & lastName (fallback to firstName)
+      const parts = formData.fullName.trim().split(/\s+/);
+      const firstName = parts[0];
+      const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+
+      // Build FormData
       const payload = new FormData();
       payload.append('firstName', firstName);
       payload.append('lastName', lastName);
@@ -71,7 +79,7 @@ const SignupLawyer = ({ onSuccess }) => {
       if (formData.idProof) {
         payload.append('idProof', formData.idProof);
       }
-      console.log('[SignupLawyer] Submitting payload:', Object.fromEntries(payload.entries()));
+
       await signup(payload);
       if (onSuccess) {
         onSuccess();
@@ -80,15 +88,14 @@ const SignupLawyer = ({ onSuccess }) => {
       }
       console.log('[SignupLawyer] Registration successful');
     } catch (error) {
-      console.error('[SignupLawyer] Registration error:', error);
-      // error handled in context
+      setErrors({ general: error.message });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div>
+    <>
       {step === 1 ? (
         <SignupLawyerStep1
           formData={formData}
@@ -110,10 +117,11 @@ const SignupLawyer = ({ onSuccess }) => {
           setErrors={setErrors}
           isSubmitting={isSubmitting}
           onSubmit={handleSubmit}
+          onBack={() => setStep(1)}
         />
       )}
-    </div>
+    </>
   );
 };
 
-export default SignupLawyer; 
+export default SignupLawyer;

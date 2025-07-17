@@ -1,23 +1,33 @@
 // src/api/clientManagementApi.js
 import axios from 'axios';
 
-const ROOT_URL = process.env.REACT_APP_API_URL;
+const BASE_URL = 'http://localhost:5001/api/v1';
 
+// Create a new instance WITHOUT default Authorization
 const api = axios.create({
-  baseURL: '/api/v1',
+  baseURL: BASE_URL,
+  withCredentials: true, // needed for sending cookies
   headers: {
     'Content-Type': 'application/json',
-    // if you store a token in localStorage:
-    Authorization: `Bearer ${localStorage.getItem('token') || ''}`
   },
-  // if your backend uses cookie‐based auth:
-  withCredentials: true,
 });
 
+// Add token dynamically before each request
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 export default {
-  get:    () => api.get('/clients'),
-  getById: id => api.get(`/clients/${id}`),
-  create: data => api.post('/clients', data),
+  get: () => api.get('/clients'),
+  getById: (id) => api.get(`/clients/${id}`),
+  create: (data) => api.post('/clients', data),
   update: (id, data) => api.put(`/clients/${id}`, data),
-  delete: id => api.delete(`/clients/${id}`)
+  delete: (id) => api.delete(`/clients/${id}`),
 };
