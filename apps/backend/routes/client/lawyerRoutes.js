@@ -1,7 +1,7 @@
 import express from 'express';
 const router = express.Router();
 
-// Mock lawyer data
+// ✅ Mock lawyer data
 const mockLawyers = [
   {
     id: '1',
@@ -23,26 +23,37 @@ const mockLawyers = [
     consultationFee: 120,
     profileImage: '/default-avatar.png',
   },
-  // Add more mock lawyers as needed
+  // ➕ Add more mock lawyers here as needed
 ];
 
-// GET /api/lawyers/:id
-router.get('/api/lawyers/:id', (req, res) => {
-  const lawyer = mockLawyers.find(l => l.id === req.params.id);
+// ✅ GET /api/lawyers/:id — Fetch single lawyer by ID
+router.get('/:id', (req, res) => {
+  const lawyerId = req.params.id;
+  const lawyer = mockLawyers.find((l) => l.id === lawyerId);
+
   if (!lawyer) {
     return res.status(404).json({ message: 'Lawyer not found' });
   }
+
   res.json(lawyer);
 });
 
-// GET /api/lawyers/:id/availability
-router.get('/api/lawyers/:id/availability', (req, res) => {
-  // You can use req.query.date if you want to filter by date
+// ✅ GET /api/lawyers/:id/availability — Return fixed slots
+router.get('/:id/availability', (req, res) => {
+  const lawyerId = req.params.id;
+
+  // You can later customize based on lawyerId if needed
   res.json({
+    lawyerId,
     slots: [
-      '09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM', '04:00 PM'
-    ]
+      '09:00 AM',
+      '10:00 AM',
+      '11:00 AM',
+      '02:00 PM',
+      '03:00 PM',
+      '04:00 PM',
+    ],
   });
 });
 
-export default router; 
+export default router;

@@ -19,7 +19,7 @@ import DocumentUploader from "../../components/attorney/DocumentUploader";
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
-
+import PendingAppointments from '../../components/PendingAppointments';
 
 import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
@@ -1158,46 +1158,53 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
     {/* Stats Section */}
     <StatsCard>
-      <h3><FaChartLine /> Practice Overview</h3>
-      <StatsGrid>
-        <StatItem>
-          <StatIcon type="client">
-            <FaUsers />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData.activeClients}</h4>
-            <p>Active Clients</p>
-          </StatInfo>
-        </StatItem>
-        <StatItem>
-          <StatIcon type="case">
-            <FaFileAlt />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData.pendingCases}</h4>
-            <p>Pending Cases</p>
-          </StatInfo>
-        </StatItem>
-        <StatItem>
-          <StatIcon type="matter">
-            <FaChartLine />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData.activeMatters}</h4>
-            <p>Active Matters</p>
-          </StatInfo>
-        </StatItem>
-        <StatItem>
-          <StatIcon type="notification">
-            <FaBell />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData.notifications}</h4>
-            <p>Notifications</p>
-          </StatInfo>
-        </StatItem>
-      </StatsGrid>
-    </StatsCard>
+  <h3><FaChartLine /> Practice Overview</h3>
+  <StatsGrid>
+    <StatItem>
+      <StatIcon type="client">
+        <FaUsers />
+      </StatIcon>
+      <StatInfo>
+        <h4>{userData.activeClients}</h4>
+        <p>Active Clients</p>
+      </StatInfo>
+    </StatItem>
+
+    <StatItem>
+      <StatIcon type="case">
+        <FaFileAlt />
+      </StatIcon>
+      <StatInfo>
+        <h4>{userData.pendingCases}</h4>
+        <p>Pending Cases</p>
+      </StatInfo>
+    </StatItem>
+
+    {/* ⬇️ Your Pending Appointments component here */}
+    <PendingAppointments />
+
+    <StatItem>
+      <StatIcon type="matter">
+        <FaChartLine />
+      </StatIcon>
+      <StatInfo>
+        <h4>{userData.activeMatters}</h4>
+        <p>Active Matters</p>
+      </StatInfo>
+    </StatItem>
+
+    <StatItem>
+      <StatIcon type="notification">
+        <FaBell />
+      </StatIcon>
+      <StatInfo>
+        <h4>{userData.notifications}</h4>
+        <p>Notifications</p>
+      </StatInfo>
+    </StatItem>
+  </StatsGrid>
+</StatsCard>
+
 
         <ActivityCard>
           <CardHeader>

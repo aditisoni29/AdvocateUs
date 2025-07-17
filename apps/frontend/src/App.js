@@ -13,6 +13,8 @@ import LoadingSpinner from "./components/client/ui/Loader/LoadingSpinner";
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout/DashboardLayout";
 import MainLayout from "./layouts/MainLayout/MainLayout";
+import PendingAppointments from './components/PendingAppointments';
+
 
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
 import Backtop from "./components/employee/Backtop";
@@ -375,6 +377,16 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+
+                    <Route
+  path="/attorney/appointments"
+  element={
+    <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+      <DashboardLayout><PendingAppointments /></DashboardLayout>
+    </ProtectedRoute>
+  }
+/>
+
 
                     {/* Admin/Firm Routes */}
                     <Route
