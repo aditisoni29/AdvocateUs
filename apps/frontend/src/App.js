@@ -8,6 +8,7 @@ import { ErrorProvider } from "./context/client/ErrorContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
 import { UserProfileProvider } from "./context/client/UserProfileContext";
 
+
 import ErrorBoundary from "./components/client/shared/ErrorBoundary/ErrorBoundary";
 import LoadingSpinner from "./components/client/ui/Loader/LoadingSpinner";
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
@@ -135,6 +136,7 @@ const SignPDF = () => <div>Sign PDF Feature Coming Soon</div>;
 const ConvertPDF = React.lazy(() => import("./pages/admin/ConvertPDF"));
 const ManagePDFs = React.lazy(() => import("./pages/admin/managePDFs"));
 const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
+const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
@@ -485,6 +487,7 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                   
                     
 
                     {/* Document Management System Feature Routes */}
@@ -521,55 +524,21 @@ function App() {
                       }
                     />
                     <Route
-                      path="/admin/view-document/:id"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><DocumentView /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    
-
-                    {/* Document Management System Feature Routes */}
-                    <Route
-                      path="/view-all/:docId"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "client", "admin","firm"]}>
-                          <DashboardLayout><DocumentView /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/collaborate"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer","firm"]}>
-                          <DashboardLayout><Collaboration /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/sign"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "client"]}>
-                          <DashboardLayout><SignPDF /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/generate"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer","admin","firm"]}>
-                          <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-
-<Route
                       path="/versions/:docId"
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
                           <DashboardLayout>
                             <Version />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/rcs-chat"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+                          <DashboardLayout>
+                            <RcsChatPage />
                           </DashboardLayout>
                         </ProtectedRoute>
                       }

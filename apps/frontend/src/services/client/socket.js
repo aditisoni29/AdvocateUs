@@ -25,4 +25,9 @@ socket.on("connect_error", (err) => {
   console.error("❌ Socket connection error:", err.message);
 });
 
+export function connectWithToken(token) {
+  socket.io.opts.auth = { token };
+  socket.connect();
+}
+
 export default socket;

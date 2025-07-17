@@ -1,5 +1,6 @@
-import ChatMessage from '../models/ChatMessage.model.js';
-import SharedFile from '../models/SharedFile.model.js';
+import ChatMessage from '../../models/legal/ChatMessage.model.js';
+import ChatThread from '../../models/legal/ChatThread.js';
+import SharedFile from '../../models/legal/SharedFile.model.js';
 
 export const sendMessage = async (req, res) => {
   try {
@@ -54,5 +55,18 @@ export const getSharedFiles = async (req, res) => {
     res.status(200).json(files);
   } catch (err) {
     res.status(500).json({ message: "Error fetching files", error: err.message });
+  }
+};
+
+export const listThreads = async (req, res) => {
+  try {
+    // Admin: see all, Lawyer: only their threads
+    const filter = req.user.role === 'admin'
+      ? {}
+      : { participants: req.user._id };
+    const threads = await ChatThread.find(filter).lean();
+    res.json(threads);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch threads' });
   }
 };

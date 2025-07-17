@@ -6,6 +6,7 @@ import {
   FaCheck,
   FaChevronRight,
   FaClock,
+  FaComments,
   FaFileAlt,
   FaPlus,
   FaUsers
@@ -16,6 +17,7 @@ import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
+import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
@@ -838,6 +840,7 @@ const [timeRecords, setTimeRecords] = useState(() => {
 });
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
+const [rcsOpen, setRcsOpen] = useState(false);
 
 
   // 👇 ADD THESE 3 LINES HERE
@@ -1196,6 +1199,10 @@ const handleTaskToggle = (taskId, currentStatus) => {
   </div>
 </Popup>
 
+<button className="btn btn-secondary" onClick={() => setRcsOpen(true)}>
+  <FaComments /> Open RCS Chat
+</button>
+
 
 </QuickActions>
 
@@ -1476,6 +1483,12 @@ const handleTaskToggle = (taskId, currentStatus) => {
           )}
         </DocumentCard>
       </DashboardGrid>
+      {rcsOpen && (
+        <RcsChatRoom
+          currentUser={currentUser}
+          onClose={() => setRcsOpen(false)}
+        />
+      )}
     </DashboardPage>
   );
 };

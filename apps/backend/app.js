@@ -17,10 +17,11 @@ import helmet from 'helmet';
 import http from 'http';
 import { Server as SocketServer } from 'socket.io';
 import onlineLawyers from './utils/legal/onlineLawyers.js'; // adjust path if needed
+import { verifySocketJwt } from './utils/verifySocketJwt.js';
+
 
 
 // --- Legal routes (v1) ---
-import clientRoutes from './routes/legal/clientRoutes.js';
 import appointmentRoutesV1 from './routes/appointmentRoutes.js';
 import authRoutesV1 from './routes/auth.js';
 import availabilityRoutesV1 from './routes/availabilityRoutes.js';
@@ -32,6 +33,7 @@ import attachmentRoutes from './routes/legal/attachmentRoutes.js';
 import CartRouter from './routes/legal/cart.router.js';
 import caseRoutes from './routes/legal/caseRoutes.js';
 import clientDocumentRoutes from './routes/legal/clientDocuments.js';
+import clientRoutes from './routes/legal/clientRoutes.js';
 import compressRouter from './routes/legal/compress.route.js';
 import convertRouter from './routes/legal/convert.routes.js';
 import documentRoutesV1 from './routes/legal/document.routes.js';
@@ -48,6 +50,7 @@ import whatsappRoutes from './routes/whatsappRoutes.js';
 
 
 
+import chatRoutes from './routes/legal/chat.routes.js';
 import messageRoutes from './routes/legal/messageRoutes.js';
 
 // --- Client routes ---
@@ -64,7 +67,7 @@ import invoiceRoutes from './routes/invoice.js';
 // import path from 'path';
 import fs from 'fs';
 
-
+import socketRcsHandler from './services/legal/socketRcsHandler.js';
 
 
 const app = express();
@@ -141,13 +144,34 @@ const io = new SocketServer(server, {
   path: '/socket.io'
 });
 
+
+
+
+
+
+
+// Socket.IO JWT authentication middleware
+io.use(async (socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token || socket.handshake.headers?.authorization?.replace(/^Bearer\s+/, "");
+    const user = await verifySocketJwt(token);
+    socket.user = user; // Attach user to socket
+    next();
+  } catch (err) {
+    next(new Error("Authentication error: " + err.message));
+  }
+});
+
+
 // Attach io to req
 app.use((req, res, next) => { req.io = io; next(); });
+
 
 // Socket.IO handlers
 const socketToLawyer = new Map();
 io.on('connection', socket => {
   console.log('Socket connected:', socket.id);
+
 
  // When a lawyer comes online
 socket.on('lawyerOnline', (lawyerId) => {
@@ -159,6 +183,7 @@ socket.on('lawyerOnline', (lawyerId) => {
     io.emit('lawyerStatusChanged', { lawyerId, status: 'online' });
   }
 });
+
 
 // When a lawyer explicitly goes offline
 socket.on('lawyerOffline', (lawyerId) => {
@@ -188,6 +213,7 @@ socket.on('lawyerOffline', (lawyerId) => {
       socket.emit('eventCreated', { success: false, error: err.message });
     }
   });
+
   // Client events
   socket.on('joinDoc', docId => socket.join(docId));
   socket.on('leaveDoc', docId => socket.leave(docId));
@@ -200,6 +226,10 @@ socket.on('lawyerOffline', (lawyerId) => {
     }
     console.log('Socket disconnected:', socket.id);
   });
+
+  
+  // RCS (real-time chat) event handlers
+  socketRcsHandler(io, socket);
 });
 
 // --- Mount Legal routes under /api/v1 ---
@@ -230,6 +260,7 @@ app.use('/api/v1/payment', paymentRoutesV1);
 app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use('/api/v1/lawfirms', lawFirmRoutes);
+app.use('/api/v1/chat', chatRoutes);
 
 
 app.use('/api/v1/messages', messageRoutes);
