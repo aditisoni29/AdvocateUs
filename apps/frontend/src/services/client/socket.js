@@ -12,6 +12,8 @@ const socket = io(SOCKET_URL, {
   withCredentials: true,      // Required if you're using cookies/sessions
 });
 
+console.trace('Socket instance created, autoConnect:', socket.io.opts.autoConnect);
+
 // Optional: Add listeners to confirm state globally (for debugging)
 socket.on("connect", () => {
   console.log("✅ Socket connected:", socket.id);
@@ -26,6 +28,14 @@ socket.on("connect_error", (err) => {
 });
 
 export function connectWithToken(token) {
+  console.log("connectWithToken called with token:", token, typeof token);
+  if (!token) {
+    console.warn("connectWithToken: No token provided, aborting socket connection.");
+    return;
+  }
+  if (socket.connected) {
+    socket.disconnect();
+  }
   socket.io.opts.auth = { token };
   socket.connect();
 }

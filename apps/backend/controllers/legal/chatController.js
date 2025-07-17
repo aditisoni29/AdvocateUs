@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import ChatMessage from '../../models/legal/ChatMessage.model.js';
 import ChatThread from '../../models/legal/ChatThread.js';
 import SharedFile from '../../models/legal/SharedFile.model.js';
@@ -65,8 +66,65 @@ export const listThreads = async (req, res) => {
       ? {}
       : { participants: req.user._id };
     const threads = await ChatThread.find(filter).lean();
-    res.json(threads);
+    // Deduplicate by _id
+    const uniqueThreads = [];
+    const seen = new Set();
+    for (const t of threads) {
+      if (!seen.has(t._id.toString())) {
+        uniqueThreads.push(t);
+        seen.add(t._id.toString());
+      }
+    }
+    res.json(uniqueThreads);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch threads' });
   }
+};
+
+export const getOrCreateThread = async (req, res) => {
+  const { participantIds } = req.body;
+  if (!participantIds || !Array.isArray(participantIds) || participantIds.length < 2) {
+    return res.status(400).json({ message: 'participantIds (array of 2+) required' });
+  }
+
+  // Defensive: ensure all IDs are ObjectId
+  const normalizedParticipantIds = participantIds.map(id => mongoose.Types.ObjectId(id));
+  let firm_id = req.user.role === 'firm' ? req.user._id : req.user.firm_id;
+  if (firm_id && typeof firm_id === 'string') {
+    firm_id = mongoose.Types.ObjectId(firm_id);
+  }
+
+  // Debug log
+  console.log('Finding thread with:', {
+    participants: { $all: normalizedParticipantIds, $size: normalizedParticipantIds.length },
+    type: 'private',
+    firm_id
+  });
+
+  // Find existing thread (use type: 'private')
+  let thread = await ChatThread.findOne({
+    participants: { $all: normalizedParticipantIds, $size: normalizedParticipantIds.length },
+    type: 'private',
+    firm_id
+  });
+
+  if (!thread) {
+    // Debug log
+    console.log('No thread found, creating new thread with:', {
+      participants: normalizedParticipantIds,
+      created_by: req.user._id,
+      firm_id,
+      type: 'private'
+    });
+    // For firm user, use their _id for both created_by and firm_id
+    thread = await ChatThread.create({
+      participants: normalizedParticipantIds,
+      created_by: req.user._id,
+      firm_id,
+      type: 'private'
+    });
+  } else {
+    console.log('Thread found:', thread._id);
+  }
+  res.json(thread);
 };

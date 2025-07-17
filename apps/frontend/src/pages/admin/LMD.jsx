@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { FaChevronDown, FaCircle, FaEnvelope, FaLinkedinIn, FaTwitter } from 'react-icons/fa';
+import io from 'socket.io-client';
 import styled, { createGlobalStyle } from 'styled-components';
 import image from '../../assets/images/law-office.jpg';
 import NotificationsTab from '../../components/admin/NotificationsTab.jsx';
 import PaymentsTab from '../../components/admin/PaymentGateway/PaymentsTab.jsx';
 import ProfileTab from '../../components/admin/ProfileTab.jsx';
 import TasksTab from '../../components/admin/TasksTab.jsx';
-import io from 'socket.io-client';
 import api from '../../services/legal/axios.js';
 const GlobalStyle = createGlobalStyle`
   body {
@@ -1006,22 +1006,21 @@ const   OurAttorneys = () => {
   }, []);
 
   useEffect(() => {
-  const socket = io('http://localhost:5001', { path: '/socket.io' });
+    const socket = io('http://localhost:5001', { path: '/socket.io' });
 
-  socket.on('lawyerStatusChanged', ({ lawyerId, status }) => {
-    console.log(`Lawyer ${lawyerId} is now ${status}`);
+    socket.on('lawyerStatusChanged', ({ lawyerId, status }) => {
+      console.log('Received lawyerStatusChanged:', lawyerId, status);
+      setLawyers(prev =>
+        prev.map(l =>
+          l._id === lawyerId ? { ...l, isOnline: status === 'online' } : l
+        )
+      );
+    });
 
-    // Update local state to reflect the change in UI
-    setOnlineStatuses(prev => ({
-      ...prev,
-      [lawyerId]: status === 'online'
-    }));
-  });
-
-  return () => {
-    socket.disconnect();
-  };
-}, []);
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
 
   // sort
   const sorted = [...lawyers].sort((a, b) => {

@@ -153,12 +153,17 @@ const io = new SocketServer(server, {
 // Socket.IO JWT authentication middleware
 io.use(async (socket, next) => {
   try {
-    const token = socket.handshake.auth?.token || socket.handshake.headers?.authorization?.replace(/^Bearer\s+/, "");
+    // Always extract token from socket.handshake.auth.token (matches frontend)
+    const token = socket.handshake.auth?.token;
+    console.log('[Socket.IO Auth] Received token:', token);
+    if (!token) {
+      return next(new Error('Unauthorized: No token provided'));
+    }
     const user = await verifySocketJwt(token);
     socket.user = user; // Attach user to socket
     next();
   } catch (err) {
-    next(new Error("Authentication error: " + err.message));
+    next(new Error('Authentication error: ' + err.message));
   }
 });
 
@@ -175,11 +180,12 @@ io.on('connection', socket => {
 
  // When a lawyer comes online
 socket.on('lawyerOnline', (lawyerId) => {
+  console.log('lawyerOnline received', lawyerId);
   if (lawyerId) {
     onlineLawyers.add(lawyerId);
     socketToLawyer.set(socket.id, lawyerId);
-
-    // 🔔 Broadcast to all clients (like LMD dashboard)
+    console.log('Current onlineLawyers:', Array.from(onlineLawyers));
+    console.log('Broadcasting lawyerStatusChanged', { lawyerId, status: 'online' });
     io.emit('lawyerStatusChanged', { lawyerId, status: 'online' });
   }
 });
@@ -187,14 +193,15 @@ socket.on('lawyerOnline', (lawyerId) => {
 
 // When a lawyer explicitly goes offline
 socket.on('lawyerOffline', (lawyerId) => {
+  console.log('lawyerOffline received', lawyerId);
   if (lawyerId) {
     onlineLawyers.delete(lawyerId);
     // Remove mapping
     for (const [sid, lid] of socketToLawyer.entries()) {
       if (lid === lawyerId) socketToLawyer.delete(sid);
     }
-
-    // 🔔 Broadcast to all clients (like LMD dashboard)
+    console.log('Current onlineLawyers:', Array.from(onlineLawyers));
+    console.log('Broadcasting lawyerStatusChanged', { lawyerId, status: 'offline' });
     io.emit('lawyerStatusChanged', { lawyerId, status: 'offline' });
   }
 });

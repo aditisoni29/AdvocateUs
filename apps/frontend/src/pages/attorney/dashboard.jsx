@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FaBell,
   FaCalendarAlt,
@@ -23,7 +23,7 @@ import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
 
-import io from 'socket.io-client';
+import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
 
 
@@ -848,7 +848,7 @@ const [rcsOpen, setRcsOpen] = useState(false);
   const [attendanceMsg, setAttendanceMsg] = useState('');
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
   const API_URL = 'http://localhost:5001'; // or your backend URL
-  const socketRef = useRef();
+  const { socket, isConnected } = useSocket();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
 
   useEffect(() => {
@@ -875,8 +875,8 @@ const handleClockToggle = () => {
     localStorage.setItem('clockInTime', now.toISOString());
 
     // ⬇ Emit online status
-    if (socketRef.current && currentUser?._id) {
-      socketRef.current.emit('lawyerOnline', currentUser._id);
+    if (socket && currentUser?._id) {
+      socket.emit('lawyerOnline', currentUser._id);
     }
   } else {
     const clockOutTime = now;
@@ -901,8 +901,8 @@ const handleClockToggle = () => {
     localStorage.removeItem('clockInTime');
 
     // ⬇ Emit offline status
-    if (socketRef.current && currentUser?._id) {
-      socketRef.current.emit('lawyerOffline', currentUser._id);
+    if (socket && currentUser?._id) {
+      socket.emit('lawyerOffline', currentUser._id);
     }
   }
 };
@@ -946,31 +946,42 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }, []);
 
   useEffect(() => {
-    if (!currentUser?._id) return;
+    console.log('Attorney dashboard socket useEffect running. currentUser:', currentUser);
+    if (!currentUser?._id || !isConnected) return;
 
-    // Connect to Socket.IO
-    socketRef.current = io(API_URL, { path: '/socket.io' });
+    const handleConnect = () => {
+      console.log('Socket.IO connected:', socket.id);
+      console.log('Emitting lawyerOnline', currentUser._id);
+      socket.emit('lawyerOnline', currentUser._id);
+    };
+    const handleReconnect = () => {
+      console.log('Socket.IO reconnected:', socket.id);
+      console.log('Emitting lawyerOnline (reconnect)', currentUser._id);
+      socket.emit('lawyerOnline', currentUser._id);
+    };
+    const handleConnectError = (err) => {
+      console.error('Socket.IO connect_error:', err);
+    };
 
-    // Emit online status
-    socketRef.current.on('connect', () => {
-      console.log('Socket.IO connected:', socketRef.current.id);
-      socketRef.current.emit('lawyerOnline', currentUser._id);
-    });
+    socket.on('connect', handleConnect);
+    socket.on('reconnect', handleReconnect);
+    socket.on('connect_error', handleConnectError);
 
-    // On window/tab close, emit offline and disconnect
+    // On window/tab close, emit offline
     const handleBeforeUnload = () => {
-      socketRef.current.emit('lawyerOffline', currentUser._id);
-      socketRef.current.disconnect();
+      console.log('Emitting lawyerOffline', currentUser._id);
+      socket.emit('lawyerOffline', currentUser._id);
+      // Do not disconnect the socket here; let the provider manage it
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
 
-    // Cleanup on unmount
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      socketRef.current.emit('lawyerOffline', currentUser._id);
-      socketRef.current.disconnect();
+      socket.off('connect', handleConnect);
+      socket.off('reconnect', handleReconnect);
+      socket.off('connect_error', handleConnectError);
     };
-  }, [currentUser?._id]);
+  }, [currentUser, isConnected, socket]);
 
 
   async function loadDocuments() {
