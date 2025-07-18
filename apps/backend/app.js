@@ -104,7 +104,7 @@ app.use(cookieParser(process.env.COOKIE_SECRET || 'secret-key'));
 app.use(express.json({ limit: '16kb' }));
 app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 app.use(express.static(path.join(process.cwd(), 'public')));
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+// app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 app.use('/client-docs', clientDocumentRoutes); // add this if not present
 
@@ -197,6 +197,9 @@ app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/availability', availabilityRoutesV1);
 app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use('/api/v1/lawfirms', lawFirmRoutes);
+
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+
 
 // --- Client routes ---
 app.use('/api/invoices', invoiceRoutes);
