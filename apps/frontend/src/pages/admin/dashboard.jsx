@@ -924,22 +924,43 @@ const handleClockToggle = () => {
   useEffect(() => {
     const fetchUpcomingEvents = async () => {
       try {
+        console.log('Fetching upcoming events...');
         const res = await axios.get('http://localhost:5001/api/calendarevent/events/all', {
           headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
         });
+        
+        console.log('Raw events data:', res.data);
+        
         const now = new Date();
         // Filter for both events and tasks, and sort by date/time
         const items = (res.data || [])
-          .filter(ev => (ev.type === 'event' || ev.type === 'task') && new Date(ev.date) >= now)
+          .filter(ev => {
+            const eventDate = new Date(ev.date);
+            const isValidDate = !isNaN(eventDate.getTime());
+            const isFuture = eventDate >= now;
+            const isValidType = ev.type === 'event' || ev.type === 'task';
+            
+            console.log(`Event: ${ev.title}, Date: ${ev.date}, Type: ${ev.type}, Valid: ${isValidDate}, Future: ${isFuture}, ValidType: ${isValidType}`);
+            
+            return isValidDate && isFuture && isValidType;
+          })
           .sort((a, b) => new Date(a.date) - new Date(b.date))
           .slice(0, 5); // Show next 5 items
+        
+        console.log('Filtered upcoming events:', items);
         setUpcomingEvents(items);
       } catch (err) {
+        console.error('Error fetching upcoming events:', err);
         setUpcomingEvents([]);
       }
     };
+    
+    // Initial fetch
     fetchUpcomingEvents();
-    const interval = setInterval(fetchUpcomingEvents, 10000); // Poll every 10s
+    
+    // Poll every 5 seconds for real-time updates
+    const interval = setInterval(fetchUpcomingEvents, 5000);
+    
     return () => clearInterval(interval);
   }, []);
 
