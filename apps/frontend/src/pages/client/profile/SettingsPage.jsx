@@ -13,8 +13,7 @@ import {
   EyeOff,
   Smartphone,
   Mail,
-  Lock,
-  History
+  X
 } from 'lucide-react';
 
 const SettingsPage = () => {
@@ -50,6 +49,15 @@ const SettingsPage = () => {
     { id: 3, device: 'Firefox on MacOS', location: 'Boston, MA', time: '3 days ago', current: false }
   ];
 
+  // Add Payment Method Modal State
+  const [showAddMethodModal, setShowAddMethodModal] = useState(false);
+  const [newPaymentMethod, setNewPaymentMethod] = useState({
+    type: 'Visa',
+    number: '',
+    expiry: '',
+    cvv: ''
+  });
+
   const handleToggle = (key) => {
     setSettings(prev => ({ ...prev, [key]: !prev[key] }));
   };
@@ -67,6 +75,46 @@ const SettingsPage = () => {
       ...method,
       isDefault: method.id === id
     })));
+  };
+
+  const handleAddPaymentMethod = () => {
+    if (!newPaymentMethod.number || !newPaymentMethod.expiry || !newPaymentMethod.cvv) {
+      alert('Please fill all payment method details');
+      return;
+    }
+
+    if (newPaymentMethod.number.length < 16) {
+      alert('Please enter a valid 16-digit card number');
+      return;
+    }
+
+    if (newPaymentMethod.expiry.length < 5) {
+      alert('Please enter a valid expiry date (MM/YY)');
+      return;
+    }
+
+    if (newPaymentMethod.cvv.length < 3) {
+      alert('Please enter a valid CVV (3-4 digits)');
+      return;
+    }
+
+    const last4 = newPaymentMethod.number.slice(-4);
+    const newMethod = {
+      id: Date.now(),
+      type: newPaymentMethod.type,
+      last4,
+      expiry: newPaymentMethod.expiry,
+      isDefault: paymentMethods.length === 0
+    };
+
+    setPaymentMethods(prev => [...prev, newMethod]);
+    setShowAddMethodModal(false);
+    setNewPaymentMethod({
+      type: 'Visa',
+      number: '',
+      expiry: '',
+      cvv: ''
+    });
   };
 
   // Reusable components
@@ -282,7 +330,10 @@ const SettingsPage = () => {
             <div className="settings-card">
               <div className="section-header">
                 <h3>Saved Payment Methods</h3>
-                <button className="btn btn-primary">
+                <button 
+                  className="btn btn-primary"
+                  onClick={() => setShowAddMethodModal(true)}
+                >
                   <Plus size={16} />
                   Add Method
                 </button>
@@ -332,6 +383,119 @@ const SettingsPage = () => {
             Save Changes
           </button>
         </div>
+
+        {/* Add Payment Method Modal */}
+        {showAddMethodModal && (
+          <div className="modal-overlay">
+            <div className="modal">
+              <div className="modal-header">
+                <h3>Add Payment Method</h3>
+                <button 
+                  className="btn btn-icon"
+                  onClick={() => setShowAddMethodModal(false)}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              
+              <div className="modal-body">
+                <div className="form-group">
+                  <label>Card Type</label>
+                  <select
+                    value={newPaymentMethod.type}
+                    onChange={(e) => setNewPaymentMethod(prev => ({
+                      ...prev,
+                      type: e.target.value
+                    }))}
+                    className="form-select"
+                  >
+                    <option value="Visa">Visa</option>
+                    <option value="Mastercard">Mastercard</option>
+                    <option value="American Express">American Express</option>
+                    <option value="Discover">Discover</option>
+                  </select>
+                </div>
+                
+                <div className="form-group">
+                  <label>Card Number</label>
+                  <input
+                    type="text"
+                    placeholder="1234 5678 9012 3456"
+                    value={newPaymentMethod.number}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '');
+                      if (value.length <= 16) {
+                        setNewPaymentMethod(prev => ({
+                          ...prev,
+                          number: value
+                        }));
+                      }
+                    }}
+                    className="form-input"
+                  />
+                </div>
+                
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Expiry Date</label>
+                    <input
+                      type="text"
+                      placeholder="MM/YY"
+                      value={newPaymentMethod.expiry}
+                      onChange={(e) => {
+                        let value = e.target.value.replace(/\D/g, '');
+                        if (value.length > 2) {
+                          value = value.slice(0, 2) + '/' + value.slice(2, 4);
+                        }
+                        if (value.length <= 5) {
+                          setNewPaymentMethod(prev => ({
+                            ...prev,
+                            expiry: value
+                          }));
+                        }
+                      }}
+                      className="form-input"
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label>CVV</label>
+                    <input
+                      type="text"
+                      placeholder="123"
+                      value={newPaymentMethod.cvv}
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/\D/g, '');
+                        if (value.length <= 4) {
+                          setNewPaymentMethod(prev => ({
+                            ...prev,
+                            cvv: value
+                          }));
+                        }
+                      }}
+                      className="form-input"
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              <div className="modal-footer">
+                <button 
+                  className="btn btn-secondary"
+                  onClick={() => setShowAddMethodModal(false)}
+                >
+                  Cancel
+                </button>
+                <button 
+                  className="btn btn-primary"
+                  onClick={handleAddPaymentMethod}
+                >
+                  Add Payment Method
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );
