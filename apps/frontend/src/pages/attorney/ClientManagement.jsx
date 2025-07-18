@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../api/legal/clientManagementApi';
-import '../../styles/pages/clientmanagement.css';
 import ClientDetails from '../../components/attorney/clients/ClientDetails';
 import ClientForm from '../../components/attorney/clients/ClientForm';
 import ClientList from '../../components/attorney/clients/ClientList';
-import { useNavigate } from 'react-router-dom';
+import '../../styles/pages/clientmanagement.css';
 
 const ClientManagement = () => {
   const [clients, setClients] = useState([]);

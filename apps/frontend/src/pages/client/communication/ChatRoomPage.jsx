@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { FiClock, FiInfo, FiPaperclip, FiPhone, FiSend } from 'react-icons/fi';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useUserProfile } from '../../../context/client/UserProfileContext';
-import { FiSend, FiPaperclip, FiPhone, FiInfo, FiClock } from 'react-icons/fi';
-import socket from '../../../services/client/socket';
+import { useSocket } from '../../../context/SocketContext';
 import '../../../styles/pages/chatroom.css';
 
 const ChatRoom = () => {
@@ -19,12 +19,11 @@ const ChatRoom = () => {
   const fileInputRef = useRef(null);
 console.log(userProfile._id); // "client123"
 
+  const { socket, isConnected } = useSocket();
+
   // Connect to socket and listen for messages
 useEffect(() => {
-  if (!userProfile?.id || !lawyerId) return;
-
-  socket.connect();
-  console.log("✅ Socket connecting...");
+  if (!userProfile?._id || !lawyerId || !isConnected) return;
 
   socket.on("connect", () => {
     console.log("🔌 Connected to socket:", socket.id);
@@ -44,9 +43,9 @@ useEffect(() => {
 
   return () => {
     socket.off("receiveMessage", handleReceiveMessage);
-    socket.disconnect();
+    // Do not disconnect the socket here, let the provider manage it
   };
-}, [lawyerId, userProfile?._id]);
+}, [lawyerId, userProfile?._id, isConnected]);
 
 
 useEffect(() => {
@@ -110,7 +109,9 @@ useEffect(() => {
       timestamp: new Date().toISOString(),
     };
 
-    socket.emit('sendMessage', newMessage);
+    if (isConnected) {
+      socket.emit('sendMessage', newMessage);
+    }
 
     setMessages(prev => [...prev, {
       ...newMessage,

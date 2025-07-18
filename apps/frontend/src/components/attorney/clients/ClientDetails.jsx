@@ -1,20 +1,19 @@
 import {
   FaBuilding,
+  FaCalendarPlus,
   FaCheckCircle,
+  FaClock,
+  FaComments,
   FaEnvelope,
+  FaFileInvoice,
+  FaFolder,
+  FaHistory,
   FaIdCard,
   FaMapMarkerAlt,
   FaPhone,
   FaStickyNote,
-  FaUser,
   FaTags,
-  FaFolder,
-  FaHistory,
-  FaComments,
-  FaClock,
-  FaCreditCard,
-  FaCalendarPlus,
-  FaFileInvoice
+  FaUser
 } from 'react-icons/fa';
 
 import CommunicationLogs from './CommunicationLogs';
