@@ -23,28 +23,30 @@ const ClientManagement = () => {
   const [availableTags] = useState(["VIP", "Corporate", "Litigation", "New"]);
   const [documents, setDocuments] = useState([]);
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await api.get();
-        const list = Array.isArray(response.data)
-          ? response.data
-          : Array.isArray(response.data.clients)
-            ? response.data.clients
-            : [];
-        setClients(list);
-        setFilteredClients(list);
-      } catch (err) {
-        console.error('Error fetching clients:', err);
-        setError('Failed to load clients. Please try again later.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, []);
+ useEffect(() => {
+  fetchClients();
+}, []);
+
+const fetchClients = async () => {
+  setLoading(true);
+  setError(null);
+  try {
+    const response = await api.get();
+    const list = Array.isArray(response.data)
+      ? response.data
+      : Array.isArray(response.data.clients)
+        ? response.data.clients
+        : [];
+    setClients(list);
+    setFilteredClients(list);
+  } catch (err) {
+    console.error('Error fetching clients:', err);
+    setError('Failed to load clients. Please try again later.');
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     if (!searchTerm.trim()) {
@@ -131,7 +133,7 @@ const ClientManagement = () => {
     if (!window.confirm('Are you sure you want to delete this client?')) return;
     setLoading(true);
     try {
-      await api.delete(id);
+      await api.remove(id);
       const refreshed = await api.get();
       const list = Array.isArray(refreshed.data)
         ? refreshed.data
@@ -147,6 +149,18 @@ const ClientManagement = () => {
       setLoading(false);
     }
   };
+
+  const refreshClients = async () => {
+  const refreshed = await api.get();
+  const list = Array.isArray(refreshed.data)
+    ? refreshed.data
+    : Array.isArray(refreshed.data.clients)
+      ? refreshed.data.clients
+      : [];
+  setClients(list);
+  setFilteredClients(list);
+};
+
 
   const handleViewClient = (client) => {
     setSelectedClient(client);
@@ -217,19 +231,21 @@ const renderClientList = () => (
           availableTags={availableTags}
         />
       )}
+{currentView === 'view' && selectedClient && (
+  <ClientDetails
+    client={selectedClient}
+    onBack={() => setCurrentView('list')}
+    onEdit={() => prepareEditForm(selectedClient)}
+    tags={tags}
+    setTags={setTags}
+    documents={documents}
+    setDocuments={setDocuments}
+    availableTags={availableTags}
+    refreshClients={refreshClients} // ✅ here
+  />
+)}
 
-      {currentView === 'view' && selectedClient && (
-        <ClientDetails
-          client={selectedClient}
-          onBack={() => setCurrentView('list')}
-          onEdit={() => prepareEditForm(selectedClient)}
-          tags={tags}
-          setTags={setTags}
-          documents={documents}
-          setDocuments={setDocuments}
-          availableTags={availableTags}
-        />
-      )}
+
     </div>
   );
 };

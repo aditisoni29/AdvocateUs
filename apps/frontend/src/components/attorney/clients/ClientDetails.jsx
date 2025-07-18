@@ -19,9 +19,10 @@ import ConsentHistory from './ConsentHistory';
 import DocumentVault from './DocumentVault';
 import TagManager from './TagManager';
 import TimelineView from './TimelineView';
+import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 
 import '../../../styles/pages/clientmanagement.css';
-
 const ClientDetails = ({
   client,
   onEdit,
@@ -30,54 +31,55 @@ const ClientDetails = ({
   setTags,
   availableTags,
   documents,
-  setDocuments
+  setDocuments,
+  refreshClients
 }) => {
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+
+
   if (!client) return null;
 
+  // Cookie helper
   function getCookie(name) {
-  const cookieStr = document.cookie;
-  const cookies = cookieStr.split(';');
-  for (let cookie of cookies) {
-    const [key, value] = cookie.trim().split('=');
-    if (key === name) return decodeURIComponent(value);
+    const cookie = document.cookie
+      .split('; ')
+      .find(row => row.startsWith(`${name}=`));
+    return cookie?.split('=')[1];
   }
-  return '';
-}
-
 
 const handleSaveChanges = async () => {
   const token = localStorage.getItem('token');
-  const csrfToken = getCookie('XSRF-TOKEN'); // or check your backend for cookie name
+  const csrfToken = getCookie('XSRF-TOKEN');
 
+  setSaving(true);
   try {
-  const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/clients/${client._id}`, {
-  method: 'PUT',
-  credentials: 'include', // important to send cookies
-  headers: {
-    'Content-Type': 'application/json',
-    'X-CSRF-Token': getCookie('XSRF-TOKEN') // get CSRF token from cookies
-  },
-  body: JSON.stringify({ tags, documents })
-});
-
-// Helper to get cookie value
-function getCookie(name) {
-  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-  return match ? match[2] : null;
-}
-
+    const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/clients/${client._id}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        // 'X-CSRF-Token': csrfToken,
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ tags, documents })
+    });
 
     const data = await res.json();
 
     if (!res.ok) {
-      console.error('Server response:', data);
+      console.error('Server error:', data);
       alert(`Failed to save changes. ${data.message || 'Unknown error'}`);
     } else {
       alert('Changes saved successfully!');
+      await refreshClients();         // ✅ Refresh AFTER update
+      navigate('/attorney/clients');  // ✅ Then redirect
     }
   } catch (error) {
-    console.error(error);
+    console.error('Network error:', error);
     alert('Failed to save changes.');
+  } finally {
+    setSaving(false);
   }
 };
 
@@ -94,7 +96,7 @@ function getCookie(name) {
           </div>
         </div>
 
-        {/* Basic Info Grid */}
+        {/* Info */}
         <div className="client-info-grid">
           <div>
             <p className="info-item"><FaUser /><strong>Name:</strong> {client.name}</p>
@@ -111,9 +113,9 @@ function getCookie(name) {
           </div>
         </div>
 
-        {/* Cards Grid */}
+        {/* Main Sections */}
         <div className="details-section">
-          {/* Left column */}
+          {/* Left */}
           <div className="detail-card">
             <h3 className="section-title"><FaTags /> Tags</h3>
             <TagManager
@@ -134,7 +136,7 @@ function getCookie(name) {
             </div>
           </div>
 
-          {/* Right column */}
+          {/* Right */}
           <div className="detail-card">
             <h3 className="section-title"><FaFolder /> Document Vault</h3>
             <DocumentVault
@@ -150,9 +152,11 @@ function getCookie(name) {
           </div>
         </div>
 
-        {/* Save Button */}
+        {/* Save */}
         <div className="save-btn-container fixed-bottom">
-          <button className="save-btn" onClick={handleSaveChanges}>Save Changes</button>
+          <button className="save-btn" onClick={handleSaveChanges} disabled={saving}>
+            {saving ? 'Saving...' : 'Save Changes'}
+          </button>
         </div>
       </div>
     </div>

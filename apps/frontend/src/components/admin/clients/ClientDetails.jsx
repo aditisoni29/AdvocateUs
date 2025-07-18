@@ -4,7 +4,11 @@ import ConsentHistory from './ConsentHistory';
 import CommunicationLogs from './CommunicationLogs';
 import DocumentVault from './DocumentVault';
 import TimelineView from './TimelineView';
-import { FaUser, FaEnvelope, FaPhone, FaBuilding, FaStickyNote, FaIdCard, FaMapMarkerAlt, FaCheckCircle, FaClock, FaPauseCircle } from 'react-icons/fa';
+import {
+  FaUser, FaEnvelope, FaPhone, FaBuilding,
+  FaStickyNote, FaIdCard, FaMapMarkerAlt,
+  FaCheckCircle, FaClock, FaPauseCircle
+} from 'react-icons/fa';
 
 const ClientDetails = ({ client, onEdit, onBack, tags, setTags, availableTags, documents, setDocuments }) => {
   if (!client) return null;
@@ -13,7 +17,11 @@ const ClientDetails = ({ client, onEdit, onBack, tags, setTags, availableTags, d
     try {
       const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/clients/${client._id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json'
+          // ✅ X-CSRF-Token REMOVED
+        },
+        credentials: 'include', // keep if your backend sets cookies, else optional
         body: JSON.stringify({ tags, documents })
       });
 

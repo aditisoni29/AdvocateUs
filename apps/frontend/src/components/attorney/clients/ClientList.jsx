@@ -59,12 +59,8 @@ const ClientList = ({ clients, loading, error, onView, onEdit, onDelete }) => {
     >
       Edit
     </button>
-    <button
-      className="action-button delete-button"
-      onClick={() => onDelete(client)}
-    >
-      Delete
-    </button>
+    <button onClick={() => onDelete(client._id)}>Delete</button> 
+
   </div>
 </td>
 

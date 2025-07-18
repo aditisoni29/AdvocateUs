@@ -29,5 +29,9 @@ export default {
   getById: (id) => api.get(`/clients/${id}`),
   create: (data) => api.post('/clients', data),
   update: (id, data) => api.put(`/clients/${id}`, data),
-  delete: (id) => api.delete(`/clients/${id}`),
+  remove: (id) => {
+  console.log('DELETE URL:', `/clients/${id}`);
+  return api.delete(`/clients/${id}`);
+}
+
 };
