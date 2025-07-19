@@ -11,7 +11,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 import axios from 'axios';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import csrf from 'csurf';
+// import csrf from 'csurf';
 import express from 'express';
 import helmet from 'helmet';
 import http from 'http';
@@ -127,12 +127,12 @@ app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 app.use(express.static(path.join(process.cwd(), 'public')));
 // app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
-// CSRF protection for non-API routes
-const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api')) return next();
-  csrfProtection(req, res, next);
-});
+// // CSRF protection for non-API routes
+// const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
+// app.use((req, res, next) => {
+//   if (req.path.startsWith('/api')) return next();
+//   csrfProtection(req, res, next);
+// });
 
 // Root endpoint
 app.get('/', (req, res) => res.send('Welcome to AdvocateUS API'));
@@ -326,20 +326,20 @@ if (process.env.NODE_ENV === 'production') {
     }
   });
 }
-
-// Global error handler
 app.use((err, req, res, next) => {
   console.error('[GLOBAL ERROR HANDLER]', {
     message: err.message,
     status: err.statusCode || err.status || 500,
     stack: err.stack
   });
-  if (err.code === 'EBADCSRFTOKEN') {
-    return res.status(403).json({ error: 'Invalid CSRF token' });
-  }
+
   const status = err.statusCode || err.status || 500;
-  res.status(status).json({ success: false, message: err.message || 'Internal server error' });
+  res.status(status).json({
+    success: false,
+    message: err.message || 'Internal server error'
+  });
 });
+
 
 export { io, server };
 

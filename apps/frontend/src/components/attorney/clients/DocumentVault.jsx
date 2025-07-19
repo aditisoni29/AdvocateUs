@@ -56,6 +56,15 @@ const DocumentVault = ({
       alert('Failed to upload file. Please try again.');
     }
   };
+  const handleDownloadDocument = (docPath) => {
+  const link = document.createElement('a');
+  link.href = `${API_BASE}/client-docs/${selectedClient._id}/download?filePath=${encodeURIComponent(docPath)}`;
+  link.setAttribute('download', '');
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+};
+
 
   const handleDeleteDocument = async (docPath) => {
     if (!window.confirm('Are you sure you want to delete this document?')) return;
