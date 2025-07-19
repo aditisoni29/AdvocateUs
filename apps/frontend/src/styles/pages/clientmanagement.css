@@ -537,58 +537,59 @@
   transition: border-color 0.2s ease;
 }
 
-.form-input:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+/* === Continue below... */
+/* Action Buttons */
+.client-action-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+  justify-content: center;
 }
 
-.form-textarea {
-  resize: vertical;
-  min-height: 100px;
+.client-action-buttons .action-btn {
+  flex: 1;
+  min-width: 120px;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.6rem 1.5rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+  transition: all 0.2s ease;
 }
 
-/* === Utility Classes === */
-.text-center {
-  text-align: center;
+.client-action-buttons .action-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
 }
 
-.mb-0 {
-  margin-bottom: 0;
+.book-appointment-btn {
+  background: #3b82f6;
+  color: #fff;
 }
 
-.mb-1 {
-  margin-bottom: 0.25rem;
+.chat-btn {
+  background: #f59e0b;
+  color: #fff;
 }
 
-.mb-2 {
-  margin-bottom: 0.5rem;
+.send-invoice-btn {
+  background: #2563eb;
+  color: #fff;
 }
 
-.mb-3 {
-  margin-bottom: 0.75rem;
-}
-
-.mb-4 {
-  margin-bottom: 1rem;
-}
-
-.mt-0 {
-  margin-top: 0;
-}
-
-.mt-1 {
-  margin-top: 0.25rem;
-}
-
-.mt-2 {
-  margin-top: 0.5rem;
-}
-
-.mt-3 {
-  margin-top: 0.75rem;
-}
-
-.mt-4 {
-  margin-top: 1rem;
+@media (max-width: 600px) {
+  .client-action-buttons {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  
+  .client-action-buttons .action-btn {
+    width: 100%;
+  }
 }
