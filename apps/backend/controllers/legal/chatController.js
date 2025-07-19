@@ -89,23 +89,17 @@ export const getOrCreateThread = async (req, res) => {
 
   // Defensive: ensure all IDs are ObjectId
   const normalizedParticipantIds = participantIds.map(id => mongoose.Types.ObjectId(id));
-  let firm_id = req.user.role === 'firm' ? req.user._id : req.user.firm_id;
-  if (firm_id && typeof firm_id === 'string') {
-    firm_id = mongoose.Types.ObjectId(firm_id);
-  }
 
   // Debug log
   console.log('Finding thread with:', {
     participants: { $all: normalizedParticipantIds, $size: normalizedParticipantIds.length },
-    type: 'private',
-    firm_id
+    type: 'private'
   });
 
-  // Find existing thread (use type: 'private')
+  // Find existing thread (use type: 'private', ignore firm_id for private threads)
   let thread = await ChatThread.findOne({
     participants: { $all: normalizedParticipantIds, $size: normalizedParticipantIds.length },
-    type: 'private',
-    firm_id
+    type: 'private'
   });
 
   if (!thread) {
@@ -113,14 +107,11 @@ export const getOrCreateThread = async (req, res) => {
     console.log('No thread found, creating new thread with:', {
       participants: normalizedParticipantIds,
       created_by: req.user._id,
-      firm_id,
       type: 'private'
     });
-    // For firm user, use their _id for both created_by and firm_id
     thread = await ChatThread.create({
       participants: normalizedParticipantIds,
       created_by: req.user._id,
-      firm_id,
       type: 'private'
     });
   } else {

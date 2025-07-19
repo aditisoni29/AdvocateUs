@@ -64,7 +64,7 @@ function TypingDots() {
   );
 }
 
-const RcsChatRoom = ({ onClose }) => {
+const RcsChatRoom = ({ onClose, participantId }) => {
   const { currentUser } = useAuth();
   const { socket, isConnected } = useSocket();
   const [threads, setThreads] = useState([]);
@@ -171,6 +171,36 @@ const RcsChatRoom = ({ onClose }) => {
     };
   }, [selectedThreadId, currentUser?._id, isConnected]);
 
+  // Focus or create thread with participantId if provided
+  useEffect(() => {
+    if (!participantId || !currentUser?._id || !threads) return;
+    console.log('RCS DEBUG: Looking for thread with participantId:', participantId, 'currentUser:', currentUser._id, 'threads:', JSON.stringify(threads, null, 2));
+    const thread = threads.find(
+      t =>
+        t.participants &&
+        t.participants.map(String).includes(String(currentUser._id)) &&
+        t.participants.map(String).includes(String(participantId))
+    );
+    if (thread) {
+      console.log('RCS DEBUG: Found thread:', thread);
+      setSelectedThreadId(thread._id);
+    } else {
+      console.log('RCS DEBUG: No thread found, creating new thread');
+      api.post('/chat/threads', {
+        participantIds: [currentUser._id, participantId]
+      })
+        .then(res => {
+          console.log('RCS DEBUG: Created new thread:', res.data);
+          addThread(res.data);
+          setSelectedThreadId(res.data._id);
+          // Optionally refetch threads here
+        })
+        .catch(err => {
+          console.error('RCS DEBUG: Failed to create thread:', err);
+        });
+    }
+  }, [participantId, threads, currentUser?._id]);
+
   // Auto-scroll to latest message
   useEffect(() => {
     if (messagesEndRef.current) {
@@ -199,108 +229,114 @@ const RcsChatRoom = ({ onClose }) => {
     }
   };
 
+  useEffect(() => {
+    console.log('ATTORNEY CHAT DEBUG: currentUser._id:', currentUser?._id, 'participantId:', participantId);
+  }, [currentUser?._id, participantId]);
+
   return (
     <Modal isOpen={true} onClose={onClose}>
       <div style={{ display: 'flex', minWidth: 600, minHeight: 400, height: 500, background: '#f4f6fa', borderRadius: 16, boxShadow: '0 4px 24px rgba(0,0,0,0.08)' }}>
-        {/* Sidebar */}
-        <div style={{ width: 270, borderRight: '1px solid #e5e7eb', background: '#fff', padding: 0, display: 'flex', flexDirection: 'column', borderTopLeftRadius: 16, borderBottomLeftRadius: 16 }}>
-          {/* Search bar */}
-          <div style={{ padding: '12px 12px 8px 12px', borderBottom: '1px solid #e5e7eb', background: '#f1f5f9' }}>
-            <input type="text" placeholder="Search..." style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #d1d5db', fontSize: 15, outline: 'none', background: '#fff' }} />
-          </div>
-          {/* Only show Online Lawyers for firm/admin */}
-          { (currentUser?.role === 'admin' || currentUser?.role === 'firm') && (
-            <>
-              <div style={{ fontWeight: 700, padding: '12px 12px 8px 12px', borderBottom: '1px solid #e5e7eb', background: '#e0e7ff', color: '#1e293b' }}>
-                Online Lawyers
-              </div>
-              {loading ? (
-                <div style={{ padding: 16 }}>Loading lawyers...</div>
-              ) : lawyers.length === 0 ? (
-                <div style={{ padding: 16, color: '#888' }}>No lawyers online.</div>
-              ) : (
-                lawyers.map(lawyer => (
-                  <div
-                    key={lawyer._id}
-                    onClick={async () => {
-                      try {
-                        const res = await api.post('/chat/threads', {
-                          participantIds: [currentUser._id, lawyer._id]
-                        });
-                        const thread = res.data;
-                        addThread(thread);
-                        setSelectedThreadId(thread._id);
-                      } catch (err) {
-                        alert('Failed to start chat: ' + (err.response?.data?.message || err.message));
-                      }
-                    }}
-                    style={{
-                      display: 'flex', alignItems: 'center',
-                      padding: '10px 16px',
-                      cursor: 'pointer',
-                      background: 'transparent',
-                      fontWeight: 400,
-                      borderBottom: '1px solid #f1f5f9',
-                      transition: 'background 0.15s, box-shadow 0.15s',
-                      borderLeft: selectedThreadId && threads.find(t => t.participants.includes(lawyer._id) && t._id === selectedThreadId) ? '4px solid #6366f1' : '4px solid transparent',
-                      position: 'relative',
-                      overflow: 'hidden',
-                    }}
-                    onMouseOver={e => e.currentTarget.style.background = '#f3f4f6'}
-                    onMouseOut={e => e.currentTarget.style.background = 'transparent'}
-                  >
-                    {getAvatar(lawyer)}
-                    <span>{lawyer.firstName} {lawyer.lastName}</span>
-                    <Tooltip text={lawyer.isOnline ? 'Online now' : 'Offline'}>
-                      <span style={{ marginLeft: 8, width: 10, height: 10, borderRadius: '50%', background: lawyer.isOnline ? '#22c55e' : '#d1d5db', display: 'inline-block', border: '1.5px solid #fff', boxShadow: '0 1px 2px rgba(0,0,0,0.04)', transition: 'background 0.2s' }}></span>
-                    </Tooltip>
-                  </div>
-                ))
-              )}
-            </>
-          )}
-          {/* Active Threads Section */}
-          <div style={{ fontWeight: 700, padding: '12px 12px 8px 12px', borderBottom: '1px solid #e5e7eb', background: '#e0e7ff', color: '#1e293b', marginTop: 8 }}>
-            Active Chats
-          </div>
-          <div style={{ flex: 1, overflowY: 'auto' }}>
-            {threads.length === 0 ? (
-              <div style={{ padding: 16, color: '#888' }}>No active chats.</div>
-            ) : (
-              threads.map(thread => {
-                let other;
-                if (currentUser?.role === 'lawyer') {
-                  other = thread.participantsDetails?.find(p => p.role === 'firm' || p.role === 'admin');
-                } else {
-                  const otherId = thread.participants.find(id => id !== currentUser._id);
-                  other = lawyers.find(l => l._id === otherId) || { firstName: 'Lawyer', lastName: otherId?.slice(-4) };
-                }
-                return (
-                  <div
-                    key={thread._id}
-                    onClick={() => setSelectedThreadId(thread._id)}
-                    style={{
-                      display: 'flex', alignItems: 'center',
-                      padding: '10px 16px',
-                      cursor: 'pointer',
-                      background: selectedThreadId === thread._id ? '#c7d2fe' : 'transparent',
-                      fontWeight: selectedThreadId === thread._id ? 600 : 400,
-                      borderBottom: '1px solid #f1f5f9',
-                      transition: 'background 0.15s',
-                    }}
-                    onMouseOver={e => e.currentTarget.style.background = '#f3f4f6'}
-                    onMouseOut={e => e.currentTarget.style.background = selectedThreadId === thread._id ? '#c7d2fe' : 'transparent'}
-                  >
-                    {getAvatar(other)}
-                    <span>{other ? `${other.firstName} ${other.lastName}` : 'Unknown'}</span>
-                    <span style={{ marginLeft: 8, width: 10, height: 10, borderRadius: '50%', background: '#d1d5db', display: 'inline-block', border: '1.5px solid #fff', boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}></span>
-                    <span style={{ color: '#888', fontSize: 12, marginLeft: 'auto' }}>({thread._id.slice(-4)})</span>
-                  </div>
-                );
-              })
+        {/* Only show sidebar if not focused on a participant */}
+        {!participantId && (
+          <div style={{ width: 270, borderRight: '1px solid #e5e7eb', background: '#fff', padding: 0, display: 'flex', flexDirection: 'column', borderTopLeftRadius: 16, borderBottomLeftRadius: 16 }}>
+            {/* Search bar */}
+            <div style={{ padding: '12px 12px 8px 12px', borderBottom: '1px solid #e5e7eb', background: '#f1f5f9' }}>
+              <input type="text" placeholder="Search..." style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #d1d5db', fontSize: 15, outline: 'none', background: '#fff' }} />
+            </div>
+            {/* Only show Online Lawyers for firm/admin */}
+            { (currentUser?.role === 'admin' || currentUser?.role === 'firm') && (
+              <>
+                <div style={{ fontWeight: 700, padding: '12px 12px 8px 12px', borderBottom: '1px solid #e5e7eb', background: '#e0e7ff', color: '#1e293b' }}>
+                  Online Lawyers
+                </div>
+                {loading ? (
+                  <div style={{ padding: 16 }}>Loading lawyers...</div>
+                ) : lawyers.length === 0 ? (
+                  <div style={{ padding: 16, color: '#888' }}>No lawyers online.</div>
+                ) : (
+                  lawyers.map(lawyer => (
+                    <div
+                      key={lawyer._id}
+                      onClick={async () => {
+                        try {
+                          const res = await api.post('/chat/threads', {
+                            participantIds: [currentUser._id, lawyer._id]
+                          });
+                          const thread = res.data;
+                          addThread(thread);
+                          setSelectedThreadId(thread._id);
+                        } catch (err) {
+                          alert('Failed to start chat: ' + (err.response?.data?.message || err.message));
+                        }
+                      }}
+                      style={{
+                        display: 'flex', alignItems: 'center',
+                        padding: '10px 16px',
+                        cursor: 'pointer',
+                        background: 'transparent',
+                        fontWeight: 400,
+                        borderBottom: '1px solid #f1f5f9',
+                        transition: 'background 0.15s, box-shadow 0.15s',
+                        borderLeft: selectedThreadId && threads.find(t => t.participants.includes(lawyer._id) && t._id === selectedThreadId) ? '4px solid #6366f1' : '4px solid transparent',
+                        position: 'relative',
+                        overflow: 'hidden',
+                      }}
+                      onMouseOver={e => e.currentTarget.style.background = '#f3f4f6'}
+                      onMouseOut={e => e.currentTarget.style.background = 'transparent'}
+                    >
+                      {getAvatar(lawyer)}
+                      <span>{lawyer.firstName} {lawyer.lastName}</span>
+                      <Tooltip text={lawyer.isOnline ? 'Online now' : 'Offline'}>
+                        <span style={{ marginLeft: 8, width: 10, height: 10, borderRadius: '50%', background: lawyer.isOnline ? '#22c55e' : '#d1d5db', display: 'inline-block', border: '1.5px solid #fff', boxShadow: '0 1px 2px rgba(0,0,0,0.04)', transition: 'background 0.2s' }}></span>
+                      </Tooltip>
+                    </div>
+                  ))
+                )}
+              </>
             )}
+            {/* Active Threads Section */}
+            <div style={{ fontWeight: 700, padding: '12px 12px 8px 12px', borderBottom: '1px solid #e5e7eb', background: '#e0e7ff', color: '#1e293b', marginTop: 8 }}>
+              Active Chats
+            </div>
+            <div style={{ flex: 1, overflowY: 'auto' }}>
+              {threads.length === 0 ? (
+                <div style={{ padding: 16, color: '#888' }}>No active chats.</div>
+              ) : (
+                threads.map(thread => {
+                  let other;
+                  if (currentUser?.role === 'lawyer') {
+                    other = thread.participantsDetails?.find(p => p.role === 'firm' || p.role === 'admin');
+                  } else {
+                    const otherId = thread.participants.find(id => id !== currentUser._id);
+                    other = lawyers.find(l => l._id === otherId) || { firstName: 'Lawyer', lastName: otherId?.slice(-4) };
+                  }
+                  return (
+                    <div
+                      key={thread._id}
+                      onClick={() => setSelectedThreadId(thread._id)}
+                      style={{
+                        display: 'flex', alignItems: 'center',
+                        padding: '10px 16px',
+                        cursor: 'pointer',
+                        background: selectedThreadId === thread._id ? '#c7d2fe' : 'transparent',
+                        fontWeight: selectedThreadId === thread._id ? 600 : 400,
+                        borderBottom: '1px solid #f1f5f9',
+                        transition: 'background 0.15s',
+                      }}
+                      onMouseOver={e => e.currentTarget.style.background = '#f3f4f6'}
+                      onMouseOut={e => e.currentTarget.style.background = selectedThreadId === thread._id ? '#c7d2fe' : 'transparent'}
+                    >
+                      {getAvatar(other)}
+                      <span>{other ? `${other.firstName} ${other.lastName}` : 'Unknown'}</span>
+                      <span style={{ marginLeft: 8, width: 10, height: 10, borderRadius: '50%', background: '#d1d5db', display: 'inline-block', border: '1.5px solid #fff', boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}></span>
+                      <span style={{ color: '#888', fontSize: 12, marginLeft: 'auto' }}>({thread._id.slice(-4)})</span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
-        </div>
+        )}
         {/* Chat Window */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: '#f9fafb', borderTopRightRadius: 16, borderBottomRightRadius: 16 }}>
           <div style={{ flex: 1, overflowY: 'auto', padding: 24, borderBottom: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 8 }}>

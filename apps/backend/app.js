@@ -20,12 +20,14 @@ import { verifySocketJwt } from './utils/verifySocketJwt.js';
 
 
 
+
 // --- Legal routes (v1) ---
 import appointmentRoutesV1 from './routes/appointmentRoutes.js';
 import authRoutesV1 from './routes/auth.js';
 import availabilityRoutesV1 from './routes/availabilityRoutes.js';
 import calendarRoutesV1 from './routes/calendarEventRoutes.js';
 import causeListRoutes from './routes/causelistRoutes.js';
+import onlyclientroute from './routes/client/clientroutes.js';
 import invoiceRoutesV1 from './routes/invoice.js';
 import lawyerRoutesV1 from './routes/legal/Lawyer.js';
 import attachmentRoutes from './routes/legal/attachmentRoutes.js';
@@ -42,6 +44,7 @@ import lawFirmRoutes from './routes/legal/lawFirmRoutes.js';
 import mergePDFHandler from './routes/legal/merge.route.js';
 import splitPDFHandler from './routes/legal/split.route.js';
 import timeRoutes from './routes/legal/timeRoutes.js';
+import userRoutes from './routes/legal/userRoutes.js';
 import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
@@ -257,6 +260,7 @@ app.use('/api/v1/availability', availabilityRoutesV1);
 app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use('/api/v1/lawfirms', lawFirmRoutes);
 app.use('/api/v1/chat', chatRoutes);
+app.use('/api/v1/users', userRoutes);
 
 
 app.use('/api/v1/messages', messageRoutes);
@@ -267,6 +271,7 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // --- Client routes ---
 app.use('/api/invoices', invoiceRoutes);
+app.use('/api/clients',onlyclientroute)
 app.use('/api/auth', authRoutes);
 app.use('/api/appointments', appointments);
 app.use('/api/lawyers', lawyers);
@@ -325,3 +330,4 @@ app.use((err, req, res, next) => {
 
 
 export { io, server };
+

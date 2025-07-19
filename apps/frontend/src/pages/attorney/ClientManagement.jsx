@@ -23,6 +23,11 @@ const ClientManagement = () => {
   const [availableTags] = useState(["VIP", "Corporate", "Litigation", "New"]);
   const [documents, setDocuments] = useState([]);
   const [highlightedClientId, setHighlightedClientId] = useState(null);
+  const [showSearch, setShowSearch] = useState(false);
+  const [userSearchTerm, setUserSearchTerm] = useState("");
+  const [userSearchResults, setUserSearchResults] = useState([]);
+  const [userSearchLoading, setUserSearchLoading] = useState(false);
+  const [userSearchError, setUserSearchError] = useState(null);
 
   const navigate = useNavigate();
 
@@ -62,6 +67,46 @@ const ClientManagement = () => {
       )
     );
   }, [searchTerm, clients]);
+
+  // Search users with role Client
+  useEffect(() => {
+    if (!showSearch || !userSearchTerm.trim()) {
+      setUserSearchResults([]);
+      return;
+    }
+    setUserSearchLoading(true);
+    setUserSearchError(null);
+    fetch(`http://localhost:5001/api/clients?search=${encodeURIComponent(userSearchTerm)}`, {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      }
+    })
+      .then(res => res.json())
+      .then(data => {
+        setUserSearchResults(Array.isArray(data) ? data : []);
+      })
+      .catch(() => setUserSearchError("Failed to search clients."))
+      .finally(() => setUserSearchLoading(false));
+  }, [userSearchTerm, showSearch]);
+
+  // When a user is selected from search, prefill form and go to create view
+  const handleUserSelect = (user) => {
+    setFormData({
+      name: user.name || [user.firstName, user.lastName].filter(Boolean).join(' ') || '',
+      email: user.email || '',
+      phone: user.phone || '',
+      company: user.company || '',
+      status: 'active',
+      type: 'individual',
+      address: user.address || '',
+      pan_or_aadhar: '',
+      notes: ''
+    });
+    setTags([]);
+    setDocuments([]);
+    setShowSearch(false);
+    setCurrentView('create');
+  };
 
   const resetForm = () => {
     setFormData({
@@ -174,15 +219,46 @@ const ClientManagement = () => {
       <div className="list-header">
         <h1 className="page-title">Client Management</h1>
         <button
-          onClick={() => {
-            resetForm();
-            setCurrentView('create');
-          }}
+          onClick={() => setShowSearch(true)}
           className="add-client-button"
         >
-          Add New Client
+          Search Client
         </button>
       </div>
+
+      {/* Debug log for each client in the list */}
+      {filteredClients.map(c => console.log('ATTORNEY CLIENT LIST:', c._id, c.name, c.email))}
+
+      {showSearch && (
+        <div className="search-client-modal">
+          <input
+            type="text"
+            placeholder="Type client name or email..."
+            value={userSearchTerm}
+            onChange={e => setUserSearchTerm(e.target.value)}
+            className="search-input"
+            autoFocus
+          />
+          {userSearchLoading && <div>Searching...</div>}
+          {userSearchError && <div style={{color:'red'}}>{userSearchError}</div>}
+          <ul className="search-results-list">
+            {userSearchResults.map(user => (
+              <li
+                key={user._id}
+                className="search-result-item"
+                onClick={() => handleUserSelect(user)}
+                style={{cursor:'pointer',padding:'6px 12px'}}
+              >
+                {(user.name || [user.firstName, user.lastName].filter(Boolean).join(' '))} <span style={{color:'#888'}}>{user.email}</span>
+              </li>
+            ))}
+            {userSearchResults.length === 0 && userSearchTerm && !userSearchLoading && (
+              <li style={{color:'#888',padding:'6px 12px'}}>No clients found.</li>
+            )}
+          </ul>
+          <button onClick={() => setShowSearch(false)} style={{marginTop:'8px'}}>Cancel</button>
+        </div>
+      )}
 
       <div className="search-container">
         <input

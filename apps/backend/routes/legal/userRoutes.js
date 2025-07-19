@@ -1,10 +1,12 @@
 import express from "express";
-import { register, login, updateUserRole } from "../controllers/userController.js";
-import { authenticate, authorizeRoles } from "../middleware/authMiddleware.js";
+import { findUsersByEmailAndRole, getUserById, login, register, updateUserRole } from "../../controllers/legal/userController.js";
+import { requireAuth, requireRoles } from "../../middlewares/auth/auth.middleware.js";
 
 const router = express.Router();
 router.post("/register", register);
 router.post("/login", login);
-router.put("/:id/role", authenticate, authorizeRoles(["owner", "admin"]), updateUserRole);
+router.get("/:id", requireAuth, getUserById);
+router.put("/:id/role", requireAuth, requireRoles(["owner", "admin"]), updateUserRole);
+router.get("/", requireAuth, findUsersByEmailAndRole);
 
 export default router;

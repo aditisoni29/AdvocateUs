@@ -8,13 +8,11 @@ const socketRcsHandler = (io, socket) => {
       const thread = await ChatThread.findById(threadId);
       if (!thread) return socket.emit('error', 'Thread not found');
 
-      // Access control
-      if (
-        (socket.user.role === 'lawyer' && !thread.participants.map(String).includes(String(socket.user._id)) && thread.type !== 'group') ||
-        (socket.user.role === 'client')
-      ) {
+      // Access control: allow any participant
+      if (!thread.participants.map(String).includes(String(socket.user._id))) {
         return socket.emit('error', 'Access denied');
       }
+      console.log('User joined thread:', threadId, 'user:', socket.user._id, 'role:', socket.user.role);
       socket.join(`thread_${threadId}`);
 
       // Optionally: send last 50 messages
@@ -37,13 +35,11 @@ const socketRcsHandler = (io, socket) => {
       const thread = await ChatThread.findById(threadId);
       if (!thread) return socket.emit('error', 'Thread not found');
 
-      // Access control (same as join)
-      if (
-        (socket.user.role === 'lawyer' && !thread.participants.map(String).includes(String(socket.user._id)) && thread.type !== 'group') ||
-        (socket.user.role === 'client')
-      ) {
+      // Access control: allow any participant
+      if (!thread.participants.map(String).includes(String(socket.user._id))) {
         return socket.emit('error', 'Access denied');
       }
+      console.log('Message sent to thread:', threadId, 'by user:', socket.user._id, 'role:', socket.user.role);
 
       const message = await ChatMessage.create({
         thread_id: threadId,

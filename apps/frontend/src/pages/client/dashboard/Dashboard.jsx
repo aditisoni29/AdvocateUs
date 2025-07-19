@@ -1,18 +1,24 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
 import {
+  FaBell,
   FaCalendarCheck,
+  FaClock,
+  FaComments,
   FaFileContract,
   FaGavel,
-  FaUserCircle,
-  FaClock,
   FaMoneyBillWave,
-  FaBell,
+  FaUserCircle,
 } from 'react-icons/fa';
+import ReactModal from 'react-modal';
+import { Link } from 'react-router-dom';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
+import { useAuth } from '../../../context/client/AuthContext';
+import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
+import ChatRoomPage from '../communication/ChatRoomPage';
 
 const Dashboard = () => {
+  const { currentUser } = useAuth();
   const [upcomingAppointments, setUpcomingAppointments] = useState([
     {
       id: 1,
@@ -72,12 +78,61 @@ const Dashboard = () => {
     },
   ]);
 
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [lawyerId, setLawyerId] = useState(null);
+
+  // Function to find the lawyer ID for this client
+  const findLawyerId = async () => {
+    try {
+      if (!currentUser?.email) {
+        console.log('❌ No current user email available');
+        return;
+      }
+
+      console.log('🔍 Finding lawyer for client email:', currentUser.email);
+      
+      // First, find the client document to get the associated lawyer
+      const clientResponse = await api.get(`/clients?email=${currentUser.email}`);
+      
+      if (clientResponse.data && clientResponse.data.length > 0) {
+        const client = clientResponse.data[0];
+        console.log('✅ Found client:', client._id, client.name, client.email);
+        
+        if (client.associated_lawyers && client.associated_lawyers.length > 0) {
+          const lawyerId = client.associated_lawyers[0];
+          console.log('✅ Found associated lawyer ID:', lawyerId);
+          setLawyerId(lawyerId);
+          return;
+        }
+      }
+      
+      console.log('❌ No associated lawyer found for client');
+      
+    } catch (error) {
+      console.error('❌ Error finding lawyer:', error);
+    }
+  };
+
+  // Find lawyer when component mounts
+  useEffect(() => {
+    findLawyerId();
+  }, [currentUser]);
+
   const markNotificationAsRead = id => {
     setNotifications(
       notifications.map(notification =>
         notification.id === id ? { ...notification, read: true } : notification
       )
     );
+  };
+
+  const handleChatClick = () => {
+    if (lawyerId) {
+      console.log('Opening chat with lawyer ID:', lawyerId);
+      setIsChatOpen(true);
+    } else {
+      alert('No lawyer associated with your account. Please contact support.');
+    }
   };
 
   return (
@@ -89,6 +144,9 @@ const Dashboard = () => {
           <div className="dashboard-actions">
             <button className="btn btn-primary">
               <FaCalendarCheck /> Book New Appointment
+            </button>
+            <button className="btn btn-secondary" onClick={handleChatClick}>
+              <FaComments /> Chat
             </button>
             <div className="notification-dropdown">
               <button className="notification-btn">
@@ -304,6 +362,14 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+      <ReactModal
+        isOpen={isChatOpen}
+        onRequestClose={() => setIsChatOpen(false)}
+        ariaHideApp={false}
+        style={{ overlay: { zIndex: 1000 } }}
+      >
+        {lawyerId && <ChatRoomPage lawyerId={lawyerId} onClose={() => setIsChatOpen(false)} />}
+      </ReactModal>
     </>
   );
 };

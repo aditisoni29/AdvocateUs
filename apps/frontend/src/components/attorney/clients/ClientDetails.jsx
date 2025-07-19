@@ -6,14 +6,16 @@ import {
 
 import api from '../../../services/legal/axios';
 
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import '../../../styles/pages/clientmanagement.css';
+import RcsChatRoom from '../shared/RcsChatRoom';
 import CommunicationLogs from './CommunicationLogs';
 import ConsentHistory from './ConsentHistory';
 import DocumentVault from './DocumentVault';
 import TagManager from './TagManager';
 import TimelineView from './TimelineView';
-import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
-import '../../../styles/pages/clientmanagement.css';
+
 const ClientDetails = ({
   client,
   onEdit,
@@ -27,6 +29,61 @@ const ClientDetails = ({
 }) => {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [clientUserId, setClientUserId] = useState(null);
+
+  useEffect(() => {
+    if (client) {
+      console.log('ATTORNEY: Viewing client', client._id, client.name, client.email, 'userId:', client.userId);
+    }
+  }, [client]);
+
+  // Function to find client's User ID by email
+  const findClientUserId = async (clientEmail) => {
+    try {
+      console.log('🔍 Finding User ID for client email:', clientEmail);
+      const response = await api.get(`/users?email=${clientEmail}&role=client`);
+      
+      if (response.data && response.data.length > 0) {
+        const user = response.data[0];
+        console.log('✅ Found client user:', user._id, user.email, user.role);
+        return user._id;
+      } else {
+        console.log('❌ No client user found for email:', clientEmail);
+        return null;
+      }
+    } catch (error) {
+      console.error('❌ Error finding client user:', error);
+      return null;
+    }
+  };
+
+  // Handle chat button click
+  const handleChatClick = async () => {
+    if (!client.email) {
+      alert('Client email not available');
+      return;
+    }
+
+    // First, check if client already has userId field set
+    if (client.userId && client.userId._id) {
+      console.log('✅ Using existing userId from client:', client.userId._id);
+      setClientUserId(client.userId._id);
+      setIsChatOpen(true);
+      return;
+    }
+
+    // Fallback: Find the client's User ID by email
+    console.log('🔍 Client has no userId, looking up by email...');
+    const userId = await findClientUserId(client.email);
+    if (userId) {
+      console.log('Opening chat with client (userId):', userId, 'client._id:', client._id);
+      setClientUserId(userId);
+      setIsChatOpen(true);
+    } else {
+      alert('Could not find client user account. Please ensure the client has registered.');
+    }
+  };
 
   if (!client) return null;
 
@@ -118,7 +175,7 @@ const ClientDetails = ({
               <button className="action-btn book-appointment-btn" onClick={() => alert('Book Appointment clicked!')}>
                 <FaCalendarPlus /> Book Appointment
               </button>
-              <button className="action-btn chat-btn" onClick={() => alert('Chat clicked!')}>
+              <button className="action-btn chat-btn" onClick={handleChatClick}>
                 <FaComments /> Chat
               </button>
               <button className="action-btn send-invoice-btn" onClick={() => alert('Send Invoice clicked!')}>
@@ -127,6 +184,14 @@ const ClientDetails = ({
             </div>
           </div>
         </div>
+
+        {isChatOpen && clientUserId && (
+          <div className="chat-modal-overlay">
+            <div className="chat-modal-content">
+              <RcsChatRoom participantId={clientUserId} onClose={() => setIsChatOpen(false)} />
+            </div>
+          </div>
+        )}
 
         <div className="save-btn-container fixed-bottom">
           <button className="save-btn" onClick={handleSaveChanges} disabled={saving}>

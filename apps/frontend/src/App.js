@@ -20,9 +20,9 @@ import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
 import { useAuth } from "./hooks/client/useAuth";
 
+import { useEffect } from 'react';
 import "./App.css";
 import "./i18n";
-import { useEffect } from 'react';
 
 
 
@@ -145,6 +145,7 @@ const ManagePDFs = React.lazy(() => import("./pages/admin/managePDFs"));
 const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
 const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
+const AttorneyChatPage = React.lazy(() => import("./pages/attorney/ChatPage"));
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
@@ -427,6 +428,14 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole={["attorney", "lawyer"]}>
                           <RcsChatRoom />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route 
+                      path="/attorney/chat/:clientId" 
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "firm"]}>
+                          <AttorneyChatPage />
                         </ProtectedRoute>
                       }
                     />
