@@ -262,20 +262,6 @@ const ClientManagement = () => {
 )}
 
 
-      {currentView === 'view' && selectedClient && (
-        <ClientDetails
-          client={selectedClient}
-          onBack={() => setCurrentView('list')}
-          onEdit={() => prepareEditForm(selectedClient)}
-          tags={tags}
-          setTags={setTags}
-          documents={documents}
-          setDocuments={setDocuments}
-          availableTags={availableTags}
-          isHighlighted={selectedClient._id === highlightedClientId}
-          onAddPayment={() => navigate('/payment')}
-        />
-      )}
     </div>
   );
 };
