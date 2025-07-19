@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const API_BASE = process.env.REACT_APP_API_BASE_URL;
+const API_BASE = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001'; // fallback for safety
 
 const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
   if (!selectedClient || !selectedClient._id) return null;
@@ -31,7 +31,7 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
     formData.append('document', file);
 
     try {
-      const res = await fetch(`${API_BASE}/client-docs/${selectedClient._id}/upload`, {
+      const res = await fetch(`${API_BASE}/api/v1/client-docs/${selectedClient._id}/upload`, {
         method: 'POST',
         body: formData
       });
@@ -52,7 +52,7 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
     if (!window.confirm('Delete this document?')) return;
 
     try {
-      const res = await fetch(`${API_BASE}/client-docs/${selectedClient._id}/delete`, {
+      const res = await fetch(`${API_BASE}/api/v1/client-docs/${selectedClient._id}/delete`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path: docPath })
@@ -70,10 +70,12 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
     }
   };
 
-  const handleOpenDocument = (docPath) => {
-    const downloadUrl = `${API_BASE}/client-docs/${selectedClient._id}/download?filePath=${encodeURIComponent(docPath)}`;
-    window.open(downloadUrl, '_blank');
-  };
+const handleOpenDocument = (docPath) => {
+  const encoded = encodeURIComponent(docPath);
+  const previewUrl = `${API_BASE}/client-docs/${selectedClient._id}/preview?filePath=${encoded}`;
+  window.open(previewUrl, '_blank');
+};
+
 
   const getFileIcon = (filename) => {
     const ext = filename.split('.').pop().toLowerCase();
@@ -85,7 +87,7 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
     return '📂';
   };
 
-  const getFileSize = () => `~${(Math.random() * 5 + 1).toFixed(1)} MB`; // Random for display
+  const getFileSize = () => `~${(Math.random() * 5 + 1).toFixed(1)} MB`;
 
   return (
     <div className="p-5 bg-white rounded-lg shadow-sm">
