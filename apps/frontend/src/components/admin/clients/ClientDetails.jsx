@@ -6,98 +6,150 @@ import DocumentVault from './DocumentVault';
 import TimelineView from './TimelineView';
 import { FaUser, FaEnvelope, FaPhone, FaBuilding, FaStickyNote, FaIdCard, FaMapMarkerAlt, FaCheckCircle, FaClock, FaPauseCircle } from 'react-icons/fa';
 
-const ClientDetails = ({ client, onEdit, onBack, tags, setTags, availableTags, documents, setDocuments }) => {
+import CommunicationLogs from './CommunicationLogs';
+import ConsentHistory from './ConsentHistory';
+import DocumentVault from './DocumentVault';
+import TagManager from './TagManager';
+import TimelineView from './TimelineView';
+import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+
+import '../../../styles/pages/clientmanagement.css';
+const ClientDetails = ({
+  client,
+  onEdit,
+  onBack,
+  tags,
+  setTags,
+  availableTags,
+  documents,
+  setDocuments,
+  refreshClients
+}) => {
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+
+
   if (!client) return null;
 
-  const handleSaveChanges = async () => {
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/clients/${client._id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tags, documents })
-      });
+  // Cookie helper
+  function getCookie(name) {
+    const cookie = document.cookie
+      .split('; ')
+      .find(row => row.startsWith(`${name}=`));
+    return cookie?.split('=')[1];
+  }
 
-      if (!res.ok) throw new Error('Failed to save changes');
-      alert('Changes saved successfully.');
-    } catch (error) {
-      console.error(error);
-      alert('Failed to save changes to backend.');
+const handleSaveChanges = async () => {
+  const token = localStorage.getItem('token');
+  const csrfToken = getCookie('XSRF-TOKEN');
+
+  setSaving(true);
+  try {
+    const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/clients/${client._id}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        // 'X-CSRF-Token': csrfToken,
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ tags, documents })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      console.error('Server error:', data);
+      alert(`Failed to save changes. ${data.message || 'Unknown error'}`);
+    } else {
+      alert('Changes saved successfully!');
+      await refreshClients();         // ✅ Refresh AFTER update
+      navigate('/attorney/clients');  // ✅ Then redirect
     }
-  };
+  } catch (error) {
+    console.error('Network error:', error);
+    alert('Failed to save changes.');
+  } finally {
+    setSaving(false);
+  }
+};
 
-  const statusStyle = client.status === 'active' ? 'text-green-600 font-semibold' : 'text-gray-600';
 
   return (
-    <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-center mb-8">
-        <h2 className="text-3xl font-bold text-center md:text-left text-gray-800">Client Details</h2>
-        <div className="flex gap-3 mt-4 md:mt-0">
-          <button onClick={onEdit} className="bg-yellow-400 hover:bg-yellow-500 text-white px-5 py-2 rounded-xl shadow transition">
-            Edit
+    <div className="main-content-area">
+      <div className="client-details-container">
+        {/* Header */}
+        <div className="header-section">
+          <h2 className="page-title">Client Details</h2>
+          <div className="action-buttons">
+            <button className="edit-btn" onClick={onEdit}>Edit</button>
+            <button className="back-btn" onClick={onBack}>Back</button>
+          </div>
+        </div>
+
+        {/* Info */}
+        <div className="client-info-grid">
+          <div>
+            <p className="info-item"><FaUser /><strong>Name:</strong> {client.name}</p>
+            <p className="info-item"><FaEnvelope /><strong>Email:</strong> {client.email}</p>
+            <p className="info-item"><FaPhone /><strong>Phone:</strong> {client.phone}</p>
+            <p className={`info-item status-${client.status}`}><FaCheckCircle /><strong>Status:</strong> {client.status}</p>
+            <p className="info-item"><FaStickyNote /><strong>Notes:</strong> {client.notes || 'none'}</p>
+          </div>
+          <div>
+            <p className="info-item"><FaBuilding /><strong>Company:</strong> {client.company || 'none'}</p>
+            <p className="info-item"><FaIdCard /><strong>Type:</strong> {client.type}</p>
+            <p className="info-item"><FaMapMarkerAlt /><strong>Address:</strong> {client.address || '-'}</p>
+            <p className="info-item"><FaIdCard /><strong>PAN/Aadhar:</strong> {client.pan_or_aadhar || '-'}</p>
+          </div>
+        </div>
+
+        {/* Main Sections */}
+        <div className="details-section">
+          {/* Left */}
+          <div className="detail-card">
+            <h3 className="section-title"><FaTags /> Tags</h3>
+            <TagManager
+              tags={tags}
+              availableTags={availableTags}
+              onAddTag={(tag) => tag && !tags.includes(tag) && setTags([...tags, tag])}
+              onRemoveTag={(tag) => setTags(tags.filter(t => t !== tag))}
+            />
+
+            <div className="section-box">
+              <h3 className="section-title"><FaHistory /> Consent History</h3>
+              <ConsentHistory consents={client.consents || []} />
+            </div>
+
+            <div className="section-box">
+              <h3 className="section-title"><FaComments /> Communication Logs</h3>
+              <CommunicationLogs logs={client.communication_log || []} />
+            </div>
+          </div>
+
+          {/* Right */}
+          <div className="detail-card">
+            <h3 className="section-title"><FaFolder /> Document Vault</h3>
+            <DocumentVault
+              documents={documents}
+              setDocuments={setDocuments}
+              selectedClient={client}
+            />
+
+            <div className="section-box">
+              <h3 className="section-title"><FaClock /> Timeline</h3>
+              <TimelineView timeline={client.timeline || []} />
+            </div>
+          </div>
+        </div>
+
+        {/* Save */}
+        <div className="save-btn-container fixed-bottom">
+          <button className="save-btn" onClick={handleSaveChanges} disabled={saving}>
+            {saving ? 'Saving...' : 'Save Changes'}
           </button>
-          <button onClick={onBack} className="bg-gray-200 hover:bg-gray-300 text-gray-800 px-5 py-2 rounded-xl shadow transition">
-            Back
-          </button>
         </div>
-      </div>
-
-      {/* Info Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-        <div className="space-y-2">
-          <p><span className="font-medium text-gray-600">Name:</span> {client.name}</p>
-          <p><span className="font-medium text-gray-600">Email:</span> {client.email}</p>
-          <p><span className="font-medium text-gray-600">Phone:</span> {client.phone}</p>
-          <p><span className="font-medium text-gray-600">Status:</span> <span className={statusStyle}>{client.status}</span></p>
-          <p><span className="font-medium text-gray-600">Notes:</span> {client.notes}</p>
-        </div>
-        <div className="space-y-2">
-          <p><span className="font-medium text-gray-600">Company:</span> {client.company}</p>
-          <p><span className="font-medium text-gray-600">Type:</span> {client.type}</p>
-          <p><span className="font-medium text-gray-600">Address:</span> {client.address}</p>
-          <p><span className="font-medium text-gray-600">PAN/Aadhar:</span> {client.pan_or_aadhar}</p>
-        </div>
-      </div>
-
-      {/* Sections */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Left Side */}
-        <div className="bg-gray-50 p-6 rounded-2xl shadow-inner">
-          <TagManager
-            tags={tags}
-            availableTags={availableTags}
-            onAddTag={(tag) => { if (tag && !tags.includes(tag)) setTags([...tags, tag]); }}
-            onRemoveTag={(tag) => setTags(tags.filter(t => t !== tag))}
-          />
-          <div className="mt-6">
-            <ConsentHistory consents={client.consents || []} />
-          </div>
-          <div className="mt-6">
-            <CommunicationLogs logs={client.communication_log || []} />
-          </div>
-        </div>
-
-        {/* Right Side */}
-        <div className="bg-gray-50 p-6 rounded-2xl shadow-inner">
-          <DocumentVault
-            documents={documents}
-            setDocuments={setDocuments}
-            selectedClient={client}
-          />
-          <div className="mt-6">
-            <TimelineView timeline={client.timeline || []} />
-          </div>
-        </div>
-      </div>
-
-      {/* Save Button */}
-      <div className="mt-10 flex justify-center">
-        <button
-          onClick={handleSaveChanges}
-          className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg transition-all duration-200"
-        >
-          Save Changes
-        </button>
       </div>
     </div>
   );
