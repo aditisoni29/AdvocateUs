@@ -22,6 +22,11 @@ import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
 import "./i18n";
+import { useEffect } from 'react';
+
+
+
+
 
 // Lazy-loaded components
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -93,6 +98,8 @@ const roleToDashboardPath = {
   employee: '/employee-dashboard',
 };
 
+
+
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
   
@@ -142,6 +149,23 @@ const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsCha
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
+
+
+  // ✅ Fetch CSRF token once on app load
+  useEffect(() => {
+    fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/csrf-token`, {
+      credentials: 'include'
+    })
+      .then(res => res.json())
+      .then(data => {
+        console.log('✅ CSRF token fetched:', data.csrfToken);
+      })
+      .catch(err => {
+        console.error('❌ Failed to fetch CSRF token:', err);
+      });
+  }, []);
+
+
   
   return (
     <GoogleOAuthProvider clientId={googleClientId}>

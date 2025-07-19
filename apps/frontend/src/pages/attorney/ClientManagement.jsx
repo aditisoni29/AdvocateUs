@@ -133,7 +133,7 @@ const ClientManagement = () => {
     if (!window.confirm('Are you sure you want to delete this client?')) return;
     setLoading(true);
     try {
-      await api.delete(id);
+      await api.remove(id);
       const refreshed = await api.get();
       const list = Array.isArray(refreshed.data)
         ? refreshed.data
@@ -148,6 +148,18 @@ const ClientManagement = () => {
       setLoading(false);
     }
   };
+
+  const refreshClients = async () => {
+  const refreshed = await api.get();
+  const list = Array.isArray(refreshed.data)
+    ? refreshed.data
+    : Array.isArray(refreshed.data.clients)
+      ? refreshed.data.clients
+      : [];
+  setClients(list);
+  setFilteredClients(list);
+};
+
 
   const handleViewClient = (client) => {
     setSelectedClient(client);
@@ -235,6 +247,20 @@ const ClientManagement = () => {
           availableTags={availableTags}
         />
       )}
+{currentView === 'view' && selectedClient && (
+  <ClientDetails
+    client={selectedClient}
+    onBack={() => setCurrentView('list')}
+    onEdit={() => prepareEditForm(selectedClient)}
+    tags={tags}
+    setTags={setTags}
+    documents={documents}
+    setDocuments={setDocuments}
+    availableTags={availableTags}
+    refreshClients={refreshClients} // ✅ here
+  />
+)}
+
 
       {currentView === 'view' && selectedClient && (
         <ClientDetails

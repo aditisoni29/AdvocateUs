@@ -1,20 +1,10 @@
 import {
-  FaBuilding,
-  FaCalendarPlus,
-  FaCheckCircle,
-  FaClock,
-  FaComments,
-  FaEnvelope,
-  FaFileInvoice,
-  FaFolder,
-  FaHistory,
-  FaIdCard,
-  FaMapMarkerAlt,
-  FaPhone,
-  FaStickyNote,
-  FaTags,
-  FaUser
+  FaBuilding, FaCalendarPlus, FaCheckCircle, FaClock, FaComments, FaEnvelope,
+  FaFileInvoice, FaFolder, FaHistory, FaIdCard, FaMapMarkerAlt, FaPhone,
+  FaStickyNote, FaTags, FaUser
 } from 'react-icons/fa';
+
+import api from '../../../services/legal/axios';
 
 import CommunicationLogs from './CommunicationLogs';
 import ConsentHistory from './ConsentHistory';
@@ -23,9 +13,7 @@ import TagManager from './TagManager';
 import TimelineView from './TimelineView';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-
 import '../../../styles/pages/clientmanagement.css';
-
 const ClientDetails = ({
   client,
   onEdit,
@@ -42,52 +30,32 @@ const ClientDetails = ({
 
   if (!client) return null;
 
-  // Cookie helper
-  function getCookie(name) {
-    const cookie = document.cookie
-      .split('; ')
-      .find(row => row.startsWith(`${name}=`));
-    return cookie?.split('=')[1];
+ const handleSaveChanges = async () => {
+  setSaving(true);
+  try {
+    const res = await api.put(`/clients/${client._id}`, {
+      tags,
+      documents
+    });
+
+    alert('Changes saved successfully!');
+    if (typeof refreshClients === 'function') {
+  await refreshClients();
+}
+
+    navigate('/attorney/clients');
+
+  } catch (error) {
+    console.error('Save failed:', error.response?.data || error.message);
+    alert(`Failed to save changes: ${error.response?.data?.message || 'Unknown error'}`);
+  } finally {
+    setSaving(false);
   }
-
-  const handleSaveChanges = async () => {
-    const token = localStorage.getItem('token');
-    const csrfToken = getCookie('XSRF-TOKEN');
-
-    setSaving(true);
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/clients/${client._id}`, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ tags, documents })
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        console.error('Server error:', data);
-        alert(`Failed to save changes. ${data.message || 'Unknown error'}`);
-      } else {
-        alert('Changes saved successfully!');
-        await refreshClients();
-        navigate('/attorney/clients');
-      }
-    } catch (error) {
-      console.error('Network error:', error);
-      alert('Failed to save changes.');
-    } finally {
-      setSaving(false);
-    }
-  };
+};
 
   return (
     <div className="main-content-area">
       <div className="client-details-container">
-        {/* Header */}
         <div className="header-section">
           <h2 className="page-title">Client Details</h2>
           <div className="action-buttons">
@@ -96,7 +64,6 @@ const ClientDetails = ({
           </div>
         </div>
 
-        {/* Info */}
         <div className="client-info-grid">
           <div>
             <p className="info-item"><FaUser /><strong>Name:</strong> {client.name}</p>
@@ -113,9 +80,7 @@ const ClientDetails = ({
           </div>
         </div>
 
-        {/* Main Sections */}
         <div className="details-section">
-          {/* Left */}
           <div className="detail-card">
             <h3 className="section-title"><FaTags /> Tags</h3>
             <TagManager
@@ -136,7 +101,6 @@ const ClientDetails = ({
             </div>
           </div>
 
-          {/* Right */}
           <div className="detail-card">
             <h3 className="section-title"><FaFolder /> Document Vault</h3>
             <DocumentVault
@@ -150,31 +114,20 @@ const ClientDetails = ({
               <TimelineView timeline={client.timeline || []} />
             </div>
 
-            {/* Action Buttons Section */}
             <div className="client-action-buttons">
-              <button
-                className="action-btn book-appointment-btn"
-                onClick={() => alert('Book Appointment clicked!')}
-              >
+              <button className="action-btn book-appointment-btn" onClick={() => alert('Book Appointment clicked!')}>
                 <FaCalendarPlus /> Book Appointment
               </button>
-              <button
-                className="action-btn chat-btn"
-                onClick={() => alert('Chat clicked!')}
-              >
+              <button className="action-btn chat-btn" onClick={() => alert('Chat clicked!')}>
                 <FaComments /> Chat
               </button>
-              <button
-                className="action-btn send-invoice-btn"
-                onClick={() => alert('Send Invoice clicked!')}
-              >
+              <button className="action-btn send-invoice-btn" onClick={() => alert('Send Invoice clicked!')}>
                 <FaFileInvoice /> Send Invoice
               </button>
             </div>
           </div>
         </div>
 
-        {/* Save */}
         <div className="save-btn-container fixed-bottom">
           <button className="save-btn" onClick={handleSaveChanges} disabled={saving}>
             {saving ? 'Saving...' : 'Save Changes'}
