@@ -1,10 +1,42 @@
-import React from 'react';
-import TagManager from './TagManager';
-import ConsentHistory from './ConsentHistory';
+import {
+  FaBuilding,
+  FaCheckCircle,
+  FaEnvelope,
+  FaIdCard,
+  FaMapMarkerAlt,
+  FaPhone,
+  FaStickyNote,
+  FaUser,
+  FaTags,
+  FaFolder,
+  FaHistory,
+  FaComments,
+  FaClock
+} from 'react-icons/fa';
+
 import CommunicationLogs from './CommunicationLogs';
+import ConsentHistory from './ConsentHistory';
 import DocumentVault from './DocumentVault';
+import TagManager from './TagManager';
 import TimelineView from './TimelineView';
-import { FaUser, FaEnvelope, FaPhone, FaBuilding, FaStickyNote, FaIdCard, FaMapMarkerAlt, FaCheckCircle, FaClock, FaPauseCircle } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+
+import '../../../styles/pages/clientmanagement.css';
+const ClientDetails = ({
+  client,
+  onEdit,
+  onBack,
+  tags,
+  setTags,
+  availableTags,
+  documents,
+  setDocuments,
+  refreshClients
+}) => {
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+
 
 import CommunicationLogs from './CommunicationLogs';
 import ConsentHistory from './ConsentHistory';

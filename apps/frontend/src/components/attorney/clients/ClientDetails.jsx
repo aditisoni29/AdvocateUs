@@ -14,7 +14,6 @@ import TimelineView from './TimelineView';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import '../../../styles/pages/clientmanagement.css';
-
 const ClientDetails = ({
   client,
   onEdit,
