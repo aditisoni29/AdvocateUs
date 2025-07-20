@@ -188,6 +188,7 @@ const ClientDetails = ({
         {isChatOpen && clientUserId && (
           <div className="chat-modal-overlay">
             <div className="chat-modal-content">
+              <button onClick={() => setIsChatOpen(false)} style={{ float: 'right', margin: 8 }}>Close</button>
               <RcsChatRoom participantId={clientUserId} onClose={() => setIsChatOpen(false)} />
             </div>
           </div>
