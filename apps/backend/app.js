@@ -22,9 +22,8 @@ import { verifySocketJwt } from './utils/verifySocketJwt.js';
 
 
 // --- Legal routes (v1) ---
-import appointmentRoutesV1 from './routes/appointmentRoutes.js';
+import { default as appointmentRoutesV1, default as availabilityRoutesV1 } from './routes/appointmentRoutes.js';
 import authRoutesV1 from './routes/auth.js';
-import availabilityRoutesV1 from './routes/availabilityRoutes.js';
 import calendarRoutesV1 from './routes/calendarEventRoutes.js';
 import causeListRoutes from './routes/causelistRoutes.js';
 import onlyclientroute from './routes/client/clientroutes.js';

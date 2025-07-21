@@ -1,49 +1,56 @@
 import express from "express";
 import {
+  acceptAppointment,
   bookAppointment,
+  declineAppointment,
   getAppointmentById,
   getAppointmentsForClient,
   getAppointmentsForLawyer,
-  updateAppointmentStatus,
+  getPendingAppointments,
+  updateAppointmentStatus
 } from "../controllers/appointmentController.js";
-import { getAvailability } from '../controllers/legal/availabilitycontroller.js';
-
+import { getAvailability, setAvailability } from "../controllers/legal/AvailabilityController.js"; // <- case fixed
+import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
 
 const router = express.Router();
+router.use(verifyJwt);
+
+
+router.get("/lawyer", requireRoles('firm','admin','lawyer'),getAppointmentsForLawyer);
+router.get("/client", requireRoles('client'),getAppointmentsForClient);
+
+
+//seeing  availability
+router.get("/:lawyerId",requireRoles("client","lawyer","admin","firm"),getAvailability);
+
+
+//setting availability
+router.post("/lawyer",requireRoles("lawyer","admin"),setAvailability);
+
 
 // Clients can book a new appointment
-router.post(
-  "/book",
-  bookAppointment
-);
+router.post("/book", requireRoles('client','firm','admin'), bookAppointment);
 
-router.get(
-  '/availability/:lawyerId',
-  getAvailability
-);
+// Get lawyer's availability
+router.get('/availability/:lawyerId',requireRoles('client','firm','admin'), getAvailability);
 
-// Lawyers & Admins: view all appointments for themselves
-router.get(
-  "/lawyer",
-  getAppointmentsForLawyer
-);
+// Lawyers & Admins: view their appointments
 
-// Clients: view their own appointments
-router.get(
-  "/client",
-  getAppointmentsForClient
-);
+// Clients: view their appointments
 
-// Anyone with a valid session (and matching role) can fetch details by ID
-router.get(
-  "/:appointmentId",
-  getAppointmentById
-);
+// Anyone: fetch appointment by ID
+router.get("/:appointmentId", requireRoles('client','admin','firm','attorney'),getAppointmentById);
 
-// Cancel or reschedule (client, lawyer or admin)
-router.patch(
-  "/:appointmentId",
-  updateAppointmentStatus
-);
+// Reschedule or cancel
+router.patch("/:appointmentId",requireRoles('client'), updateAppointmentStatus);
+
+
+router.get('/pending',requireRoles('admin','lawyer') ,getPendingAppointments);
+
+
+router.put('/:id/accept', requireRoles('lawyer'),acceptAppointment);
+
+
+router.put('/:id/decline',requireRoles('lawyer'),  declineAppointment);
 
 export default router;
