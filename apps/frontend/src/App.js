@@ -11,10 +11,10 @@ import { UserProfileProvider } from "./context/client/UserProfileContext";
 
 import ErrorBoundary from "./components/client/shared/ErrorBoundary/ErrorBoundary";
 import LoadingSpinner from "./components/client/ui/Loader/LoadingSpinner";
+import PendingAppointments from './components/PendingAppointments';
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout/DashboardLayout";
 import MainLayout from "./layouts/MainLayout/MainLayout";
-import PendingAppointments from './components/PendingAppointments';
 
 
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
@@ -148,6 +148,8 @@ const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
 const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
 const AttorneyChatPage = React.lazy(() => import("./pages/attorney/ChatPage"));
+
+const Meeting = React.lazy(() => import("./components/attorney/schedule-meeting"));
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
@@ -375,6 +377,15 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+
+                        <Route
+                      path="/schedule-meeting"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><Meeting/></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route
                       path="/attorney/cases"
                       element={
@@ -442,14 +453,14 @@ function App() {
                       }
                     />
 
-                    <Route
-  path="/attorney/appointments"
-  element={
-    <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-      <DashboardLayout><PendingAppointments /></DashboardLayout>
-    </ProtectedRoute>
-  }
-/>
+                                        <Route
+                      path="/attorney/appointments"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><PendingAppointments /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
 
 
                     {/* Admin/Firm Routes */}

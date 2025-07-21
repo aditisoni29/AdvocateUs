@@ -24,7 +24,7 @@ router.post("/lawyer",requireRoles("lawyer","admin"),setAvailability);
 
 
 // Clients can book a new appointment
-router.post("/book", requireRoles('client'), bookAppointment);
+router.post("/book", requireRoles('client','firm','admin'), bookAppointment);
 
 // Get lawyer's availability
 router.get('/availability/:lawyerId',requireRoles('client','firm','admin'), getAvailability);
@@ -36,13 +36,13 @@ router.get("/lawyer", requireRoles('firm','admin','lawyer'),getAppointmentsForLa
 router.get("/client", requireRoles('client'),getAppointmentsForClient);
 
 // Anyone: fetch appointment by ID
-router.get("/:appointmentId", requireRoles('client','admin','firm',''),getAppointmentById);
+router.get("/:appointmentId", requireRoles('client','admin','firm','attorney'),getAppointmentById);
 
 // Reschedule or cancel
 router.patch("/:appointmentId",requireRoles('client'), updateAppointmentStatus);
 
 
-router.get('/pending', getPendingAppointments);
+router.get('/pending',requireRoles('admin','lawyer'), getPendingAppointments);
 
 
 router.put('/:id/accept', requireRoles('lawyer'),acceptAppointment);
