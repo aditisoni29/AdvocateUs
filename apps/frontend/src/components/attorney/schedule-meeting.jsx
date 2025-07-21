@@ -4,12 +4,19 @@ import getDay from 'date-fns/getDay';
 import enUS from 'date-fns/locale/en-US';
 import parse from 'date-fns/parse';
 import startOfWeek from 'date-fns/startOfWeek';
-import { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
+import React, { useEffect, useState } from 'react';
 import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { FaArrowLeft, FaCalendarTimes, FaChevronDown, FaFileAlt, FaMapMarkerAlt, FaPlusCircle, FaTrash, FaUsers } from 'react-icons/fa';
+import {
+  FaArrowLeft, FaCalendarTimes,
+  FaChevronDown,
+  FaFileAlt, FaMapMarkerAlt, FaPlusCircle,
+  FaTrash,
+  FaUsers
+} from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 import { useAuth } from '../../context/client/AuthContext';
@@ -559,8 +566,19 @@ const ScheduleMeeting = () => {
     setSavingAvailability(true);
     try {
       const dayAvail = availability[dayIdx] || { day_of_week: dayIdx, available_slots: [], timezone: 'UTC' };
-      const slotString = `${slot.start}-${slot.end}|${slot.mode}`;
-      const updatedSlots = [...dayAvail.available_slots, slotString];
+      
+      // --- Generate individual 30-minute slots from the time range ---
+      const newSlots = [];
+      let current = dayjs(`2000-01-01T${slot.start}`);
+      const end = dayjs(`2000-01-01T${slot.end}`);
+
+      while (current.isBefore(end)) {
+        newSlots.push(`${current.format('HH:mm')}|${slot.mode}`);
+        current = current.add(30, 'minute');
+      }
+      
+      const updatedSlots = [...dayAvail.available_slots, ...newSlots];
+
       await axios.post(`${BACKEND_URL}/availability/lawyer`, {
         lawyer_id: lawyerId,
         day_of_week: dayIdx,

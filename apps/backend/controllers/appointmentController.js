@@ -5,8 +5,6 @@ import { io } from "../app.js"; // if using Socket.IO
 import Appointment from "../models/Appointment.js";
 import LawyerAvailability from "../models/legal/LawyerAvailability.js";
 import User from "../models/user.js";
-import { sendEmail } from "../services/emailService.js";
-import { sendWhatsAppMessage } from "../services/twilioService.js";
 
 // extend dayjs for timezone handling
 dayjs.extend(utc);
@@ -62,11 +60,10 @@ export const bookAppointment = async (req, res) => {
     // 1. Validate: slot is within lawyer's availability
     const dayOfWeek = dayjs(startDt).day();
     const availability = await LawyerAvailability.findOne({ lawyer_id, day_of_week: dayOfWeek });
-   const slotKey = `${time}|${mode}`;
-if (!availability || !availability.available_slots.includes(slotKey)) {
-  return res.status(400).json({ error: "Selected time not in available slots" });
-}
-
+    const slotKey = `${time}|${mode}`;
+    if (!availability || !availability.available_slots.includes(slotKey)) {
+      return res.status(400).json({ error: "Selected time not in available slots" });
+    }
 
     // 2. Check if slot still free
     const free = await isSlotAvailable(lawyer_id, startDt, endDt);

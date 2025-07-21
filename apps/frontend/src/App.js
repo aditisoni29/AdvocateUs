@@ -28,8 +28,6 @@ import "./i18n";
 
 
 
-
-
 // Lazy-loaded components
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const SignupUserType = lazy(() => import("./pages/SignupUserType"));
@@ -151,6 +149,8 @@ const AttorneyChatPage = React.lazy(() => import("./pages/attorney/ChatPage"));
 
 const Meeting = React.lazy(() => import("./components/attorney/schedule-meeting"));
 
+const Book = React.lazy(() => import("./components/client/features/dashboard/BookAppointment.jsx"));
+
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
@@ -213,6 +213,14 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole="client">
                           <DashboardLayout><Dashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/book-appointment"
+                      element={
+                        <ProtectedRoute requiredRole="client">
+                          <DashboardLayout><Book/></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />

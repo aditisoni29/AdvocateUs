@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
-  FaBell,
-  FaCalendarCheck,
-  FaClock,
-  FaComments,
-  FaFileContract,
-  FaGavel,
-  FaMoneyBillWave,
-  FaUserCircle,
+    FaBell,
+    FaCalendarCheck,
+    FaClock,
+    FaComments,
+    FaFileContract,
+    FaGavel,
+    FaMoneyBillWave,
+    FaUserCircle,
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
 import { Link } from 'react-router-dom';
@@ -142,9 +142,9 @@ const Dashboard = () => {
         <div className="dashboard-header">
           <h1>Client Dashboard</h1>
           <div className="dashboard-actions">
-            <button className="btn btn-primary">
+            <Link to="/book-appointment" className="btn btn-primary">
               <FaCalendarCheck /> Book New Appointment
-            </button>
+            </Link>
             <button className="btn btn-secondary" onClick={handleChatClick}>
               <FaComments /> Chat
             </button>

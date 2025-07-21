@@ -47,8 +47,10 @@ export const getAvailability = async (req, res) => {
 
     // 3) Build free slots by subtracting busy from template
     const freeSlots = availDoc.available_slots.map(slotStr => {
-      // slotStr e.g. "10:00|video" or just "10:00" if you store mode separately
-      let [time, mode='in-person'] = slotStr.split('|');
+      // slotStr e.g. "10:00|video" or just "10:00"
+      const [time, mode] = slotStr.split('|');
+      const effectiveMode = mode || 'in-person'; // Default to 'in-person' if mode is missing
+      
       // assume 30m default
       const start = makeDateTime(date, time, availDoc.timezone || 'UTC');
       const end   = dayjs(start).add(30, 'minute').toDate();
@@ -59,7 +61,7 @@ export const getAvailability = async (req, res) => {
       );
       return isBusy
         ? null
-        : { start: time, end: dayjs(end).format('HH:mm'), mode };
+        : { start: time, end: dayjs(end).format('HH:mm'), mode: effectiveMode };
     }).filter(Boolean);
 
     return res.json({ slots: freeSlots });

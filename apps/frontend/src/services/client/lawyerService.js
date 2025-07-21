@@ -73,7 +73,8 @@ class LawyerService {
    */
   async getAvailableSlots(lawyerId, date) {
     try {
-      const response = await api.get(`/lawyers/${lawyerId}/availability`, { params: { date } });
+      // CORRECTED: Changed URL to point to the correct v1 availability route
+      const response = await api.get(`/v1/availability/${lawyerId}`, { params: { date } });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -82,13 +83,13 @@ class LawyerService {
 
   /**
    * Book an appointment with a lawyer
-   * @param {string} lawyerId - ID of the lawyer
    * @param {Object} appointmentData - Appointment details
    * @returns {Promise} - API response with booked appointment data
    */
-  async bookAppointment(lawyerId, appointmentData) {
+  async bookAppointment(appointmentData) {
     try {
-      const response = await api.post(`/appointments/${lawyerId}`, appointmentData);
+      // CORRECTED: Changed signature and URL to point to the correct v1 booking route
+      const response = await api.post(`/v1/appointments/book`, appointmentData);
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -102,7 +103,7 @@ class LawyerService {
    */
   async getUserAppointments(filters = {}) {
     try {
-      const response = await api.get('/appointments', { params: filters });
+      const response = await api.get('/v1/appointments', { params: filters });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -116,7 +117,7 @@ class LawyerService {
    */
   async cancelAppointment(appointmentId) {
     try {
-      const response = await api.put(`/appointments/${appointmentId}/cancel`);
+      const response = await api.put(`/v1/appointments/${appointmentId}/cancel`);
       return response.data;
     } catch (error) {
       throw this.handleError(error);
