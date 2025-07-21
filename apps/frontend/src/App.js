@@ -24,8 +24,7 @@ import { useEffect } from 'react';
 import "./App.css";
 import "./i18n";
 
-
-
+import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 
 
 // Lazy-loaded components
@@ -79,7 +78,6 @@ const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"))
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
-const InviteEmployee = lazy(() => import("./components/admin/InviteEmployee"));
 const LMD = lazy(() => import("./pages/admin/LMD"));
 const AdminProfile = lazy(() => import("./pages/admin/profile"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings"));
