@@ -15,6 +15,11 @@ import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js"
 const router = express.Router();
 router.use(verifyJwt);
 
+
+router.get("/lawyer", requireRoles('firm','admin','lawyer'),getAppointmentsForLawyer);
+router.get("/client", requireRoles('client'),getAppointmentsForClient);
+
+
 //seeing  availability
 router.get("/:lawyerId",requireRoles("client","lawyer","admin","firm"),getAvailability);
 
@@ -30,10 +35,8 @@ router.post("/book", requireRoles('client','firm','admin'), bookAppointment);
 router.get('/availability/:lawyerId',requireRoles('client','firm','admin'), getAvailability);
 
 // Lawyers & Admins: view their appointments
-router.get("/lawyer", requireRoles('firm','admin','lawyer'),getAppointmentsForLawyer);
 
 // Clients: view their appointments
-router.get("/client", requireRoles('client'),getAppointmentsForClient);
 
 // Anyone: fetch appointment by ID
 router.get("/:appointmentId", requireRoles('client','admin','firm','attorney'),getAppointmentById);
@@ -42,7 +45,7 @@ router.get("/:appointmentId", requireRoles('client','admin','firm','attorney'),g
 router.patch("/:appointmentId",requireRoles('client'), updateAppointmentStatus);
 
 
-router.get('/pending',requireRoles('admin','lawyer'), getPendingAppointments);
+router.get('/pending',requireRoles('admin','lawyer') ,getPendingAppointments);
 
 
 router.put('/:id/accept', requireRoles('lawyer'),acceptAppointment);

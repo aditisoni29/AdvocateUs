@@ -496,7 +496,7 @@ const ScheduleMeeting = () => {
           `${BACKEND_URL}/availability/${lawyerId}?date=${today}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        setAvailability(response.data || []);
+        setAvailability(Array.isArray(response.data) ? response.data : []);
         // TODO: Fetch buffer time and holidays if supported by backend
       } catch (err) {
         console.error('Error fetching availability:', err);
@@ -512,8 +512,9 @@ const ScheduleMeeting = () => {
     async function fetchAppointments() {
       setAppointmentsLoading(true);
       try {
+        const today = new Date().toISOString().split('T')[0];
         const response = await axios.get(
-          `${BACKEND_URL}/appointments/lawyer`,
+          `${BACKEND_URL}/appointments/lawyer?date=${today}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         setAppointments(response.data.appointments || response.data || []);
@@ -560,13 +561,13 @@ const ScheduleMeeting = () => {
       const dayAvail = availability[dayIdx] || { day_of_week: dayIdx, available_slots: [], timezone: 'UTC' };
       const slotString = `${slot.start}-${slot.end}|${slot.mode}`;
       const updatedSlots = [...dayAvail.available_slots, slotString];
-      await axios.post(`${BACKEND_URL}/availability`, {
+      await axios.post(`${BACKEND_URL}/availability/lawyer`, {
         lawyer_id: lawyerId,
         day_of_week: dayIdx,
         available_slots: updatedSlots,
         timezone: dayAvail.timezone
       }, { headers: { Authorization: `Bearer ${token}` } });
-      setAvailability(avail => avail.map((a, i) => i === dayIdx ? { ...a, available_slots: updatedSlots } : a));
+      setAvailability(avail => Array.isArray(avail) ? avail.map((a, i) => i === dayIdx ? { ...a, available_slots: updatedSlots } : a) : []);
       setNewSlot(ns => ({ ...ns, [dayIdx]: { start: '', end: '', mode: 'in-person' } }));
     } catch (err) {
       console.error('Error adding slot:', err);
@@ -581,13 +582,13 @@ const ScheduleMeeting = () => {
     try {
       const dayAvail = availability[dayIdx];
       const updatedSlots = dayAvail.available_slots.filter((_, i) => i !== slotIdx);
-      await axios.post(`${BACKEND_URL}/availability`, {
+      await axios.post(`${BACKEND_URL}/availability/lawyer`, {
         lawyer_id: lawyerId,
         day_of_week: dayIdx,
         available_slots: updatedSlots,
         timezone: dayAvail.timezone
       }, { headers: { Authorization: `Bearer ${token}` } });
-      setAvailability(avail => avail.map((a, i) => i === dayIdx ? { ...a, available_slots: updatedSlots } : a));
+      setAvailability(avail => Array.isArray(avail) ? avail.map((a, i) => i === dayIdx ? { ...a, available_slots: updatedSlots } : a) : []);
     } catch (err) {
       console.error('Error removing slot:', err);
     } finally {
