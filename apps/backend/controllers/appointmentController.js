@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import tz from 'dayjs/plugin/timezone.js';
 import utc from 'dayjs/plugin/utc.js';
+import mongoose from 'mongoose';
 import { io } from "../app.js"; // if using Socket.IO
 import Appointment from "../models/Appointment.js";
 import LawyerAvailability from "../models/legal/LawyerAvailability.js";
@@ -135,9 +136,9 @@ export const bookAppointment = async (req, res) => {
 };
 
 export const getAppointmentsForLawyer = async (req, res) => {
-  const lawyer_id = req.user.userId;
+  const lawyer_id = req.user._id || req.user.id;
   try {
-    const appts = await Appointment.find({ lawyer_id }).sort({ start_datetime: 1 });
+    const appts = await Appointment.find({ lawyer_id: mongoose.Types.ObjectId(lawyer_id) }).sort({ start_datetime: 1 });
     return res.json({ appointments: appts });
   } catch (err) {
     console.error(err);

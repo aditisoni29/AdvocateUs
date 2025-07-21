@@ -446,6 +446,7 @@ const ScheduleMeeting = () => {
 
   const [appointments, setAppointments] = useState([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
   // Fetch “cases” (unchanged)
   useEffect(() => {
@@ -519,12 +520,11 @@ const ScheduleMeeting = () => {
     async function fetchAppointments() {
       setAppointmentsLoading(true);
       try {
-        const today = new Date().toISOString().split('T')[0];
         const response = await axios.get(
-          `${BACKEND_URL}/appointments/lawyer?date=${today}`,
+          `${BACKEND_URL}/appointments/lawyer?date=${selectedDate}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        setAppointments(response.data.appointments || response.data || []);
+        setAppointments(response.data.appointments || []);
       } catch (err) {
         setAppointments([]);
       } finally {
@@ -532,7 +532,7 @@ const ScheduleMeeting = () => {
       }
     }
     fetchAppointments();
-  }, []);
+  }, [selectedDate, lawyerId]);
 
   // Map appointments to calendar events
   const calendarEvents = (appointments || []).map(appt => ({
@@ -567,13 +567,15 @@ const ScheduleMeeting = () => {
     try {
       const dayAvail = availability[dayIdx] || { day_of_week: dayIdx, available_slots: [], timezone: 'UTC' };
       
+      // Ensure mode is set
+      const mode = slot.mode || 'in-person';
       // --- Generate individual 30-minute slots from the time range ---
       const newSlots = [];
       let current = dayjs(`2000-01-01T${slot.start}`);
       const end = dayjs(`2000-01-01T${slot.end}`);
 
       while (current.isBefore(end)) {
-        newSlots.push(`${current.format('HH:mm')}|${slot.mode}`);
+        newSlots.push(`${current.format('HH:mm')}|${mode}`);
         current = current.add(30, 'minute');
       }
       
@@ -790,15 +792,21 @@ const ScheduleMeeting = () => {
                   style={{ width: 90, padding: '0.4rem 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '1rem' }}
                   placeholder="End"
                 />
-                <select
-                  value={newSlot[idx]?.mode || 'in-person'}
-                  onChange={e => setNewSlot(ns => ({ ...ns, [idx]: { ...ns[idx], mode: e.target.value } }))}
-                  style={{ padding: '0.4rem 0.7rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '1rem' }}
-                >
-                  <option value="in-person">In-Person</option>
-                  <option value="video">Video</option>
-                  <option value="call">Call</option>
-                </select>
+                {/* Mode Selector */}
+                <div className="form-group">
+                  <label htmlFor={`mode-${idx}`}>Mode</label>
+                  <select
+                    id={`mode-${idx}`}
+                    value={newSlot[idx]?.mode || 'in-person'}
+                    onChange={e => setNewSlot(ns => ({
+                      ...ns,
+                      [idx]: { ...ns[idx], mode: e.target.value || 'in-person' }
+                    }))}
+                  >
+                    <option value="in-person">In Person</option>
+                    <option value="video">Video</option>
+                  </select>
+                </div>
                 <button
                   type="button"
                   onClick={() => handleAddSlot(idx)}
@@ -921,6 +929,7 @@ const ScheduleMeeting = () => {
             style={{ height: 350 }}
             views={['week', 'day']}
             defaultView="week"
+            onNavigate={date => setSelectedDate(date.toISOString().split('T')[0])}
           />
         </div>
       </ScheduleMeetingCard>
