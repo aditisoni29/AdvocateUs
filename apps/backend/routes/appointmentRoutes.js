@@ -11,7 +11,7 @@ import {
   declineAppointment
 } from "../controllers/appointmentController.js";
 import { getAvailability } from "../controllers/legal/AvailabilityController.js"; // <- case fixed
-import authMiddleware from '../middlewares/authMiddleware.js';
+import {verifyJwt,  from '../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
