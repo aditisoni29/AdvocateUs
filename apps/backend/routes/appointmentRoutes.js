@@ -1,45 +1,53 @@
 import express from "express";
-import { verifyJwt, requireRoles } from "../middlewares/auth/auth.middleware.js";
 import {
+  acceptAppointment,
   bookAppointment,
+  declineAppointment,
   getAppointmentById,
   getAppointmentsForClient,
   getAppointmentsForLawyer,
-  updateAppointmentStatus,
   getPendingAppointments,
-  acceptAppointment,
-  declineAppointment
+  updateAppointmentStatus
 } from "../controllers/appointmentController.js";
-import { getAvailability } from "../controllers/legal/AvailabilityController.js"; // <- case fixed
-import {verifyJwt,  from '../middlewares/auth/auth.middleware.js';
+import { getAvailability, setAvailability } from "../controllers/legal/AvailabilityController.js"; // <- case fixed
+import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
 
 const router = express.Router();
+router.use(verifyJwt);
+
+//seeing  availability
+router.get("/:lawyerId",requireRoles("client","lawyer","admin","firm"),getAvailability);
+
+
+//setting availability
+router.post("/lawyer",requireRoles("lawyer","admin"),setAvailability);
+
 
 // Clients can book a new appointment
-router.post("/book", verifyJwt, requireRoles('client'), bookAppointment);
+router.post("/book", requireRoles('client'), bookAppointment);
 
 // Get lawyer's availability
-router.get('/availability/:lawyerId', getAvailability);
+router.get('/availability/:lawyerId',requireRoles('client','firm','admin'), getAvailability);
 
 // Lawyers & Admins: view their appointments
-router.get("/lawyer", getAppointmentsForLawyer);
+router.get("/lawyer", requireRoles('firm','admin','lawyer'),getAppointmentsForLawyer);
 
 // Clients: view their appointments
-router.get("/client", getAppointmentsForClient);
+router.get("/client", requireRoles('client'),getAppointmentsForClient);
 
 // Anyone: fetch appointment by ID
-router.get("/:appointmentId", getAppointmentById);
+router.get("/:appointmentId", requireRoles('client','admin','firm',''),getAppointmentById);
 
 // Reschedule or cancel
-router.patch("/:appointmentId", updateAppointmentStatus);
+router.patch("/:appointmentId",requireRoles('client'), updateAppointmentStatus);
 
 
-router.get('/pending', authMiddleware, getPendingAppointments);
+router.get('/pending', getPendingAppointments);
 
 
-router.put('/:id/accept', authMiddleware, acceptAppointment);
+router.put('/:id/accept', requireRoles('lawyer'),acceptAppointment);
 
 
-router.put('/:id/decline', authMiddleware, declineAppointment);
+router.put('/:id/decline',requireRoles('lawyer'),  declineAppointment);
 
 export default router;
