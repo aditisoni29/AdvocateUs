@@ -23,10 +23,8 @@ import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
-import PendingAppointments from '../../components/PendingAppointments';
 
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
-import { useSocket } from '../../context/SocketContext';
 
 
 // Animations
