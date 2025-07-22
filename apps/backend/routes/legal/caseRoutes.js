@@ -32,7 +32,7 @@ router.post(
 // GET /api/v1/cases/:caseNumber
 router.get(
   '/:caseNumber',
-  requireRoles('lawyer','admin'),
+  requireRoles('lawyer','admin','client'),
   getCaseByNumber
 );
 

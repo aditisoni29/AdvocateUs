@@ -12,6 +12,7 @@ export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+const token = localStorage.getItem('token');
 
   // Initialize authentication state
   useEffect(() => {
@@ -156,5 +157,7 @@ export const AuthProvider = ({ children }) => {
     hasUserType
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ currentUser, isAuthenticated, login, logout, token }}>
+    {children}
+  </AuthContext.Provider>;
 };

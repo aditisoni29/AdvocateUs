@@ -1,21 +1,16 @@
-// src/services/api/socket.js
-
+// src/services/client/socket.js
 import { io } from "socket.io-client";
 
-// Change this URL if your backend is deployed
-const SOCKET_URL = "http://localhost:5001";
+const SOCKET_URL = "http://localhost:5001"; // Use env in production
 
-// Create the socket instance
+// Create a reusable socket instance
 const socket = io(SOCKET_URL, {
   transports: ["websocket"],
-  autoConnect: false,         // Manual connect to control timing
-  withCredentials: true,  
-  // query: { token }    // Required if you're using cookies/sessions
+  autoConnect: false,
+  withCredentials: true,
 });
 
-console.trace('Socket instance created, autoConnect:', socket.io.opts.autoConnect);
-
-// Optional: Add listeners to confirm state globally (for debugging)
+// Attach default event listeners
 socket.on("connect", () => {
   console.log("✅ Socket connected:", socket.id);
 });
@@ -28,19 +23,27 @@ socket.on("connect_error", (err) => {
   console.error("❌ Socket connection error:", err.message);
 });
 
+/**
+ * Connect socket with JWT token
+ */
 export function connectWithToken(token) {
-  console.log("connectWithToken called with token:", token, typeof token);
   if (!token) {
-    console.warn("connectWithToken: No token provided, aborting socket connection.");
-    return;
+    console.warn("connectWithToken: No token provided");
+    return null;
   }
+
   if (socket.connected) {
-    console.log("Disconnecting before reconnect...");
     socket.disconnect();
   }
-  // Set the query property here, right before connecting
+
   socket.io.opts.query = { token };
   socket.connect();
+
+  return socket;
+}
+
+export function getSocket() {
+  return socket;
 }
 
 export default socket;

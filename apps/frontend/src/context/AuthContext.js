@@ -1,6 +1,5 @@
-// src/context/AuthContext.js
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../api/axios'; // Axios instance with baseURL and headers
+import api from '../services/legal/axios';
 import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext();
@@ -9,47 +8,60 @@ export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token')); // ✅ fixed
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
-  // Fetch user profile if token exists
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      api.get('/auth/me')
-        .then(res => setCurrentUser(res.data.user))
-        .catch(() => setCurrentUser(null))
-        .finally(() => setLoading(false));
-    } else {
+    if (!token) {
       setLoading(false);
+      return;
     }
-  }, []);
 
-  // Login function
+    api.get('/auth/me', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+      .then(res => {
+        setCurrentUser(res.data.user);
+      })
+      .catch(err => {
+        console.error("Error fetching user:", err);
+        setCurrentUser(null);
+        setToken(null);
+        localStorage.removeItem('token');
+      })
+      .finally(() => setLoading(false));
+  }, [token]);
+
   const login = async (email, password) => {
     setLoading(true);
     setError(null);
     try {
       const res = await api.post('/auth/login', { email, password });
-      localStorage.setItem('token', res.data.token);
-      setCurrentUser(res.data.user);
+      const token = res.data.token;
+      const user = res.data.user;
 
-      // Redirect based on role
-      const { role } = res.data.user;
-      switch (role) {
+      localStorage.setItem('token', token);
+      setToken(token);
+      setCurrentUser(user);
+
+      switch (user.role) {
         case 'client':
-          navigate('/client/dashboard');
+          navigate('/dashboard');
           break;
         case 'attorney':
         case 'lawyer':
-          navigate('/attorney/dashboard');
+          navigate('/attorney-dashboard');
           break;
         case 'employee':
-          navigate('/employee/dashboard');
+          navigate('/employee-dashboard');
           break;
         case 'admin':
-          navigate('/admin/dashboard');
+        case 'firm':
+          navigate('/admin-dashboard');
           break;
         default:
           navigate('/');
@@ -61,36 +73,32 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Register function
   const register = async (role, data) => {
     setLoading(true);
     setError(null);
     try {
       const res = await api.post(`/auth/register/${role}`, data);
-      localStorage.setItem('token', res.data.token);
-      setCurrentUser(res.data.user);
+      const token = res.data.token;
+      const user = res.data.user;
 
-      console.log("Token:", res.data.token);
-console.log("User Role:", res.data.user.role);
+      localStorage.setItem('token', token);
+      setToken(token);
+      setCurrentUser(user);
 
-// console.log("Decoded user:", req.user);  // will help confirm role
-
-
-      // Redirect based on role
-      const { role: userRole } = res.data.user;
-      switch (userRole) {
+      switch (user.role) {
         case 'client':
-          navigate('/client/dashboard');
+          navigate('/dashboard');
           break;
         case 'attorney':
         case 'lawyer':
-          navigate('/attorney/dashboard');
+          navigate('/attorney-dashboard');
           break;
         case 'employee':
-          navigate('/employee/dashboard');
+          navigate('/employee-dashboard');
           break;
         case 'admin':
-          navigate('/admin/dashboard');
+        case 'firm':
+          navigate('/admin-dashboard');
           break;
         default:
           navigate('/');
@@ -102,9 +110,9 @@ console.log("User Role:", res.data.user.role);
     }
   };
 
-  // Logout
   const logout = async () => {
     localStorage.removeItem('token');
+    setToken(null);
     setCurrentUser(null);
     setLoading(false);
     navigate('/login');
@@ -113,19 +121,18 @@ console.log("User Role:", res.data.user.role);
     } catch {}
   };
 
-  const value = {
-    currentUser,
-    loading,
-    error,
-    login,
-    register,
-    logout,
-    setError,
-    setCurrentUser,
-  };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider value={{
+      currentUser,
+      loading,
+      error,
+      login,
+      register,
+      logout,
+      setError,
+      setCurrentUser,
+      token // ✅ fixed
+    }}>
       {children}
     </AuthContext.Provider>
   );

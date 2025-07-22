@@ -1,8 +1,6 @@
-// src/services/api/axios.js
-
 import axios from 'axios';
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
+const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -13,7 +11,14 @@ const api = axios.create({
   },
 });
 
-// Request interceptor to attach JWT token
+  const csrfToken = localStorage.getItem('csrfToken'); 
+const fetchCsrfToken = async () => {
+  const res = await api.get('/csrf-token');
+  const token = res.data.csrfToken;
+  api.defaults.headers.common['X-CSRF-Token'] = token;
+  return token;
+};
+
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -25,16 +30,12 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor for error handling
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response) {
-      if (error.response.status === 401) {
-        // Clear token and redirect to login
-        localStorage.removeItem('token');
-        window.location.href = '/login';
-      } 
+    if (error.response && error.response.status === 401) {
+      localStorage.removeItem('token');
+      window.location.href = '/login';
     }
     return Promise.reject(error);
   }
