@@ -21,10 +21,12 @@ import DocumentUploader from "../../components/attorney/DocumentUploader";
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
+import PendingAppointments from '../../components/PendingAppointments';
 
 
 import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
+import { useSocket } from '../../context/SocketContext';
 
 
 // Animations

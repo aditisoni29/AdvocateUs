@@ -13,8 +13,9 @@ import {
 import ReactModal from 'react-modal';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../context/client/AuthContext';
+import { useSocket } from '../../../context/SocketContext';
 import api from '../../../services/legal/axios';
-import ChatRoomPage from './ChatRoomPage'; // Ensure this path is correct
+import ChatRoomPage from '../communication/ChatRoomPage';
 import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {

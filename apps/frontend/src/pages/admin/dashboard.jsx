@@ -27,6 +27,7 @@ import { useAuth } from '../../context/client/AuthContext';
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "../../components/admin/DocumentVersionControl";
 import axios from 'axios';
+import { useSocket } from '../../context/SocketContext';
 
 
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
