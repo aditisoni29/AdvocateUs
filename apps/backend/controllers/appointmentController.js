@@ -7,6 +7,7 @@ import LawyerAvailability from "../models/legal/LawyerAvailability.js";
 import User from "../models/user.js";
 import { sendEmail } from "../services/emailService.js";
 import { sendWhatsAppMessage } from "../services/twilioService.js";
+import { asyncHandler } from '../utils/legal/asyncHandler.js';
 
 // extend dayjs for timezone handling
 dayjs.extend(utc);
@@ -144,17 +145,19 @@ export const getAppointmentsForLawyer = async (req, res) => {
     return res.status(500).json({ error: "Could not fetch appointments" });
   }
 };
+export const getAppointmentsForClient = asyncHandler(async (req, res) => {
+  const clientId = req.user._id;
 
-export const getAppointmentsForClient = async (req, res) => {
-  const client_id = req.user.userId;
-  try {
-    const appts = await Appointment.find({ client_id }).sort({ start_datetime: 1 });
-    return res.json({ appointments: appts });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Could not fetch appointments" });
-  }
-};
+  const appointments = await Appointment.find({ client_id: clientId })
+    .populate('lawyer_id', 'name email')
+    .sort({ start_datetime: 1 });
+
+  res.status(200).json({
+    success: true,
+    appointments,
+  });
+});
+
 
 export const updateAppointmentStatus = async (req, res) => {
   const { appointmentId } = req.params;
@@ -191,7 +194,7 @@ export const updateAppointmentStatus = async (req, res) => {
     if (status === "rescheduled" && newDate && newTime) {
       const lawyer = await User.findById(appt.lawyer_id);
       const newStart = makeDateTime(newDate, newTime, lawyer.timezone);
-      const newEnd   = dayjs(newStart).add(30, 'minute').toDate();
+      const newEnd = dayjs(newStart).add(30, 'minute').toDate();
 
       // Check availability
       const free = await isSlotAvailable(appt.lawyer_id, newStart, newEnd);
@@ -201,8 +204,10 @@ export const updateAppointmentStatus = async (req, res) => {
       if (appt.calendar_event_id && lawyer.calendar_provider === "google") {
         await updateCalendarEvent(
           appt.calendar_event_id,
-          { start: { dateTime: newStart.toISOString(), timeZone: lawyer.timezone },
-            end:   { dateTime: newEnd.toISOString(),   timeZone: lawyer.timezone } },
+          {
+            start: { dateTime: newStart.toISOString(), timeZone: lawyer.timezone },
+            end: { dateTime: newEnd.toISOString(), timeZone: lawyer.timezone }
+          },
           lawyer.calendar_credentials
         );
       }
@@ -210,16 +215,16 @@ export const updateAppointmentStatus = async (req, res) => {
       // Emit frees and booked
       io.to(`lawyer_${appt.lawyer_id}`).emit("slotFreed", {
         start: appt.start_datetime.toISOString(),
-        end:   appt.end_datetime.toISOString()
+        end: appt.end_datetime.toISOString()
       });
       io.to(`lawyer_${appt.lawyer_id}`).emit("slotBooked", {
         start: newStart.toISOString(),
-        end:   newEnd.toISOString()
+        end: newEnd.toISOString()
       });
 
       // Save changes
       appt.start_datetime = newStart;
-      appt.end_datetime   = newEnd;
+      appt.end_datetime = newEnd;
       appt.status = "confirmed";
       await appt.save();
 

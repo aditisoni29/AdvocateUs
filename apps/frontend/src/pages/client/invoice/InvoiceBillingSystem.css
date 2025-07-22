@@ -4,34 +4,34 @@ INVOICE BILLING SYSTEM - PRODUCTION CSS
 
 /* ---------- Global Layout ---------- */
 .invoice-billing-system {
-font-family: 'Segoe UI', sans-serif;
-background-color: #f8f9fc;
-padding: 32px;
-color: #111827;
+ font-family: 'Segoe UI', sans-serif;
+ background-color: #f8f9fc;
+ padding: 0 32px 32px;
+ color: #111827;
+ margin: 0;
 }
 
 .invoice-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 24px;
-flex-wrap: wrap;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ margin-bottom: 24px;
+ flex-wrap: wrap;
 }
 
 .invoice-header-content {
-display: flex;
-justify-content: space-between; /* To push logo and button to ends */
-align-items: center;
-width: 100%; /* Ensure it takes full width */
-flex-wrap: wrap; /* Allow wrapping on smaller screens */
-gap: 16px; /* Space between logo and button when wrapped */
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ width: 100%;
+ flex-wrap: wrap;
+ gap: 16px;
 }
 
-
 .invoice-logo-section {
-display: flex;
-align-items: center;
-gap: 12px;
+ display: flex;
+ align-items: center;
+ gap: 12px;
 }
 
 .invoice-logo-title {
