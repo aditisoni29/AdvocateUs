@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
     FaBell,
@@ -11,13 +11,14 @@ import {
     FaUserCircle,
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
-import { Link } from 'react-router-dom';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../context/client/AuthContext';
 import api from '../../../services/legal/axios';
+import ChatRoomPage from './ChatRoomPage'; // Ensure this path is correct
 import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {
+  const { currentUser } = useAuth();
   const [upcomingAppointments, setUpcomingAppointments] = useState([
     {
       id: 1,
@@ -193,19 +194,19 @@ const Dashboard = () => {
               </Link>
             </div>
             <div className="card-content">
-              {upcomingEvents.length > 0 ? (
+              {upcomingAppointments.length > 0 ? (
                 <ul className="appointment-list">
-                  {upcomingEvents.map(event => (
-                    <li key={event.event_id || event._id} className="appointment-item">
+                  {upcomingAppointments.map(event => (
+                    <li key={event.id} className="appointment-item">
                       <div className="appointment-details">
-                        <h4>{event.title}</h4>
-                        <p className="specialty">{event.description || ''}</p>
+                        <h4>{event.lawyer}</h4>
+                        <p className="specialty">{event.specialty}</p>
                         <div className="appointment-meta">
                           <span className="meta-item">
                             <FaCalendarCheck /> {new Date(event.date).toLocaleDateString()}
                           </span>
                           <span className="meta-item">
-                            <FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}
+                            <FaClock /> {event.time}
                           </span>
                         </div>
                       </div>
@@ -231,7 +232,6 @@ const Dashboard = () => {
               <h3>
                 <FaGavel /> Active Cases
               </h3>
-              {/* CORRECTED: Changed from /cases to /dashboard/cases */}
               <Link to="/dashboard/cases" className="view-all">
                 View All
               </Link>
@@ -264,7 +264,6 @@ const Dashboard = () => {
               )}
             </div>
             <div className="card-footer">
-              {/* CORRECTED: Changed from /cases/new to /book-appointment */}
               <Link to="/book-appointment" className="btn btn-secondary">
                 New Case Consultation
               </Link>
@@ -276,7 +275,6 @@ const Dashboard = () => {
               <h3>
                 <FaMoneyBillWave /> Recent Payments
               </h3>
-              {/* CORRECTED: Changed from /payments to /dashboard/payments */}
               <Link to="/dashboard/payments" className="view-all">
                 View All
               </Link>
@@ -341,14 +339,12 @@ const Dashboard = () => {
                   </div>
                   <span>Documents</span>
                 </Link>
-                {/* CORRECTED: Changed from /causelist to /causelist */}
                 <Link to="/causelist" className="quick-link">
                   <div className="quick-link-icon">
                     <FaGavel />
                   </div>
                   <span>Causelist</span>
                 </Link>
-                {/* CORRECTED: Changed from /payments/new to /dashboard/payments */}
                 <Link to="/dashboard/payments" className="quick-link">
                   <div className="quick-link-icon">
                     <FaMoneyBillWave />
