@@ -153,19 +153,28 @@ const ClientManagement = () => {
     }
   };
 
-  const handleDelete = async (clientId) => {
-    if (!window.confirm('Are you sure you want to delete this client?')) return;
-    try {
-      setLoading(true);
-      await api.delete(clientId);
-      setClients(clients.filter(client => client._id !== clientId));
-    } catch (error) {
-      setError('Failed to delete client. Please try again.');
-      console.error('Error deleting client:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+const handleDelete = async (clientId) => {
+  console.log('Deleting client with ID:', clientId);
+  if (!clientId || typeof clientId !== 'string') {
+    console.error('Invalid client ID:', clientId);
+    alert('Invalid client ID.');
+    return;
+  }
+
+  if (!window.confirm('Are you sure you want to delete this client?')) return;
+
+  try {
+    setLoading(true);
+    await api.remove(clientId);
+    setClients(clients.filter(client => client._id !== clientId));
+  } catch (error) {
+    setError('Failed to delete client. Please try again.');
+    console.error('Error deleting client:', error);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const handleViewClient = (client) => {
     setSelectedClient(client);

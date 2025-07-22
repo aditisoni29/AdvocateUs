@@ -1181,6 +1181,47 @@ useEffect(() => {
   </div>
 </Popup>
 
+<Popup
+  trigger={
+    <button className="btn btn-secondary" onClick={() => navigate('/admin/rcs-chat')}>
+      <FaComments /> Open Messages
+    </button>
+  }
+  position="bottom right"
+  closeOnDocumentClick
+>
+  <div
+    style={{
+      padding: '1.25rem',
+      backgroundColor: 'white',
+      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+      border: '1px solid #e2e8f0',
+      borderRadius: '10px',
+      minWidth: '260px',
+      fontFamily: 'inherit'
+    }}
+  >
+    <h3>Messages</h3>
+    <p>Connect with your legal team in real-time.</p>
+    <button
+      onClick={() => navigate('/admin/rcs-chat')}
+      style={{
+        width: '100%',
+        backgroundColor: '#1e3a8a',
+        color: 'white',
+        padding: '0.65rem',
+        fontWeight: 600,
+        border: 'none',
+        borderRadius: '8px',
+        fontSize: '0.95rem',
+        cursor: 'pointer',
+        marginTop: '1rem'
+      }}
+    >
+      Open Chat
+    </button>
+  </div>
+</Popup>
 
 
 </QuickActions>
@@ -1421,6 +1462,7 @@ useEffect(() => {
           
         </DocumentCard>
       </DashboardGrid>
+      {/* Removed RcsChatRoom component as it's now a direct navigation */}
     </DashboardPage>
   );
 };

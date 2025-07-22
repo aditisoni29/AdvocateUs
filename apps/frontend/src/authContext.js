@@ -1,24 +1,12 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import authService from './services/authService';
 
-import axios from 'axios';
-
-axios.defaults.withCredentials = true; // allows cookies to be sent
-
-// Call this once when your app starts
-axios.get(`${process.env.REACT_APP_API_BASE_URL}/api/csrf-token`, {
-  withCredentials: true
-}).then(res => {
-  axios.defaults.headers.common['X-CSRF-Token'] = res.data.csrfToken;
-}).catch(err => {
-  console.error('Failed to fetch CSRF token', err);
-});
 
 // Create the authentication context
 export const AuthContext = createContext();
 
 // Create a custom hook for using the auth context
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => useContext(AuthContext);zz
 
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);

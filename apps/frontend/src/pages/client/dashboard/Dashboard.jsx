@@ -1,44 +1,41 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  FaCalendarCheck,
-  FaFileContract,
-  FaGavel,
-  FaUserCircle,
-  FaClock,
-  FaMoneyBillWave,
-  FaBell,
+    FaBell,
+    FaCalendarCheck,
+    FaClock,
+    FaComments,
+    FaFileContract,
+    FaGavel,
+    FaMoneyBillWave,
+    FaUserCircle,
 } from 'react-icons/fa';
+import ReactModal from 'react-modal';
+import { Link } from 'react-router-dom';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
+import { useAuth } from '../../../context/client/AuthContext';
+import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
-import axios from 'axios';
 
 const Dashboard = () => {
-  const [upcomingEvents, setUpcomingEvents] = useState([]);
-
-  // Fetch upcoming events from backend
-  const fetchUpcomingEvents = async () => {
-    try {
-      const res = await axios.get('http://localhost:5001/api/calendarevent/events', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
-      });
-      // Filter for future events and sort by date
-      const now = new Date();
-      const events = (res.data || [])
-        .filter(ev => new Date(ev.date) >= now)
-        .sort((a, b) => new Date(a.date) - new Date(b.date))
-        .slice(0, 5); // Show next 5 events
-      setUpcomingEvents(events);
-    } catch (err) {
-      setUpcomingEvents([]);
-    }
-  };
-
-  useEffect(() => {
-    fetchUpcomingEvents();
-    const interval = setInterval(fetchUpcomingEvents, 10000); // Poll every 10s
-    return () => clearInterval(interval);
-  }, []);
+  const [upcomingAppointments, setUpcomingAppointments] = useState([
+    {
+      id: 1,
+      lawyer: 'John Doe',
+      specialty: 'Family Law',
+      date: '2025-05-10',
+      time: '10:00 AM',
+      status: 'confirmed',
+    },
+    {
+      id: 2,
+      lawyer: 'Jane Smith',
+      specialty: 'Corporate Law',
+      date: '2025-05-15',
+      time: '2:30 PM',
+      status: 'pending',
+    },
+  ]);
 
   const [activeCases, setActiveCases] = useState([
     {
@@ -80,12 +77,61 @@ const Dashboard = () => {
     },
   ]);
 
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [lawyerId, setLawyerId] = useState(null);
+
+  // Function to find the lawyer ID for this client
+  const findLawyerId = async () => {
+    try {
+      if (!currentUser?.email) {
+        console.log('❌ No current user email available');
+        return;
+      }
+
+      console.log('🔍 Finding lawyer for client email:', currentUser.email);
+      
+      // First, find the client document to get the associated lawyer
+      const clientResponse = await api.get(`/clients?email=${currentUser.email}`);
+      
+      if (clientResponse.data && clientResponse.data.length > 0) {
+        const client = clientResponse.data[0];
+        console.log('✅ Found client:', client._id, client.name, client.email);
+        
+        if (client.associated_lawyers && client.associated_lawyers.length > 0) {
+          const lawyerId = client.associated_lawyers[0];
+          console.log('✅ Found associated lawyer ID:', lawyerId);
+          setLawyerId(lawyerId);
+          return;
+        }
+      }
+      
+      console.log('❌ No associated lawyer found for client');
+      
+    } catch (error) {
+      console.error('❌ Error finding lawyer:', error);
+    }
+  };
+
+  // Find lawyer when component mounts
+  useEffect(() => {
+    findLawyerId();
+  }, [currentUser]);
+
   const markNotificationAsRead = id => {
     setNotifications(
       notifications.map(notification =>
         notification.id === id ? { ...notification, read: true } : notification
       )
     );
+  };
+
+  const handleChatClick = () => {
+    if (lawyerId) {
+      console.log('Opening chat with lawyer ID:', lawyerId);
+      setIsChatOpen(true);
+    } else {
+      alert('No lawyer associated with your account. Please contact support.');
+    }
   };
 
   return (
@@ -95,8 +141,11 @@ const Dashboard = () => {
         <div className="dashboard-header">
           <h1>Client Dashboard</h1>
           <div className="dashboard-actions">
-            <button className="btn btn-primary">
+            <Link to="/book-appointment" className="btn btn-primary">
               <FaCalendarCheck /> Book New Appointment
+            </Link>
+            <button className="btn btn-secondary" onClick={handleChatClick}>
+              <FaComments /> Chat
             </button>
             <div className="notification-dropdown">
               <button className="notification-btn">
@@ -311,6 +360,14 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+      <ReactModal
+        isOpen={isChatOpen}
+        onRequestClose={() => setIsChatOpen(false)}
+        ariaHideApp={false}
+        style={{ overlay: { zIndex: 1000 } }}
+      >
+        {lawyerId && <ChatRoomPage lawyerId={lawyerId} onClose={() => setIsChatOpen(false)} />}
+      </ReactModal>
     </>
   );
 };

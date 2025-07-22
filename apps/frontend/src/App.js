@@ -8,19 +8,26 @@ import { ErrorProvider } from "./context/client/ErrorContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
 import { UserProfileProvider } from "./context/client/UserProfileContext";
 
+
 import ErrorBoundary from "./components/client/shared/ErrorBoundary/ErrorBoundary";
 import LoadingSpinner from "./components/client/ui/Loader/LoadingSpinner";
+import PendingAppointments from './components/PendingAppointments';
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout/DashboardLayout";
 import MainLayout from "./layouts/MainLayout/MainLayout";
+
 
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
 import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
 import { useAuth } from "./hooks/client/useAuth";
 
+import { useEffect } from 'react';
 import "./App.css";
 import "./i18n";
+
+import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
+
 
 // Lazy-loaded components
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -73,7 +80,6 @@ const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"))
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
-const InviteEmployee = lazy(() => import("./components/admin/InviteEmployee"));
 const LMD = lazy(() => import("./pages/admin/LMD"));
 const AdminProfile = lazy(() => import("./pages/admin/profile"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings"));
@@ -91,6 +97,8 @@ const roleToDashboardPath = {
   admin: '/admin-dashboard',
   employee: '/employee-dashboard',
 };
+
+
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
@@ -135,10 +143,34 @@ const SignPDF = () => <div>Sign PDF Feature Coming Soon</div>;
 const ConvertPDF = React.lazy(() => import("./pages/admin/ConvertPDF"));
 const ManagePDFs = React.lazy(() => import("./pages/admin/managePDFs"));
 const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
+const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
+const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
+const AttorneyChatPage = React.lazy(() => import("./pages/attorney/ChatPage"));
+
+const Meeting = React.lazy(() => import("./components/attorney/schedule-meeting"));
+
+const Book = React.lazy(() => import("./components/client/features/dashboard/BookAppointment.jsx"));
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
+
+
+  // ✅ Fetch CSRF token once on app load
+  useEffect(() => {
+    fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/csrf-token`, {
+      credentials: 'include'
+    })
+      .then(res => res.json())
+      .then(data => {
+        console.log('✅ CSRF token fetched:', data.csrfToken);
+      })
+      .catch(err => {
+        console.error('❌ Failed to fetch CSRF token:', err);
+      });
+  }, []);
+
+
   
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
@@ -181,6 +213,14 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole="client">
                           <DashboardLayout><Dashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/book-appointment"
+                      element={
+                        <ProtectedRoute requiredRole="client">
+                          <DashboardLayout><Book/></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -353,6 +393,15 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+
+                        <Route
+                      path="/schedule-meeting"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><Meeting/></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route
                       path="/attorney/cases"
                       element={
@@ -403,6 +452,32 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    <Route
+                      path="/attorney/rcs"
+                      element={
+                        <ProtectedRoute requiredRole={["attorney", "lawyer"]}>
+                          <RcsChatRoom />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route 
+                      path="/attorney/chat/:clientId" 
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "firm"]}>
+                          <AttorneyChatPage />
+                        </ProtectedRoute>
+                      }
+                    />
+
+                                        <Route
+                      path="/attorney/appointments"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><PendingAppointments /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
 
                     {/* Admin/Firm Routes */}
                     <Route
@@ -493,6 +568,7 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                   
                     
 
                     {/* Document Management System Feature Routes */}
@@ -534,6 +610,16 @@ function App() {
                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
                           <DashboardLayout>
                             <Version />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/rcs-chat"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+                          <DashboardLayout>
+                            <RcsChatPage />
                           </DashboardLayout>
                         </ProtectedRoute>
                       }

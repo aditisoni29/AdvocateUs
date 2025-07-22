@@ -1,27 +1,65 @@
 import Client from "../../models/legal/Client.js";
-
+import User from "../../models/user.js";
 
 // Create a new client
 export const createClient = async (req, res) => {
   try {
+    const { email, ...clientData } = req.body;
+    
+    // If email is provided, try to find the corresponding User document
+    let userId = null;
+    if (email) {
+      console.log(`🔍 Looking for User with email: ${email}`);
+      const user = await User.findOne({ email: email, role: 'client' });
+      if (user) {
+        userId = user._id;
+        console.log(`✅ Found User with ID: ${userId} for email: ${email}`);
+      } else {
+        console.log(`❌ No User found with email: ${email} and role: client`);
+      }
+    }
+    
     const client = new Client({
-      ...req.body,
+      ...clientData,
+      email: email,
       created_by: req.user._id,
-      associated_lawyers: [req.user._id]
+      associated_lawyers: [req.user._id],
+      userId: userId // Set the userId if found
     });
+    
     await client.save();
+    
+    console.log(`✅ Created client with ID: ${client._id}, userId: ${client.userId}`);
     res.status(201).json(client);
   } catch (err) {
+    console.error('❌ Error creating client:', err);
     res.status(400).json({ error: err.message });
   }
 };
 
-// Get all clients
+// Get all clients (with optional email filter)
 export const getClients = async (req, res) => {
   try {
-    const clients = await Client.find().populate("associated_lawyers", "name email");
+    const { email } = req.query;
+    let query = {};
+    
+    // If email is provided, filter by email
+    if (email) {
+      query.email = email;
+      console.log(`🔍 Filtering clients by email: ${email}`);
+    }
+    
+    const clients = await Client.find(query)
+      .populate("associated_lawyers", "name email")
+      .populate("userId", "_id email name role"); // Populate userId information
+    
+    if (email) {
+      console.log(`✅ Found ${clients.length} clients with email: ${email}`);
+    }
+    
     res.json(clients);
   } catch (err) {
+    console.error('❌ Error getting clients:', err);
     res.status(500).json({ error: err.message });
   }
 };
@@ -29,7 +67,9 @@ export const getClients = async (req, res) => {
 // Get a client by ID
 export const getClientById = async (req, res) => {
   try {
-    const client = await Client.findById(req.params.id).populate("associated_lawyers", "name email");
+    const client = await Client.findById(req.params.id)
+      .populate("associated_lawyers", "name email")
+      .populate("userId", "_id email name role"); // Populate userId information
     if (!client) return res.status(404).json({ error: "Client not found" });
     res.json(client);
   } catch (err) {
@@ -55,6 +95,44 @@ export const deleteClient = async (req, res) => {
     if (!client) return res.status(404).json({ error: "Client not found" });
     res.json({ message: "Client deleted successfully" });
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Utility function to fix existing clients with missing userId
+export const fixClientUserIds = async (req, res) => {
+  try {
+    console.log('🔧 Starting to fix client userIds...');
+    
+    // Find all clients without userId
+    const clientsWithoutUserId = await Client.find({ userId: { $exists: false } });
+    console.log(`Found ${clientsWithoutUserId.length} clients without userId`);
+    
+    let fixedCount = 0;
+    
+    for (const client of clientsWithoutUserId) {
+      if (client.email) {
+        console.log(`🔍 Looking for User with email: ${client.email}`);
+        const user = await User.findOne({ email: client.email, role: 'client' });
+        
+        if (user) {
+          await Client.findByIdAndUpdate(client._id, { userId: user._id });
+          console.log(`✅ Fixed client ${client._id} with userId: ${user._id}`);
+          fixedCount++;
+        } else {
+          console.log(`❌ No User found for client ${client._id} with email: ${client.email}`);
+        }
+      }
+    }
+    
+    console.log(`🎉 Fixed ${fixedCount} out of ${clientsWithoutUserId.length} clients`);
+    res.json({ 
+      message: `Fixed ${fixedCount} clients`, 
+      totalClients: clientsWithoutUserId.length,
+      fixedCount: fixedCount 
+    });
+  } catch (err) {
+    console.error('❌ Error fixing client userIds:', err);
     res.status(500).json({ error: err.message });
   }
 };

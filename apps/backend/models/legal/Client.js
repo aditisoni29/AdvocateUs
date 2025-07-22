@@ -29,7 +29,8 @@ const ClientSchema = new mongoose.Schema({
   communication_log: [CommunicationLogSchema],
   notes: String,
   created_by: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  created_at: { type: Date, default: Date.now }
+  created_at: { type: Date, default: Date.now },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" } // <-- link to User
 });
 
 export default mongoose.model("Client", ClientSchema);

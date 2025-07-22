@@ -1,87 +1,54 @@
-// src/routes/document.routes.js
+// routes/legal/clientDocuments.js
 import express from 'express';
-import {
-  addAnnotation,
-  addVersion,
-  getAllDocuments,
-  getDocumentById,
-  getDocumentSignedUrl,
-  getVersionHistory,
-  rollbackDocumentHandler,
-  signDocument,
-  uploadDocument
-} from '../../controllers/document.controller.js';
-import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
-import { uploadTemp } from '../../middlewares/legal/multer.middleware.js';
+import multer from 'multer';
+import path from 'path';
+import csrf from 'csurf';
+import fs from 'fs';
 
 const router = express.Router();
+const csrfProtection = csrf({ cookie: true });
 
-// Require authentication and legal roles for all document routes:
-router.use(verifyJwt, requireRoles('lawyer','employee','admin','firm'));
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const folder = `uploads/client-docs/${req.params.id}`;
+    fs.mkdirSync(folder, { recursive: true });
+    cb(null, folder);
+  },
+  filename: (req, file, cb) => {
+    const timestamp = Date.now();
+    const safeName = file.originalname.replace(/\s+/g, '_');
+    cb(null, `${timestamp}_${safeName}`);
+  }
+});
+const upload = multer({ storage });
 
-// 1) Upload a new document
-//    POST /api/v1/documents/upload
-router.post(
-  '/upload',
-  uploadTemp.single('file'),
-  uploadDocument
-);
+// Upload Document Route
+router.post('/:id/upload', csrfProtection, upload.single('document'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+  const filePath = `/uploads/client-docs/${req.params.id}/${req.file.filename}`;
+  res.status(200).json({ path: filePath });
+});
 
-// 2) List all documents
-//    GET /api/v1/documents
-router.get(
-  '/',
-  getAllDocuments
-);
+// Download Document Route
+router.get('/:id/download', (req, res) => {
+  const filePath = decodeURIComponent(req.query.filePath);
+  const absolutePath = path.join(process.cwd(), filePath);
+  if (!fs.existsSync(absolutePath)) {
+    return res.status(404).json({ error: 'File not found' });
+  }
+  res.download(absolutePath);
+});
 
-// 3) Get a single document by ID
-//    GET /api/v1/documents/:id
-router.get(
-  '/:id',
-  getDocumentById
-);
-
-// 4) Add an annotation to a document
-//    POST /api/v1/documents/:id/annotate
-router.post(
-  '/:id/annotate',
-  addAnnotation
-);
-
-// 5) Sign a document
-//    POST /api/v1/documents/:id/sign
-router.post(
-  '/:id/sign',
-  signDocument
-);
-
-// 6) Upload a new version of an existing document
-//    POST /api/v1/documents/:id/version
-router.post(
-  '/:id/version',
-  uploadTemp.single('file'),
-  addVersion
-);
-
-// 7) Get a signed URL for the "live" file
-//    GET /api/v1/documents/:id/view
-router.get(
-  '/:id/view',
-  getDocumentSignedUrl
-);
-
-// 8) Get version history array
-//    GET /api/v1/documents/:id/versions
-router.get(
-  '/:id/versions',
-  getVersionHistory
-);
-
-// 9) Roll back to a specific version
-//    POST /api/v1/documents/:id/versions/:versionId/rollback
-router.post(
-  '/:id/versions/:versionId/rollback',
-  rollbackDocumentHandler
-);
+// Delete Document Route
+router.delete('/:id/delete', csrfProtection, (req, res) => {
+  const filePath = req.body.path;
+  if (!filePath) return res.status(400).json({ error: 'Missing file path' });
+  const absolutePath = path.join(process.cwd(), filePath);
+  if (!fs.existsSync(absolutePath)) {
+    return res.status(404).json({ error: 'File not found' });
+  }
+  fs.unlinkSync(absolutePath);
+  res.status(200).json({ success: true });
+});
 
 export default router;

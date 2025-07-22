@@ -1,5 +1,5 @@
-import User from "../models/User.js";
-import { registerUser, loginUser } from "../services/authService.js";
+import User from "../../models/user.js";
+import { loginUser, registerUser } from "../../services/authService.js";
 
 // Register new user
 export const register = async (req, res) => {
@@ -28,5 +28,38 @@ export const updateUserRole = async (req, res) => {
     res.json(updatedUser);
   } catch (err) {
     res.status(400).json({ error: "Failed to update user role" });
+  }
+};
+
+// Find users by email and role (for chat functionality)
+export const findUsersByEmailAndRole = async (req, res) => {
+  try {
+    const { email, role } = req.query;
+    const query = {};
+    
+    if (email) query.email = email;
+    if (role) query.role = role;
+    
+    const users = await User.find(query).select('-password');
+    res.json(users);
+  } catch (error) {
+    console.error('Error finding users:', error);
+    res.status(500).json({ message: 'Failed to find users' });
+  }
+};
+
+export const getUserById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id).select('-password');
+    
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    
+    res.json(user);
+  } catch (error) {
+    console.error('Error getting user by ID:', error);
+    res.status(500).json({ message: 'Failed to get user' });
   }
 };

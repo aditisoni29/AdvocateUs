@@ -1,4 +1,4 @@
-import Message from "../models/Message.js";
+import Message from "../../models/legal/Message.js";
 
 // Send a message
 export const sendMessage = async (req, res) => {

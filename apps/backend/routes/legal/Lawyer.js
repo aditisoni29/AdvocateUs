@@ -6,6 +6,7 @@ import Payments from '../../models/legal/Payment.js';
 import Task from '../../models/legal/Task.js';
 import User from '../../models/User.js';
 import onlineLawyers from '../../utils/legal/onlineLawyers.js'; // adjust path as needed
+import Appointment from '../../models/Appointment.js';
 
 const router = express.Router();
 
@@ -74,6 +75,27 @@ router.post('/:id/notifications', requireRoles('admin','firm'), async (req, res)
   await notification.save();
   res.status(201).json(notification);
 });
+
+
+router.post('/:id/appointments', verifyJwt, requireRoles('client'), async (req, res) => {
+  try {
+    const { date, reason } = req.body;
+
+    const appointment = new Appointment({
+      clientId: req.user._id,
+      lawyerId: req.params.id,
+      date,
+      reason,
+    });
+
+    await appointment.save();
+    res.status(201).json({ success: true, appointment });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: 'Failed to book appointment' });
+  }
+});
+
 
 // GET notifications for a lawyer (lawyer, employee, admin)
 router.get('/:id/notifications', async (req, res) => {
