@@ -8,6 +8,8 @@ const notificationSchema = new Schema({
   message:  { type: String, required: true },
   isUrgent: { type: Boolean, default: false },
   sentAt:   { type: Date, default: Date.now },
+  type:     { type: String, enum: ['general', 'invite'], default: 'general' },
+  status:   { type: String, enum: ['pending', 'accepted', 'rejected'], default: 'pending' },
 });
 
 const Notification = mongoose.models.Notification || model('Notification', notificationSchema);

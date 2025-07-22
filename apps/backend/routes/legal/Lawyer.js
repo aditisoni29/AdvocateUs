@@ -1,12 +1,12 @@
 // src/routes/lawyer.js
 import express from 'express';
 import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import Appointment from '../../models/Appointment.js';
 import Notification from '../../models/legal/Notification.js';
 import Payments from '../../models/legal/Payment.js';
 import Task from '../../models/legal/Task.js';
-import User from '../../models/User.js';
+import User from '../../models/user.js';
 import onlineLawyers from '../../utils/legal/onlineLawyers.js'; // adjust path as needed
-import Appointment from '../../models/Appointment.js';
 
 const router = express.Router();
 
@@ -101,6 +101,28 @@ router.post('/:id/appointments', verifyJwt, requireRoles('client'), async (req, 
 router.get('/:id/notifications', async (req, res) => {
   const list = await Notification.find({ lawyerId: req.params.id });
   res.json(list);
+});
+
+// GET only invite notifications for a lawyer
+router.get('/:id/invite-notifications', async (req, res) => {
+  const invites = await Notification.find({ lawyerId: req.params.id, type: 'invite' });
+  res.json(invites);
+});
+
+// POST respond to an invite notification (accept/reject)
+router.post('/notifications/:notificationId/respond', async (req, res) => {
+  const { notificationId } = req.params;
+  const { response } = req.body; // 'accepted' or 'rejected'
+  if (!['accepted', 'rejected'].includes(response)) {
+    return res.status(400).json({ error: 'Invalid response' });
+  }
+  const notification = await Notification.findByIdAndUpdate(
+    notificationId,
+    { status: response },
+    { new: true }
+  );
+  if (!notification) return res.status(404).json({ error: 'Notification not found' });
+  res.json(notification);
 });
 
 // — Payments —

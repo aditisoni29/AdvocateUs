@@ -1,6 +1,7 @@
-import LawFirm from "../../models/legal/LawFirm.js";
-import User from "../../models/user.js";
 import jwt from "jsonwebtoken";
+import LawFirm from "../../models/legal/LawFirm.js";
+import Notification from "../../models/legal/Notification.js";
+import User from "../../models/user.js";
 import Firm from "../../models/user/Firm.js";
 
 // Create a new law firm
@@ -72,6 +73,15 @@ export const updateLawFirm = async (req, res) => {
 export const inviteUserToFirm = async (req, res) => {
   try {
     const user = await User.findByIdAndUpdate(req.body.userId, { lawFirm: req.params.id });
+    // Create invite notification for the user
+    await Notification.create({
+      lawyerId: req.body.userId,
+      title: "Law Firm Invitation",
+      message: `You have been invited to join a law firm. Please accept or reject the invitation.`,
+      type: "invite",
+      status: "pending",
+      isUrgent: true
+    });
     res.json(user);
   } catch (err) {
     res.status(400).json({ error: "Failed to invite user" });

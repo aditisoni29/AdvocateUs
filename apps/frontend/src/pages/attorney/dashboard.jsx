@@ -840,6 +840,10 @@ const [timeRecords, setTimeRecords] = useState(() => {
 });
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
+const [inviteNotifications, setInviteNotifications] = useState([]);
+const [notifModalOpen, setNotifModalOpen] = useState(false);
+const [notifLoading, setNotifLoading] = useState(false);
+const [notifError, setNotifError] = useState('');
 // Remove rcsOpen state, we will use navigation
 
 
@@ -1100,6 +1104,47 @@ const handleTaskToggle = (taskId, currentStatus) => {
     }
   ];
 
+  // Fetch invite notifications
+  useEffect(() => {
+    if (!currentUser?._id) return;
+    setNotifLoading(true);
+    setNotifError('');
+    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+    })
+      .then(res => res.json())
+      .then(data => setInviteNotifications(Array.isArray(data) ? data : []))
+      .catch(err => setNotifError('Failed to load notifications'))
+      .finally(() => setNotifLoading(false));
+  }, [currentUser?._id]);
+
+  // Handle Accept/Reject
+  const handleInviteResponse = async (notificationId, response) => {
+    setNotifLoading(true);
+    setNotifError('');
+    try {
+      await fetch(`http://localhost:5001/api/v1/lawyers/notifications/${notificationId}/respond`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ response })
+      });
+      // Refresh notifications
+      const res = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+      });
+      const data = await res.json();
+      setInviteNotifications(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setNotifError('Failed to update notification');
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
+
   if (loading || loadingDocs) {
     return (
       <DashboardLoading>
@@ -1310,12 +1355,28 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    <StatItem>
+    <StatItem style={{ cursor: 'pointer', position: 'relative' }} onClick={() => setNotifModalOpen(true)}>
       <StatIcon type="notification">
         <FaBell />
+        {inviteNotifications.filter(n => n.status === 'pending').length > 0 && (
+          <span style={{
+            position: 'absolute',
+            top: 6,
+            right: 6,
+            background: '#f59e0b',
+            color: 'white',
+            borderRadius: '50%',
+            padding: '2px 8px',
+            fontSize: 14,
+            fontWeight: 700,
+            zIndex: 2
+          }}>
+            {inviteNotifications.filter(n => n.status === 'pending').length}
+          </span>
+        )}
       </StatIcon>
       <StatInfo>
-        <h4>{userData.notifications}</h4>
+        <h4>{inviteNotifications.filter(n => n.status === 'pending').length}</h4>
         <p>Notifications</p>
       </StatInfo>
     </StatItem>
