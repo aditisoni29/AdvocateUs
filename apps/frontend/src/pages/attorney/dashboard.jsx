@@ -11,20 +11,20 @@ import {
   FaPlus,
   FaUsers
 } from 'react-icons/fa';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
+import PendingAppointments from '../../components/PendingAppointments';
+import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 import PendingAppointments from '../../components/PendingAppointments';
 
-
-import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
 import { useSocket } from '../../context/SocketContext';
 
