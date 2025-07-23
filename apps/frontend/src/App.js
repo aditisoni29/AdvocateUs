@@ -400,14 +400,6 @@ function App() {
                       }
                     />
 
-                    <Route
-                      path="/attorney/appointments"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><PendingAppointments /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
 
 
                     {/* Admin/Firm Routes */}
