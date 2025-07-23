@@ -7,6 +7,8 @@ const router = express.Router();
 // POST /api/v1/invite-employee
 router.post('/inviteemployee', async (req, res) => {
   const { email, message } = req.body;
+  // TODO: Replace with actual authentication middleware to get firm/admin ID
+  const firmId = req.user?._id || '687c0f07fe3d0206637dc804'; // <-- Use req.user._id if available, else hardcoded for testing
   if (!email) {
     return res.status(400).json({ message: 'Email is required.' });
   }
@@ -21,6 +23,7 @@ router.post('/inviteemployee', async (req, res) => {
     // Create notification document
     const notification = await Notification.create({
       lawyerId: lawyer._id,
+      firmId: firmId, // <-- Ensure this is set
       title: 'You have been invited to join as an employee',
       message: message || '',
       type: 'invite',

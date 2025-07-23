@@ -116,12 +116,42 @@ router.post('/notifications/:notificationId/respond', async (req, res) => {
   if (!['accepted', 'rejected'].includes(response)) {
     return res.status(400).json({ error: 'Invalid response' });
   }
+
+  // Update the notification status
   const notification = await Notification.findByIdAndUpdate(
     notificationId,
     { status: response },
     { new: true }
   );
   if (!notification) return res.status(404).json({ error: 'Notification not found' });
+
+  // If accepted, update lawyer's role and firmId
+  if (response === 'accepted') {
+    await User.updateOne(
+      { _id: notification.lawyerId },
+      { $set: { role: 'employee', firmId: notification.firmId } }
+    );
+    // Notify the firm
+    await Notification.create({
+      firmId: notification.firmId,
+      title: 'Lawyer accepted your invite',
+      message: `Lawyer has accepted your invitation.`,
+      type: 'employee-accepted',
+      status: 'info',
+      sentAt: new Date(),
+    });
+  } else if (response === 'rejected') {
+    // Notify the firm
+    await Notification.create({
+      firmId: notification.firmId,
+      title: 'Lawyer declined your invite',
+      message: `Lawyer has declined your invitation.`,
+      type: 'employee-rejected',
+      status: 'info',
+      sentAt: new Date(),
+    });
+  }
+
   res.json(notification);
 });
 

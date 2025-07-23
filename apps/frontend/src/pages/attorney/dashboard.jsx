@@ -1129,7 +1129,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`
         },
-        body: JSON.stringify({ status }) // <-- use 'status'
+        body: JSON.stringify({ response: status }) // <-- use 'response' key
       });
       // Refresh notifications
       const res = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
