@@ -1,7 +1,7 @@
 // models/User.js
-import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import { customAlphabet } from 'nanoid';
 
 const nanoid = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 8);
@@ -43,9 +43,38 @@ userSchema.pre('save', async function(next) {
   next();
 });
 
+// in models/user.js or wherever your base schema is
+userSchema.methods.generateAccessToken = function () {
+  return jwt.sign(
+    {
+      _id: this._id,
+      email: this.email,
+      role: this.role
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
+  );
+};
+
+userSchema.methods.generateRefreshToken = function () {
+  return jwt.sign(
+    {
+      _id: this._id,
+      email: this.email,
+      role: this.role
+    },
+    process.env.REFRESH_TOKEN_SECRET,
+    { expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "30d" }
+  );
+};
+
+
+
 userSchema.methods.comparePassword = function(plain) {
   return bcrypt.compare(plain, this.password);
 };
 
 const User = mongoose.models.User || mongoose.model('User', userSchema);
+
+
 export default User;

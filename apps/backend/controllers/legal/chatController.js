@@ -1,5 +1,7 @@
-import ChatMessage from '../models/ChatMessage.model.js';
-import SharedFile from '../models/SharedFile.model.js';
+import mongoose from 'mongoose';
+import ChatMessage from '../../models/legal/ChatMessage.model.js';
+import ChatThread from '../../models/legal/ChatThread.js';
+import SharedFile from '../../models/legal/SharedFile.model.js';
 
 export const sendMessage = async (req, res) => {
   try {
@@ -55,4 +57,65 @@ export const getSharedFiles = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: "Error fetching files", error: err.message });
   }
+};
+
+export const listThreads = async (req, res) => {
+  try {
+    // Admin: see all, Lawyer: only their threads
+    const filter = req.user.role === 'admin'
+      ? {}
+      : { participants: req.user._id };
+    const threads = await ChatThread.find(filter).lean();
+    // Deduplicate by _id
+    const uniqueThreads = [];
+    const seen = new Set();
+    for (const t of threads) {
+      if (!seen.has(t._id.toString())) {
+        uniqueThreads.push(t);
+        seen.add(t._id.toString());
+      }
+    }
+    res.json(uniqueThreads);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch threads' });
+  }
+};
+
+export const getOrCreateThread = async (req, res) => {
+  const { participantIds } = req.body;
+  if (!participantIds || !Array.isArray(participantIds) || participantIds.length < 2) {
+    return res.status(400).json({ message: 'participantIds (array of 2+) required' });
+  }
+
+  // Defensive: ensure all IDs are ObjectId
+  const normalizedParticipantIds = participantIds.map(id => mongoose.Types.ObjectId(id));
+
+  // Debug log
+  console.log('Finding thread with:', {
+    participants: { $all: normalizedParticipantIds, $size: normalizedParticipantIds.length },
+    type: 'private'
+  });
+
+  // Find existing thread (use type: 'private', ignore firm_id for private threads)
+  let thread = await ChatThread.findOne({
+    participants: { $all: normalizedParticipantIds, $size: normalizedParticipantIds.length },
+    type: 'private'
+  });
+
+  if (!thread) {
+    // Debug log
+    console.log('No thread found, creating new thread with:', {
+      participants: normalizedParticipantIds,
+      created_by: req.user._id,
+      type: 'private'
+    });
+    thread = await ChatThread.create({
+      participants: normalizedParticipantIds,
+      created_by: req.user._id,
+      type: 'private'
+    });
+  } else {
+    console.log('Thread found:', thread._id);
+  }
+  res.json(thread);
 };

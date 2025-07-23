@@ -96,41 +96,47 @@ const BookAppointment = () => {
   };
 
   const handleSubmit = async e => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!selectedDate || !selectedTime) {
-      setError('Please select both date and time for your appointment');
-      return;
+  if (!selectedDate || !selectedTime) {
+    setError('Please select both date and time for your appointment');
+    return;
+  }
+
+  if (!currentUser) {
+    setError('You must be logged in to book an appointment');
+    return;
+  }
+
+  try {
+    const response = await fetch(`/api/v1/appointments/book`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        lawyerId,
+        date: selectedDate,
+        time: selectedTime,
+        caseType: consultation.caseType,
+        description: consultation.description,
+        mode: consultation.preferredMode,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to book appointment');
     }
 
-    try {
-      // This would be your actual API call
-      const response = await fetch(`/book-appointment/${lawyerId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          date: selectedDate,
-          time: selectedTime,
-          caseType: consultation.caseType,
-          description: consultation.description,
-          mode: consultation.preferredMode,
-        }),
-      });
+    navigate(`/payment/${data.appointmentId}`);
+  } catch (err) {
+    console.error(err);
+    setError(err.message);
+  }
+};
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to book appointment');
-      }
-
-      // Redirect to payment page with appointment details
-      navigate(`/payment/${data.appointmentId}`);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
 
   if (loading) {
     return (

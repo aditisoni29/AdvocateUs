@@ -10,7 +10,7 @@ const createSchema = Joi.object({
   date:          Joi.date().required(),
   case_id:       Joi.string().optional(),
   type:          Joi.string()
-                   .valid("court","meeting","appointment","personal")
+                   .valid("court","meeting","appointment","personal","event","task")
                    .optional(),
   participants:  Joi.array().items(Joi.string()).optional(),
   repeat:        Joi.string()
@@ -19,6 +19,11 @@ const createSchema = Joi.object({
   reminder_time: Joi.string().optional(),
   language:      Joi.string().optional(),
   notes:         Joi.string().allow("").optional(),
+  // Add new fields for calendar events/tasks
+  startTime:     Joi.string().optional(),
+  endTime:       Joi.string().optional(),
+  description:   Joi.string().allow("").optional(),
+  location:      Joi.string().allow("").optional(),
 });
 
 const updateSchema = createSchema.fork(
@@ -39,7 +44,7 @@ export const createEvent = async (req, res) => {
      event_id: uuidv4(),
       // fall back to req.user.id if employeeId isn't set
       user_id:  req.user.employeeId ?? req.user.id,
-      ...value
+      ...value // This will now include startTime, endTime, description, location, type, etc.
     });
     await ev.save();
     return res.status(201).json({ success: true, data: ev });

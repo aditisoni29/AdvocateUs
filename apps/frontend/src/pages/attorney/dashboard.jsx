@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FaBell,
   FaCalendarAlt,
@@ -6,16 +6,19 @@ import {
   FaCheck,
   FaChevronRight,
   FaClock,
+  FaComments,
   FaFileAlt,
   FaPlus,
   FaUsers
 } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
+// import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
+import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
@@ -235,7 +238,6 @@ const ViewAll = styled.a`
   &:hover {
     color: #8b5cf6; 
     text-decoration: none;
-
     svg {
       transform: translateX(2px);
     }
@@ -838,6 +840,7 @@ const [timeRecords, setTimeRecords] = useState(() => {
 });
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
+// Remove rcsOpen state, we will use navigation
 
 
   // 👇 ADD THESE 3 LINES HERE
@@ -845,7 +848,7 @@ const [tasksLoading, setTasksLoading] = useState(true);
   const [attendanceMsg, setAttendanceMsg] = useState('');
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
   const API_URL = 'http://localhost:5001'; // or your backend URL
-  const socketRef = useRef();
+  const { socket, isConnected } = useSocket();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
 
  const handleClockToggle = () => {
@@ -901,9 +904,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
 };
 
 
-  // ...rest of useEffect & return
-
-
   useEffect(() => {
     // This useEffect hook was previously used to set RGB CSS variables.
     // As per your instruction to not change dashboard.jsx CSS, especially colors,
@@ -915,29 +915,40 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }, []);
 
   useEffect(() => {
-    if (!currentUser?._id) return;
+    console.log('Attorney dashboard socket useEffect running. currentUser:', currentUser);
+    if (!currentUser?._id || !isConnected) return;
 
-    // Connect to Socket.IO
-    socketRef.current = io(API_URL, { path: '/socket.io' });
+    const handleConnect = () => {
+      console.log('Socket.IO connected:', socket.id);
+      console.log('Emitting lawyerOnline', currentUser._id);
+      socket.emit('lawyerOnline', currentUser._id);
+    };
+    const handleReconnect = () => {
+      console.log('Socket.IO reconnected:', socket.id);
+      console.log('Emitting lawyerOnline (reconnect)', currentUser._id);
+      socket.emit('lawyerOnline', currentUser._id);
+    };
+    const handleConnectError = (err) => {
+      console.error('Socket.IO connect_error:', err);
+    };
 
-    // Emit online status
-    socketRef.current.on('connect', () => {
-      console.log('Socket.IO connected:', socketRef.current.id);
-      socketRef.current.emit('lawyerOnline', currentUser._id);
-    });
+    socket.on('connect', handleConnect);
+    socket.on('reconnect', handleReconnect);
+    socket.on('connect_error', handleConnectError);
 
-    // On window/tab close, emit offline and disconnect
+    // On window/tab close, emit offline
     const handleBeforeUnload = () => {
-      socketRef.current.emit('lawyerOffline', currentUser._id);
-      socketRef.current.disconnect();
+      console.log('Emitting lawyerOffline', currentUser._id);
+      socket.emit('lawyerOffline', currentUser._id);
+      // Do not disconnect the socket here; let the provider manage it
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
 
-    // Cleanup on unmount
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      socketRef.current.emit('lawyerOffline', currentUser._id);
-      socketRef.current.disconnect();
+      socket.off('connect', handleConnect);
+      socket.off('reconnect', handleReconnect);
+      socket.off('connect_error', handleConnectError);
     };
   }, [currentUser?._id]);
 
@@ -1000,12 +1011,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
     { id: 2, type: 'meeting', title: 'Client consultation', date: 'Yesterday', action: 'Meeting notes added' },
     { id: 3, type: 'case', title: 'Hernandez Estate', date: '2 days ago', action: 'New deadline set' },
     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
-  ];
-
-  const upcomingEvents = [
-    { id: 1, title: 'Case Hearing - Wilson v. State', date: 'Apr 18, 2025', time: '10:00 AM', location: 'County Courthouse' },
-    { id: 2, title: 'Client Meeting - Mark Johnson', date: 'Apr 19, 2025', time: '2:30 PM', location: 'Office' },
-    { id: 3, title: 'Conference Call - Johnson Legal Team', date: 'Apr 21, 2025', time: '11:00 AM', location: 'Virtual' }
   ];
 
   const docFeatures = [
@@ -1217,7 +1222,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
         <ActivityCard>
           <CardHeader>
             <h3><FaFileAlt /> Recent Activity</h3>
-            <ViewAll href="/activity">
+            <ViewAll to="/activity">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
@@ -1242,26 +1247,28 @@ const handleTaskToggle = (taskId, currentStatus) => {
         <CalendarCard>
           <CardHeader>
             <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <ViewAll href="/calendar">
-              View All <FaChevronRight />
-            </ViewAll>
+            <Link to="/calendar" className="view-all">View All</Link>
           </CardHeader>
           <EventsList>
-            {upcomingEvents.map(event => (
-              <EventItem key={event.id}>
-                <EventDate>
-                  <FaCalendarAlt />
-                  <span>{event.date}</span>
-                </EventDate>
-                <EventDetails>
-                  <h4>{event.title}</h4>
-                  <EventMeta>
-                    <span><FaClock /> {event.time}</span>
-                    <span>{event.location}</span>
-                  </EventMeta>
-                </EventDetails>
-              </EventItem>
-            ))}
+            {upcomingEvents.length > 0 ? (
+              upcomingEvents.map(event => (
+                <EventItem key={event.event_id || event._id}>
+                  <EventDate>
+                    <FaCalendarAlt />
+                    <span>{new Date(event.date).toLocaleDateString()}</span>
+                  </EventDate>
+                  <EventDetails>
+                    <h4>{event.title}</h4>
+                    <EventMeta>
+                      <span><FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}</span>
+                      <span>{event.location || ''}</span>
+                    </EventMeta>
+                  </EventDetails>
+                </EventItem>
+              ))
+            ) : (
+              <p className="empty-message">No upcoming events</p>
+            )}
           </EventsList>
         </CalendarCard>
 
@@ -1271,7 +1278,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
         <TasksCard>
           <CardHeader>
             <h3><FaCheck /> Priority Tasks</h3>
-            <ViewAll href="/task-section">
+            <ViewAll to="/task-section">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>

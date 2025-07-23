@@ -16,6 +16,9 @@ import DocumentFeatureCard from "../components/DocumentFeatureCard";
 import DocumentUploader from "../components/DocumentUploader";
 import { listDocuments } from '../services/documentService';
 import DocumentVersionControl from "./Version";
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+import { useSocket } from '../../context/SocketContext';
 
 import InvoiceBillingSystem from '../pages/InvoiceBillingSystem'; // Adjusted import path
 
@@ -211,7 +214,7 @@ const CardHeader = styled.div`
   margin-bottom: 1.5rem;
 `;
 
-const ViewAll = styled.a`
+const ViewAll = styled(Link)`
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -228,7 +231,6 @@ const ViewAll = styled.a`
   &:hover {
     color: #8b5cf6; 
     text-decoration: none;
-
     svg {
       transform: translateX(2px);
     }
@@ -822,6 +824,7 @@ const Dashboard = () => {
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
+  const [upcomingEvents, setUpcomingEvents] = useState([]);
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
 
   useEffect(() => {
@@ -850,6 +853,22 @@ const Dashboard = () => {
     }
   }
 
+  const fetchUpcomingEvents = async () => {
+    try {
+      const res = await axios.get('http://localhost:5001/api/calendarevent/events', {
+        headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
+      });
+      const now = new Date();
+      const events = (res.data || [])
+        .filter(ev => new Date(ev.date) >= now)
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .slice(0, 5);
+      setUpcomingEvents(events);
+    } catch (err) {
+      setUpcomingEvents([]);
+    }
+  };
+
   useEffect(() => {
     // Simulate fetching user data
     setTimeout(() => {
@@ -866,6 +885,9 @@ const Dashboard = () => {
     }, 1000);
 
     loadDocuments();
+    fetchUpcomingEvents();
+    const interval = setInterval(fetchUpcomingEvents, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   // Mock data
@@ -874,12 +896,6 @@ const Dashboard = () => {
     { id: 2, type: 'meeting', title: 'Client consultation', date: 'Yesterday', action: 'Meeting notes added' },
     { id: 3, type: 'case', title: 'Hernandez Estate', date: '2 days ago', action: 'New deadline set' },
     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
-  ];
-
-  const upcomingEvents = [
-    { id: 1, title: 'Case Hearing - Wilson v. State', date: 'Apr 18, 2025', time: '10:00 AM', location: 'County Courthouse' },
-    { id: 2, title: 'Client Meeting - Mark Johnson', date: 'Apr 19, 2025', time: '2:30 PM', location: 'Office' },
-    { id: 3, title: 'Conference Call - Johnson Legal Team', date: 'Apr 21, 2025', time: '11:00 AM', location: 'Virtual' }
   ];
 
   const docFeatures = [
@@ -1013,7 +1029,7 @@ const Dashboard = () => {
         <ActivityCard>
           <CardHeader>
             <h3><FaFileAlt /> Recent Activity</h3>
-            <ViewAll href="/activity">
+            <ViewAll to="/activity">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
@@ -1038,33 +1054,35 @@ const Dashboard = () => {
         <CalendarCard>
           <CardHeader>
             <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <ViewAll href="/calendar">
-              View All <FaChevronRight />
-            </ViewAll>
+            <Link to="/calendar" className="view-all">View All</Link>
           </CardHeader>
           <EventsList>
-            {upcomingEvents.map(event => (
-              <EventItem key={event.id}>
-                <EventDate>
-                  <FaCalendarAlt />
-                  <span>{event.date}</span>
-                </EventDate>
-                <EventDetails>
-                  <h4>{event.title}</h4>
-                  <EventMeta>
-                    <span><FaClock /> {event.time}</span>
-                    <span>{event.location}</span>
-                  </EventMeta>
-                </EventDetails>
-              </EventItem>
-            ))}
+            {upcomingEvents.length > 0 ? (
+              upcomingEvents.map(event => (
+                <EventItem key={event.event_id || event._id}>
+                  <EventDate>
+                    <FaCalendarAlt />
+                    <span>{new Date(event.date).toLocaleDateString()}</span>
+                  </EventDate>
+                  <EventDetails>
+                    <h4>{event.title}</h4>
+                    <EventMeta>
+                      <span><FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}</span>
+                      <span>{event.location || ''}</span>
+                    </EventMeta>
+                  </EventDetails>
+                </EventItem>
+              ))
+            ) : (
+              <p className="empty-message">No upcoming events</p>
+            )}
           </EventsList>
         </CalendarCard>
 
         <TasksCard>
           <CardHeader>
             <h3><FaCheck /> Priority Tasks</h3>
-            <ViewAll href="/task-section">
+            <ViewAll to="/task-section">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>

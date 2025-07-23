@@ -26,7 +26,7 @@ dayjs.extend(utc);
 const USER_ID = "user123"; // Replace with actual user logic if needed
 
 const CalendarPage = () => {
-  const { user } = useAuth();
+  const { currentUser } = useAuth();
   const { data: appointments, loading, error } = useFetch('/api/appointments');
 
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -37,7 +37,9 @@ const CalendarPage = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [addType, setAddType] = useState('event');
   const [addForm, setAddForm] = useState({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
+  // Set showAllPanel to true by default for admin users
   const [showAllPanel, setShowAllPanel] = useState(false);
+  const [hideAll, setHideAll] = useState(false);
 
   // Draggable FAB state
   const calendarPageRef = useRef(null);
@@ -79,9 +81,10 @@ const CalendarPage = () => {
           Authorization: `Bearer ${localStorage.getItem("authToken")}`,
         },
       });
-      // Convert date fields to Date objects
+      // Convert date fields to Date objects and ensure event_id is present
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,
+        event_id: event.event_id || event._id, // fallback if event_id missing
         start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
         end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
         date: event.date ? new Date(event.date) : undefined,
@@ -91,6 +94,7 @@ const CalendarPage = () => {
       setEvents(eventsWithDates);
       console.log('Fetched events/tasks:', eventsWithDates);
     } catch (err) {
+      console.error('Failed to fetch events:', err);
       setEvents([]);
     }
   };
@@ -201,11 +205,14 @@ const CalendarPage = () => {
     if (!events || events.length === 0) return false;
 
     return events.some(event => {
-      const eventDate = event.start instanceof Date
-        ? event.start
-        : event.date instanceof Date
-          ? event.date
-          : undefined;
+      let eventDate = undefined;
+      if (event.date instanceof Date) eventDate = event.date;
+      else if (event.start instanceof Date) eventDate = event.start;
+      else if (event.startTime instanceof Date) eventDate = event.startTime;
+      else if (event.date) eventDate = new Date(event.date);
+      else if (event.start) eventDate = new Date(event.start);
+      else if (event.startTime) eventDate = new Date(event.startTime);
+      
       return (
         eventDate &&
         eventDate.getDate() === date.getDate() &&
@@ -221,11 +228,14 @@ const CalendarPage = () => {
 
     return events
       .filter(event => {
-        const eventDate = event.start instanceof Date
-          ? event.start
-          : event.date instanceof Date
-            ? event.date
-            : undefined;
+        let eventDate = undefined;
+        if (event.date instanceof Date) eventDate = event.date;
+        else if (event.start instanceof Date) eventDate = event.start;
+        else if (event.startTime instanceof Date) eventDate = event.startTime;
+        else if (event.date) eventDate = new Date(event.date);
+        else if (event.start) eventDate = new Date(event.start);
+        else if (event.startTime) eventDate = new Date(event.startTime);
+        
         return (
           eventDate &&
           eventDate.getDate() === date.getDate() &&
@@ -234,8 +244,22 @@ const CalendarPage = () => {
         );
       })
       .sort((a, b) => {
-        const aDate = a.start instanceof Date ? a.start : a.date instanceof Date ? a.date : 0;
-        const bDate = b.start instanceof Date ? b.start : b.date instanceof Date ? b.date : 0;
+        let aDate = 0;
+        if (a.date instanceof Date) aDate = a.date;
+        else if (a.start instanceof Date) aDate = a.start;
+        else if (a.startTime instanceof Date) aDate = a.startTime;
+        else if (a.date) aDate = new Date(a.date);
+        else if (a.start) aDate = new Date(a.start);
+        else if (a.startTime) aDate = new Date(a.startTime);
+        
+        let bDate = 0;
+        if (b.date instanceof Date) bDate = b.date;
+        else if (b.start instanceof Date) bDate = b.start;
+        else if (b.startTime instanceof Date) bDate = b.startTime;
+        else if (b.date) bDate = new Date(b.date);
+        else if (b.start) bDate = new Date(b.start);
+        else if (b.startTime) bDate = new Date(b.startTime);
+        
         return aDate - bDate;
       });
   };
@@ -266,11 +290,14 @@ const CalendarPage = () => {
   const getEventsForDate = (date) => {
     if (!events || events.length === 0) return [];
     return events.filter(event => {
-      const eventDate = event.start instanceof Date
-        ? event.start
-        : event.date instanceof Date
-          ? event.date
-          : undefined;
+      let eventDate = undefined;
+      if (event.date instanceof Date) eventDate = event.date;
+      else if (event.start instanceof Date) eventDate = event.start;
+      else if (event.startTime instanceof Date) eventDate = event.startTime;
+      else if (event.date) eventDate = new Date(event.date);
+      else if (event.start) eventDate = new Date(event.start);
+      else if (event.startTime) eventDate = new Date(event.startTime);
+      
       return (
         eventDate &&
         eventDate.getDate() === date.getDate() &&
@@ -278,8 +305,22 @@ const CalendarPage = () => {
         eventDate.getFullYear() === date.getFullYear()
       );
     }).sort((a, b) => {
-      const aDate = a.start instanceof Date ? a.start : a.date instanceof Date ? a.date : 0;
-      const bDate = b.start instanceof Date ? b.start : b.date instanceof Date ? b.date : 0;
+      let aDate = 0;
+      if (a.date instanceof Date) aDate = a.date;
+      else if (a.start instanceof Date) aDate = a.start;
+      else if (a.startTime instanceof Date) aDate = a.startTime;
+      else if (a.date) aDate = new Date(a.date);
+      else if (a.start) aDate = new Date(a.start);
+      else if (a.startTime) aDate = new Date(a.startTime);
+      
+      let bDate = 0;
+      if (b.date instanceof Date) bDate = b.date;
+      else if (b.start instanceof Date) bDate = b.start;
+      else if (b.startTime instanceof Date) bDate = b.startTime;
+      else if (b.date) bDate = new Date(b.date);
+      else if (b.start) bDate = new Date(b.start);
+      else if (b.startTime) bDate = new Date(b.startTime);
+      
       return aDate - bDate;
     });
   };
@@ -311,31 +352,95 @@ const CalendarPage = () => {
     setShowAddMenu(false);
     setShowAddModal(true);
   };
-  const handleAddFormChange = e => setAddForm(f => ({ ...f, [e.target.name]: e.target.value }));
+  // 1. Always open the add form when a date is clicked
+  const handleAddFormChange = e => {
+    const { name, value } = e.target;
+    setAddForm(f => ({ ...f, [name]: value }));
+  };
+  // Unified real-time polling for events
+  useEffect(() => {
+    if (hideAll) {
+      setEvents([]);
+      return;
+    }
+    let interval;
+    const poll = async () => {
+      if (showAllPanel) {
+        // Poll all events for admin/global view
+        try {
+          const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+            headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+          });
+          const eventsWithDates = (res.data || []).map(event => ({
+            ...event,
+            event_id: event.event_id || event._id,
+            start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+            end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
+            date: event.date ? new Date(event.date) : undefined,
+            startTime: event.startTime ? new Date(event.startTime) : undefined,
+            endTime: event.endTime ? new Date(event.endTime) : undefined,
+          }));
+          setEvents(eventsWithDates);
+        } catch (err) {
+          setEvents([]);
+        }
+      } else {
+        // Poll only user's events
+        await fetchEvents();
+      }
+    };
+    poll();
+    interval = setInterval(poll, 10000);
+    return () => clearInterval(interval);
+  }, [showAllPanel, hideAll]);
+
+  // After add/edit/delete, always call the correct fetch
   const handleAddSubmit = async e => {
     e.preventDefault();
     try {
       let payload = {
         ...addForm,
         type: addType,
-        date: addForm.date + (addForm.time ? 'T' + addForm.time : ''),
         event_id: uuidv4(),
-        user_id: user?.id,
       };
       if (addType === 'event') {
-        payload.startTime = addForm.date + (addForm.time ? 'T' + addForm.time : '');
-        payload.endTime = addForm.date + (addForm.endTime ? 'T' + addForm.endTime : '');
+        payload.date = addForm.date;
+        if (addForm.time) {
+          payload.startTime = addForm.date + 'T' + addForm.time;
+        }
+        if (addForm.endTime) {
+          payload.endTime = addForm.date + 'T' + addForm.endTime;
+        }
         payload.location = addForm.location;
       } else {
+        payload.date = addForm.date;
         delete payload.location;
+        delete payload.startTime;
+        delete payload.endTime;
       }
-      const response = await axios.post('http://localhost:5001/api/calendarevent/events', payload, {
+      await axios.post('http://localhost:5001/api/calendarevent/events', payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` },
       });
-      console.log('Added event/task (from backend):', response.data);
       setShowAddModal(false);
       setAddForm({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
-      fetchEvents();
+      if (showAllPanel) {
+        // If panel is open, poll all events
+        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+        });
+        const eventsWithDates = (res.data || []).map(event => ({
+          ...event,
+          event_id: event.event_id || event._id,
+          start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+          end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
+          date: event.date ? new Date(event.date) : undefined,
+          startTime: event.startTime ? new Date(event.startTime) : undefined,
+          endTime: event.endTime ? new Date(event.endTime) : undefined,
+        }));
+        setEvents(eventsWithDates);
+      } else {
+        await fetchEvents();
+      }
       toast.success(`${addType === 'task' ? 'Task' : 'Event'} added!`);
     } catch (err) {
       toast.error('Failed to add.');
@@ -418,6 +523,9 @@ const CalendarPage = () => {
       else if (event.start instanceof Date) eventDate = event.start;
       else if (event.startTime instanceof Date) eventDate = event.startTime;
       else if (event.date) eventDate = new Date(event.date);
+      else if (event.start) eventDate = new Date(event.start);
+      else if (event.startTime) eventDate = new Date(event.startTime);
+      
       if (
         eventDate &&
         eventDate.getDate() === date.getDate() &&
@@ -446,11 +554,29 @@ const CalendarPage = () => {
       await axios.delete(`http://localhost:5001/api/calendarevent/events/${eventToDelete.event_id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
+      setEvents(prevEvents => prevEvents.filter(ev => ev.event_id !== eventToDelete.event_id));
       toast.success('Event/Task deleted!');
       setShowDeleteModal(false);
       setEventToDelete(null);
-      fetchEvents();
+      if (showAllPanel) {
+        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+        });
+        const eventsWithDates = (res.data || []).map(event => ({
+          ...event,
+          event_id: event.event_id || event._id,
+          start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+          end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
+          date: event.date ? new Date(event.date) : undefined,
+          startTime: event.startTime ? new Date(event.startTime) : undefined,
+          endTime: event.endTime ? new Date(event.endTime) : undefined,
+        }));
+        setEvents(eventsWithDates);
+      } else {
+        await fetchEvents();
+      }
     } catch (err) {
+      console.error('Failed to delete event:', err);
       toast.error('Failed to delete.');
     }
   };
@@ -485,17 +611,38 @@ const CalendarPage = () => {
         date: editForm.date,
         description: editForm.description,
         location: editForm.location,
-        startTime: editForm.date + (editForm.time ? 'T' + editForm.time : ''),
-        endTime: editForm.date + (editForm.endTime ? 'T' + editForm.endTime : ''),
       };
-      await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit._id}`, payload, {
+      if (editForm.time) {
+        payload.startTime = editForm.date + 'T' + editForm.time;
+      }
+      if (editForm.endTime) {
+        payload.endTime = editForm.date + 'T' + editForm.endTime;
+      }
+      await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, {
         headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
       });
       toast.success('Event/Task updated!');
       setShowViewEditModal(false);
       setEventToViewEdit(null);
-      fetchEvents();
+      if (showAllPanel) {
+        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
+        });
+        const eventsWithDates = (res.data || []).map(event => ({
+          ...event,
+          event_id: event.event_id || event._id,
+          start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
+          end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
+          date: event.date ? new Date(event.date) : undefined,
+          startTime: event.startTime ? new Date(event.startTime) : undefined,
+          endTime: event.endTime ? new Date(event.endTime) : undefined,
+        }));
+        setEvents(eventsWithDates);
+      } else {
+        await fetchEvents();
+      }
     } catch (err) {
+      console.error('Failed to update event:', err);
       toast.error('Failed to update.');
     }
   };
@@ -510,6 +657,7 @@ const CalendarPage = () => {
       });
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,
+        event_id: event.event_id || event._id, // fallback if event_id missing
         start: event.start ? new Date(event.start) : (event.startTime ? new Date(event.startTime) : undefined),
         end: event.end ? new Date(event.end) : (event.endTime ? new Date(event.endTime) : undefined),
         date: event.date ? new Date(event.date) : undefined,
@@ -518,9 +666,37 @@ const CalendarPage = () => {
       }));
       setEvents(eventsWithDates);
     } catch (err) {
+      console.error('Failed to fetch all events:', err);
       setEvents([]);
     }
   };
+
+  // Real-time polling for all events/tasks when panel is open
+  useEffect(() => {
+    let interval;
+    if (showAllPanel) {
+      const poll = async () => {
+        await fetchAllEvents();
+      };
+      poll();
+      interval = setInterval(poll, 10000); // Poll every 10s
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [showAllPanel]);
+
+  // Role-based permissions
+  const canEdit = currentUser && ['lawyer', 'attorney', 'admin', 'firm'].includes(currentUser.role);
+
+  // Ensure showAllPanel is set to true for admin/firm after currentUser loads
+  useEffect(() => {
+    console.log('DEBUG: currentUser', currentUser, 'showAllPanel', showAllPanel);
+    if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'firm')) {
+      console.log('DEBUG: Setting showAllPanel to true for admin/firm');
+      setShowAllPanel(true);
+    }
+  }, [currentUser]);
 
   if (loading) {
     return (
@@ -609,7 +785,33 @@ const CalendarPage = () => {
                                     ? 'selected'
                                     : ''
                                 }`}
-                    onClick={() => handleDateSelect(day.date)}
+                    style={{
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                      if (day.currentMonth) {
+                        e.target.style.background = 'var(--gray-light)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (day.currentMonth) {
+                        e.target.style.background = '';
+                      }
+                    }}
+                    onClick={() => {
+                      setSelectedDate(day.date);
+                      const dateStr = dayjs(day.date).format('YYYY-MM-DD');
+                      const existingEvents = getDayEvents(day.date);
+                      
+                      if (canEdit && existingEvents.length === 0) {
+                        setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+                        setAddType('event');
+                        setShowAddModal(true);
+                      } else {
+                        setShowAddModal(false); // Close the add form if open
+                      }
+                    }}
                   >
                     <span className="day-number">{day.day}</span>
                     <div style={{ display: 'flex', gap: 2, marginTop: 2, justifyContent: 'center' }}>
@@ -715,106 +917,95 @@ const CalendarPage = () => {
           </div>
           <div className="day-events">
             {selectedDayEvents.length > 0 ? (
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {selectedDayEvents.map((event, index) => (
-                  <li key={index} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: 8, borderRadius: 6, background: 'var(--gray-light)' }}>
-                    {event.type === 'task' ? (
-                      <span style={{ color: 'var(--secondary)', fontSize: 18 }}><FaTasks /></span>
-                    ) : (
-                      <span style={{ color: 'var(--primary)', fontSize: 18 }}><FaRegCalendarPlus /></span>
-                    )}
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600 }}>{event.title}</div>
-                      {event.type !== 'task' && event.start && (
-                        <div style={{ fontSize: 13, color: 'var(--text-light)' }}>{formatTime(new Date(event.start))}{event.end ? ` - ${formatTime(new Date(event.end))}` : ''}</div>
+              <>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                  {selectedDayEvents.map((event, index) => (
+                    <li 
+                      key={index} 
+                      style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        gap: 10, 
+                        marginBottom: 12, 
+                        padding: 8, 
+                        borderRadius: 6, 
+                        background: 'var(--gray-light)',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => e.target.style.background = 'var(--gray-medium)'}
+                      onMouseLeave={(e) => e.target.style.background = 'var(--gray-light)'}
+                      onClick={() => openViewModal(event)}
+                    >
+                      {event.type === 'task' ? (
+                        <span style={{ color: 'var(--secondary)', fontSize: 18 }}><FaTasks /></span>
+                      ) : (
+                        <span style={{ color: 'var(--primary)', fontSize: 18 }}><FaRegCalendarPlus /></span>
                       )}
-                      {event.description && <div style={{ fontSize: 13, color: 'var(--text-light)' }}>{event.description}</div>}
-                    </div>
-                    <span style={{ fontSize: 12, color: 'var(--text-light)', fontWeight: 500 }}>{event.type === 'task' ? 'Task' : 'Event'}</span>
-                  </li>
-                ))}
-              </ul>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 600 }}>{event.title}</div>
+                        {event.type !== 'task' && event.startTime && (
+                          <div style={{ fontSize: 13, color: 'var(--text-light)' }}>{formatTime(new Date(event.startTime))}{event.endTime ? ` - ${formatTime(new Date(event.endTime))}` : ''}</div>
+                        )}
+                        {event.description && <div style={{ fontSize: 13, color: 'var(--text-light)' }}>{event.description}</div>}
+                      </div>
+                      <span style={{ fontSize: 12, color: 'var(--text-light)', fontWeight: 500 }}>{event.type === 'task' ? 'Task' : 'Event'}</span>
+                    </li>
+                  ))}
+                </ul>
+                {canEdit && (
+                  <div style={{ marginTop: 16, textAlign: 'center' }}>
+                    <button 
+                      className="btn btn-primary" 
+                      onClick={() => {
+                        const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+                        setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+                        setAddType('event');
+                        setShowAddModal(true);
+                      }}
+                    >
+                      <FaPlus style={{ marginRight: 8 }} />
+                      Add Another Event/Task
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="no-events">
                 <p>No events or tasks for this day.</p>
-                <button className="btn btn-primary">Book an Appointment</button>
+                {canEdit && (
+                  <button 
+                    className="btn btn-primary"
+                    onClick={() => {
+                      const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+                      setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+                      setAddType('event');
+                      setShowAddModal(true);
+                    }}
+                  >
+                    <FaPlus style={{ marginRight: 8 }} />
+                    Add Event/Task
+                  </button>
+                )}
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Draggable FAB */}
-      <button
-        className="fab"
-        style={{
-          position: 'fixed',
-          left: fabPos.left !== undefined ? fabPos.left : undefined,
-          top: fabPos.top !== undefined ? fabPos.top : undefined,
-          right: fabPos.right !== undefined ? fabPos.right : undefined,
-          bottom: fabPos.bottom !== undefined ? fabPos.bottom : undefined,
-          zIndex: 2000,
-          background: 'var(--accent)',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '50%',
-          width: 64,
-          height: 64,
-          fontSize: '2.2rem',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.18)',
-          cursor: dragging ? 'grabbing' : 'grab',
-          userSelect: 'none',
-          transition: dragging ? 'none' : 'box-shadow 0.2s',
-        }}
-        onMouseDown={handleFabMouseDown}
-        onClick={e => {
-          if (!dragging) {
-            e.stopPropagation();
-            setShowAddMenu(v => !v);
-          }
-        }}
-        aria-label="Add"
-      >
-        <FaPlus />
-      </button>
-      {showAddMenu && (
-        <div
-          className="fab-menu show"
-          style={{
-            position: 'fixed',
-            left: (fabPos.left !== undefined ? fabPos.left : window.innerWidth - (fabPos.right ?? 32) - 64),
-            top: (fabPos.top !== undefined ? fabPos.top + 72 : window.innerHeight - (fabPos.bottom ?? 32)),
-            zIndex: 2100,
-            background: 'var(--background, #fff)',
-            borderRadius: 16,
-            boxShadow: '0 4px 24px rgba(0,0,0,0.18)',
-            width: 200,
-            minWidth: 160,
-            maxWidth: 240,
-            height: 'auto',
-            maxHeight: 130,
-            overflowY: 'auto',
-            padding: '12px 0',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-          onClick={e => e.stopPropagation()}
-        >
-          <button className="fab-menu-item" onClick={() => handleAddOption('task')}>
-            <span className="fab-icon fab-task"><FaTasks /></span> Add Task
-          </button>
-          <button className="fab-menu-item" onClick={() => handleAddOption('event')}>
-            <span className="fab-icon fab-event"><FaRegCalendarPlus /></span> Add Event
-          </button>
-        </div>
-      )}
-
       {/* Add Task/Event Drawer */}
-      {showAddModal && (
+      {canEdit && showAddModal && (
         <div className="drawer-form" style={{ position: 'fixed', top: 0, right: 0, height: '100%', width: 400, background: '#fff', zIndex: 1200, boxShadow: '-2px 0 16px rgba(0,0,0,0.12)', padding: 32, display: 'flex', flexDirection: 'column', transition: 'transform 0.3s', transform: 'translateX(0)' }}>
           <button onClick={() => setShowAddModal(false)} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', fontSize: 28, cursor: 'pointer', color: 'var(--primary)' }} aria-label="Close">&times;</button>
           <h3 style={{ marginBottom: 24, marginTop: 0 }}>{addType === 'task' ? 'Add Task' : 'Add Event'}</h3>
           <form onSubmit={handleAddSubmit} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ marginBottom: 16 }}>
+              <label>Type</label>
+              <select name="type" value={addType} onChange={e => setAddType(e.target.value)} className="form-control">
+                <option value="event">Event</option>
+                <option value="task">Task</option>
+              </select>
+            </div>
             <div style={{ marginBottom: 16 }}>
               <label>Title</label>
               <input name="title" value={addForm.title} onChange={handleAddFormChange} required className="form-control" />
@@ -827,11 +1018,11 @@ const CalendarPage = () => {
               <>
                 <div style={{ marginBottom: 16 }}>
                   <label>Start Time</label>
-                  <input type="time" name="time" value={addForm.time} onChange={handleAddFormChange} required className="form-control" />
+                  <input type="time" name="time" value={addForm.time} onChange={handleAddFormChange} className="form-control" />
                 </div>
                 <div style={{ marginBottom: 16 }}>
                   <label>End Time</label>
-                  <input type="time" name="endTime" value={addForm.endTime} onChange={handleAddFormChange} required className="form-control" />
+                  <input type="time" name="endTime" value={addForm.endTime} onChange={handleAddFormChange} className="form-control" />
                 </div>
               </>
             )}
@@ -858,17 +1049,19 @@ const CalendarPage = () => {
         <button
           className="btn btn-secondary"
           onClick={() => {
-            if (!showAllPanel) {
-              fetchAllEvents();
+            if (!hideAll) {
+              setHideAll(true);
+              setShowAllPanel(false);
+              setEvents([]);
             } else {
-              fetchEvents();
+              setHideAll(false);
+              setShowAllPanel(true);
             }
-            setShowAllPanel(v => !v);
           }}
         >
-          {showAllPanel ? 'Hide' : 'Show'} All Events & Tasks
+          {hideAll ? 'Show' : 'Hide'} All Events & Tasks
         </button>
-        {showAllPanel && (
+        {showAllPanel && !hideAll && (
           <div style={{ marginTop: 12, background: '#fff', borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', padding: 16 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
               <thead>
@@ -953,11 +1146,11 @@ const CalendarPage = () => {
                     <>
                       <div>
                         <label>Start Time</label>
-                        <input type="time" name="time" value={editForm.time} onChange={handleEditFormChange} required className="form-control" />
+                        <input type="time" name="time" value={editForm.time} onChange={handleEditFormChange} className="form-control" />
                       </div>
                       <div>
                         <label>End Time</label>
-                        <input type="time" name="endTime" value={editForm.endTime} onChange={handleEditFormChange} required className="form-control" />
+                        <input type="time" name="endTime" value={editForm.endTime} onChange={handleEditFormChange} className="form-control" />
                       </div>
                     </>
                   )}
@@ -981,8 +1174,45 @@ const CalendarPage = () => {
           </div>
         </div>
       )}
+
+      {/* Floating Action Button for adding events/tasks */}
+      <div
+        className="fab"
+        style={{
+          position: 'fixed',
+          left: fabPos.left !== undefined ? fabPos.left : 'auto',
+          top: fabPos.top !== undefined ? fabPos.top : 'auto',
+          right: fabPos.right !== undefined ? fabPos.right : 32,
+          bottom: fabPos.bottom !== undefined ? fabPos.bottom : 32,
+          width: 64,
+          height: 64,
+          borderRadius: '50%',
+          background: 'var(--primary)',
+          color: 'white',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          zIndex: 1000,
+          fontSize: 24,
+          userSelect: 'none',
+          transition: dragging ? 'none' : 'all 0.2s ease'
+        }}
+        onMouseDown={handleFabMouseDown}
+        onClick={() => {
+          const dateStr = dayjs(selectedDate).format('YYYY-MM-DD');
+          setAddForm({ title: '', date: dateStr, time: '', endTime: '', description: '', location: '' });
+          setAddType('event');
+          setShowAddModal(true);
+        }}
+        title="Add Event/Task"
+      >
+        <FaPlus />
+      </div>
     </div>
   );
 };
+
 
 export default CalendarPage;

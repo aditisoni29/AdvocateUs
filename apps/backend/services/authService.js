@@ -1,8 +1,8 @@
-import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
-const SECRET_KEY = "your_secret_key"; // Replace with env variable in production
+const SECRET_KEY = process.env.JWT_SECRET;
 
 // Register a new user (Owner/Admin/Lawyer)
 export const registerUser = async (userData) => {

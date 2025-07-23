@@ -7,7 +7,10 @@ const CalendarEventSchema = new mongoose.Schema({
   user_id: { type: String, required: true },
   type: { type: String, default: 'personal' },
   location: { type: String, default: '' },
-});
+  description: { type: String, default: '' },
+  startTime: { type: Date },
+  endTime: { type: Date },
+}, { timestamps: true });
 
 const CalendarEvent = mongoose.model('CalendarEvent', CalendarEventSchema);
 export default CalendarEvent; 

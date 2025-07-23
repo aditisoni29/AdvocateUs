@@ -23,7 +23,7 @@ router.get(
       const filter = req.user.role === 'admin'
         ? {}
         : { user_id: req.user._id };
-      const events = await CalendarEvent.find(filter);
+      const events = await CalendarEvent.find(filter).sort({ date: 1 });
       return res.json(events);
     } catch (err) {
       return res.status(500).json({ error: 'Failed to fetch events' });
@@ -40,7 +40,7 @@ router.get(
   requireRoles('lawyer','admin'),
   async (req, res) => {
     try {
-      const events = await CalendarEvent.find();
+      const events = await CalendarEvent.find().sort({ date: 1 });
       return res.json(events);
     } catch (err) {
       return res.status(500).json({ error: 'Failed to fetch all events' });
@@ -54,21 +54,25 @@ router.get(
  */
 router.post(
   '/events',
-  requireRoles('client','lawyer','admin'),
+  requireRoles('lawyer','attorney','admin','firm'),
   async (req, res) => {
     try {
-      const { event_id, title, date, type, location } = req.body;
+      const { event_id, title, date, type, location, description, startTime, endTime } = req.body;
       const event = new CalendarEvent({
         event_id,
         title,
         date,
         type,
         location,
+        description,
+        startTime,
+        endTime,
         user_id: req.user._id
       });
       await event.save();
       return res.status(201).json(event);
     } catch (err) {
+      console.error('Error creating event:', err);
       return res.status(500).json({ error: 'Failed to create event' });
     }
   }
@@ -80,7 +84,7 @@ router.post(
  */
 router.put(
   '/events/:event_id',
-  requireRoles('client','lawyer','admin'),
+  requireRoles('lawyer','attorney','admin','firm'),
   async (req, res) => {
     try {
       const { event_id } = req.params;
@@ -107,7 +111,7 @@ router.put(
  */
 router.delete(
   '/events/:event_id',
-  requireRoles('client','lawyer','admin'),
+  requireRoles('lawyer','attorney','admin','firm'),
   async (req, res) => {
     try {
       const { event_id } = req.params;

@@ -1,8 +1,8 @@
 import express from 'express';
-const router = express.Router();
 import User from '../../models/user.js';
+const router = express.Router();
 
-// Mock lawyer data
+// ✅ Mock lawyer data
 const mockLawyers = [
   {
     id: '1',
@@ -24,7 +24,7 @@ const mockLawyers = [
     consultationFee: 120,
     profileImage: '/default-avatar.png',
   },
-  // Add more mock lawyers as needed
+  // ➕ Add more mock lawyers here as needed
 ];
 
 // GET /:id
@@ -33,6 +33,7 @@ router.get('/:id', (req, res) => {
   if (!lawyer) {
     return res.status(404).json({ message: 'Lawyer not found' });
   }
+
   res.json(lawyer);
 });
 
@@ -40,9 +41,15 @@ router.get('/:id', (req, res) => {
 router.get('/:id/availability', (req, res) => {
   // You can use req.query.date if you want to filter by date
   res.json({
+    lawyerId,
     slots: [
-      '09:00 AM', '10:00 AM', '11:00 AM', '02:00 PM', '03:00 PM', '04:00 PM'
-    ]
+      '09:00 AM',
+      '10:00 AM',
+      '11:00 AM',
+      '02:00 PM',
+      '03:00 PM',
+      '04:00 PM',
+    ],
   });
 });
 

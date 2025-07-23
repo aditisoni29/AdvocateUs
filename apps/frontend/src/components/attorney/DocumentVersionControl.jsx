@@ -13,8 +13,7 @@ export default function DocumentVersionControl({ docId }) {
   const [rollingBack, setRollingBack] = useState(false);
 
   // just the API host (no trailing slash)
-  const API_BASE = process.env.REACT_APP_API_URL.replace(/\/+$/, '');
-
+  const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
   // 1️⃣ Fetch version history
   const fetchVersions = async () => {
     if (!docId) return;

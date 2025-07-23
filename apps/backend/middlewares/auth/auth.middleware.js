@@ -61,13 +61,10 @@ export const verifyFirebaseAuth = asyncHandler(async (req, res, next) => {
 });
 export const requireRoles = (...roles) => (req, res, next) => {
   if (!req.user) {
-    console.log("[AUTH CHECK] User not present");
     throw new ApiError(401, "Not authenticated");
   }
 
-  console.log("[AUTH CHECK] User role:", req.user.role);
   if (!roles.includes(req.user.role)) {
-    console.log("[AUTH CHECK] Forbidden - role not allowed:", req.user.role);
     throw new ApiError(403, "Forbidden: insufficient permissions");
   }
 
