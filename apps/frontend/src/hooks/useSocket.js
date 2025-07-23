@@ -1,29 +1,40 @@
-// apps/frontend/src/hooks/useSocket.js
-import { useEffect, useState } from 'react';
-import socket from '../services/client/socket'; // ✅ adjust based on actual socket path
+// import { io } from "socket.io-client";
 
-const useSocket = () => {
-  const [isConnected, setIsConnected] = useState(socket.connected);
+// let socket = null;
 
-  useEffect(() => {
-    function onConnect() {
-      setIsConnected(true);
-    }
+// export const connectWithToken = (token) => {
+//   if (!token) {
+//     console.warn("connectWithToken: No token provided");
+//     return null;
+//   }
 
-    function onDisconnect() {
-      setIsConnected(false);
-    }
+//   // Disconnect existing socket if open
+//   if (socket && socket.connected) {
+//     socket.disconnect();
+//   }
 
-    socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
+//   // Create new socket connection
+//   socket = io("http://localhost:5001", {
+//     transports: ["websocket"],
+//     query: { token },
+//     withCredentials: true,
+//   });
 
-    return () => {
-      socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
-    };
-  }, []);
+//   socket.on("connect", () => {
+//     console.log("✅ Socket connected:", socket.id);
+//   });
 
-  return { socket, isConnected };
-};
+//   socket.on("disconnect", (reason) => {
+//     console.warn("🔌 Socket disconnected:", reason);
+//   });
 
-export default useSocket;
+//   socket.on("connect_error", (err) => {
+//     console.error("❌ Socket connection error:", err.message);
+//   });
+
+//   return socket;
+// };
+
+// export const getSocket = () => socket;
+
+// export default socket;

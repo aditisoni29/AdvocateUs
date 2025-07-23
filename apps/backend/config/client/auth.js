@@ -55,7 +55,8 @@ const upload = multer({
 
 // Middleware to verify JWT token
 const verifyToken = (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1];
+  const token = req.cookies?.accessToken || req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
+
   
   if (!token) {
     return res.status(401).json({ message: 'No token provided.' });
