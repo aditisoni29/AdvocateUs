@@ -1,19 +1,22 @@
+// src/api/axios.js
+
 import axios from 'axios';
 
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
 
 const api = axios.create({
   baseURL: BASE_URL,
+  withCredentials: true,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor to attach JWT token
+// ✅ Attach JWT token to every request
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('authToken');
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`;
     }
@@ -22,19 +25,16 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor for error handling
+// ✅ Handle 401 errors
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response) {
-      if (error.response.status === 401) {
-        //window.location.href = '/login';
-      } else if (error.response.status === 403) {
-        window.location.href = '/unauthorized';
-      }
+    if (error.response?.status === 401) {
+      localStorage.removeItem('authToken'); // Correct key
+      window.location.href = '/login';
     }
     return Promise.reject(error);
   }
 );
 
-export default api; 
+export default api;

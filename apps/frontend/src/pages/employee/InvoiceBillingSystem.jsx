@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/invoiceApi';
 import generatePDF from '../../utils/client/generatePDF';
+import ClientNavbar from '../../components/navbars/ClientNavbar';
 
 const InvoiceBillingSystem = () => {
   const [invoices, setInvoices] = useState([]);
@@ -34,30 +35,30 @@ const InvoiceBillingSystem = () => {
   }, []);
 
   const fetchInvoices = async () => {
-  try {
-    const res = await api.get('/');
-    const convertedData = res.data.map((invoice) => ({
-      id: invoice._id,
-      invoiceNumber: invoice.invoiceNumber,
-      clientName: invoice.clientName,
-      clientEmail: invoice.clientEmail,
-      lawyerName: invoice.lawyerName,
-      lawyerEmail: invoice.lawyerEmail,
-      totalAmount: invoice.totalAmount,
-      dateIssued: invoice.dateIssued.split('T')[0],
-      status: invoice.status,
-      services: invoice.services.map(service => ({
-        description: service.description,
-        quantity: service.quantity,
-        price: service.price
-      }))
-    }));
-    setInvoices(convertedData);
-  } catch (err) {
-    console.error(err);
-    addNotification("Failed to load invoices", 'error');
-  }
-};
+    try {
+      const res = await api.get('/');
+      const convertedData = res.data.map((invoice) => ({
+        id: invoice._id,
+        invoiceNumber: invoice.invoiceNumber,
+        clientName: invoice.clientName,
+        clientEmail: invoice.clientEmail,
+        lawyerName: invoice.lawyerName,
+        lawyerEmail: invoice.lawyerEmail,
+        totalAmount: invoice.totalAmount,
+        dateIssued: invoice.dateIssued.split('T')[0],
+        status: invoice.status,
+        services: invoice.services.map(service => ({
+          description: service.description,
+          quantity: service.quantity,
+          price: service.price
+        }))
+      }));
+      setInvoices(convertedData);
+    } catch (err) {
+      console.error(err);
+      addNotification("Failed to load invoices", 'error');
+    }
+  };
 
 
   const addNotification = (message, type = 'success') => {
@@ -78,41 +79,41 @@ const InvoiceBillingSystem = () => {
 
 
     console.log("SUBMITTING...");
-console.log("clientName:", formData.clientName);
-console.log("invoiceNumber:", formData.invoiceNumber);
-console.log("lawyerName:", formData.lawyerName);
-console.log("lawyerEmail:", formData.lawyerEmail);
-console.log("clientEmail:", formData.clientEmail);
+    console.log("clientName:", formData.clientName);
+    console.log("invoiceNumber:", formData.invoiceNumber);
+    console.log("lawyerName:", formData.lawyerName);
+    console.log("lawyerEmail:", formData.lawyerEmail);
+    console.log("clientEmail:", formData.clientEmail);
     if (
-  !formData.clientName.trim() ||
-  !formData.invoiceNumber.trim() ||
-  !formData.lawyerName.trim() ||
-  !formData.lawyerEmail.trim() ||
-  !formData.clientEmail.trim()
-) {
-  addNotification('Please fill in all required fields', 'error');
-  return;
-}
+      !formData.clientName.trim() ||
+      !formData.invoiceNumber.trim() ||
+      !formData.lawyerName.trim() ||
+      !formData.lawyerEmail.trim() ||
+      !formData.clientEmail.trim()
+    ) {
+      addNotification('Please fill in all required fields', 'error');
+      return;
+    }
 
 
 
-const invoicePayload = {
-  invoiceNumber: formData.invoiceNumber,
-  clientName: formData.clientName,
-  clientEmail: formData.clientEmail,
-  lawyerName: formData.lawyerName,
-  lawyerEmail: formData.lawyerEmail,
-  totalAmount: calculateTotal(),
-  dateIssued: formData.invoiceDate,
-  status: 'Pending',
-  services: formData.services.map(service => ({
-    description: service.description,
-    quantity: service.quantity,
-    price: service.price
-  }))
-};
+    const invoicePayload = {
+      invoiceNumber: formData.invoiceNumber,
+      clientName: formData.clientName,
+      clientEmail: formData.clientEmail,
+      lawyerName: formData.lawyerName,
+      lawyerEmail: formData.lawyerEmail,
+      totalAmount: calculateTotal(),
+      dateIssued: formData.invoiceDate,
+      status: 'Pending',
+      services: formData.services.map(service => ({
+        description: service.description,
+        quantity: service.quantity,
+        price: service.price
+      }))
+    };
 
-console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
+    console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
 
     try {
       await api.post('/', invoicePayload);
@@ -236,38 +237,41 @@ AdvocateUs`.trim();
       default: return null;
     }
   };
- 
+
 
   return (
-    <div className="invoice-billing-system">
-      {/* Header */}
-      <header className="invoice-header">
-        <div className="invoice-header-content">
-          <div className="invoice-logo-section">
-            <h1 className="invoice-logo-title">AdvocateUs</h1>
-            <span className="invoice-separator">|</span>
-            <span className="invoice-subtitle">Invoice Billing</span>
-          </div>
-          <button
-            onClick={() => setShowCreateForm(true)}
-            className="invoice-create-btn"
-          >
-            <Plus className="w-5 h-5" />
-            <span>Create Invoice</span>
-          </button>
+    
+ <>
+
+  {/* Billing system layout */}
+  <div className="invoice-billing-system">
+    {/* Header */}
+    <header className="invoice-header">
+      <div className="invoice-header-content">
+        <div className="invoice-logo-section">
+          <h1 className="invoice-logo-title">AdvocateUs</h1>
+          <span className="invoice-separator">|</span>
+          <span className="invoice-subtitle">Invoice Billing</span>
         </div>
-      </header>
+        <button
+          onClick={() => setShowCreateForm(true)}
+          className="invoice-create-btn"
+        >
+          <Plus className="w-5 h-5" />
+          <span>Create Invoice</span>
+        </button>
+      </div>
+    </header>
 
       {/* Notifications */}
       <div className="invoice-notifications-container">
         {notifications.map(notification => (
           <div
             key={notification.id}
-            className={`invoice-notification ${
-              notification.type === 'error'
+            className={`invoice-notification ${notification.type === 'error'
                 ? 'invoice-notification-error'
                 : 'invoice-notification-success'
-            }`}
+              }`}
           >
             {notification.type === 'error' ? (
               <AlertCircle className="w-5 h-5" />
@@ -296,97 +300,97 @@ AdvocateUs`.trim();
 
               <form onSubmit={handleSubmit} className="invoice-form">
                 <div className="invoice-form-grid">
-  <div>
-    <label className="invoice-form-label">Client Name *</label>
-    <input
-      type="text"
-      value={formData.clientName}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, clientName: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-  <div>
-    <label className="invoice-form-label">Invoice Number *</label>
-    <input
-      type="text"
-      value={formData.invoiceNumber}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, invoiceNumber: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-</div>
+                  <div>
+                    <label className="invoice-form-label">Client Name *</label>
+                    <input
+                      type="text"
+                      value={formData.clientName}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, clientName: e.target.value }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="invoice-form-label">Invoice Number *</label>
+                    <input
+                      type="text"
+                      value={formData.invoiceNumber}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, invoiceNumber: e.target.value }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                </div>
 
-<div className="invoice-form-grid">
-  <div>
-    <label className="invoice-form-label">Client Email *</label>
-    <input
-      type="email"
-      value={formData.clientEmail}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-  <div>
-    <label className="invoice-form-label">Invoice Date</label>
-    <input
-      type="date"
-      value={formData.invoiceDate}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, invoiceDate: e.target.value }))
-      }
-      className="invoice-form-input"
-    />
-  </div>
-</div>
+                <div className="invoice-form-grid">
+                  <div>
+                    <label className="invoice-form-label">Client Email *</label>
+                    <input
+                      type="email"
+                      value={formData.clientEmail}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="invoice-form-label">Invoice Date</label>
+                    <input
+                      type="date"
+                      value={formData.invoiceDate}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, invoiceDate: e.target.value }))
+                      }
+                      className="invoice-form-input"
+                    />
+                  </div>
+                </div>
 
-<div className="invoice-form-grid">
-  <div>
-    <label className="invoice-form-label">Lawyer Name *</label>
-    <input
-      type="text"
-      value={formData.lawyerName}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, lawyerName: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-  <div>
-    <label className="invoice-form-label">Lawyer Email *</label>
-    <input
-      type="email"
-      value={formData.lawyerEmail}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, lawyerEmail: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-</div>
+                <div className="invoice-form-grid">
+                  <div>
+                    <label className="invoice-form-label">Lawyer Name *</label>
+                    <input
+                      type="text"
+                      value={formData.lawyerName}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, lawyerName: e.target.value }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="invoice-form-label">Lawyer Email *</label>
+                    <input
+                      type="email"
+                      value={formData.lawyerEmail}
+                      onChange={(e) =>
+                        setFormData((prev) => ({ ...prev, lawyerEmail: e.target.value }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                </div>
 
                 <div>
-  <label className="invoice-form-label">Client Email *</label>
-  <input
-    type="email"
-    value={formData.clientEmail}
-    onChange={(e) =>
-      setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))
-    }
-    className="invoice-form-input"
-    required
-  />
-</div>
+                  <label className="invoice-form-label">Client Email *</label>
+                  <input
+                    type="email"
+                    value={formData.clientEmail}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))
+                    }
+                    className="invoice-form-input"
+                    required
+                  />
+                </div>
 
 
                 <div>
@@ -400,7 +404,7 @@ AdvocateUs`.trim();
                     className="invoice-form-input"
                   />
                 </div>
-                
+
 
                 <div>
                   <div className="invoice-form-section-header">
@@ -450,15 +454,15 @@ AdvocateUs`.trim();
                             type="number"
                             min="0"
                             step="0.01"
-  placeholder="Enter price"
-  value={service.price === 0 ? '' : service.price}
-  onChange={(e) => {
-    let input = e.target.value;
-    input = input.replace(/^0+(?!\.)/, '');
-    const price = input === '' ? 0 : parseFloat(input);
-    updateService(index, 'price', price);
-  }}
-  className="invoice-form-input"
+                            placeholder="Enter price"
+                            value={service.price === 0 ? '' : service.price}
+                            onChange={(e) => {
+                              let input = e.target.value;
+                              input = input.replace(/^0+(?!\.)/, '');
+                              const price = input === '' ? 0 : parseFloat(input);
+                              updateService(index, 'price', price);
+                            }}
+                            className="invoice-form-input"
                           />
                         </div>
                         <div className="invoice-service-total-section">
@@ -763,6 +767,7 @@ AdvocateUs`.trim();
         </div>
       </div>
     </div>
+    </>
   );
 };
 
