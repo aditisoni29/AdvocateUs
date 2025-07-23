@@ -11,21 +11,13 @@ const ClientNavbar = () => {
   const { currentUser, logout } = useAuth();
 
   const isActive = (path) => location.pathname === path;
-  const isBillingPage = location.pathname.startsWith('/dashboard/billing');
 
   const navLinks = [
     { to: '/home', label: 'Home' },
     { to: '/services', label: 'Services' },
     { to: '/find-lawyers', label: 'Find Lawyers' },
     { to: '/dashboard', label: 'Dashboard' },
-    { to: '/dashboard/billing', label: 'Invoices' }, // Added Invoices link
-  ];
-
-  const billingLinks = [
-    { to: '/dashboard/billing', label: 'Overview' },
-    { to: '/dashboard/billing/invoices', label: 'Invoices' },
-    { to: '/dashboard/billing/payments', label: 'Payments' },
-    { to: '/dashboard/billing/history', label: 'History' },
+    { to: '/dashboard/billing', label: 'Invoices' }, // Billing tab stays as one top-level link
   ];
 
   const handleLogout = () => {
@@ -45,7 +37,7 @@ const ClientNavbar = () => {
 
           {/* Desktop Navigation */}
           <ul className="navbar-links">
-            {(isBillingPage ? billingLinks : navLinks).map((link) => (
+            {navLinks.map((link) => (
               <li key={link.to}>
                 <Link
                   to={link.to}
@@ -67,7 +59,9 @@ const ClientNavbar = () => {
                 <div className={`navbar-user-avatar client`}>
                   {currentUser?.fullName?.charAt(0) || 'C'}
                 </div>
-                <span className="navbar-user-name">{currentUser?.fullName || 'Client'}</span>
+                <span className="navbar-user-name">
+                  {currentUser?.fullName || 'Client'}
+                </span>
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
@@ -120,7 +114,7 @@ const ClientNavbar = () => {
         {mobileMenuOpen && (
           <div className="navbar-mobile-menu">
             <ul className="navbar-mobile-links">
-              {(isBillingPage ? billingLinks : navLinks).map((link) => (
+              {navLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}

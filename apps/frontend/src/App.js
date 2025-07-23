@@ -484,6 +484,8 @@ function App() {
                     />
 
 
+<<<<<<< HEAD
+=======
                     <Route
                       path="/attorney/appointments"
                       element={
@@ -492,6 +494,7 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+>>>>>>> 277ab200ec0f822ddecc61f54f46e3be23de59e6
 
 
                     {/* Admin/Firm Routes */}
