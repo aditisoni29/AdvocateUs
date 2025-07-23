@@ -2,6 +2,7 @@ import express from "express";
 import fs from "fs";
 import multer from "multer";
 import path from "path";
+import mime from "mime-types";
 import Client from "../../models/legal/Client.js";
 
 const router = express.Router();
@@ -36,6 +37,34 @@ router.post("/:clientId/upload", upload.single("document"), async (req, res) => 
   } catch (err) {
     console.error("Upload error:", err);
     res.status(500).json({ error: "Failed to upload file" });
+  }
+});
+
+// ---- Preview Document (Open in Browser) ----
+router.get('/:clientId/preview', async (req, res) => {
+  const { filePath } = req.query;
+
+  if (!filePath) {
+    return res.status(400).send('Missing file path');
+  }
+
+  try {
+    // Remove any leading slash
+    const safePath = filePath.replace(/^\/+/, '');
+
+    const fullPath = path.join(process.cwd(), safePath);
+
+    if (!fs.existsSync(fullPath)) {
+      console.error('❌ Not Found:', fullPath);
+      return res.status(404).send('File not found');
+    }
+
+    const mimeType = mime.lookup(fullPath) || 'application/octet-stream';
+    res.setHeader('Content-Type', mimeType);
+    res.sendFile(fullPath);
+  } catch (err) {
+    console.error('Preview error:', err);
+    res.status(500).send('Server error');
   }
 });
 

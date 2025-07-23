@@ -1,13 +1,18 @@
 import dotenv from "dotenv";
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { server } from "./app.js";
+// import { setupSocketServer } from "./services/socketService.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-import { server } from "./app.js";
+
+//Initialze socket.io
+// setupSocketServer(server); 
+
 import connectDB, { closeConnection } from './config/database.js';
 import "./jobs/legal/causelistReminders.js";
 import "./jobs/legal/fetchCauselists.js";

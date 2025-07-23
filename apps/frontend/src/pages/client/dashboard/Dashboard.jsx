@@ -1,18 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  FaCalendarCheck,
-  FaFileContract,
-  FaGavel,
-  FaUserCircle,
-  FaClock,
-  FaMoneyBillWave,
-  FaBell,
+    FaBell,
+    FaCalendarCheck,
+    FaClock,
+    FaComments,
+    FaFileContract,
+    FaGavel,
+    FaMoneyBillWave,
+    FaUserCircle,
 } from 'react-icons/fa';
+import ReactModal from 'react-modal';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
+import { useAuth } from '../../../context/client/AuthContext';
+import { useSocket } from '../../../context/SocketContext';
+import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {
+  const { currentUser } = useAuth();
   const [upcomingAppointments, setUpcomingAppointments] = useState([
     {
       id: 1,
@@ -72,12 +78,61 @@ const Dashboard = () => {
     },
   ]);
 
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [lawyerId, setLawyerId] = useState(null);
+
+  // Function to find the lawyer ID for this client
+  const findLawyerId = async () => {
+    try {
+      if (!currentUser?.email) {
+        console.log('❌ No current user email available');
+        return;
+      }
+
+      console.log('🔍 Finding lawyer for client email:', currentUser.email);
+      
+      // First, find the client document to get the associated lawyer
+      const clientResponse = await api.get(`/clients?email=${currentUser.email}`);
+      
+      if (clientResponse.data && clientResponse.data.length > 0) {
+        const client = clientResponse.data[0];
+        console.log('✅ Found client:', client._id, client.name, client.email);
+        
+        if (client.associated_lawyers && client.associated_lawyers.length > 0) {
+          const lawyerId = client.associated_lawyers[0];
+          console.log('✅ Found associated lawyer ID:', lawyerId);
+          setLawyerId(lawyerId);
+          return;
+        }
+      }
+      
+      console.log('❌ No associated lawyer found for client');
+      
+    } catch (error) {
+      console.error('❌ Error finding lawyer:', error);
+    }
+  };
+
+  // Find lawyer when component mounts
+  useEffect(() => {
+    findLawyerId();
+  }, [currentUser]);
+
   const markNotificationAsRead = id => {
     setNotifications(
       notifications.map(notification =>
         notification.id === id ? { ...notification, read: true } : notification
       )
     );
+  };
+
+  const handleChatClick = () => {
+    if (lawyerId) {
+      console.log('Opening chat with lawyer ID:', lawyerId);
+      setIsChatOpen(true);
+    } else {
+      alert('No lawyer associated with your account. Please contact support.');
+    }
   };
 
   return (
@@ -87,8 +142,11 @@ const Dashboard = () => {
         <div className="dashboard-header">
           <h1>Client Dashboard</h1>
           <div className="dashboard-actions">
-            <button className="btn btn-primary">
+            <Link to="/book-appointment" className="btn btn-primary">
               <FaCalendarCheck /> Book New Appointment
+            </Link>
+            <button className="btn btn-secondary" onClick={handleChatClick}>
+              <FaComments /> Chat
             </button>
             <div className="notification-dropdown">
               <button className="notification-btn">
@@ -129,38 +187,37 @@ const Dashboard = () => {
           <div className="dashboard-card">
             <div className="card-header">
               <h3>
-                <FaCalendarCheck /> Upcoming Appointments
+                <FaCalendarCheck /> Upcoming Events
               </h3>
-              {/* CORRECTED: Changed from /appointments to /dashboard/appointments */}
-              <Link to="/dashboard/appointments" className="view-all">
+              <Link to="/calendar" className="view-all">
                 View All
               </Link>
             </div>
             <div className="card-content">
               {upcomingAppointments.length > 0 ? (
                 <ul className="appointment-list">
-                  {upcomingAppointments.map(appointment => (
-                    <li key={appointment.id} className="appointment-item">
+                  {upcomingAppointments.map(event => (
+                    <li key={event.id} className="appointment-item">
                       <div className="appointment-details">
-                        <h4>{appointment.lawyer}</h4>
-                        <p className="specialty">{appointment.specialty}</p>
+                        <h4>{event.lawyer}</h4>
+                        <p className="specialty">{event.specialty}</p>
                         <div className="appointment-meta">
                           <span className="meta-item">
-                            <FaCalendarCheck /> {appointment.date}
+                            <FaCalendarCheck /> {new Date(event.date).toLocaleDateString()}
                           </span>
                           <span className="meta-item">
-                            <FaClock /> {appointment.time}
+                            <FaClock /> {event.time}
                           </span>
                         </div>
                       </div>
-                      <div className={`appointment-status status-${appointment.status}`}>
-                        {appointment.status}
+                      <div className={`appointment-status status-${event.status || ''}`}>
+                        {event.status || ''}
                       </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="empty-message">No upcoming appointments</p>
+                <p className="empty-message">No upcoming events</p>
               )}
             </div>
             <div className="card-footer">
@@ -175,7 +232,6 @@ const Dashboard = () => {
               <h3>
                 <FaGavel /> Active Cases
               </h3>
-              {/* CORRECTED: Changed from /cases to /dashboard/cases */}
               <Link to="/dashboard/cases" className="view-all">
                 View All
               </Link>
@@ -208,7 +264,6 @@ const Dashboard = () => {
               )}
             </div>
             <div className="card-footer">
-              {/* CORRECTED: Changed from /cases/new to /book-appointment */}
               <Link to="/book-appointment" className="btn btn-secondary">
                 New Case Consultation
               </Link>
@@ -220,7 +275,6 @@ const Dashboard = () => {
               <h3>
                 <FaMoneyBillWave /> Recent Payments
               </h3>
-              {/* CORRECTED: Changed from /payments to /dashboard/payments */}
               <Link to="/dashboard/payments" className="view-all">
                 View All
               </Link>
@@ -285,14 +339,12 @@ const Dashboard = () => {
                   </div>
                   <span>Documents</span>
                 </Link>
-                {/* CORRECTED: Changed from /causelist to /causelist */}
                 <Link to="/causelist" className="quick-link">
                   <div className="quick-link-icon">
                     <FaGavel />
                   </div>
                   <span>Causelist</span>
                 </Link>
-                {/* CORRECTED: Changed from /payments/new to /dashboard/payments */}
                 <Link to="/dashboard/payments" className="quick-link">
                   <div className="quick-link-icon">
                     <FaMoneyBillWave />
@@ -304,6 +356,14 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+      <ReactModal
+        isOpen={isChatOpen}
+        onRequestClose={() => setIsChatOpen(false)}
+        ariaHideApp={false}
+        style={{ overlay: { zIndex: 1000 } }}
+      >
+        {/* {lawyerId && <ChatRoomPage lawyerId={lawyerId} onClose={() => setIsChatOpen(false)} />} */}
+      </ReactModal>
     </>
   );
 };

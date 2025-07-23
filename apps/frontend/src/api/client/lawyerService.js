@@ -10,7 +10,7 @@ class LawyerService {
         page: parseInt(page, 10),
         limit: parseInt(limit, 10),
       };
-      const response = await api.get('/lawyers', { params });
+      const response = await api.get('/v1/lawyers', { params });
       return response.data || { lawyers: [], total: 0 };
     } catch (error) {
       console.error('API Error:', error);
@@ -20,7 +20,7 @@ class LawyerService {
 
   async getLawyerById(id) {
     try {
-      const response = await api.get(`/lawyers/${id}`);
+      const response = await api.get(`/v1/lawyers/${id}`);
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -29,7 +29,7 @@ class LawyerService {
 
   async getLawyerReviews(lawyerId, page = 1, limit = 10) {
     try {
-      const response = await api.get(`/lawyers/${lawyerId}/reviews`, {
+      const response = await api.get(`/v1/lawyers/${lawyerId}/reviews`, {
         params: { page, limit },
       });
       return response.data;
@@ -40,7 +40,7 @@ class LawyerService {
 
   async submitReview(lawyerId, reviewData) {
     try {
-      const response = await api.post(`/lawyers/${lawyerId}/reviews`, reviewData);
+      const response = await api.post(`/v1/lawyers/${lawyerId}/reviews`, reviewData);
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -49,7 +49,7 @@ class LawyerService {
 
   async getAvailableSlots(lawyerId, date) {
     try {
-      const response = await api.get(`/lawyers/${lawyerId}/availability`, { params: { date } });
+      const response = await api.get(`/v1/lawyers/${lawyerId}/availability`, { params: { date } });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -58,7 +58,7 @@ class LawyerService {
 
   async bookAppointment(lawyerId, appointmentData) {
     try {
-      const response = await api.post(`/appointments/${lawyerId}`, appointmentData);
+      const response = await api.post(`/v1/appointments/${lawyerId}`, appointmentData);
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -67,7 +67,7 @@ class LawyerService {
 
   async getUserAppointments(filters = {}) {
     try {
-      const response = await api.get('/appointments', { params: filters });
+      const response = await api.get('/v1/appointments', { params: filters });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -76,7 +76,7 @@ class LawyerService {
 
   async cancelAppointment(appointmentId) {
     try {
-      const response = await api.put(`/appointments/${appointmentId}/cancel`);
+      const response = await api.put(`/v1/appointments/${appointmentId}/cancel`);
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -85,7 +85,7 @@ class LawyerService {
 
   async rescheduleAppointment(appointmentId, newSchedule) {
     try {
-      const response = await api.put(`/appointments/${appointmentId}/reschedule`, newSchedule);
+      const response = await api.put(`/v1/appointments/${appointmentId}/reschedule`, newSchedule);
       return response.data;
     } catch (error) {
       throw this.handleError(error);

@@ -1,14 +1,26 @@
 import axios from 'axios';
-import { useEffect, useState } from 'react';
-import { FaArrowLeft, FaChevronDown, FaFileAlt, FaMapMarkerAlt, FaUsers } from 'react-icons/fa';
+import format from 'date-fns/format';
+import getDay from 'date-fns/getDay';
+import enUS from 'date-fns/locale/en-US';
+import parse from 'date-fns/parse';
+import startOfWeek from 'date-fns/startOfWeek';
+import dayjs from 'dayjs';
+import React, { useEffect, useState } from 'react';
+import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
+import 'react-big-calendar/lib/css/react-big-calendar.css';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import {
+  FaArrowLeft, FaCalendarTimes,
+  FaChevronDown,
+  FaPlusCircle,
+  FaTrash
+} from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
+import { useAuth } from '../../context/client/AuthContext';
 
 // Styled components (unchanged):
-const spin = keyframes`
-  to { transform: rotate(360deg); }
-`;
-
 const ScheduleMeetingContainer = styled.div`
   padding: 2rem 1rem;
   max-width: 1200px;
@@ -374,7 +386,9 @@ const Spinner = styled.span`
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   border-top-color: white;
-  animation: ${spin} 1s ease-in-out infinite;
+  animation: ${keyframes`
+    to { transform: rotate(360deg); }
+  `} 1s ease-in-out infinite;
 `;
 
 const Hint = styled.small`
@@ -384,14 +398,22 @@ const Hint = styled.small`
   display: block;
 `;
 
+const WEEKDAYS = [
+  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
+];
+
+const BUFFER_OPTIONS = [0, 10, 15, 20, 30, 60];
+
+const locales = { 'en-US': enUS };
+const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales });
+
 // Component
 const ScheduleMeeting = () => {
   const navigate = useNavigate();
-
-  // ─── Set these to your actual IDs or retrieve from auth context ───
-  const CLIENT_ID = 'REPLACE_WITH_ACTUAL_CLIENT_ID';
-  const LAWYER_ID = 'REPLACE_WITH_ACTUAL_LAWYER_ID';
-  // ─────────────────────────────────────────────────────────────────────
+  const { currentUser } = useAuth();
+  const lawyerId = currentUser?._id || localStorage.getItem('lawyerId');
+  const BACKEND_URL = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
+  const token = localStorage.getItem('token') || localStorage.getItem('authToken');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -413,7 +435,17 @@ const ScheduleMeeting = () => {
   const [loadingSlots, setLoadingSlots] = useState(false);      // <-- new state for available slots
   const [activeField, setActiveField] = useState(null);
   
+  // --- Weekly Availability State ---
+  const [availability, setAvailability] = useState([]); // [{ day_of_week, available_slots, timezone }]
+  const [bufferTime, setBufferTime] = useState(0);
+  const [holidays, setHolidays] = useState([]); // Array of Date objects
+  const [newSlot, setNewSlot] = useState({}); // { [day]: { start: '', end: '', mode: 'in-person' } }
+  const [loadingAvailability, setLoadingAvailability] = useState(false);
+  const [savingAvailability, setSavingAvailability] = useState(false);
 
+  const [appointments, setAppointments] = useState([]);
+  const [appointmentsLoading, setAppointmentsLoading] = useState(true);
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
   // Fetch “cases” (unchanged)
   useEffect(() => {
@@ -445,9 +477,9 @@ const ScheduleMeeting = () => {
       }
       setLoadingSlots(true);
    try {
-       const BACKEND_URL = process.env.REACT_APP_API_URL;
        const response = await axios.get(
-         `${BACKEND_URL}/availability/${LAWYER_ID}?date=${formData.date}`
+         `${BACKEND_URL}/availability/${lawyerId}?date=${formData.date}`,
+         { headers: { Authorization: `Bearer ${token}` } }
        );
      setFreeSlots(response.data.slots || []);
      } catch (err) {
@@ -459,8 +491,56 @@ const ScheduleMeeting = () => {
     };
 
     fetchFreeSlots();
-  }, [formData.date, LAWYER_ID]);
-  // ───────────────────────────────────────────────────────────────────────────
+  }, [formData.date, lawyerId]);
+
+  // --- Fetch Weekly Availability on Mount ---
+  useEffect(() => {
+    const fetchAvailability = async () => {
+      setLoadingAvailability(true);
+      try {
+        const today = new Date().toISOString().split('T')[0];
+        const response = await axios.get(
+          `${BACKEND_URL}/availability/${lawyerId}?date=${today}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setAvailability(Array.isArray(response.data) ? response.data : []);
+        // TODO: Fetch buffer time and holidays if supported by backend
+      } catch (err) {
+        console.error('Error fetching availability:', err);
+      } finally {
+        setLoadingAvailability(false);
+      }
+    };
+    fetchAvailability();
+  }, [lawyerId]);
+
+  // Fetch appointments on mount
+  useEffect(() => {
+    async function fetchAppointments() {
+      setAppointmentsLoading(true);
+      try {
+        const response = await axios.get(
+          `${BACKEND_URL}/appointments/lawyer?date=${selectedDate}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setAppointments(response.data.appointments || []);
+      } catch (err) {
+        setAppointments([]);
+      } finally {
+        setAppointmentsLoading(false);
+      }
+    }
+    fetchAppointments();
+  }, [selectedDate, lawyerId]);
+
+  // Map appointments to calendar events
+  const calendarEvents = (appointments || []).map(appt => ({
+    title: appt.clientName || appt.client?.name || 'Appointment',
+    start: new Date(appt.start_datetime || appt.start),
+    end: new Date(appt.end_datetime || appt.end),
+    allDay: false,
+    resource: appt
+  }));
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -477,7 +557,80 @@ const ScheduleMeeting = () => {
   const handleBlur = () => {
     setActiveField(null);
   };
-  const BACKEND_URL = process.env.REACT_APP_API_URL;
+
+  // --- Add Slot ---
+  const handleAddSlot = async (dayIdx) => {
+    const slot = newSlot[dayIdx];
+    if (!slot || !slot.start || !slot.end) return;
+    setSavingAvailability(true);
+    try {
+      const dayAvail = availability[dayIdx] || { day_of_week: dayIdx, available_slots: [], timezone: 'UTC' };
+      
+      // Ensure mode is set
+      const mode = slot.mode || 'in-person';
+      // --- Generate individual 30-minute slots from the time range ---
+      const newSlots = [];
+      let current = dayjs(`2000-01-01T${slot.start}`);
+      const end = dayjs(`2000-01-01T${slot.end}`);
+
+      while (current.isBefore(end)) {
+        newSlots.push(`${current.format('HH:mm')}|${mode}`);
+        current = current.add(30, 'minute');
+      }
+      
+      const updatedSlots = [...dayAvail.available_slots, ...newSlots];
+
+      await axios.post(`${BACKEND_URL}/availability/lawyer`, {
+        lawyer_id: lawyerId,
+        day_of_week: dayIdx,
+        available_slots: updatedSlots,
+        timezone: dayAvail.timezone
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      setAvailability(avail => Array.isArray(avail) ? avail.map((a, i) => i === dayIdx ? { ...a, available_slots: updatedSlots } : a) : []);
+      setNewSlot(ns => ({ ...ns, [dayIdx]: { start: '', end: '', mode: 'in-person' } }));
+    } catch (err) {
+      console.error('Error adding slot:', err);
+    } finally {
+      setSavingAvailability(false);
+    }
+  };
+
+  // --- Remove Slot ---
+  const handleRemoveSlot = async (dayIdx, slotIdx) => {
+    setSavingAvailability(true);
+    try {
+      const dayAvail = availability[dayIdx];
+      const updatedSlots = dayAvail.available_slots.filter((_, i) => i !== slotIdx);
+      await axios.post(`${BACKEND_URL}/availability/lawyer`, {
+        lawyer_id: lawyerId,
+        day_of_week: dayIdx,
+        available_slots: updatedSlots,
+        timezone: dayAvail.timezone
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      setAvailability(avail => Array.isArray(avail) ? avail.map((a, i) => i === dayIdx ? { ...a, available_slots: updatedSlots } : a) : []);
+    } catch (err) {
+      console.error('Error removing slot:', err);
+    } finally {
+      setSavingAvailability(false);
+    }
+  };
+
+  // --- Buffer Time Change ---
+  const handleBufferChange = (e) => {
+    setBufferTime(Number(e.target.value));
+    // TODO: Save buffer time to backend if supported
+  };
+
+  // --- Holiday Picker ---
+  const handleAddHoliday = (date) => {
+    if (!date) return;
+    setHolidays(prev => [...prev, date]);
+    // TODO: Save to backend if supported
+  };
+  const handleRemoveHoliday = (idx) => {
+    setHolidays(prev => prev.filter((_, i) => i !== idx));
+    // TODO: Remove from backend if supported
+  };
 
   // ───────────────────────────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
@@ -511,7 +664,8 @@ const ScheduleMeeting = () => {
       console.log('📤 Posting payload:', calendarEvent);
       const response = await axios.post(
        `${ BACKEND_URL}/appointments`,
-        calendarEvent
+        calendarEvent,
+        { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('📥 Response from backend:', response.data);
 
@@ -555,229 +709,277 @@ const ScheduleMeeting = () => {
         <FaArrowLeft /> Back to Dashboard
       </BackButton>
       
-      <ScheduleMeetingCard>
-        <MeetingHeader>
-          <h2>Schedule a Meeting</h2>
-          <p>Enter meeting details to add to your calendar</p>
-        </MeetingHeader>
-        
-        {error && <AlertError>{error}</AlertError>}
-        {success && <AlertSuccess>{success}</AlertSuccess>}
-        
-        <Form onSubmit={handleSubmit}>
-          <FormGroup $active={activeField === 'title'}>
-            <Label htmlFor="title">Meeting Title <Required>*</Required></Label>
-            <Input 
-              type="text" 
-              id="title" 
-              name="title" 
-              value={formData.title}
-              onChange={handleChange}
-              onFocus={() => handleFocus('title')}
-              onBlur={handleBlur}
-              required
-              placeholder="E.g., Client Consultation, Case Review"
-            />
-          </FormGroup>
-          
-          <FormRow>
-            <FormGroup $active={activeField === 'date'}>
-              <Label htmlFor="date">Date <Required>*</Required></Label>
-              <Input 
-                type="date" 
-                id="date" 
-                name="date" 
-                value={formData.date}
-                onChange={handleChange}
-                onFocus={() => handleFocus('date')}
-                onBlur={handleBlur}
-                required
-                min={new Date().toISOString().split('T')[0]}
-              />
-            </FormGroup>
-            <FormGroup $active={activeField === 'time'}>
-              <Label htmlFor="time">Time <Required>*</Required></Label>
-              <SelectWrapper>
-                <Select
-                  id="time"
-                  name="time"
-                  value={formData.time}
-                  onChange={handleChange}
-                  onFocus={() => handleFocus('time')}
-                  onBlur={handleBlur}
-                  required
+      {/* --- Weekly Availability Management Section --- */}
+      <ScheduleMeetingCard style={{
+  marginBottom: '2rem',
+  background: '#f9fafb',
+  boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+  border: 'none'
+}}>
+        <h2 style={{
+          fontWeight: 800,
+          fontSize: '2.2rem',
+          color: '#1e293b',
+          marginBottom: '1.5rem',
+          letterSpacing: '-1px'
+        }}>
+          Weekly Availability Management
+        </h2>
+        <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: 16 }}>
+          <label style={{ fontWeight: 600, color: '#334155' }}>
+            Buffer Time Between Appointments:
+          </label>
+          <select
+            value={bufferTime}
+            onChange={handleBufferChange}
+            style={{
+              padding: '0.5rem 1rem',
+              borderRadius: 8,
+              border: '1px solid #cbd5e1',
+              fontSize: '1rem',
+              background: '#fff',
+              color: '#1e293b'
+            }}
+          >
+            {BUFFER_OPTIONS.map(opt => (
+              <option key={opt} value={opt}>{opt} min</option>
+            ))}
+          </select>
+          <span style={{ color: '#64748b', fontSize: '0.95rem' }}>(Not yet saved to backend)</span>
+        </div>
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
+          gap: '2rem',
+          marginBottom: '2rem'
+        }}>
+          {WEEKDAYS.map((day, idx) => (
+            <div key={day} style={{
+              background: '#fff',
+              borderRadius: 10,
+              boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+              padding: '1.25rem',
+              minWidth: 200,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12
+            }}>
+              <h4 style={{
+                marginBottom: 12,
+                color: '#2563eb',
+                fontWeight: 700,
+                fontSize: '1.1rem',
+                letterSpacing: '-0.5px'
+              }}>{day}</h4>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8
+              }}>
+                <input
+                  type="time"
+                  value={newSlot[idx]?.start || ''}
+                  onChange={e => setNewSlot(ns => ({ ...ns, [idx]: { ...ns[idx], start: e.target.value } }))}
+                  style={{ width: 90, padding: '0.4rem 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '1rem' }}
+                  placeholder="Start"
+                />
+                <span style={{ fontWeight: 600, color: '#64748b' }}>to</span>
+                <input
+                  type="time"
+                  value={newSlot[idx]?.end || ''}
+                  onChange={e => setNewSlot(ns => ({ ...ns, [idx]: { ...ns[idx], end: e.target.value } }))}
+                  style={{ width: 90, padding: '0.4rem 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '1rem' }}
+                  placeholder="End"
+                />
+                {/* Mode Selector */}
+                <div className="form-group">
+                  <label htmlFor={`mode-${idx}`}>Mode</label>
+                  <select
+                    id={`mode-${idx}`}
+                    value={newSlot[idx]?.mode || 'in-person'}
+                    onChange={e => setNewSlot(ns => ({
+                      ...ns,
+                      [idx]: { ...ns[idx], mode: e.target.value || 'in-person' }
+                    }))}
+                  >
+                    <option value="in-person">In Person</option>
+                    <option value="video">Video</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleAddSlot(idx)}
+                  disabled={savingAvailability}
+                  style={{
+                    background: '#22c55e',
+                    border: 'none',
+                    color: '#fff',
+                    borderRadius: '50%',
+                    width: 32,
+                    height: 32,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '1.2rem',
+                    cursor: 'pointer',
+                    boxShadow: '0 1px 4px rgba(34,197,94,0.08)'
+                  }}
+                  title="Add slot"
                 >
-                 <option value="" disabled>
-                  {loadingSlots
-                    ? 'Loading slots…'
-                    : formData.date && freeSlots.length === 0
-                       ? 'No available slots'
-                       : freeSlots.length > 0
-                         ? 'Select a time'
-                         : 'Choose date first'}
-                 </option>
-                  {freeSlots.map(slot => (
-                    <option key={slot.start} value={slot.start}>
-                      {slot.start} – {slot.end} ({slot.mode})
-                    </option>
-                  ))}
-                </Select>
-                <SelectArrow />
-              </SelectWrapper>
-            </FormGroup>
-          </FormRow>
-          
-          <FormRow>
-            <FormGroup $active={activeField === 'duration'}>
-              <Label htmlFor="duration">Duration</Label>
-              <SelectWrapper>
-                <Select 
-                  id="duration" 
-                  name="duration" 
-                  value={formData.duration}
-                  onChange={handleChange}
-                  onFocus={() => handleFocus('duration')}
-                  onBlur={handleBlur}
-                >
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="90">1.5 hours</option>
-                  <option value="120">2 hours</option>
-                  <option value="180">3 hours</option>
-                  <option value="240">4 hours</option>
-                </Select>
-                <SelectArrow />
-              </SelectWrapper>
-            </FormGroup>
-            <FormGroup $active={activeField === 'meetingType'}>
-              <Label htmlFor="meetingType">Meeting Type</Label>
-              <SelectWrapper>
-                <Select 
-                  id="meetingType" 
-                  name="meetingType" 
-                  value={formData.meetingType}
-                  onChange={handleChange}
-                  onFocus={() => handleFocus('meetingType')}
-                  onBlur={handleBlur}
-                >
-                  <option value="in-person">In-Person</option>
-                  <option value="virtual">Virtual (Video Call)</option>
-                  <option value="phone">Phone Call</option>
-                  <option value="court">Court Appearance</option>
-                  <option value="deposition">Deposition</option>
-                </Select>
-                <SelectArrow />
-              </SelectWrapper>
-            </FormGroup>
-          </FormRow>
-          
-          <FormGroup $active={activeField === 'location'}>
-            <Label htmlFor="location">Location</Label>
-            <InputWithIcon>
-              <Input 
-                type="text" 
-                id="location" 
-                name="location" 
-                value={formData.location}
-                onChange={handleChange}
-                onFocus={() => handleFocus('location')}
-                onBlur={handleBlur}
-                placeholder={formData.meetingType === 'virtual' ? 'Zoom Link / Meeting ID' : 'Physical Address / Room Number'}
-              />
-              <InputIcon as={FaMapMarkerAlt} />
-            </InputWithIcon>
-          </FormGroup>
-          
-          <FormGroup $active={activeField === 'participants'}>
-            <Label htmlFor="participants">Participants</Label>
-            <InputWithIcon>
-              <Input 
-                type="text" 
-                id="participants" 
-                name="participants" 
-                value={formData.participants}
-                onChange={handleChange}
-                onFocus={() => handleFocus('participants')}
-                onBlur={handleBlur}
-                placeholder="E.g., John Smith, Jane Doe, Expert Witness"
-              />
-              <InputIcon as={FaUsers} />
-            </InputWithIcon>
-            <Hint>Separate names with commas</Hint>
-          </FormGroup>
-          
-          <FormGroup $active={activeField === 'relatedCase'}>
-            <Label htmlFor="relatedCase">Related Case</Label>
-            <SelectWrapper>
-              <Select 
-                id="relatedCase" 
-                name="relatedCase" 
-                value={formData.relatedCase}
-                onChange={handleChange}
-                onFocus={() => handleFocus('relatedCase')}
-                onBlur={handleBlur}
-              >
-                <option value="">Not Related to a Case</option>
-                {casesData.map(caseItem => (
-                  <option key={caseItem.id} value={caseItem.id}>
-                    {caseItem.title}
-                  </option>
+                  <FaPlusCircle />
+                </button>
+              </div>
+              <ul style={{ paddingLeft: 0, listStyle: 'none', marginBottom: 10 }}>
+                {(availability[idx]?.available_slots || []).map((slot, slotIdx) => (
+                  <li key={slotIdx} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    marginBottom: 6,
+                    background: '#f1f5f9',
+                    borderRadius: 6,
+                    padding: '0.25rem 0.5rem'
+                  }}>
+                    <span style={{ flex: 1, color: '#334155' }}>{slot}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSlot(idx, slotIdx)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#ef4444',
+                        cursor: 'pointer',
+                        fontSize: '1.1rem',
+                        marginLeft: 6
+                      }}
+                      title="Remove slot"
+                    >
+                      <FaTrash />
+                    </button>
+                  </li>
                 ))}
-              </Select>
-              <InputIcon as={FaFileAlt} />
-              <SelectArrow />
-            </SelectWrapper>
-          </FormGroup>
-          
-          <FormGroup $active={activeField === 'description'}>
-            <Label htmlFor="description">Meeting Description</Label>
-            <TextArea 
-              id="description" 
-              name="description" 
-              rows="3" 
-              value={formData.description}
-              onChange={handleChange}
-              onFocus={() => handleFocus('description')}
-              onBlur={handleBlur}
-              placeholder="Meeting agenda, topics to discuss, preparation notes, etc."
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop: '2rem' }}>
+          <label style={{ fontWeight: 600, color: '#334155' }}>Mark Holidays/Unavailable Dates:</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+            <DatePicker
+              selected={null}
+              onChange={handleAddHoliday}
+              placeholderText="Select date"
+              minDate={new Date()}
+              dateFormat="yyyy-MM-dd"
+              style={{
+                padding: '0.5rem 1rem',
+                borderRadius: 8,
+                border: '1px solid #cbd5e1',
+                fontSize: '1rem'
+              }}
             />
-          </FormGroup>
-          
-          <CheckboxGroup>
-            <CheckboxLabel>
-              <CheckboxInput 
-                type="checkbox" 
-                name="reminder" 
-                checked={formData.reminder}
-                onChange={handleChange}
-              />
-              <CheckboxCustom />
-              Set reminder notification (15 minutes before meeting)
-            </CheckboxLabel>
-          </CheckboxGroup>
-          
-          <FormActions>
-            <SecondaryButton 
-              type="button" 
-              onClick={() => navigate('/dashboard')}
-            >
-              Cancel
-            </SecondaryButton>
-            <PrimaryButton 
-              type="submit" 
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <Spinner />
-                  Scheduling...
-                </>
-              ) : 'Schedule Meeting'}
-            </PrimaryButton>
-          </FormActions>
-        </Form>
+            <span style={{ color: '#64748b', fontSize: '0.95rem' }}>(Not yet saved to backend)</span>
+          </div>
+          <ul style={{ paddingLeft: 0, listStyle: 'none', marginTop: 10, display: 'flex', gap: 10 }}>
+            {holidays.map((date, idx) => (
+              <li key={idx} style={{
+                background: '#fbbf24',
+                color: '#fff',
+                padding: '4px 14px',
+                borderRadius: 16,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                fontWeight: 600
+              }}>
+                {date.toLocaleDateString()}
+                <button
+                  type="button"
+                  onClick={() => handleRemoveHoliday(idx)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#fff',
+                    cursor: 'pointer',
+                    fontSize: '1.1rem',
+                    marginLeft: 4
+                  }}
+                  title="Remove holiday"
+                >
+                  <FaCalendarTimes />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </ScheduleMeetingCard>
+      {/* --- End Weekly Availability Management Section --- */}
+      
+      {/* --- Calendar View Section --- */}
+      <ScheduleMeetingCard style={{ marginBottom: '2rem', background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
+        <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
+          Calendar View (Week)
+        </h2>
+        <div style={{ minHeight: 400, background: '#fff', borderRadius: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '2rem' }}>
+          <Calendar
+            localizer={localizer}
+            events={calendarEvents}
+            startAccessor="start"
+            endAccessor="end"
+            style={{ height: 350 }}
+            views={['week', 'day']}
+            defaultView="week"
+            onNavigate={date => setSelectedDate(date.toISOString().split('T')[0])}
+          />
+        </div>
+      </ScheduleMeetingCard>
+
+      {/* --- Appointment Management Section --- */}
+      <ScheduleMeetingCard style={{ marginBottom: '2rem', background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
+        <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
+          Appointment Management
+        </h2>
+        <div style={{ background: '#fff', borderRadius: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '2rem' }}>
+          {/* Replace mock data with real appointments */}
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '1rem' }}>
+            <thead>
+              <tr style={{ background: '#f1f5f9', color: '#334155' }}>
+                <th style={{ padding: '0.75rem', textAlign: 'left' }}>Date</th>
+                <th style={{ padding: '0.75rem', textAlign: 'left' }}>Time</th>
+                <th style={{ padding: '0.75rem', textAlign: 'left' }}>Client</th>
+                <th style={{ padding: '0.75rem', textAlign: 'left' }}>Status</th>
+                <th style={{ padding: '0.75rem', textAlign: 'left' }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {appointmentsLoading ? (
+                <tr><td colSpan="5" style={{ textAlign: 'center' }}>Loading...</td></tr>
+              ) : (appointments.length === 0 ? (
+                <tr><td colSpan="5" style={{ textAlign: 'center' }}>No appointments found.</td></tr>
+              ) : appointments.map(appt => (
+                <tr key={appt._id || appt.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                  <td style={{ padding: '0.75rem' }}>{appt.start_datetime ? new Date(appt.start_datetime).toLocaleDateString() : ''}</td>
+                  <td style={{ padding: '0.75rem' }}>{appt.start_datetime && appt.end_datetime ? `${new Date(appt.start_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${new Date(appt.end_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}</td>
+                  <td style={{ padding: '0.75rem' }}>{appt.clientName || appt.client?.name || '-'}</td>
+                  <td style={{ padding: '0.75rem' }}>{appt.status || '-'}</td>
+                  <td style={{ padding: '0.75rem' }}>
+                    {appt.status === 'pending' && (
+                      <>
+                        <button style={{ background: '#22c55e', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', marginRight: 6, cursor: 'pointer' }}>Accept</button>
+                        <button style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', marginRight: 6, cursor: 'pointer' }}>Decline</button>
+                      </>
+                    )}
+                    <button style={{ background: '#fbbf24', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', marginRight: 6, cursor: 'pointer' }}>Cancel</button>
+                    <button style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', cursor: 'pointer' }}>Reschedule</button>
+                  </td>
+                </tr>
+              )))}
+            </tbody>
+          </table>
+        </div>
+      </ScheduleMeetingCard>
+      {/* --- End Appointment Management Section --- */}
+      
+      
     </ScheduleMeetingContainer>
   );
 };

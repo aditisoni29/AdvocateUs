@@ -20,6 +20,8 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [initialized, setInitialized] = useState(false);
   const [error, setError] = useState('');
+  // Add token state, initialized from localStorage
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
 
   // Create axios instance
   const api = useMemo(() => {
@@ -56,6 +58,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
     localStorage.removeItem('userData');
     setCurrentUser(null);
+    setToken(null);
   };
 
   // Verify token on initial mount
@@ -63,6 +66,7 @@ export const AuthProvider = ({ children }) => {
     const initializeAuth = async () => {
       setLoading(true);
       const token = localStorage.getItem('token');
+      setToken(token);
       if (token) {
         try {
           const resp = await api.get('/auth/verify');
@@ -100,6 +104,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
+      setToken(token);
       return user;
     } catch (err) {
       let msg = 'Signup failed. Please try again.';
@@ -130,6 +135,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
+      setToken(token);
       return user;
     } catch (err) {
       const msg = err.response?.data?.message || 'Invalid email or password';
@@ -161,7 +167,9 @@ export const AuthProvider = ({ children }) => {
         requestPasswordReset,
         resetPassword,
         isAuthenticated: !!currentUser,
-        api
+        api,
+        token,
+        setToken
       }}
     >
       {!loading && children}

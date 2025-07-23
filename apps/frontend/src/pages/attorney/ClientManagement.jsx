@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../../api/legal/clientManagementApi';
-import '../../styles/pages/clientmanagement.css';
 import ClientDetails from '../../components/attorney/clients/ClientDetails';
 import ClientForm from '../../components/attorney/clients/ClientForm';
 import ClientList from '../../components/attorney/clients/ClientList';
-import { useNavigate } from 'react-router-dom';
-
+import '../../styles/pages/clientmanagement.css';
 
 const ClientManagement = () => {
   const [clients, setClients] = useState([]);
@@ -23,8 +22,12 @@ const ClientManagement = () => {
   const [tags, setTags] = useState([]);
   const [availableTags] = useState(["VIP", "Corporate", "Litigation", "New"]);
   const [documents, setDocuments] = useState([]);
-  // Add highlight state for selected client
   const [highlightedClientId, setHighlightedClientId] = useState(null);
+  const [showSearch, setShowSearch] = useState(false);
+  const [userSearchTerm, setUserSearchTerm] = useState("");
+  const [userSearchResults, setUserSearchResults] = useState([]);
+  const [userSearchLoading, setUserSearchLoading] = useState(false);
+  const [userSearchError, setUserSearchError] = useState(null);
 
   const navigate = useNavigate();
 
@@ -42,7 +45,6 @@ const ClientManagement = () => {
         setClients(list);
         setFilteredClients(list);
       } catch (err) {
-        console.error('Error fetching clients:', err);
         setError('Failed to load clients. Please try again later.');
       } finally {
         setLoading(false);
@@ -65,6 +67,46 @@ const ClientManagement = () => {
       )
     );
   }, [searchTerm, clients]);
+
+  // Search users with role Client
+  useEffect(() => {
+    if (!showSearch || !userSearchTerm.trim()) {
+      setUserSearchResults([]);
+      return;
+    }
+    setUserSearchLoading(true);
+    setUserSearchError(null);
+    fetch(`http://localhost:5001/api/clients?search=${encodeURIComponent(userSearchTerm)}`, {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      }
+    })
+      .then(res => res.json())
+      .then(data => {
+        setUserSearchResults(Array.isArray(data) ? data : []);
+      })
+      .catch(() => setUserSearchError("Failed to search clients."))
+      .finally(() => setUserSearchLoading(false));
+  }, [userSearchTerm, showSearch]);
+
+  // When a user is selected from search, prefill form and go to create view
+  const handleUserSelect = (user) => {
+    setFormData({
+      name: user.name || [user.firstName, user.lastName].filter(Boolean).join(' ') || '',
+      email: user.email || '',
+      phone: user.phone || '',
+      company: user.company || '',
+      status: 'active',
+      type: 'individual',
+      address: user.address || '',
+      pan_or_aadhar: '',
+      notes: ''
+    });
+    setTags([]);
+    setDocuments([]);
+    setShowSearch(false);
+    setCurrentView('create');
+  };
 
   const resetForm = () => {
     setFormData({
@@ -136,7 +178,7 @@ const ClientManagement = () => {
     if (!window.confirm('Are you sure you want to delete this client?')) return;
     setLoading(true);
     try {
-      await api.delete(id);
+      await api.remove(id);
       const refreshed = await api.get();
       const list = Array.isArray(refreshed.data)
         ? refreshed.data
@@ -146,12 +188,23 @@ const ClientManagement = () => {
       setClients(list);
       setFilteredClients(list);
     } catch (err) {
-      console.error('Error deleting client:', err);
       setError('Failed to delete client.');
     } finally {
       setLoading(false);
     }
   };
+
+  const refreshClients = async () => {
+  const refreshed = await api.get();
+  const list = Array.isArray(refreshed.data)
+    ? refreshed.data
+    : Array.isArray(refreshed.data.clients)
+      ? refreshed.data.clients
+      : [];
+  setClients(list);
+  setFilteredClients(list);
+};
+
 
   const handleViewClient = (client) => {
     setSelectedClient(client);
@@ -161,49 +214,76 @@ const ClientManagement = () => {
     setHighlightedClientId(client._id); // highlight on view
   };
 
-const renderClientList = () => (
-  <div className="main-content-area">
-    <div className="list-header">
-      <h1 className="page-title">Client Management</h1>
-      <button
-        onClick={() => {
-          resetForm();
-          setCurrentView('create');
-        }}
-        className="add-client-button"
-      >
-        Add New Client
-      </button>
-    </div>
+  const renderClientList = () => (
+    <div className="main-content-area">
+      <div className="list-header">
+        <h1 className="page-title">Client Management</h1>
+        <button
+          onClick={() => setShowSearch(true)}
+          className="add-client-button"
+        >
+          Search Client
+        </button>
+      </div>
 
-    <div className="search-container">
-      <input
-        type="text"
-        placeholder="Search by name, email or company..."
-        className="search-input"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </div>
+      {/* Debug log for each client in the list */}
+      {filteredClients.map(c => console.log('ATTORNEY CLIENT LIST:', c._id, c.name, c.email))}
 
-    <ClientList
-      clients={filteredClients}
-      onView={handleViewClient}
-      onEdit={prepareEditForm}
-      onDelete={handleDelete}
-      highlightedClientId={highlightedClientId}
-    />
-  </div>
-);
-
-  return (
-    <div className="client-management-container" style={{ minHeight: '100vh', background: '#f3f4f6', padding: '2rem 0', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-      {loading && (
-        <div className="loading-overlay">
-          <div className="spinner" />
+      {showSearch && (
+        <div className="search-client-modal">
+          <input
+            type="text"
+            placeholder="Type client name or email..."
+            value={userSearchTerm}
+            onChange={e => setUserSearchTerm(e.target.value)}
+            className="search-input"
+            autoFocus
+          />
+          {userSearchLoading && <div>Searching...</div>}
+          {userSearchError && <div style={{color:'red'}}>{userSearchError}</div>}
+          <ul className="search-results-list">
+            {userSearchResults.map(user => (
+              <li
+                key={user._id}
+                className="search-result-item"
+                onClick={() => handleUserSelect(user)}
+                style={{cursor:'pointer',padding:'6px 12px'}}
+              >
+                {(user.name || [user.firstName, user.lastName].filter(Boolean).join(' '))} <span style={{color:'#888'}}>{user.email}</span>
+              </li>
+            ))}
+            {userSearchResults.length === 0 && userSearchTerm && !userSearchLoading && (
+              <li style={{color:'#888',padding:'6px 12px'}}>No clients found.</li>
+            )}
+          </ul>
+          <button onClick={() => setShowSearch(false)} style={{marginTop:'8px'}}>Cancel</button>
         </div>
       )}
 
+      <div className="search-container">
+        <input
+          type="text"
+          placeholder="Search by name, email or company..."
+          className="search-input"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
+      <ClientList
+        clients={filteredClients}
+        loading={loading}
+        error={error}
+        onView={handleViewClient}
+        onEdit={prepareEditForm}
+        onDelete={handleDelete}
+        highlightedClientId={highlightedClientId}
+      />
+    </div>
+  );
+
+  return (
+    <div className="client-management-container">
       {error && (
         <div
           className="error-banner"
@@ -243,21 +323,21 @@ const renderClientList = () => (
           availableTags={availableTags}
         />
       )}
+{currentView === 'view' && selectedClient && (
+  <ClientDetails
+    client={selectedClient}
+    onBack={() => setCurrentView('list')}
+    onEdit={() => prepareEditForm(selectedClient)}
+    tags={tags}
+    setTags={setTags}
+    documents={documents}
+    setDocuments={setDocuments}
+    availableTags={availableTags}
+    refreshClients={refreshClients} // ✅ here
+  />
+)}
 
-      {currentView === 'view' && selectedClient && (
-        <ClientDetails
-          client={selectedClient}
-          onBack={() => setCurrentView('list')}
-          onEdit={() => prepareEditForm(selectedClient)}
-          tags={tags}
-          setTags={setTags}
-          documents={documents}
-          setDocuments={setDocuments}
-          availableTags={availableTags}
-          isHighlighted={selectedClient._id === highlightedClientId}
-          onAddPayment={() => navigate('/payment')}
-        />
-      )}
+
     </div>
   );
 };

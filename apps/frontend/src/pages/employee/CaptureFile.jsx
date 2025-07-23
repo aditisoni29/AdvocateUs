@@ -1,7 +1,7 @@
 // src/components/CaptureFile.jsx
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import io from 'socket.io-client';
+import { useSocket } from '../../context/SocketContext';
 import FolderPickerModal from '../components/FolderPickerModal';
 
 export default function CaptureFile() {
@@ -14,33 +14,20 @@ export default function CaptureFile() {
   console.log('[CaptureFile] API    =', API);
   console.log('[CaptureFile] folders=', folders);
 
-  useEffect(() => {
-    // Connect Socket.IO under /api/v1/socket.io
-    const socket = io(API, {
-      path: '/api/v1/socket.io',
-      transports: ['polling', 'websocket']
-    });
+  const { socket, isConnected } = useSocket();
 
-    socket.on('connect', () => {
-      console.log('[Socket.IO] Connected, id=', socket.id);
-    });
-    socket.on('connect_error', err => {
-      console.error('[Socket.IO] connect_error', err);
-    });
+  useEffect(() => {
+    if (!isConnected) return;
     socket.on('attachment:pending', ({ id, filename }) => {
       console.log('⚡️ incoming attachment:', id, filename);
       setIncomingFile({ id, filename });
       setShowModal(true);
     });
-    socket.on('disconnect', reason => {
-      console.warn('[Socket.IO] disconnected:', reason);
-    });
 
     return () => {
-      socket.off();
-      socket.close();
+      socket.off('attachment:pending');
     };
-  }, [API]);
+  }, [isConnected]);
 
   const handleSelectFolder = async (folderName) => {
     if (!incomingFile) return;

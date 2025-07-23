@@ -1,17 +1,14 @@
 import mongoose from 'mongoose';
 
-const sharedFileSchema = new mongoose.Schema({
-  clientId: { type: String, required: true },
-  name: String,
-  url: String,
-  uploader: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-  },
-  uploadedAt: {
-    type: Date,
-    default: Date.now,
-  },
+const SharedFileSchema = new mongoose.Schema({
+  clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  fileUrl: { type: String, required: true },
+  fileName: { type: String, required: true },
+  uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  uploadedAt: { type: Date, default: Date.now },
+  // Add any other fields you need (e.g., threadId, fileType, etc.)
 });
 
-export default mongoose.model('SharedFile', sharedFileSchema);
+const SharedFile = mongoose.model('SharedFile', SharedFileSchema);
+
+export default SharedFile;

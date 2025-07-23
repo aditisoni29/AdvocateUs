@@ -5,7 +5,7 @@ import {
   Check, Clock, AlertCircle, CreditCard, Save, X
 } from 'lucide-react';
 
-
+import ClientNavbar from '../../../components/navbars/ClientNavbar';
 
 import api from '../../services/api/invoiceApi';
  // ✅ CORRECT
@@ -249,6 +249,7 @@ AdvocateUs`.trim();
 
   return (
     <div className="invoice-billing-system">
+      <ClientNavbar />
       {/* Header */}
       <header className="invoice-header">
         <div className="invoice-header-content">

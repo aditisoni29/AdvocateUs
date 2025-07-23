@@ -114,7 +114,7 @@ class AuthService {
 
       const response = await api.post('/auth/login', { email, password }, {
         headers: {
-          'X-CSRF-Token': csrf
+          // 'X-CSRF-Token': csrf
         }
       });
       
