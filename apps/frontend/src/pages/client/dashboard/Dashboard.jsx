@@ -15,6 +15,7 @@ import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../context/client/AuthContext';
 import { useSocket } from '../../../context/SocketContext';
 import api from '../../../services/legal/axios';
+import ChatRoomPage from '../communication/ChatRoomPage.jsx';
 import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {

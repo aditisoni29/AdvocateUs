@@ -23,12 +23,10 @@ import {
   FaSearch
 } from 'react-icons/fa';
 import '../../../styles/pages/services.css';
-import ClientNavbar from '../../../components/navbars/ClientNavbar';
 
 const ServicesPage = () => {
   return (
     <>
-      <ClientNavbar />
       <div className="services-page">
         {/* Hero Section */}
         <section className="services-hero">
