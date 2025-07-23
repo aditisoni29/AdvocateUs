@@ -17,15 +17,16 @@ const ProfilePage = () => {
   const [editedUser, setEditedUser] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const fetchUser = async () => {
-    try {
-      const { data } = await api.get('/v1/users/me');
-      setUser(data.user);
-      setEditedUser(data.user);
-    } catch (err) {
-      console.error('Failed to fetch user:', err);
-    }
-  };
+const fetchUser = async () => {
+  try {
+    const { data } = await api.get('/v1/users/me');
+    console.log("👤 User data from API:", data);
+    setUser(data);         // ✅ Fix here
+    setEditedUser(data);   // ✅ Fix here
+  } catch (err) {
+    console.error('❌ Failed to fetch user:', err);
+  }
+};
 
   const fetchAppointments = async () => {
     try {
@@ -36,14 +37,14 @@ const ProfilePage = () => {
     }
   };
 
-  const fetchCases = async () => {
-    try {
-      const { data } = await api.get('/v1/cases/my');
-      setCases(data.cases || []);
-    } catch (err) {
-      console.error('Failed to fetch cases:', err);
-    }
-  };
+  // const fetchCases = async () => {
+  //   try {
+  //     const { data } = await api.get('/v1/cases/my');
+  //     setCases(data.cases || []);
+  //   } catch (err) {
+  //     console.error('Failed to fetch cases:', err);
+  //   }
+  // };
 
   const handleSave = async () => {
     try {
@@ -62,7 +63,7 @@ const ProfilePage = () => {
   useEffect(() => {
     fetchUser();
     fetchAppointments();
-    fetchCases();
+    // fetchCases();
 
     const token = localStorage.getItem('token');
     if (token) connectWithToken(token);

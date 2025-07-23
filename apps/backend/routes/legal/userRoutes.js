@@ -1,13 +1,32 @@
-import express from "express";
-import { findUsersByEmailAndRole, getUserById, login, register, updateUserRole } from "../../controllers/legal/userController.js";
-import { requireAuth, requireRoles } from "../../middlewares/auth/auth.middleware.js";
+import { Router } from "express";
+import {
+  changeCurrentPassword,
+  getCurrentUser,
+  loginUser,
+  logoutUser,
+  refreshAccessToken,
+  registerUser,
+  updateAccountDetails,
+  updateUserAvatar,
+} from "../../controllers/legal/User.controller.js";
+import { verifyJwt } from "../../middlewares/auth/auth.middleware.js";
+import { upload } from "../../middlewares/legal/multer.middleware.js";
+import { getMe } from '../../controllers/client/userController.js';
 
-const router = express.Router();
-router.post("/register", register);
-router.post("/login", login);
-router.get("/:id", requireAuth, getUserById);
-router.put("/:id/role", requireAuth, requireRoles(["client", "firm", "admin", "owner"]), updateUserRole);
+const router = Router();
 
-router.get("/", requireAuth, findUsersByEmailAndRole);
+router.get('/me', verifyJwt, getMe);
+// Public routes
+router.post("/register", upload.single("avatar"), registerUser);
+router.post("/login", loginUser);
+
+
+// Authenticated routes
+router.post("/logout", verifyJwt, logoutUser);
+router.post("/refresh-token", refreshAccessToken);
+router.get("/current-user", verifyJwt, getCurrentUser);
+router.post("/change-password", verifyJwt, changeCurrentPassword);
+router.post("/update-account", verifyJwt, updateAccountDetails);
+router.patch("/avatar", verifyJwt, upload.single("avatar"), updateUserAvatar);
 
 export default router;

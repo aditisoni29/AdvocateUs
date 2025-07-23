@@ -1,9 +1,9 @@
 import axios from 'axios';
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
 
 const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE,
   withCredentials: true,
   timeout: 10000,
   headers: {
@@ -11,34 +11,36 @@ const api = axios.create({
   },
 });
 
-  const csrfToken = localStorage.getItem('csrfToken'); 
-const fetchCsrfToken = async () => {
-  const res = await api.get('/csrf-token');
-  const token = res.data.csrfToken;
-  api.defaults.headers.common['X-CSRF-Token'] = token;
-  return token;
-};
+// Attach CSRF token from localStorage (if available)
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers['Authorization'] = `Bearer ${token}`;
+  }
+  return config;
+});
 
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
 
+// Handle 401 globally
 api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response && error.response.status === 401) {
+  (res) => res,
+  (err) => {
+    if (err.response?.status === 401) {
       localStorage.removeItem('token');
+      localStorage.removeItem('csrfToken');
       window.location.href = '/login';
     }
-    return Promise.reject(error);
+    return Promise.reject(err);
   }
 );
+
+// CSRF fetch utility
+export const fetchCsrfToken = async () => {
+  const res = await api.get('/csrf-token');
+  const csrfToken = res.data.csrfToken;
+  localStorage.setItem('csrfToken', csrfToken);
+  api.defaults.headers['X-CSRF-Token'] = csrfToken;
+  return csrfToken;
+};
 
 export default api;
