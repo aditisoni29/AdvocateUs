@@ -18,7 +18,11 @@ import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
+
 import { useSocket } from '../../context/SocketContext';
+
+import PendingAppointments from '../../components/PendingAppointments';
+
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
@@ -26,6 +30,7 @@ import DocumentVersionControl from "./Version";
 
 import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
+import { useSocket } from '../../context/SocketContext';
 
 
 // Animations
