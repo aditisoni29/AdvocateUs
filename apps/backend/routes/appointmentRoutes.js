@@ -7,11 +7,12 @@ import {
   updateAppointmentStatus,
 } from "../controllers/appointmentController.js";
 import { getAvailability } from "../controllers/legal/AvailabilityController.js"; // ✅ Consistent casing
-import {
-  getPendingAppointments,
-  acceptAppointment,
-  declineAppointment,
-} from "../controllers/legal/appointmentStatusController.js"; // ✅ You may need this if you were using it in `stashed`
+// import {
+//   getPendingAppointments,
+//   acceptAppointment,
+//   declineAppointment,
+// } from "../controllers/legal/appointmentStatusController.js";
+ // ✅ You may need this if you were using it in `stashed`
 
 import { verifyJwt } from "../middlewares/auth/auth.middleware.js"; // ✅ Assuming this is needed
 
@@ -36,8 +37,8 @@ router.get("/:appointmentId", getAppointmentById);
 router.patch("/:appointmentId", updateAppointmentStatus);
 
 // Additional endpoints (if required by your stashed changes)
-router.get("/pending", verifyJwt, getPendingAppointments);
-router.put("/:id/accept", verifyJwt, acceptAppointment);
-router.put("/:id/decline", verifyJwt, declineAppointment);
+//router.get("/pending", verifyJwt, getPendingAppointments);
+//router.put("/:id/accept", verifyJwt, acceptAppointment);
+//router.put("/:id/decline", verifyJwt, declineAppointment);
 
 export default router;
