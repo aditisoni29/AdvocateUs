@@ -5,7 +5,7 @@ import Lawyer from '../models/user/Lawyer.js';
 const router = express.Router();
 
 // POST /api/v1/invite-employee
-router.post('/', async (req, res) => {
+router.post('/inviteemployee', async (req, res) => {
   const { email, message } = req.body;
   if (!email) {
     return res.status(400).json({ message: 'Email is required.' });
@@ -32,6 +32,18 @@ router.post('/', async (req, res) => {
   } catch (err) {
     console.error('InviteEmployee error:', err);
     res.status(500).json({ message: 'Failed to store notification.' });
+  }
+});
+
+// GET /api/v1/pending-invites
+router.get('/pending-invites', async (req, res) => {
+  try {
+    const invites = await Notification.find({ type: 'invite', status: 'pending' })
+      .populate('lawyerId', 'email firstName lastName name');
+    res.json(invites);
+  } catch (err) {
+    console.log('pending invite erroe',err);
+        res.status(500).json({ message: 'Failed to fetch pending invites.'});
   }
 });
 

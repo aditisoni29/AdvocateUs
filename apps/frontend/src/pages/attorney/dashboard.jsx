@@ -1562,107 +1562,145 @@ const handleTaskToggle = (taskId, currentStatus) => {
           style={{
             position: 'fixed',
             top: 0, left: 0, right: 0, bottom: 0,
-            background: 'rgba(30,41,59,0.25)',
+            background: 'rgba(30,41,59,0.32)',
             zIndex: 1000,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center'
+            justifyContent: 'center',
+            padding: 16,
+            transition: 'background 0.3s',
           }}
           onClick={() => setNotifModalOpen(false)}
+          aria-modal="true"
+          role="dialog"
         >
           <div
             style={{
-              background: 'white',
-              borderRadius: 18,
+              background: 'linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%)',
+              borderRadius: 22,
               boxShadow: '0 8px 32px #1e293b33',
-              padding: 36,
-              minWidth: 350,
+              padding: '32px 24px 24px 24px',
+              minWidth: 320,
               maxWidth: 420,
               width: '100%',
-              position: 'relative'
+              position: 'relative',
+              border: '2.5px solid #60a5fa',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 18,
+              animation: 'fadeIn 0.4s cubic-bezier(0.4,0,0.2,1)',
             }}
             onClick={e => e.stopPropagation()}
           >
-            <h2 style={{ fontSize: 26, fontWeight: 800, color: '#1e3a8a', marginBottom: 18 }}>
-              Pending Notifications
-            </h2>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1e3a8a', margin: 0, letterSpacing: 0.5 }}>Pending Notifications</h2>
+              <button
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: 26,
+                  color: '#64748b',
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  marginLeft: 8,
+                  transition: 'color 0.2s',
+                }}
+                onClick={() => setNotifModalOpen(false)}
+                aria-label="Close"
+                onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+              >
+                ×
+              </button>
+            </div>
+            <hr style={{ border: 'none', borderTop: '1.5px solid #dbeafe', margin: '0 0 18px 0' }} />
             {notifLoading ? (
-              <div style={{ textAlign: 'center', padding: 24 }}>Loading...</div>
+              <div style={{ textAlign: 'center', padding: 24, color: '#2563eb', fontWeight: 600, fontSize: 18 }}>Loading...</div>
             ) : notifError ? (
-              <div style={{ color: '#dc2626', marginBottom: 12 }}>{notifError}</div>
+              <div style={{ color: '#dc2626', marginBottom: 12, textAlign: 'center', fontWeight: 600 }}>{notifError}</div>
             ) : inviteNotifications.filter(n => n.status === 'pending').length === 0 ? (
-              <div style={{ color: '#64748b', textAlign: 'center', fontSize: 18 }}>No pending Notifications.</div>
+              <div style={{ color: '#64748b', textAlign: 'center', fontSize: 18, fontWeight: 500 }}>No pending notifications.</div>
             ) : (
-              inviteNotifications.filter(n => n.status === 'pending').map(n => (
-                <div
-                  key={n._id}
-                  style={{
-                    border: '1.5px solid #60a5fa',
-                    borderRadius: 12,
-                    padding: 18,
-                    marginBottom: 18,
-                    background: '#f1f5f9'
-                  }}
-                >
-                  <div style={{ fontWeight: 700, color: '#1e40af', fontSize: 18, marginBottom: 6 }}>
-                    {n.title}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {inviteNotifications.filter(n => n.status === 'pending').map(n => (
+                  <div
+                    key={n._id}
+                    style={{
+                      border: '1.5px solid #60a5fa',
+                      borderRadius: 14,
+                      padding: '18px 16px',
+                      background: '#f1f5f9',
+                      marginBottom: 0,
+                      boxShadow: '0 2px 8px #93c5fd22',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                      transition: 'box-shadow 0.2s',
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, color: '#1e40af', fontSize: 17, marginBottom: 2, letterSpacing: 0.2 }}>{n.title}</div>
+                    <div style={{ color: '#334155', marginBottom: 2, fontSize: 15 }}>{n.message}</div>
+                    <div style={{ color: '#64748b', fontSize: 13, marginBottom: 6 }}>Sent: {n.sentAt ? new Date(n.sentAt).toLocaleString() : '-'}</div>
+                    <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
+                      <button
+                        style={{
+                          background: 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
+                          color: '#166534',
+                          fontWeight: 700,
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          cursor: 'pointer',
+                          fontSize: 15,
+                          boxShadow: '0 2px 8px #bbf7d055',
+                          transition: 'background 0.2s, box-shadow 0.2s',
+                        }}
+                        onClick={() => handleInviteResponse(n._id, 'accepted')}
+                        disabled={notifLoading}
+                        onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #16a34a 0%, #4ade80 100%)')}
+                        onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)')}
+                      >
+                        Accept
+                      </button>
+                      <button
+                        style={{
+                          background: 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
+                          color: '#991b1b',
+                          fontWeight: 700,
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          cursor: 'pointer',
+                          fontSize: 15,
+                          boxShadow: '0 2px 8px #fecaca55',
+                          transition: 'background 0.2s, box-shadow 0.2s',
+                        }}
+                        onClick={() => handleInviteResponse(n._id, 'rejected')}
+                        disabled={notifLoading}
+                        onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #dc2626 0%, #fca5a5 100%)')}
+                        onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)')}
+                      >
+                        Reject
+                      </button>
+                    </div>
                   </div>
-                  <div style={{ color: '#334155', marginBottom: 10 }}>{n.message}</div>
-                  <div style={{ color: '#64748b', fontSize: 14, marginBottom: 10 }}>
-                    Sent: {n.sentAt ? new Date(n.sentAt).toLocaleString() : '-'}
-                  </div>
-                  <div style={{ display: 'flex', gap: 12 }}>
-                    <button
-                      style={{
-                        background: 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
-                        color: '#166534',
-                        fontWeight: 700,
-                        border: 'none',
-                        borderRadius: 8,
-                        padding: '8px 18px',
-                        cursor: 'pointer'
-                      }}
-                      onClick={() => handleInviteResponse(n._id, 'accepted')}
-                      disabled={notifLoading}
-                    >
-                      Accept
-                    </button>
-                    <button
-                      style={{
-                        background: 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
-                        color: '#991b1b',
-                        fontWeight: 700,
-                        border: 'none',
-                        borderRadius: 8,
-                        padding: '8px 18px',
-                        cursor: 'pointer'
-                      }}
-                      onClick={() => handleInviteResponse(n._id, 'rejected')}
-                      disabled={notifLoading}
-                    >
-                      Reject
-                    </button>
-                  </div>
-                </div>
-              ))
+                ))}
+              </div>
             )}
-            <button
-              style={{
-                position: 'absolute',
-                top: 12,
-                right: 18,
-                background: 'none',
-                border: 'none',
-                fontSize: 22,
-                color: '#64748b',
-                cursor: 'pointer'
-              }}
-              onClick={() => setNotifModalOpen(false)}
-              aria-label="Close"
-            >
-              ×
-            </button>
           </div>
+          <style>{`
+            @media (max-width: 600px) {
+              .modal-content {
+                min-width: 0 !important;
+                max-width: 98vw !important;
+                padding: 18px 4px !important;
+              }
+            }
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(20px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
         </div>
       )}
     </DashboardPage>

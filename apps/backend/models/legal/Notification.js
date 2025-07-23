@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const { Schema, model } = mongoose;
 
 const notificationSchema = new Schema({
-  lawyerId: { type: Schema.Types.ObjectId, ref: 'Lawyer', required: true },
+  lawyerId: { type: Schema.Types.ObjectId, ref: 'lawyer', required: true },
   title:    { type: String, required: true },
   message:  { type: String, required: true },
   isUrgent: { type: Boolean, default: false },

@@ -264,7 +264,7 @@ app.use('/api/v1/users', userRoutes);
 
 
 app.use('/api/v1/messages', messageRoutes);
-app.use('/api/v1/inviteemployee', inviteemployeeRoutes);
+app.use('/api/v1', inviteemployeeRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));

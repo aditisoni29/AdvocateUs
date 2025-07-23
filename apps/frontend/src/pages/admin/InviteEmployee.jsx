@@ -38,7 +38,7 @@ const InviteEmployee = () => {
     const fetchPendingInvites = async () => {
       setFetchingInvites(true);
       try {
-        const res = await api.get('/api/pending-invites');
+        const res = await api.get('/pending-invites');
         setPendingInvites(res.data || []);
       } catch (err) {
         console.error(err);
@@ -337,12 +337,17 @@ const InviteEmployee = () => {
                     animationDelay: `${idx * 0.08 + 0.1}s`
                   }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <div style={{ fontWeight: 800, color: '#1e3a8a', display: 'flex', alignItems: 'center', gap: 20, fontSize: 32 }}>
-                      <FaEnvelope style={{ color: '#2563eb', animation: 'fadeIn 0.5s', fontSize: 32 }} /> {invite.email}
+                      <FaEnvelope style={{ color: '#2563eb', animation: 'fadeIn 0.5s', fontSize: 32 }} />
+                      {invite.lawyerId?.email ? (
+                        <span style={{ fontWeight: 700, fontSize: 24, color: '#1e40af', marginLeft: 8 }}>{invite.lawyerId.email}</span>
+                      ) : (
+                        <span style={{ color: '#64748b', fontSize: 20, marginLeft: 8 }}>-</span>
+                      )}
                     </div>
-                    <div style={{ color: '#2563eb', fontSize: 22, marginTop: 18, fontWeight: 600 }}>
-                      {invite.dateSent ? new Date(invite.dateSent).toLocaleString() : '-'}
+                    <div style={{ color: '#2563eb', fontSize: 18, marginTop: 8, fontWeight: 500 }}>
+                      {invite.lawyerId?.firstName || invite.lawyerId?.name || ''} {invite.lawyerId?.lastName || ''}
                     </div>
                   </div>
                   <div>
