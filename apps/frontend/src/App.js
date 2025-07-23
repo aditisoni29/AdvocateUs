@@ -69,7 +69,7 @@ const NotificationsPage = lazy(() => import("./pages/client/notifications/Notifi
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
-const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
+const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard.jsx"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes

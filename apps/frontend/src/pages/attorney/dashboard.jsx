@@ -24,6 +24,7 @@ import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
+import { useSocket } from '../../context/SocketContext';
 
 
 // Animations
