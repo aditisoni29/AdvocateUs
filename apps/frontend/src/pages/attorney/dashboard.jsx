@@ -30,7 +30,6 @@ import DocumentVersionControl from "./Version";
 
 import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
-import { useSocket } from '../../context/SocketContext';
 
 
 // Animations
@@ -845,6 +844,8 @@ const [timeRecords, setTimeRecords] = useState(() => {
 });
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
+// Add this line to define upcomingEvents
+const [upcomingEvents, setUpcomingEvents] = useState([]);
 // Remove rcsOpen state, we will use navigation
 
 
