@@ -51,6 +51,7 @@ import whatsappRoutes from './routes/whatsappRoutes.js';
 
 
 
+import inviteemployeeRoutes from './routes/inviteemployeeRoutes.js';
 import chatRoutes from './routes/legal/chat.routes.js';
 import messageRoutes from './routes/legal/messageRoutes.js';
 
@@ -263,6 +264,7 @@ app.use('/api/v1/users', userRoutes);
 
 
 app.use('/api/v1/messages', messageRoutes);
+app.use('/api/v1/inviteemployee', inviteemployeeRoutes);
 
 // --- Mount Client routes under /api ---
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));

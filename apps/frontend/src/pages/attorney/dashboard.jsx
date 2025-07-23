@@ -1119,7 +1119,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }, [currentUser?._id]);
 
   // Handle Accept/Reject
-  const handleInviteResponse = async (notificationId, response) => {
+  const handleInviteResponse = async (notificationId, status) => {
     setNotifLoading(true);
     setNotifError('');
     try {
@@ -1129,7 +1129,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`
         },
-        body: JSON.stringify({ response })
+        body: JSON.stringify({ status }) // <-- use 'status'
       });
       // Refresh notifications
       const res = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
@@ -1155,7 +1155,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }
 
   return (
-   <DashboardPage>
+    <DashboardPage>
   <DashboardHeader>
     <WelcomeContainer>
       <h1>Welcome back, {userData?.firstName} {userData?.lastName}</h1>
@@ -1555,6 +1555,116 @@ const handleTaskToggle = (taskId, currentStatus) => {
           )}
         </DocumentCard>
       </DashboardGrid>
+
+      {/* Invite Notification Modal */}
+      {notifModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(30,41,59,0.25)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+          onClick={() => setNotifModalOpen(false)}
+        >
+          <div
+            style={{
+              background: 'white',
+              borderRadius: 18,
+              boxShadow: '0 8px 32px #1e293b33',
+              padding: 36,
+              minWidth: 350,
+              maxWidth: 420,
+              width: '100%',
+              position: 'relative'
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <h2 style={{ fontSize: 26, fontWeight: 800, color: '#1e3a8a', marginBottom: 18 }}>
+              Pending Notifications
+            </h2>
+            {notifLoading ? (
+              <div style={{ textAlign: 'center', padding: 24 }}>Loading...</div>
+            ) : notifError ? (
+              <div style={{ color: '#dc2626', marginBottom: 12 }}>{notifError}</div>
+            ) : inviteNotifications.filter(n => n.status === 'pending').length === 0 ? (
+              <div style={{ color: '#64748b', textAlign: 'center', fontSize: 18 }}>No pending Notifications.</div>
+            ) : (
+              inviteNotifications.filter(n => n.status === 'pending').map(n => (
+                <div
+                  key={n._id}
+                  style={{
+                    border: '1.5px solid #60a5fa',
+                    borderRadius: 12,
+                    padding: 18,
+                    marginBottom: 18,
+                    background: '#f1f5f9'
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: '#1e40af', fontSize: 18, marginBottom: 6 }}>
+                    {n.title}
+                  </div>
+                  <div style={{ color: '#334155', marginBottom: 10 }}>{n.message}</div>
+                  <div style={{ color: '#64748b', fontSize: 14, marginBottom: 10 }}>
+                    Sent: {n.sentAt ? new Date(n.sentAt).toLocaleString() : '-'}
+                  </div>
+                  <div style={{ display: 'flex', gap: 12 }}>
+                    <button
+                      style={{
+                        background: 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
+                        color: '#166534',
+                        fontWeight: 700,
+                        border: 'none',
+                        borderRadius: 8,
+                        padding: '8px 18px',
+                        cursor: 'pointer'
+                      }}
+                      onClick={() => handleInviteResponse(n._id, 'accepted')}
+                      disabled={notifLoading}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      style={{
+                        background: 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
+                        color: '#991b1b',
+                        fontWeight: 700,
+                        border: 'none',
+                        borderRadius: 8,
+                        padding: '8px 18px',
+                        cursor: 'pointer'
+                      }}
+                      onClick={() => handleInviteResponse(n._id, 'rejected')}
+                      disabled={notifLoading}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+            <button
+              style={{
+                position: 'absolute',
+                top: 12,
+                right: 18,
+                background: 'none',
+                border: 'none',
+                fontSize: 22,
+                color: '#64748b',
+                cursor: 'pointer'
+              }}
+              onClick={() => setNotifModalOpen(false)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
     </DashboardPage>
   );
 };

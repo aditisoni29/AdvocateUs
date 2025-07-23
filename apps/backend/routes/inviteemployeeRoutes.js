@@ -1,0 +1,38 @@
+import express from 'express';
+import Notification from '../models/legal/Notification.js';
+import Lawyer from '../models/user/Lawyer.js';
+
+const router = express.Router();
+
+// POST /api/v1/invite-employee
+router.post('/', async (req, res) => {
+  const { email, message } = req.body;
+  if (!email) {
+    return res.status(400).json({ message: 'Email is required.' });
+  }
+
+  try {
+    // Find the lawyer by email
+    const lawyer = await Lawyer.findOne({ email });
+    if (!lawyer) {
+      return res.status(404).json({ message: 'Lawyer not found.' });
+    }
+
+    // Create notification document
+    const notification = await Notification.create({
+      lawyerId: lawyer._id,
+      title: 'You have been invited to join as an employee',
+      message: message || '',
+      type: 'invite',
+      status: 'pending',
+      sentAt: new Date(),
+    });
+
+    res.status(200).json({ message: 'Invitation sent and notification created!', notification });
+  } catch (err) {
+    console.error('InviteEmployee error:', err);
+    res.status(500).json({ message: 'Failed to store notification.' });
+  }
+});
+
+export default router;

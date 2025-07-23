@@ -78,7 +78,7 @@ const InviteEmployee = () => {
 
     setLoading(true);
     try {
-      await api.post('/invite-employee', {
+      await api.post('/inviteemployee', {
         email: selectedLawyer.email,
         message,
       });
