@@ -23,6 +23,8 @@ const ProfilePage = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedUser, setEditedUser] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState(null);
+
 
   const fetchUser = async () => {
     try {
