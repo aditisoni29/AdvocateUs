@@ -3,7 +3,6 @@ import React, { Suspense, lazy } from "react";
 import { Toaster } from "react-hot-toast";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import { AuthProvider } from "./context/client/AuthContext";
 import { ErrorProvider } from "./context/client/ErrorContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
 import { UserProfileProvider } from "./context/client/UserProfileContext";
@@ -22,7 +21,6 @@ import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
 import { useAuth } from "./hooks/client/useAuth";
 
-import { useEffect } from 'react';
 import "./App.css";
 import "./i18n";
 //  import api from './services/legal/axios';
@@ -73,7 +71,8 @@ const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes
-const LawyerDashboard = lazy(() => import("./pages/admin/LMD"));
+const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
+const EmployeeDashboard= lazy(()=>import("./pages/employee/dashboard"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -164,7 +163,6 @@ function App() {
       <Toaster position="top-center" reverseOrder={false} />
       <ErrorProvider>
         <ErrorBoundary>
-          <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
 
@@ -203,6 +201,15 @@ function App() {
                           <DashboardLayout><Dashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
+                      />
+                      <Route
+                      path="/employee-dashboard"
+                      element={
+                        <ProtectedRoute requiredRole="employee">
+                          <DashboardLayout><EmployeeDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+
                     />
                     <Route
                       path="/book-appointment"
@@ -369,7 +376,7 @@ function App() {
                     <Route
                       path="/attorney-dashboard"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -379,7 +386,7 @@ function App() {
                     <Route
                       path="/attorney/clients"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ClientManagement /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -396,7 +403,7 @@ function App() {
                     <Route
                       path="/attorney/cases"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><CaseList /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -404,7 +411,7 @@ function App() {
                     <Route
                       path="/attorney/causelist"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyCauseList /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -412,7 +419,7 @@ function App() {
                     <Route
                       path="/attorney/elibrary"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ELibrary /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -422,7 +429,7 @@ function App() {
                     <Route
                       path="/attorney/profile"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ProfilePage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -430,7 +437,7 @@ function App() {
                     <Route
                       path="/attorney/settings"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneySettings /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -438,7 +445,7 @@ function App() {
                     <Route
                       path="/attorney/availability"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyAvailability /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -516,7 +523,7 @@ function App() {
                     <Route
                       path="/admin/lmd"
                       element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <ProtectedRoute requiredRole={["admin", "firm", "employee"]}>
                           <DashboardLayout><LMD /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -648,7 +655,6 @@ function App() {
                 <Backtop />
               </UserProfileProvider>
             </ThemeProvider>
-          </AuthProvider>
         </ErrorBoundary>
       </ErrorProvider>
     </GoogleOAuthProvider>

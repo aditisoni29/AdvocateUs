@@ -1,3 +1,5 @@
+import './models/user/Employee.js';
+
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -11,19 +13,18 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import csrf from 'csurf';
 import express from 'express';
+import fs from 'fs';
 import helmet from 'helmet';
 import http from 'http';
 import { Server as SocketServer } from 'socket.io';
-import fs from 'fs';
 
+import socketRcsHandler from './services/legal/socketRcsHandler.js';
 import onlineLawyers from './utils/legal/onlineLawyers.js';
 import { verifySocketJwt } from './utils/verifySocketJwt.js';
-import socketRcsHandler from './services/legal/socketRcsHandler.js';
 
 // Legal routes
+import { default as appointmentRoutesV1, default as availabilityRoutesV1 } from './routes/appointmentRoutes.js';
 import authRoutesV1 from './routes/auth.js';
-import appointmentRoutesV1 from './routes/appointmentRoutes.js';
-import availabilityRoutesV1 from './routes/appointmentRoutes.js';
 import calendarRoutesV1 from './routes/calendarEventRoutes.js';
 import causeListRoutes from './routes/causelistRoutes.js';
 import onlyclientroute from './routes/client/clientroutes.js';
@@ -48,6 +49,10 @@ import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
+
+
+
+import inviteemployeeRoutes from './routes/inviteemployeeRoutes.js';
 import chatRoutes from './routes/legal/chat.routes.js';
 import messageRoutes from './routes/legal/messageRoutes.js';
 
@@ -62,6 +67,10 @@ import lawyers from './routes/client/lawyerRoutes.js';
 import rulesRouter from './routes/client/rules.js';
 import shareableLinks from './routes/client/shareableLinks.js';
 import invoiceRoutes from './routes/invoice.js';
+// import path from 'path';
+
+
+
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -229,6 +238,7 @@ app.use('/api/v1/lawfirms', lawFirmRoutes);
 app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/messages', messageRoutes);
+app.use('/api/v1', inviteemployeeRoutes);
 
 // Client routes
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
@@ -295,3 +305,4 @@ app.use((err, req, res, next) => {
 });
 
 export { io, server };
+

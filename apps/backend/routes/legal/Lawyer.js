@@ -1,12 +1,15 @@
 // src/routes/lawyer.js
 import express from 'express';
+import { io } from '../../app.js';
 import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import Appointment from '../../models/Appointment.js';
 import Notification from '../../models/legal/Notification.js';
 import Payments from '../../models/legal/Payment.js';
 import Task from '../../models/legal/Task.js';
-import User from '../../models/User.js';
+import User from '../../models/user.js';
+import Employee from '../../models/user/Employee.js'; // Ensure this import is at the top
+import Lawyer from '../../models/user/Lawyer.js'; // <-- Add this import
 import onlineLawyers from '../../utils/legal/onlineLawyers.js'; // adjust path as needed
-import Appointment from '../../models/Appointment.js';
 
 const router = express.Router();
 
@@ -73,6 +76,8 @@ router.patch('/:lawyerId/tasks/:taskId', async (req, res) => {
 router.post('/:id/notifications', requireRoles('admin','firm'), async (req, res) => {
   const notification = new Notification({ lawyerId: req.params.id, ...req.body });
   await notification.save();
+  // Emit real-time update to the lawyer's room
+  io.to(`lawyer_${notification.lawyerId}`).emit('newInviteNotification', notification);
   res.status(201).json(notification);
 });
 
@@ -101,6 +106,91 @@ router.post('/:id/appointments', verifyJwt, requireRoles('client'), async (req, 
 router.get('/:id/notifications', async (req, res) => {
   const list = await Notification.find({ lawyerId: req.params.id });
   res.json(list);
+});
+
+// GET only invite notifications for a lawyer
+router.get('/:id/invite-notifications', async (req, res) => {
+  const invites = await Notification.find({ lawyerId: req.params.id, type: 'invite' });
+  res.json(invites);
+});
+
+// POST respond to an invite notification (accept/reject)
+router.post('/notifications/:notificationId/respond', async (req, res) => {
+  const { notificationId } = req.params;
+  const { response } = req.body; // 'accepted' or 'rejected'
+  if (!['accepted', 'rejected'].includes(response)) {
+    return res.status(400).json({ error: 'Invalid response' });
+  }
+
+  // Update the notification status
+  const notification = await Notification.findByIdAndUpdate(
+    notificationId,
+    { status: response },
+    { new: true }
+  );
+  if (!notification) return res.status(404).json({ error: 'Notification not found' });
+
+  // Emit real-time update to the lawyer's room
+  io.to(`lawyer_${notification.lawyerId}`).emit('newInviteNotification', notification);
+
+  // Debug logging
+  console.log('--- INVITE ACCEPT DEBUG ---');
+  console.log('Notification:', notification);
+  console.log('Notification.lawyerId:', notification.lawyerId);
+  console.log('Notification.firmId:', notification.firmId);
+
+  // If accepted, update lawyer's role and firmId, preserving all fields
+  if (response === 'accepted') {
+    try {
+      // Use Lawyer model to fetch all fields
+      const user = await Lawyer.findById(notification.lawyerId).select('+password');
+      if (user) {
+        const userData = user.toObject();
+        console.log('Lawyer userData before conversion:', userData); // Debug log
+        delete userData._id;
+        userData.role = 'employee';
+        userData.firmId = notification.firmId;
+        await User.deleteOne({ _id: notification.lawyerId });
+        // Use new Employee({...}).save() to ensure all fields are saved
+        const employeeDoc = new Employee({ _id: notification.lawyerId, ...userData });
+        await employeeDoc.save({ validateBeforeSave: false });
+        const updatedUser = await Employee.findById(notification.lawyerId);
+        console.log('Employee after save:', updatedUser);
+      } else {
+        console.log('User not found for role change.');
+      }
+    } catch (err) {
+      console.error('Error during lawyer-to-employee conversion:', err);
+      return res.status(500).json({ error: 'Failed to convert lawyer to employee', details: err.message });
+    }
+    // Notify the firm
+    const acceptedNotif = await Notification.create({
+      firmId: notification.firmId,
+      lawyerId: notification.lawyerId, // <-- Added
+      title: 'Lawyer accepted your invite',
+      message: `Lawyer has accepted your invitation.`,
+      type: 'employee-accepted',
+      status: 'info',
+      sentAt: new Date(),
+    });
+    // Emit real-time update for acceptance
+    io.to(`lawyer_${notification.lawyerId}`).emit('newInviteNotification', acceptedNotif);
+  } else if (response === 'rejected') {
+    // Notify the firm
+    const rejectedNotif = await Notification.create({
+      firmId: notification.firmId,
+      lawyerId: notification.lawyerId, // <-- Added
+      title: 'Lawyer declined your invite',
+      message: `Lawyer has declined your invitation.`,
+      type: 'employee-rejected',
+      status: 'info',
+      sentAt: new Date(),
+    });
+    // Emit real-time update for rejection
+    io.to(`lawyer_${notification.lawyerId}`).emit('newInviteNotification', rejectedNotif);
+  }
+
+  res.json(notification);
 });
 
 // — Payments —
