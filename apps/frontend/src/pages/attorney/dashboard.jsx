@@ -21,7 +21,7 @@ import DocumentUploader from "../../components/attorney/DocumentUploader";
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
-import useSocket from '../../hooks/useSocket';
+import { useSocket } from '../../context/SocketContext';
 
 
 import io from 'socket.io-client';
