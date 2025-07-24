@@ -854,6 +854,7 @@ const [notifError, setNotifError] = useState('');
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
+  const [firmName, setFirmName] = useState('');
 
   useEffect(() => {
   const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
@@ -1037,6 +1038,18 @@ const handleTaskToggle = (taskId, currentStatus) => {
       .finally(() => setTasksLoading(false));
   }, [currentUser?._id]);
 
+  useEffect(() => {
+    if (userData?.firmId) {
+      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      fetch(`http://localhost:5001/api/v1/lawfirms/firms/${userData.firmId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+        .then(res => res.json())
+        .then(data => setFirmName(data.firmName || data.name || ''))
+        .catch(() => setFirmName(''));
+    }
+  }, [userData?.firmId]);
+
   // Mock data
   const recentActivity = [
     { id: 1, type: 'case', title: 'Wilson v. State', date: '3 hours ago', action: 'Document uploaded' },
@@ -1159,6 +1172,11 @@ const handleTaskToggle = (taskId, currentStatus) => {
   <DashboardHeader>
     <WelcomeContainer>
       <h1>Welcome back, {userData?.firstName} {userData?.lastName}</h1>
+      {firmName && (
+        <div style={{ fontWeight: 500, color: '#64748b', fontSize: '1.1rem', marginBottom: 4 }}>
+          FirmName:{firmName}
+        </div>
+      )}
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
     </WelcomeContainer>
  <QuickActions>

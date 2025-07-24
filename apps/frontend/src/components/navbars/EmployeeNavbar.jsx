@@ -13,7 +13,7 @@ const EmployeeNavbar = () => {
   const isActive = (path) => location.pathname === path;
 
   const navLinks = [
-    { to: '/attorney-dashboard', label: 'Dashboard' },
+    { to: '/employee-dashboard', label: 'Dashboard' },
     { to: '/attorney/clients', label: 'My Clients' },
     { to: '/attorney/cases', label: 'Cases' },
     { to: '/attorney/elibrary', label: 'E-Library' },

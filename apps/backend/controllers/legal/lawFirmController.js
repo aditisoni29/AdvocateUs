@@ -69,6 +69,17 @@ export const updateLawFirm = async (req, res) => {
   }
 };
 
+// GET law firm by ID
+export const getLawFirmById = async (req, res) => {
+  try {
+    const lawFirm = await LawFirm.findById(req.params.id);
+    if (!lawFirm) return res.status(404).json({ error: 'Law firm not found' });
+    res.json(lawFirm);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 // Invite users to law firm
 export const inviteUserToFirm = async (req, res) => {
   try {

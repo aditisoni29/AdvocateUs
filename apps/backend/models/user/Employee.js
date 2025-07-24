@@ -7,7 +7,8 @@ const employeeSchema = new mongoose.Schema({
   contact_phone: { type: String, required: true },
   barNumber: { type: String, required: true },
   yearsOfExperience: { type: Number, min: 0, required: true },
-  specialties: [{ type: String, required: true }]
+  specialties: [{ type: String, required: true }],
+  firmId: { type: mongoose.Schema.Types.ObjectId, ref: 'LawFirm' }
 });
 
 const Employee = User.discriminator('employee', employeeSchema);

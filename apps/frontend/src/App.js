@@ -386,7 +386,7 @@ function App() {
                     <Route
                       path="/attorney-dashboard"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -396,7 +396,7 @@ function App() {
                     <Route
                       path="/attorney/clients"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ClientManagement /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -413,7 +413,7 @@ function App() {
                     <Route
                       path="/attorney/cases"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><CaseList /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -421,7 +421,7 @@ function App() {
                     <Route
                       path="/attorney/causelist"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyCauseList /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -429,7 +429,7 @@ function App() {
                     <Route
                       path="/attorney/elibrary"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ELibrary /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -439,7 +439,7 @@ function App() {
                     <Route
                       path="/attorney/profile"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ProfilePage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -447,7 +447,7 @@ function App() {
                     <Route
                       path="/attorney/settings"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneySettings /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -455,7 +455,7 @@ function App() {
                     <Route
                       path="/attorney/availability"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyAvailability /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -523,7 +523,7 @@ function App() {
                     <Route
                       path="/admin/lmd"
                       element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <ProtectedRoute requiredRole={["admin", "firm", "employee"]}>
                           <DashboardLayout><LMD /></DashboardLayout>
                         </ProtectedRoute>
                       }

@@ -15,11 +15,11 @@ const router = express.Router();
 // ✅ Apply JWT verification to all client routes
 router.use(verifyJwt);
 
-router.post("/", requireRoles("lawyer", "admin","firm"), createClient);
-router.get("/", requireRoles("lawyer", "admin","firm", "client"), getClients); // Allow clients to access
-router.get("/:id", requireRoles("lawyer", "admin","firm"), getClientById);
-router.put("/:id", requireRoles("lawyer", "admin","firm"), updateClient);
-router.delete("/:id", requireRoles("lawyer", "admin","firm"), deleteClient);
-router.post("/fix-userids", requireRoles("admin", "firm"), fixClientUserIds); // Utility route to fix existing clients
+router.post("/", requireRoles("lawyer", "admin","firm","employee"), createClient);
+router.get("/", requireRoles("lawyer", "admin","firm", "client","employee"), getClients); // Allow clients to access
+router.get("/:id", requireRoles("lawyer", "admin","firm","employee"), getClientById);
+router.put("/:id", requireRoles("lawyer", "admin","firm","employee"), updateClient);
+router.delete("/:id", requireRoles("lawyer", "admin","firm","employee"), deleteClient);
+router.post("/fix-userids", requireRoles("admin", "firm","employee"), fixClientUserIds); // Utility route to fix existing clients
 
 export default router;
