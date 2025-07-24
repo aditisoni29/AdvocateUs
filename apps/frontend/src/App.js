@@ -25,7 +25,7 @@ import { useAuth } from "./hooks/client/useAuth";
 import { useEffect } from 'react';
 import "./App.css";
 import "./i18n";
-
+//  import api from './services/legal/axios';
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 
 
@@ -156,20 +156,24 @@ function App() {
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
 
 
+ 
 
-  // ✅ Fetch CSRF token once on app load
-  useEffect(() => {
-    fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/csrf-token`, {
-      credentials: 'include'
+
+useEffect(() => {
+  const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
+
+  fetch(`${API_BASE}/csrf-token`, {
+    credentials: 'include',
+  })
+    .then(res => res.json())
+    .then(data => {
+      console.log('✅ CSRF token fetched:', data.csrfToken);
+      localStorage.setItem('csrfToken', data.csrfToken);
     })
-      .then(res => res.json())
-      .then(data => {
-        console.log('✅ CSRF token fetched:', data.csrfToken);
-      })
-      .catch(err => {
-        console.error('❌ Failed to fetch CSRF token:', err);
-      });
-  }, []);
+    .catch(err => {
+      console.error('❌ Failed to fetch CSRF token:', err);
+    });
+}, []);
 
 
   

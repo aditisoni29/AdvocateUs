@@ -1,116 +1,80 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FaUser,
-  FaEnvelope,
-  FaPhone,
-  FaIdCard,
-  FaPen,
-  FaCalendarAlt,
-  FaClock,
-  FaFileAlt,
+  FaUser, FaEnvelope, FaPhone, FaIdCard, FaPen, FaCalendarAlt, FaClock, FaFileAlt
 } from 'react-icons/fa';
 import '../../../styles/pages/profile.css';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
-import api from '../../../api/axios';
+import { useAuth } from '../../../hooks/client/useAuth';
+import api from '../../../services/legal/axios';
+import socket, { connectWithToken } from '../../../services/client/socket';
 
-const Profile = () => {
+const ProfilePage = () => {
+  const { currentUser } = useAuth();
   const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [appointments, setAppointments] = useState([]);
+  const [cases, setCases] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editedUser, setEditedUser] = useState(null);
-  const [upcomingAppointments, setUpcomingAppointments] = useState([]);
-  const [recentCases, setRecentCases] = useState([]);
-  const [error, setError] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        console.log('🔍 Starting profile data fetch...');
-        setIsLoading(true);
-        setError(null);
-        
-        const [userRes, appointmentsRes, casesRes] = await Promise.all([
-          api.get('/auth/me'),
-          api.get('/appointments/client').catch(err => {
-            console.warn('⚠️ Appointments fetch failed:', err);
-            return { data: [] };
-          }),
-          api.get('/cases/recent').catch(err => {
-            console.warn('⚠️ Cases fetch failed:', err);
-            return { data: [] };
-          }),
-        ]);
-
-        console.log('✅ User data:', userRes.data);
-        console.log('✅ Appointments:', appointmentsRes.data);
-        console.log('✅ Cases:', casesRes.data);
-
-        // Handle different response structures with proper null checking
-        const userData = userRes.data.user || userRes.data;
-        if (!userData) {
-          throw new Error('No user data received from server');
-        }
-
-        setUser(userData);
-        setEditedUser(userData);
-        setUpcomingAppointments(appointmentsRes.data.appointments || appointmentsRes.data || []);
-        setRecentCases(casesRes.data.cases || casesRes.data || []);
-        
-      } catch (err) {
-        console.error('❌ Error fetching profile data:', err);
-        console.error('Error details:', err.response?.data);
-        setError(err.message || 'Failed to load profile data');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  const handleEdit = () => setIsEditing(true);
-
-  const handleCancel = () => {
-    setIsEditing(false);
-    setEditedUser(user);
+  const fetchUser = async () => {
+    try {
+      const { data } = await api.get('/v1/users/me');
+      setUser(data.user);
+      setEditedUser(data.user);
+    } catch (err) {
+      console.error('Failed to fetch user:', err);
+    }
   };
 
-  const handleChange = e => {
-    const { name, value } = e.target;
-    setEditedUser({ ...editedUser, [name]: value });
+  const fetchAppointments = async () => {
+    try {
+      const { data } = await api.get('/v1/appointments/client');
+      setAppointments(data.appointments || []);
+    } catch (err) {
+      console.error('Failed to fetch appointments:', err);
+    }
+  };
+
+  const fetchCases = async () => {
+    try {
+      const { data } = await api.get('/v1/cases/my');
+      setCases(data.cases || []);
+    } catch (err) {
+      console.error('Failed to fetch cases:', err);
+    }
   };
 
   const handleSave = async () => {
     try {
-      setIsLoading(true);
-      console.log('💾 Saving profile data...');
-      
-      const response = await api.put('/auth/me', editedUser);
-      
-      console.log('✅ Profile updated:', response.data);
-      
-      const updatedUser = response.data.user || response.data;
-      setUser(updatedUser);
-      setEditedUser(updatedUser);
+      setIsSaving(true);
+      const { data } = await api.put('/users/me', editedUser);
+      setUser(data.user);
+      setEditedUser(data.user);
       setIsEditing(false);
     } catch (err) {
-      console.error('❌ Error updating profile:', err);
-      console.error('Error details:', err.response?.data);
-      setError('Failed to update profile. Please try again.');
+      console.error('Failed to update profile:', err);
     } finally {
-      setIsLoading(false);
+      setIsSaving(false);
     }
   };
 
-  // Loading state
-  if (isLoading && !user) {
-    return (
-      <div className="profile-loading">
-        <div className="loading-spinner"></div>
-        <p>Loading your profile...</p>
-      </div>
-    );
-  }
+  useEffect(() => {
+    fetchUser();
+    fetchAppointments();
+    fetchCases();
+
+    const token = localStorage.getItem('token');
+    if (token) connectWithToken(token);
+
+    socket.on('profileUpdated', fetchUser);
+
+    return () => {
+      socket.off('profileUpdated', fetchUser);
+    };
+  }, []);
+
+  if (!user) return <div className="profile-loading"><p>Loading your profile...</p></div>;
 
   // Error state
   if (error && !user) {
@@ -155,14 +119,10 @@ const Profile = () => {
             <div className="profile-sidebar" id="upper-box">
               <div className="profile-card-header">
                 <div className="profile-avatar">
-                  {user?.fullName?.split(' ').map(name => name[0]).join('') || 'U'}
+                  {user.fullName?.split(' ').map(name => name[0]).join('')}
                 </div>
-                <h2 className="header-user-name">{user?.fullName || 'Unknown User'}</h2>
-                <div className="member-since">
-                  Member since {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN', {
-                    year: 'numeric', month: 'long', day: 'numeric'
-                  }) : 'Unknown'}
-                </div>
+                <h2 className="header-user-name">{user.fullName}</h2>
+                <div className="member-since">Member since {new Date(user.createdAt).toLocaleDateString()}</div>
               </div>
             </div>
 
@@ -171,67 +131,39 @@ const Profile = () => {
                 <FaPen />
               </button>
               <h3>Personal Information</h3>
-
-              {isEditing ? (
-                <ul className="profile-details-list">
-                  <li><FaUser /> <strong>Full Name:</strong>{' '}
-                    <input 
-                      type="text" 
-                      name="fullName" 
-                      value={editedUser?.fullName || ''} 
-                      onChange={handleChange} 
-                    />
-                  </li>
-                  <li><FaEnvelope /> <strong>Email:</strong>{' '}
-                    <input 
-                      type="email" 
-                      name="email" 
-                      value={editedUser?.email || ''} 
-                      onChange={handleChange} 
-                    />
-                  </li>
-                  <li><FaPhone /> <strong>Phone:</strong>{' '}
-                    <input 
-                      type="tel" 
-                      name="phone" 
-                      value={editedUser?.phone || ''} 
-                      onChange={handleChange} 
-                    />
-                  </li>
-                  <li><FaIdCard /> <strong>ID Proof:</strong>{' '}
-                    <input 
-                      type="text" 
-                      name="idProof" 
-                      value={editedUser?.idProof || ''} 
-                      onChange={handleChange} 
-                    />
-                  </li>
-                  <li><FaIdCard /> <strong>Address:</strong>{' '}
-                    <input 
-                      type="text" 
-                      name="address" 
-                      value={editedUser?.address || ''} 
-                      onChange={handleChange} 
-                    />
-                  </li>
-                  <li>
-                    <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={isLoading}>
-                      {isLoading ? 'Saving...' : 'Save'}
-                    </button>
-                    <button className="btn btn-secondary btn-sm" onClick={handleCancel} disabled={isLoading} style={{ marginLeft: '0.5rem' }}>
-                      Cancel
-                    </button>
-                  </li>
-                </ul>
-              ) : (
-                <ul className="profile-details-list">
-                  <li className="li-name"><FaUser /> <strong>Full Name:</strong> {user?.fullName || 'Not Provided'}</li>
-                  <li className="li-email"><FaEnvelope /> <strong>Email:</strong> {user?.email || 'Not Provided'}</li>
-                  <li><FaPhone /> <strong>Phone:</strong> {user?.phone || 'Not Provided'}</li>
-                  <li><FaIdCard /> <strong>ID Proof:</strong> {user?.idProof || 'Not Provided'}</li>
-                  <li className="li-address"><FaIdCard /> <strong>Address:</strong> {user?.address || 'Not Provided'}</li>
-                </ul>
-              )}
+              <ul className="profile-details-list">
+                {isEditing ? (
+                  <>
+                    <li><FaUser /> <strong>Full Name:</strong>
+                      <input name="fullName" value={editedUser.fullName} onChange={e => setEditedUser({ ...editedUser, fullName: e.target.value })} />
+                    </li>
+                    <li><FaEnvelope /> <strong>Email:</strong>
+                      <input name="email" value={editedUser.email} onChange={e => setEditedUser({ ...editedUser, email: e.target.value })} />
+                    </li>
+                    <li><FaPhone /> <strong>Phone:</strong>
+                      <input name="phone" value={editedUser.phone} onChange={e => setEditedUser({ ...editedUser, phone: e.target.value })} />
+                    </li>
+                    <li><FaIdCard /> <strong>Address:</strong>
+                      <input name="address" value={editedUser.address} onChange={e => setEditedUser({ ...editedUser, address: e.target.value })} />
+                    </li>
+                    <li>
+                      <button onClick={handleSave} className="btn btn-primary btn-sm" disabled={isSaving}>
+                        {isSaving ? 'Saving...' : 'Save'}
+                      </button>
+                      <button onClick={() => setIsEditing(false)} className="btn btn-secondary btn-sm" style={{ marginLeft: 8 }}>
+                        Cancel
+                      </button>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li><FaUser /> <strong>Full Name:</strong> {user.fullName}</li>
+                    <li><FaEnvelope /> <strong>Email:</strong> {user.email}</li>
+                    <li><FaPhone /> <strong>Phone:</strong> {user.phone}</li>
+                    <li><FaIdCard /> <strong>Address:</strong> {user.address}</li>
+                  </>
+                )}
+              </ul>
             </div>
           </div>
 
@@ -241,33 +173,27 @@ const Profile = () => {
                 <h3>Upcoming Appointments</h3>
                 <a href="/appointments" className="view-all">View All</a>
               </div>
-              <div className="appointments-container">
-                <div className="appointments-list">
-                  {upcomingAppointments.length > 0 ? (
-                    upcomingAppointments.map(appt => (
-                      <div className="appointment-card" key={appt._id}>
-                        <div className="appointment-info">
-                          <div className="appointment-primary">
-                            <h4>{appt?.type || 'Appointment'}</h4>
-                            <p className="appointment-lawyer">with {appt?.lawyerName || 'Unknown'}</p>
-                          </div>
-                          <div className="appointment-details">
-                            <p><FaCalendarAlt className="detail-icon" /> {appt?.date || 'No date'}</p>
-                            <p><FaClock className="detail-icon" /> {appt?.time || 'No time'}</p>
-                          </div>
-                        </div>
-                        <div className={`appointment-status ${appt?.status || 'pending'}`}>
-                          {appt?.status ? appt.status.charAt(0).toUpperCase() + appt.status.slice(1) : 'Pending'}
-                        </div>
+              <div className="appointments-list">
+                {appointments.length ? appointments.map(appt => (
+                  <div key={appt._id} className="appointment-card">
+                    <div className="appointment-info">
+                      <div className="appointment-primary">
+                        <h4>{appt.type}</h4>
+                        <p className="appointment-lawyer">with {appt.lawyerName}</p>
                       </div>
-                    ))
-                  ) : (
-                    <div className="empty-state">
-                      <p>You don't have any upcoming appointments</p>
-                      <a href="/find-lawyers" className="btn btn-primary">Find a Lawyer</a>
+                      <div className="appointment-details">
+                        <p><FaCalendarAlt /> {new Date(appt.date).toLocaleDateString()}</p>
+                        <p><FaClock /> {appt.time}</p>
+                      </div>
                     </div>
-                  )}
-                </div>
+                    <div className={`appointment-status ${appt.status}`}>{appt.status}</div>
+                  </div>
+                )) : (
+                  <div className="empty-state">
+                    <p>You don't have any upcoming appointments</p>
+                    <a href="/find-lawyers" className="btn btn-primary">Find a Lawyer</a>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -277,31 +203,23 @@ const Profile = () => {
                 <a href="/cases" className="view-all">View All</a>
               </div>
               <div className="cases-list">
-                {recentCases.length > 0 ? (
-                  recentCases.map(cs => (
-                    <div className="case-card" key={cs._id}>
-                      <div className="case-info">
-                        <div className="case-primary">
-                          <h4>{cs?.title || 'Untitled Case'}</h4>
-                          <p className="case-date">
-                            <FaCalendarAlt className="detail-icon" /> {cs?.date || 'No date'}
-                          </p>
-                        </div>
-                        <div className="case-details">
-                          <p className="case-lawyer">Lawyer: {cs?.lawyer || 'Unknown'}</p>
-                          <div className={`case-status ${cs?.status ? cs.status.replace(/\s+/g, '-') : 'pending'}`}>
-                            {cs?.status ? cs.status.charAt(0).toUpperCase() + cs.status.slice(1) : 'Pending'}
-                          </div>
-                        </div>
+                {cases.length ? cases.map(caseItem => (
+                  <div key={caseItem._id} className="case-card">
+                    <div className="case-info">
+                      <div className="case-primary">
+                        <h4>{caseItem.title}</h4>
+                        <p className="case-date"><FaCalendarAlt /> {new Date(caseItem.createdAt).toLocaleDateString()}</p>
                       </div>
-                      <div className="case-actions">
-                        <button className="btn btn-secondary btn-sm">
-                          <FaFileAlt /> View Details
-                        </button>
+                      <div className="case-details">
+                        <p className="case-lawyer">Lawyer: {caseItem.lawyerName}</p>
+                        <div className={`case-status ${caseItem.status}`}>{caseItem.status}</div>
                       </div>
                     </div>
-                  ))
-                ) : (
+                    <div className="case-actions">
+                      <button className="btn btn-secondary btn-sm"><FaFileAlt /> View Details</button>
+                    </div>
+                  </div>
+                )) : (
                   <div className="empty-state">
                     <p>You don't have any recent cases</p>
                   </div>
@@ -315,4 +233,4 @@ const Profile = () => {
   );
 };
 
-export default Profile;
+export default ProfilePage;

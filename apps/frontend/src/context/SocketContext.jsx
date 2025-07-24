@@ -1,30 +1,45 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from '../context/client/AuthContext';
-import socket, { connectWithToken } from '../services/client/socket';
+import { connectWithToken } from '../services/client/socket'; // fix path if needed
 
 const SocketContext = createContext();
 
 export const SocketProvider = ({ children }) => {
+  const { token, loading } = useAuth(); // ✅ from AuthContext
+  const [socket, setSocket] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
 
-  const { token } = useAuth(); // assuming you have an AuthContext
-
   useEffect(() => {
-    console.log('SocketProvider: token from useAuth:', token);
-    socket.disconnect(); // Always disconnect before attempting to connect
-    if (token) {
-      connectWithToken(token);
-      socket.on('connect', () => setIsConnected(true));
-      socket.on('disconnect', () => setIsConnected(false));
-    } else {
-      console.warn('SocketProvider: No token, not connecting socket');
+    if (loading) return;        // ✅ Wait for auth to finish
+    if (!token) {
+      console.warn("⛔ No token after auth, skipping socket connection");
+      return;
     }
-    return () => {
-      socket.off('connect');
-      socket.off('disconnect');
-      socket.disconnect();
+
+    const newSocket = connectWithToken(token); // ✅ connect using token
+    if (!newSocket) return;
+
+    setSocket(newSocket);
+
+    const handleConnect = () => {
+      console.log("✅ Socket connected:", newSocket.id);
+      setIsConnected(true);
     };
-  }, [token]);
+
+    const handleDisconnect = () => {
+      console.warn("⚠️ Socket disconnected");
+      setIsConnected(false);
+    };
+
+    newSocket.on("connect", handleConnect);
+    newSocket.on("disconnect", handleDisconnect);
+
+    return () => {
+      newSocket.off("connect", handleConnect);
+      newSocket.off("disconnect", handleDisconnect);
+      newSocket.disconnect();
+    };
+  }, [token, loading]); // ✅ react to token and loading
 
   return (
     <SocketContext.Provider value={{ socket, isConnected }}>

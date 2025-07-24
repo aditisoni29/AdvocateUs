@@ -32,7 +32,8 @@ import PendingAppointments from '../../components/PendingAppointments';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
-//import PendingAppointments from '../../components/PendingAppointments';
+import useSocket from '../../hooks/useSocket';
+
 
 import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
@@ -1190,16 +1191,8 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    {/* ✅ New StatItem for Pending Appointments */}
-    {/* <StatItem>
-      <StatIcon type="appointment">
-        <FaCalendarAlt />
-      </StatIcon>
-      <StatInfo>
-        <PendingAppointments />
-        <p>Pending Appointments</p>
-      </StatInfo>
-    </StatItem> */}
+    {/* ⬇️ Your Pending Appointments component here */}
+  /
 
     <StatItem>
       <StatIcon type="matter">

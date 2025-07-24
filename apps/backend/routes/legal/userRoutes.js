@@ -6,7 +6,8 @@ const router = express.Router();
 router.post("/register", register);
 router.post("/login", login);
 router.get("/:id", requireAuth, getUserById);
-router.put("/:id/role", requireAuth, requireRoles(["owner", "admin"]), updateUserRole);
+router.put("/:id/role", requireAuth, requireRoles(["client", "firm", "admin", "owner"]), updateUserRole);
+
 router.get("/", requireAuth, findUsersByEmailAndRole);
 
 export default router;
