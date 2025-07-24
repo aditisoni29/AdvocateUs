@@ -5,7 +5,8 @@ import ErrorBoundary from '../../components/client/shared/ErrorBoundary/ErrorBou
 import AdminNavbar from '../../components/navbars/AdminNavbar';
 import AttorneyNavbar from '../../components/navbars/AttorneyNavbar';
 import EmployeeNavbar from '../../components/navbars/EmployeeNavbar';
-import ClientNavbar from '../../components/navbars/ClientNavbar'; // ✅ Import ClientNavbar
+import ClientNavbar from '../../components/navbars/ClientNavbar';
+import FirmNavbar from '../../components/navbars/AdminNavbar'; // ✅ Add this line
 import { useAuth } from '../../context/client/AuthContext';
 import './dashboardlayout.css';
 
@@ -14,7 +15,6 @@ const DashboardLayout = ({ children }) => {
   const location = useLocation();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
 
@@ -49,9 +49,15 @@ const DashboardLayout = ({ children }) => {
     </>
   );
 
-  if (currentUser.role === 'admin' || currentUser.role === 'firm') {
+  // ✅ Handle each role with proper navbar and layout
+  if (currentUser.role === 'admin') {
     return simpleLayout(AdminNavbar);
   }
+
+  if (currentUser.role === 'firm') {
+    return simpleLayout(FirmNavbar); // ✅ Use separate navbar/layout for firm
+  }
+
   if (currentUser.role === 'attorney' || currentUser.role === 'lawyer') {
     return simpleLayout(AttorneyNavbar);
   }
@@ -59,45 +65,22 @@ const DashboardLayout = ({ children }) => {
     return simpleLayout(EmployeeNavbar);
   }
 
-  // ✅ Default layout for client users (with ClientNavbar)
-  const notifications = [
-    { id: 1, type: 'appointment', message: 'Your appointment is confirmed.', time: '2h ago', read: false },
-    { id: 2, type: 'case', message: 'New document uploaded.', time: '1d ago', read: true },
-    { id: 3, type: 'payment', message: 'Payment processed.', time: '3d ago', read: true },
-  ];
-
-  const navItems = [
-    { name: 'Home', path: '/home', icon: 'FiHome' },
-    { name: 'Dashboard', path: '/dashboard', icon: 'FiHome' },
-    { name: 'My Cases', path: '/dashboard/cases', icon: 'FiFolder' },
-    { name: 'Appointments', path: '/dashboard/appointments', icon: 'FiCalendar' },
-    { name: 'Calendar', path: '/dashboard/calendar', icon: 'FiCalendar' },
-    { name: 'Cause List', path: '/causelist', icon: 'FiFileText' },
-    { name: 'Messages', path: '/dashboard/messages', icon: 'FiMessageSquare' },
-    { name: 'Payments', path: '/dashboard/payments', icon: 'FiCreditCard' },
-    { name: 'Billing & Invoice', path: '/dashboard/billing', icon: 'FiCreditCard' },
-  ];
-
+  // ✅ Default layout for client
   const toggleSidebar = () => setSidebarOpen(open => !open);
-  const handleLogout = () => logout();
-
   const shouldShowSidebar = !location.pathname.startsWith('/profile');
 
   return (
     <ErrorBoundary>
       <Suspense fallback={<LoadingSpinner />}>
         <>
-          <ClientNavbar /> {/* ✅ Always render navbar on top for client */}
+          <ClientNavbar />
           <div className="dashboard-layout">
             {shouldShowSidebar && (
               <div className={`dashboard-sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
-                {/* You can add client-specific sidebar items here if needed */}
+                {/* Add client sidebar items if needed */}
               </div>
             )}
             <div className={`dashboard-main ${shouldShowSidebar && sidebarOpen ? '' : 'expanded'}`}>
-              <header className="dashboard-header">
-                {/* Optional: header content */}
-              </header>
               <main className="dashboard-content">
                 <ErrorBoundary>
                   <Suspense fallback={<LoadingSpinner />}>

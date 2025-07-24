@@ -69,7 +69,7 @@ const NotificationsPage = lazy(() => import("./pages/client/notifications/Notifi
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
-const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard.jsx"));
+const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes
@@ -146,6 +146,10 @@ const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
 const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
 const AttorneyChatPage = React.lazy(() => import("./pages/attorney/ChatPage"));
+const AdminNavbar = lazy(() =>
+  import("./components/navbars/AdminNavbar")
+);
+
 
 const Meeting = React.lazy(() => import("./components/attorney/schedule-meeting"));
 
@@ -155,28 +159,6 @@ function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
 
-
- 
-
-
-useEffect(() => {
-  const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
-
-  fetch(`${API_BASE}/csrf-token`, {
-    credentials: 'include',
-  })
-    .then(res => res.json())
-    .then(data => {
-      console.log('✅ CSRF token fetched:', data.csrfToken);
-      localStorage.setItem('csrfToken', data.csrfToken);
-    })
-    .catch(err => {
-      console.error('❌ Failed to fetch CSRF token:', err);
-    });
-}, []);
-
-
-  
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <Toaster position="top-center" reverseOrder={false} />
@@ -492,7 +474,7 @@ useEffect(() => {
                       path="/attorney/appointments"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><CaseList /></DashboardLayout>
+                          <DashboardLayout><PendingAppointments /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -625,19 +607,16 @@ useEffect(() => {
                     />
                     <Route
                       path="/versions/:docId"
-// <<<<<<< feature-navbar-billing_siddhant
-// =======
-//                       element={
-//                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
-//                           <DashboardLayout>
-//                             <Version />
-//                           </DashboardLayout>
-//                         </ProtectedRoute>
-//                       }
-//                     />
-//                     <Route
-//                       path="/admin/rcs-chat"
-// >>>>>>> main
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+                          <DashboardLayout>
+                            <Version />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/rcs-chat"
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
                           <DashboardLayout>
