@@ -6,6 +6,7 @@ import AdminNavbar from '../../components/navbars/AdminNavbar';
 import AttorneyNavbar from '../../components/navbars/AttorneyNavbar';
 import EmployeeNavbar from '../../components/navbars/EmployeeNavbar';
 import ClientNavbar from '../../components/navbars/ClientNavbar';
+import FirmNavbar from '../../components/navbars/AdminNavbar'; // ✅ Add this line
 import { useAuth } from '../../context/client/AuthContext';
 import './dashboardlayout.css';
 
@@ -14,12 +15,8 @@ const DashboardLayout = ({ children }) => {
   const location = useLocation();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
-
-  // ✅ Moved here early so it's available where needed
-  const shouldShowSidebar = !location.pathname.startsWith('/profile');
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -31,7 +28,9 @@ const DashboardLayout = ({ children }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) {
+    return <LoadingSpinner />;
+  }
 
   if (!isAuthenticated || !currentUser) {
     return <Navigate to="/login" state={{ from: location }} replace />;
@@ -42,15 +41,21 @@ const DashboardLayout = ({ children }) => {
       <NavbarComponent />
       <main className="dashboard-attorney-content">
         <ErrorBoundary>
-          <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
+          <Suspense fallback={<LoadingSpinner />}>
+            {children}
+          </Suspense>
         </ErrorBoundary>
       </main>
     </>
   );
 
-  // Role-based layout logic
-  if (currentUser.role === 'admin' || currentUser.role === 'firm') {
+  // ✅ Handle each role with proper navbar and layout
+  if (currentUser.role === 'admin') {
     return simpleLayout(AdminNavbar);
+  }
+
+  if (currentUser.role === 'firm') {
+    return simpleLayout(FirmNavbar); // ✅ Use separate navbar/layout for firm
   }
 
   if (currentUser.role === 'attorney' || currentUser.role === 'lawyer') {
@@ -61,40 +66,34 @@ const DashboardLayout = ({ children }) => {
     return simpleLayout(EmployeeNavbar);
   }
 
-  if (currentUser.role === 'client') {
-    return (
-      <ErrorBoundary>
-        <Suspense fallback={<LoadingSpinner />}>
-          <>
-            <ClientNavbar />
-            <div className="dashboard-layout">
-              {shouldShowSidebar && (
-                <div className={`dashboard-sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
-                  {/* Optional: client sidebar */}
-                </div>
-              )}
-              <div className={`dashboard-main ${shouldShowSidebar && sidebarOpen ? '' : 'expanded'}`}>
-                <main className="dashboard-content">
-                  <ErrorBoundary>
-                    <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
-                  </ErrorBoundary>
-                </main>
-              </div>
-            </div>
-          </>
-        </Suspense>
-      </ErrorBoundary>
-    );
-  }
+  // ✅ Default layout for client
+  const toggleSidebar = () => setSidebarOpen(open => !open);
+  const shouldShowSidebar = !location.pathname.startsWith('/profile');
 
-  // Fallback: Unknown role
   return (
-    <div style={{ padding: '2rem', textAlign: 'center' }}>
-      <h2>Unauthorized or unknown user role: {currentUser.role}</h2>
-      <button onClick={logout} className="btn btn-danger mt-3">
-        Logout
-      </button>
-    </div>
+    <ErrorBoundary>
+      <Suspense fallback={<LoadingSpinner />}>
+        <>
+          <ClientNavbar />
+          <div className="dashboard-layout">
+            {shouldShowSidebar && (
+              <div className={`dashboard-sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
+                {/* Add client sidebar items if needed */}
+              </div>
+            )}
+            <div className={`dashboard-main ${shouldShowSidebar && sidebarOpen ? '' : 'expanded'}`}>
+              <main className="dashboard-content">
+                <ErrorBoundary>
+                  <Suspense fallback={<LoadingSpinner />}>
+                    {children}
+                  </Suspense>
+                </ErrorBoundary>
+              </main>
+            </div>
+          </div>
+        </>
+      </Suspense>
+    </ErrorBoundary>
   );
 };
 

@@ -26,7 +26,6 @@ import PendingAppointments from '../../components/PendingAppointments';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
-import { useSocket } from '../../context/SocketContext';
 
 
 import io from 'socket.io-client';
