@@ -116,6 +116,9 @@ router.get('/:id/invite-notifications', async (req, res) => {
 
 // POST respond to an invite notification (accept/reject)
 router.post('/notifications/:notificationId/respond', async (req, res) => {
+  // Debug CSRF values
+  console.log('CSRF header:', req.headers['x-csrf-token']);
+  console.log('CSRF cookie:', req.cookies._csrf);
   const { notificationId } = req.params;
   const { response } = req.body; // 'accepted' or 'rejected'
   if (!['accepted', 'rejected'].includes(response)) {

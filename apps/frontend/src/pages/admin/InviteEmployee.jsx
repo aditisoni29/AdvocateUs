@@ -24,7 +24,13 @@ const InviteEmployee = () => {
     const fetchLawyers = async () => {
       try {
         const res = await api.get('/lawyers');
-        setLawyers(res.data || []);
+        if (Array.isArray(res.data)) {
+          setLawyers(res.data);
+        } else if (Array.isArray(res.data.lawyers)) {
+          setLawyers(res.data.lawyers);
+        } else {
+          setLawyers([]);
+        }
       } catch (err) {
         setLawyers([]);
         setError('Failed to fetch lawyers.');
@@ -38,7 +44,7 @@ const InviteEmployee = () => {
     const fetchPendingInvites = async () => {
       setFetchingInvites(true);
       try {
-        const res = await api.get('/pending-invites');
+        const res = await api.get('/v1/pending-invites');
         setPendingInvites(res.data || []);
       } catch (err) {
         console.error(err);
@@ -78,9 +84,16 @@ const InviteEmployee = () => {
 
     setLoading(true);
     try {
-      await api.post('/inviteemployee', {
+      // Fetch CSRF token
+      const csrfRes = await api.get('/csrf-token');
+      const csrfToken = csrfRes.data.csrfToken;
+      await api.post('/v1/inviteemployee', {
         email: selectedLawyer.email,
         message,
+      }, {
+        headers: {
+          'X-CSRF-Token': csrfToken
+        }
       });
       setSuccess('Invitation sent successfully!');
       setSelectedLawyer(null);

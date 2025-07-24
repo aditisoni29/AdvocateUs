@@ -7,14 +7,8 @@ import {
   FaChevronRight,
   FaClock,
   FaComments,
-  FaEnvelopeOpenText,
   FaFileAlt,
-  FaFilePdf,
-  FaHistory,
-  FaMagic,
-  FaPenNib,
   FaPlus,
-  FaPuzzlePiece,
   FaUsers
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
@@ -24,17 +18,12 @@ import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
-
-import { useSocket } from '../../context/SocketContext';
-
 import PendingAppointments from '../../components/PendingAppointments';
-
+import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
-
-import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
 
 
@@ -842,6 +831,7 @@ const Dashboard = () => {
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
+  const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [isClockedIn, setIsClockedIn] = useState(false);
 const [clockInTime, setClockInTime] = useState(null);
 const [timeRecords, setTimeRecords] = useState(() => {
@@ -850,8 +840,6 @@ const [timeRecords, setTimeRecords] = useState(() => {
 });
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
-// Add this line to define upcomingEvents
-const [upcomingEvents, setUpcomingEvents] = useState([]);
 const [inviteNotifications, setInviteNotifications] = useState([]);
 const [notifModalOpen, setNotifModalOpen] = useState(false);
 const [notifLoading, setNotifLoading] = useState(false);
@@ -862,12 +850,11 @@ const [notifError, setNotifError] = useState('');
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
-  const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
+  const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001').replace(/\/+$/, "");
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
 
- const handleClockToggle = () => {
   // Real-time invite notification updates
   useEffect(() => {
     if (!socket || !currentUser?._id) return;
@@ -905,16 +892,22 @@ useEffect(() => {
 
 const handleClockToggle = () => {
   const now = new Date();
-  
+
   if (!isClockedIn) {
-    // Clock In
     setClockInTime(now);
     setIsClockedIn(true);
     setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
+
+    localStorage.setItem('isClockedIn', 'true');
+    localStorage.setItem('clockInTime', now.toISOString());
+
+    // ⬇ Emit online status
+    if (socket && currentUser?._id) {
+      socket.emit('lawyerOnline', currentUser._id);
+    }
   } else {
-    // Clock Out
     const clockOutTime = now;
-    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000); // in minutes
+    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000);
 
     const newRecord = {
       date: new Date(clockInTime).toLocaleDateString(),
@@ -930,11 +923,21 @@ const handleClockToggle = () => {
     setClockInTime(null);
     setIsClockedIn(false);
     setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+
+    localStorage.removeItem('isClockedIn');
+    localStorage.removeItem('clockInTime');
+
+    // ⬇ Emit offline status
+    if (socket && currentUser?._id) {
+      socket.emit('lawyerOffline', currentUser._id);
+    }
   }
 };
 
+
+
 const handleTaskToggle = (taskId, currentStatus) => {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem('authToken') || localStorage.getItem('token');
   fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
     method: 'PATCH',
     headers: {
@@ -1022,7 +1025,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
   useEffect(() => {
     loadDocuments();
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch('http://localhost:5001/api/auth/me', {
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -1042,7 +1045,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   useEffect(() => {
     if (!currentUser?._id) return;
     setTasksLoading(true);
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -1065,56 +1068,63 @@ const handleTaskToggle = (taskId, currentStatus) => {
     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
   ];
 
-  // Replace docFeatures array with admin version
   const docFeatures = [
     {
-      title: "\ud83d\udcc4 PDF Viewing & Collaboration",
-      icon: <FaFileAlt style={{ color: '#6366f1' }} />, 
+      title: "📄 PDF Viewing & Collaboration",
+      api: "PDF Embed API",
       description: "View PDFs in-browser with annotations.",
       action: "View PDF",
+      icon: <FaFileAlt />
     },
     {
-      title: "\ud83d\udd04 PDF Conversion",
-      icon: <FaFilePdf style={{ color: '#3b82f6' }} />, 
+      title: "🔄 PDF Conversion",
+      api: "PDF Services API",
       description: "Convert Word/Excel/PowerPoint to PDF.",
       action: "Convert File",
+      icon: <FaFileAlt />
     },
     {
-      title: "\ud83e\uddf9 Merge/Split PDFs",
-      icon: <FaPuzzlePiece style={{ color: '#22c55e' }} />, 
+      title: "🧩 Merge/Split PDFs",
+      api: "PDF Services API",
       description: "Combine or split PDF documents.",
       action: "Manage PDFs",
+      icon: <FaFileAlt />
     },
     {
-      title: "\u270d\ufe0f E-signatures",
-      icon: <FaPenNib style={{ color: '#f59e42' }} />, 
+      title: "✍️ E-signatures",
+      api: "Acrobat Sign API",
       description: "Send and track legal signatures.",
       action: "Start Signing",
+      icon: <FaFileAlt />
     },
     {
-      title: "\ud83d\udcdd Auto Document Generation",
-      icon: <FaMagic style={{ color: '#f472b6' }} />, 
+      title: "📝 Auto Document Generation",
+      api: "Document Generation API",
       description: "Generate documents from templates.",
       action: "Generate Doc",
+      icon: <FaFileAlt />
     },
     {
-      title: "\ud83d\udcdc Version Control",
-      icon: <FaHistory style={{ color: '#fbbf24' }} />, 
+      title: "📜 Version Control",
+      api: "Custom Backend",
       description: "Track document versions & history.",
       action: "View History",
+      icon: <FaFileAlt />
     },
     {
-      title: "\ud83d\udcac Real-Time Collaboration",
-      icon: <FaComments style={{ color: '#a21caf' }} />, 
+      title: "💬 Real-Time Collaboration",
+      api: "Socket.IO / Firebase",
       description: "Edit and comment with others live.",
       action: "Collaborate",
+      icon: <FaFileAlt />
     },
     {
-      title: "\ud83d\udce9 Auto-capture from Email/WhatsApp",
-      icon: <FaEnvelopeOpenText style={{ color: '#ef4444' }} />, 
+      title: "📩 Auto-capture from Email/WhatsApp",
+      api: "Gmail/Twilio Webhooks",
       description: "Auto-route attachments to folders.",
       action: "Capture File",
-    },
+      icon: <FaFileAlt />
+    }
   ];
 
   // Fetch invite notifications
@@ -1136,13 +1146,18 @@ const handleTaskToggle = (taskId, currentStatus) => {
     setNotifLoading(true);
     setNotifError('');
     try {
+      // Fetch CSRF token
+      const csrfRes = await fetch('http://localhost:5001/api/csrf-token', { credentials: 'include' });
+      const { csrfToken } = await csrfRes.json();
       await fetch(`http://localhost:5001/api/v1/lawyers/notifications/${notificationId}/respond`, {
         method: 'POST',
+        credentials: 'include', // Ensure cookies are sent
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`
+          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+          'X-CSRF-Token': csrfToken
         },
-        body: JSON.stringify({ response: status }) // <-- use 'response' key
+        body: JSON.stringify({ response: status })
       });
       // Refresh notifications
       const res = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
@@ -1181,41 +1196,125 @@ const handleTaskToggle = (taskId, currentStatus) => {
   <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
     <FaCalendarAlt /> Schedule
   </button>
+  
 
- <Popup>
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-    <input
-      type="text"
-      placeholder="Employee ID"
-      value={employeeId}
-      onChange={(e) => setEmployeeId(e.target.value)}
-      style={{
-        padding: '0.5rem 0.75rem',
-        borderRadius: '6px',
-        border: '1px solid #e2e8f0',
-      }}
-    />
+<Popup
+  trigger={
+    <button className="btn btn-secondary">
+      <FaClock /> Clock In/Out
+    </button>
+  }
+  position="bottom right"
+  closeOnDocumentClick
+>
+  <div
+    style={{
+      padding: '1.25rem',
+      backgroundColor: 'white',
+      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+      border: '1px solid #e2e8f0',
+      borderRadius: '10px',
+      minWidth: '260px',
+      fontFamily: 'inherit'
+    }}
+  >
+    <div style={{ marginBottom: '0.75rem' }}>
+      <label style={{ fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+        Employee ID
+      </label>
+      <input
+        type="text"
+        value={employeeId}
+        onChange={(e) => setEmployeeId(e.target.value)}
+        placeholder="Enter ID"
+        style={{
+          marginTop: '0.35rem',
+          width: '100%',
+          padding: '0.5rem 0.75rem',
+          borderRadius: '8px',
+          border: '1px solid #cbd5e1',
+          fontSize: '0.95rem'
+        }}
+      />
+    </div>
+
     <button
       onClick={handleClockToggle}
-      className={`btn ${isClockedIn ? 'btn-secondary' : 'btn-primary'}`}
+      style={{
+        width: '100%',
+        backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
+        color: 'white',
+        padding: '0.65rem',
+        fontWeight: 600,
+        border: 'none',
+        borderRadius: '8px',
+        fontSize: '0.95rem',
+        cursor: 'pointer',
+        marginBottom: attendanceMsg ? '0.75rem' : 0,
+        transition: 'background 0.3s ease'
+      }}
     >
-      {isClockedIn ? "Clock Out" : "Clock In"}
+      {isClockedIn ? 'Clock Out' : 'Clock In'}
     </button>
+
     {attendanceMsg && (
-      <p style={{ color: attendanceMsg.includes('out') ? 'green' : 'blue', fontWeight: '500' }}>
+      <div
+        style={{
+          backgroundColor: attendanceMsg.includes('out') ? '#dcfce7' : '#e0f2fe',
+          color: attendanceMsg.includes('out') ? '#166534' : '#075985',
+          padding: '0.5rem 0.75rem',
+          borderRadius: '6px',
+          fontSize: '0.875rem',
+          fontWeight: 500
+        }}
+      >
         {attendanceMsg}
-      </p>
+      </div>
     )}
   </div>
 </Popup>
+
+<button className="btn btn-secondary" onClick={() => navigate('/attorney/rcs')}>
+  <FaComments /> Open RCS Chat
+</button>
+
 
 </QuickActions>
 
 
 
+
   </DashboardHeader>
 
+
 <DashboardCard style={{ gridColumn: 'span 12' }}>
+  <h3><FaClock /> Your Recent Time Records</h3>
+  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
+    <thead>
+      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
+        <th>Date</th>
+        <th>Clock In</th>
+        <th>Clock Out</th>
+        <th>Total Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {timeRecords.length === 0 && (
+        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
+      )}
+      {timeRecords.map((rec, idx) => (
+        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
+          <td>{rec.clockIn}</td>
+          <td>{rec.clockOut}</td>
+          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</DashboardCard>
+
+  <DashboardCard style={{ gridColumn: 'span 12' }}>
   <h3><FaClock /> Your Recent Time Records</h3>
   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
     <thead>
@@ -1272,7 +1371,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
     </StatItem>
 
     {/* ⬇️ Your Pending Appointments component here */}
-  /
+    <PendingAppointments />
 
     <StatItem>
       <StatIcon type="matter">
@@ -1397,10 +1496,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
               </ProgressBar>
             </TaskProgress>
             <TaskList>
-              {/* Debug: Plain visible checkbox to test reload behavior */}
-              <div style={{marginBottom: '1rem'}}>
-                <input type="checkbox" /> Plain test checkbox (should not reload page)
-              </div>
               {tasksLoading ? (
                 <div>Loading tasks…</div>
               ) : tasks.length === 0 ? (
@@ -1412,7 +1507,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
                       id={`task${task._id}`}
                       checked={task.status === 'completed'}
                       onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
-                      style={{position: 'static', opacity: 1, marginRight: '1rem'}} // Make visible for debugging
                     />
                     <TaskLabel htmlFor={`task${task._id}`}>
                       <TaskTitle className="task-title">{task.title}</TaskTitle>
@@ -1454,7 +1548,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
               value={selectedDocId}
               onChange={e => setSelectedDocId(e.target.value)}
             >
-              <option value="">Select a document</option>
               {docs.map(doc => (
                 <option key={doc._id} value={doc._id}>
                   {doc.metadata?.title || doc.fileUrl.split("/").pop()}
@@ -1468,22 +1561,16 @@ const handleTaskToggle = (taskId, currentStatus) => {
               <DocumentFeatureCard
                 key={idx}
                 title={f.title}
+                api={f.api}
                 description={f.description}
                 action={f.action}
                 icon={f.icon}
                 docId={selectedDocId}
                 onClick={
-                  f.title === "\ud83d\udcc4 PDF Viewing & Collaboration"
-                    ? () => {
-                        if (selectedDocId) {
-                          navigate(`/attorney/view-document/${selectedDocId}`);
-                        }
-                      }
-                    : f.title === "\ud83d\udcdc Version Control"
+                  f.title === "📜 Version Control"
                     ? () => navigate(`/versions/${selectedDocId}`)
                     : undefined
                 }
-                disabled={f.title === "\ud83d\udcc4 PDF Viewing & Collaboration" && !selectedDocId}
               />
             ))}
           </div>
@@ -1649,13 +1736,4 @@ const handleTaskToggle = (taskId, currentStatus) => {
 };
 
 export default Dashboard;
-
-
-
-
-
-
-
-
-
 

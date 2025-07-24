@@ -103,6 +103,15 @@ const csrfProtection = csrf({
   cookie: { httpOnly: true, secure: false, sameSite: 'lax' },
 });
 
+// Debug CSRF values before CSRF middleware
+app.use((req, res, next) => {
+  if (req.path.includes('respond')) {
+    console.log('DEBUG: cookies:', req.cookies);
+    console.log('DEBUG: x-csrf-token:', req.headers['x-csrf-token']);
+  }
+  next();
+});
+
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   crossOriginOpenerPolicy: { policy: 'unsafe-none' }
@@ -131,7 +140,7 @@ app.use((req, res, next) => {
 
 
 
-app.get('/api/csrf-token', (req, res) => {
+app.get('/api/csrf-token', csrfProtection, (req, res) => {
   res.json({ csrfToken: req.csrfToken() });
 });
 
