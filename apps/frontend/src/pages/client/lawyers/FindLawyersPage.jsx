@@ -42,31 +42,72 @@ const FindLawyers = () => {
     fetchInitialLawyers();
   }, []);
 
+  // Dynamically extract all unique specialties from the fetched lawyers/firms
+  const allSpecialties = Array.from(new Set(
+    lawyers.flatMap(lawyer =>
+      Array.isArray(lawyer.specialties)
+        ? lawyer.specialties.map(s => s.trim())
+        : (lawyer.specialties ? [lawyer.specialties.trim()] : [])
+    )
+  ));
+
   // Filter lawyers client-side
   const getFilteredLawyers = () => {
     let filtered = [...lawyers];
     if (searchTerm.trim()) {
       const term = searchTerm.trim().toLowerCase();
-      filtered = filtered.filter(lawyer =>
-        (lawyer.name && lawyer.name.toLowerCase().includes(term)) ||
-        (lawyer.specialties && lawyer.specialties.join(',').toLowerCase().includes(term)) ||
-        (lawyer.location && lawyer.location.toLowerCase().includes(term))
-      );
+      filtered = filtered.filter(lawyer => {
+        // Build full name for lawyers
+        const fullName = ((lawyer.firstName || '') + ' ' + (lawyer.lastName || '')).trim().toLowerCase();
+        // Use firmName for law firms
+        const firmName = (lawyer.firmName || '').toLowerCase();
+        // Specialties (array or string)
+        const specialties = Array.isArray(lawyer.specialties)
+          ? lawyer.specialties.join(' ').toLowerCase()
+          : (lawyer.specialties || '').toLowerCase();
+        // Location fields (combine all possible)
+        const location = [
+          lawyer.firmAddress,
+          lawyer.cityState,
+          lawyer.location
+        ].filter(Boolean).join(' ').toLowerCase();
+
+        return (
+          (fullName && fullName.includes(term)) ||
+          (firmName && firmName.includes(term)) ||
+          (specialties && specialties.includes(term)) ||
+          (location && location.includes(term))
+        );
+      });
     }
+    // Specialization filter (case-insensitive, exact match)
     if (filters.specialization) {
-      filtered = filtered.filter(lawyer =>
-        (Array.isArray(lawyer.specialties) && lawyer.specialties.includes(filters.specialization)) ||
-        lawyer.specialization === filters.specialization
-      );
+      const specTerm = filters.specialization.trim().toLowerCase();
+      filtered = filtered.filter(lawyer => {
+        if (Array.isArray(lawyer.specialties)) {
+          return lawyer.specialties.some(s => s.trim().toLowerCase() === specTerm);
+        }
+        return (lawyer.specialization || '').trim().toLowerCase() === specTerm;
+      });
     }
+    // Location filter (case-insensitive, partial match)
     if (filters.location) {
-      filtered = filtered.filter(lawyer => lawyer.location === filters.location);
+      const locTerm = filters.location.toLowerCase();
+      filtered = filtered.filter(lawyer => {
+        const loc = [lawyer.firmAddress, lawyer.cityState, lawyer.location]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return loc.includes(locTerm);
+      });
     }
+    // Experience filter
     if (filters.experience) {
       filtered = filtered.filter(lawyer =>
         Number(lawyer.yearsOfExperience || lawyer.experience || 0) >= Number(filters.experience)
       );
     }
+    // Rating filter
     if (filters.rating) {
       filtered = filtered.filter(lawyer => Number(lawyer.rating || 0) >= Number(filters.rating));
     }
@@ -155,12 +196,9 @@ const FindLawyers = () => {
                 <label>Specialization</label>
                 <select name="specialization" value={filters.specialization} onChange={handleInputChange}>
                   <option value="">All Specializations</option>
-                  <option value="Corporate Law">Corporate Law</option>
-                  <option value="Criminal Defense">Criminal Defense</option>
-                  <option value="Family Law">Family Law</option>
-                  <option value="Intellectual Property">Intellectual Property</option>
-                  <option value="Immigration Law">Immigration Law</option>
-                  <option value="Personal Injury">Personal Injury</option>
+                  {allSpecialties.map((spec, idx) => (
+                    <option key={idx} value={spec}>{spec}</option>
+                  ))}
                 </select>
               </div>
               <div className="filter-group">
@@ -232,23 +270,44 @@ const FindLawyers = () => {
                 ></div>
               </div>
               <div className="lawyer-info">
-                <h3 className="lawyer-name">{lawyer.name || 'N/A'}</h3>
+                <h3 className="lawyer-name">
+                  {lawyer.firmName
+                    ? lawyer.firmName
+                    : (lawyer.firstName || lawyer.lastName
+                        ? `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim()
+                        : 'N/A')}
+                </h3>
                 <div className="lawyer-specialization">
                   <FaGavel className="info-icon" />
                   <span>
-                    {Array.isArray(lawyer.specialties)
+                    {Array.isArray(lawyer.specialties) && lawyer.specialties.length > 0
                       ? lawyer.specialties.join(', ')
                       : lawyer.specialization || 'N/A'}
                   </span>
                 </div>
                 <div className="lawyer-location">
                   <FaMapMarkerAlt className="info-icon" />
-                  <span>{lawyer.location || 'N/A'}</span>
+                  <span>{lawyer.firmAddress || lawyer.cityState || lawyer.location || 'N/A'}</span>
                 </div>
                 <div className="lawyer-experience">
                   <FaBriefcase className="info-icon" />
                   <span>{lawyer.yearsOfExperience || lawyer.experience || 'N/A'} years experience</span>
                 </div>
+                {lawyer.barNumber && (
+                  <div className="lawyer-bar-number">
+                    <span>Bar Number: {lawyer.barNumber}</span>
+                  </div>
+                )}
+                {lawyer.contact_phone && (
+                  <div className="lawyer-contact">
+                    <span>Contact: {lawyer.contact_phone}</span>
+                  </div>
+                )}
+                {lawyer.website && (
+                  <div className="lawyer-website">
+                    <span>Website: <a href={lawyer.website} target="_blank" rel="noopener noreferrer">{lawyer.website}</a></span>
+                  </div>
+                )}
                 {/* Always keep the reviews inside .lawyer-info */}
                 <div className="lawyer-rating">
                   <div className="stars">{renderStars(lawyer.rating || 0)}</div>

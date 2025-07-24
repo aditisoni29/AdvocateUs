@@ -4,27 +4,27 @@ import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.
 import Notification from '../../models/legal/Notification.js';
 import Payments from '../../models/legal/Payment.js';
 import Task from '../../models/legal/Task.js';
-import User from '../../models/User.js';
+import User from '../../models/user.js';
 import onlineLawyers from '../../utils/legal/onlineLawyers.js'; // adjust path as needed
 import Appointment from '../../models/Appointment.js';
 
 const router = express.Router();
 
-// Apply authentication and ensure user is a lawyer/employee/admin
-router.use(verifyJwt, requireRoles('employee','admin','firm','lawyer'));
+// Allow all authenticated users to access the list of lawyers and law firms
+router.use(verifyJwt);
 
-// — List all lawyers —
+// — List all lawyers and law firms —
 // GET /api/v1/lawyers
 router.get('/', async (req, res) => {
-  const lawyers = await User
-    .find({ role: 'lawyer' })
+  const lawyersAndFirms = await User
+    .find({ role: { $in: ['lawyer', 'firm'] } })
     .select('-password -refreshToken')
     .lean();
 
-  // Use real online status
-  const withAvailability = lawyers.map(lawyer => ({
-    ...lawyer,
-    isOnline: onlineLawyers.has(lawyer._id.toString())
+  // Use real online status for lawyers only
+  const withAvailability = lawyersAndFirms.map(user => ({
+    ...user,
+    isOnline: user.role === 'lawyer' ? onlineLawyers.has(user._id.toString()) : undefined
   }));
 
   res.json(withAvailability);

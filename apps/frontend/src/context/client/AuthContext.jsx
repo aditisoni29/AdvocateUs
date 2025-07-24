@@ -101,7 +101,7 @@ export const AuthProvider = ({ children }) => {
       if (!token || !user) {
         throw new Error('Invalid signup response');
       }
-      localStorage.setItem('token', token);
+      localStorage.setItem('token', token); // Standardized
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
@@ -130,9 +130,7 @@ export const AuthProvider = ({ children }) => {
       if (!token || !user) {
         throw new Error('Invalid login response');
       }
-      console.log('🔍 AuthContext: Login successful, user:', user);
-      console.log('🔍 AuthContext: User role:', user.role);
-      localStorage.setItem('token', token);
+      localStorage.setItem('token', token); // Standardized
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
