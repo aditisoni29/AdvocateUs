@@ -18,6 +18,7 @@ import { listDocuments } from '../services/documentService';
 import DocumentVersionControl from "./Version";
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { useSocket } from '../../context/SocketContext';
 
 import InvoiceBillingSystem from '../pages/InvoiceBillingSystem'; // Adjusted import path
 

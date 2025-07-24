@@ -69,11 +69,11 @@ const NotificationsPage = lazy(() => import("./pages/client/notifications/Notifi
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
-const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
+const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard.jsx"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes
-const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
+const LawyerDashboard = lazy(() => import("./pages/admin/LMD"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -102,7 +102,7 @@ const roleToDashboardPath = {
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
-  
+
   // Debug log to see current user role
   console.log('ProtectedRoute Debug:', {
     isAuthenticated,
@@ -110,7 +110,7 @@ const ProtectedRoute = ({ children, requiredRole }) => {
     requiredRole,
     pathname: window.location.pathname
   });
-  
+
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (requiredRole) {
     const allowedRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
@@ -156,6 +156,7 @@ function App() {
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
 
 
+
  
 
 
@@ -185,20 +186,21 @@ useEffect(() => {
           <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
+
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
                     <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
                     <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
-                    
+
                     {/* Find Lawyers Route */}
-                    <Route 
-                      path="/find-lawyers" 
+                    <Route
+                      path="/find-lawyers"
                       element={
                         <ProtectedRoute>
                           <MainLayout><FindLawyersPage /></MainLayout>
                         </ProtectedRoute>
-                      } 
+                      }
                     />
 
                     {/* Auth Routes */}
@@ -288,11 +290,14 @@ useEffect(() => {
                     <Route
                       path="/profile"
                       element={
-                        <ProtectedRoute>
-                          <DashboardLayout><ProfilePage /></DashboardLayout>
+                        <ProtectedRoute requiredRole={['client']}>
+                          <DashboardLayout>
+                            <ProfilePage />
+                          </DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
+
                     <Route
                       path="/settings"
                       element={
@@ -325,7 +330,7 @@ useEffect(() => {
                         </ProtectedRoute>
                       }
                     />
-                    
+
                     {/* General book appointment route */}
                     <Route
                       path="/book-appointment"
@@ -335,7 +340,7 @@ useEffect(() => {
                         </ProtectedRoute>
                       }
                     />
-                    
+
                     {/* Specific lawyer book appointment route */}
                     <Route
                       path="/book-appointment/:lawyerId"
@@ -345,7 +350,7 @@ useEffect(() => {
                         </ProtectedRoute>
                       }
                     />
-                    
+
                     <Route
                       path="/chat/:lawyerId"
                       element={
@@ -388,7 +393,7 @@ useEffect(() => {
                         </ProtectedRoute>
                       }
                     />
-                    
+
                     {/* ADDED: Attorney-specific routes */}
                     <Route
                       path="/attorney/clients"
@@ -484,6 +489,16 @@ useEffect(() => {
                     />
 
 
+                    <Route
+                      path="/attorney/appointments"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                          <DashboardLayout><CaseList /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+
                     {/* Admin/Firm Routes */}
                     <Route
                       path="/admin-dashboard"
@@ -494,7 +509,7 @@ useEffect(() => {
                       }
                     />
                     <Route
-                      path="/admin/client-management"
+                      path="/LMD"
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm"]}>
                           <DashboardLayout><ClientManagement /></DashboardLayout>
@@ -611,16 +626,19 @@ useEffect(() => {
                     />
                     <Route
                       path="/versions/:docId"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
-                          <DashboardLayout>
-                            <Version />
-                          </DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/rcs-chat"
+// <<<<<<< feature-navbar-billing_siddhant
+// =======
+//                       element={
+//                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+//                           <DashboardLayout>
+//                             <Version />
+//                           </DashboardLayout>
+//                         </ProtectedRoute>
+//                       }
+//                     />
+//                     <Route
+//                       path="/admin/rcs-chat"
+// >>>>>>> main
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
                           <DashboardLayout>

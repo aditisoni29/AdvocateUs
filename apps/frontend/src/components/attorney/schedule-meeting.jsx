@@ -13,13 +13,13 @@ import 'react-datepicker/dist/react-datepicker.css';
 import {
   FaArrowLeft, FaCalendarTimes,
   FaChevronDown,
-  FaFileAlt, FaMapMarkerAlt, FaPlusCircle,
-  FaTrash,
-  FaUsers
+  FaPlusCircle,
+  FaTrash
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 import { useAuth } from '../../context/client/AuthContext';
+import styles from './scheduleMeeting.module.css';
 
 // Styled components (unchanged):
 const ScheduleMeetingContainer = styled.div`
@@ -711,147 +711,73 @@ const ScheduleMeeting = () => {
       </BackButton>
       
       {/* --- Weekly Availability Management Section --- */}
-      <ScheduleMeetingCard style={{
-  marginBottom: '2rem',
-  background: '#f9fafb',
-  boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
-  border: 'none'
-}}>
-        <h2 style={{
-          fontWeight: 800,
-          fontSize: '2.2rem',
-          color: '#1e293b',
-          marginBottom: '1.5rem',
-          letterSpacing: '-1px'
-        }}>
-          Weekly Availability Management
-        </h2>
-        <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: 16 }}>
-          <label style={{ fontWeight: 600, color: '#334155' }}>
-            Buffer Time Between Appointments:
-          </label>
-          <select
-            value={bufferTime}
-            onChange={handleBufferChange}
-            style={{
-              padding: '0.5rem 1rem',
-              borderRadius: 8,
-              border: '1px solid #cbd5e1',
-              fontSize: '1rem',
-              background: '#fff',
-              color: '#1e293b'
-            }}
-          >
-            {BUFFER_OPTIONS.map(opt => (
-              <option key={opt} value={opt}>{opt} min</option>
-            ))}
-          </select>
-          <span style={{ color: '#64748b', fontSize: '0.95rem' }}>(Not yet saved to backend)</span>
+      <div className={styles.availabilityCard}>
+        <div className={styles.headerRow}>
+          <h2 className={styles.availabilityTitle}>Weekly Availability Management</h2>
+          <div className={styles.bufferRow}>
+            <label className={styles.bufferLabel}>Buffer Time:</label>
+            <select
+              value={bufferTime}
+              onChange={handleBufferChange}
+              className={styles.bufferSelect}
+            >
+              {BUFFER_OPTIONS.map(opt => (
+                <option key={opt} value={opt}>{opt} min</option>
+              ))}
+            </select>
+            <span className={styles.bufferNote}>(Not yet saved)</span>
+          </div>
         </div>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '2rem',
-          marginBottom: '2rem'
-        }}>
+        <div className={styles.weekGrid}>
           {WEEKDAYS.map((day, idx) => (
-            <div key={day} style={{
-              background: '#fff',
-              borderRadius: 10,
-              boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
-              padding: '1.25rem',
-              minWidth: 200,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12
-            }}>
-              <h4 style={{
-                marginBottom: 12,
-                color: '#2563eb',
-                fontWeight: 700,
-                fontSize: '1.1rem',
-                letterSpacing: '-0.5px'
-              }}>{day}</h4>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8
-              }}>
+            <div key={day} className={styles.dayCard}>
+              <div className={styles.dayHeader}>{day}</div>
+              <div className={styles.slotRow}>
                 <input
                   type="time"
                   value={newSlot[idx]?.start || ''}
                   onChange={e => setNewSlot(ns => ({ ...ns, [idx]: { ...ns[idx], start: e.target.value } }))}
-                  style={{ width: 90, padding: '0.4rem 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '1rem' }}
+                  className={styles.timeInput}
                   placeholder="Start"
                 />
-                <span style={{ fontWeight: 600, color: '#64748b' }}>to</span>
+                <span className={styles.toText}>to</span>
                 <input
                   type="time"
                   value={newSlot[idx]?.end || ''}
                   onChange={e => setNewSlot(ns => ({ ...ns, [idx]: { ...ns[idx], end: e.target.value } }))}
-                  style={{ width: 90, padding: '0.4rem 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '1rem' }}
+                  className={styles.timeInput}
                   placeholder="End"
                 />
-                {/* Mode Selector */}
-                <div className="form-group">
-                  <label htmlFor={`mode-${idx}`}>Mode</label>
-                  <select
-                    id={`mode-${idx}`}
-                    value={newSlot[idx]?.mode || 'in-person'}
-                    onChange={e => setNewSlot(ns => ({
-                      ...ns,
-                      [idx]: { ...ns[idx], mode: e.target.value || 'in-person' }
-                    }))}
-                  >
-                    <option value="in-person">In Person</option>
-                    <option value="video">Video</option>
-                  </select>
-                </div>
+                <select
+                  value={newSlot[idx]?.mode || 'in-person'}
+                  onChange={e => setNewSlot(ns => ({
+                    ...ns,
+                    [idx]: { ...ns[idx], mode: e.target.value || 'in-person' }
+                  }))}
+                  className={styles.modeSelect}
+                  title="Mode"
+                >
+                  <option value="in-person">In Person</option>
+                  <option value="video">Video</option>
+                </select>
                 <button
                   type="button"
                   onClick={() => handleAddSlot(idx)}
                   disabled={savingAvailability}
-                  style={{
-                    background: '#22c55e',
-                    border: 'none',
-                    color: '#fff',
-                    borderRadius: '50%',
-                    width: 32,
-                    height: 32,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '1.2rem',
-                    cursor: 'pointer',
-                    boxShadow: '0 1px 4px rgba(34,197,94,0.08)'
-                  }}
+                  className={styles.addSlotBtn}
                   title="Add slot"
                 >
                   <FaPlusCircle />
                 </button>
               </div>
-              <ul style={{ paddingLeft: 0, listStyle: 'none', marginBottom: 10 }}>
+              <ul className={styles.slotList}>
                 {(availability[idx]?.available_slots || []).map((slot, slotIdx) => (
-                  <li key={slotIdx} style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginBottom: 6,
-                    background: '#f1f5f9',
-                    borderRadius: 6,
-                    padding: '0.25rem 0.5rem'
-                  }}>
-                    <span style={{ flex: 1, color: '#334155' }}>{slot}</span>
+                  <li key={slotIdx} className={styles.slotItem}>
+                    <span className={styles.slotText}>{slot}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveSlot(idx, slotIdx)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#ef4444',
-                        cursor: 'pointer',
-                        fontSize: '1.1rem',
-                        marginLeft: 6
-                      }}
+                      className={styles.removeSlotBtn}
                       title="Remove slot"
                     >
                       <FaTrash />
@@ -862,48 +788,27 @@ const ScheduleMeeting = () => {
             </div>
           ))}
         </div>
-        <div style={{ marginTop: '2rem' }}>
-          <label style={{ fontWeight: 600, color: '#334155' }}>Mark Holidays/Unavailable Dates:</label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+        <div className={styles.holidaySection}>
+          <label className={styles.holidayLabel}>Mark Holidays/Unavailable Dates:</label>
+          <div className={styles.holidayPickerRow}>
             <DatePicker
               selected={null}
               onChange={handleAddHoliday}
               placeholderText="Select date"
               minDate={new Date()}
               dateFormat="yyyy-MM-dd"
-              style={{
-                padding: '0.5rem 1rem',
-                borderRadius: 8,
-                border: '1px solid #cbd5e1',
-                fontSize: '1rem'
-              }}
+              className={styles.holidayPicker}
             />
-            <span style={{ color: '#64748b', fontSize: '0.95rem' }}>(Not yet saved to backend)</span>
+            <span className={styles.bufferNote}>(Not yet saved)</span>
           </div>
-          <ul style={{ paddingLeft: 0, listStyle: 'none', marginTop: 10, display: 'flex', gap: 10 }}>
+          <ul className={styles.holidayList}>
             {holidays.map((date, idx) => (
-              <li key={idx} style={{
-                background: '#fbbf24',
-                color: '#fff',
-                padding: '4px 14px',
-                borderRadius: 16,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                fontWeight: 600
-              }}>
+              <li key={idx} className={styles.holidayItem}>
                 {date.toLocaleDateString()}
                 <button
                   type="button"
                   onClick={() => handleRemoveHoliday(idx)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#fff',
-                    cursor: 'pointer',
-                    fontSize: '1.1rem',
-                    marginLeft: 4
-                  }}
+                  className={styles.removeHolidayBtn}
                   title="Remove holiday"
                 >
                   <FaCalendarTimes />
@@ -912,7 +817,7 @@ const ScheduleMeeting = () => {
             ))}
           </ul>
         </div>
-      </ScheduleMeetingCard>
+      </div>
       {/* --- End Weekly Availability Management Section --- */}
       
       {/* --- Calendar View Section --- */}
@@ -980,229 +885,7 @@ const ScheduleMeeting = () => {
       </ScheduleMeetingCard>
       {/* --- End Appointment Management Section --- */}
       
-      <ScheduleMeetingCard>
-        <MeetingHeader>
-          <h2>Schedule a Meeting</h2>
-          <p>Enter meeting details to add to your calendar</p>
-        </MeetingHeader>
-        
-        {error && <AlertError>{error}</AlertError>}
-        {success && <AlertSuccess>{success}</AlertSuccess>}
-        
-        <Form onSubmit={handleSubmit}>
-          <FormGroup $active={activeField === 'title'}>
-            <Label htmlFor="title">Meeting Title <Required>*</Required></Label>
-            <Input 
-              type="text" 
-              id="title" 
-              name="title" 
-              value={formData.title}
-              onChange={handleChange}
-              onFocus={() => handleFocus('title')}
-              onBlur={handleBlur}
-              required
-              placeholder="E.g., Client Consultation, Case Review"
-            />
-          </FormGroup>
-          
-          <FormRow>
-            <FormGroup $active={activeField === 'date'}>
-              <Label htmlFor="date">Date <Required>*</Required></Label>
-              <Input 
-                type="date" 
-                id="date" 
-                name="date" 
-                value={formData.date}
-                onChange={handleChange}
-                onFocus={() => handleFocus('date')}
-                onBlur={handleBlur}
-                required
-                min={new Date().toISOString().split('T')[0]}
-              />
-            </FormGroup>
-            <FormGroup $active={activeField === 'time'}>
-              <Label htmlFor="time">Time <Required>*</Required></Label>
-              <SelectWrapper>
-                <Select
-                  id="time"
-                  name="time"
-                  value={formData.time}
-                  onChange={handleChange}
-                  onFocus={() => handleFocus('time')}
-                  onBlur={handleBlur}
-                  required
-                >
-                 <option value="" disabled>
-                  {loadingSlots
-                    ? 'Loading slots…'
-                    : formData.date && freeSlots.length === 0
-                       ? 'No available slots'
-                       : freeSlots.length > 0
-                         ? 'Select a time'
-                         : 'Choose date first'}
-                 </option>
-                  {freeSlots.map(slot => (
-                    <option key={slot.start} value={slot.start}>
-                      {slot.start} – {slot.end} ({slot.mode})
-                    </option>
-                  ))}
-                </Select>
-                <SelectArrow />
-              </SelectWrapper>
-            </FormGroup>
-          </FormRow>
-          
-          <FormRow>
-            <FormGroup $active={activeField === 'duration'}>
-              <Label htmlFor="duration">Duration</Label>
-              <SelectWrapper>
-                <Select 
-                  id="duration" 
-                  name="duration" 
-                  value={formData.duration}
-                  onChange={handleChange}
-                  onFocus={() => handleFocus('duration')}
-                  onBlur={handleBlur}
-                >
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="90">1.5 hours</option>
-                  <option value="120">2 hours</option>
-                  <option value="180">3 hours</option>
-                  <option value="240">4 hours</option>
-                </Select>
-                <SelectArrow />
-              </SelectWrapper>
-            </FormGroup>
-            <FormGroup $active={activeField === 'meetingType'}>
-              <Label htmlFor="meetingType">Meeting Type</Label>
-              <SelectWrapper>
-                <Select 
-                  id="meetingType" 
-                  name="meetingType" 
-                  value={formData.meetingType}
-                  onChange={handleChange}
-                  onFocus={() => handleFocus('meetingType')}
-                  onBlur={handleBlur}
-                >
-                  <option value="in-person">In-Person</option>
-                  <option value="virtual">Virtual (Video Call)</option>
-                  <option value="phone">Phone Call</option>
-                  <option value="court">Court Appearance</option>
-                  <option value="deposition">Deposition</option>
-                </Select>
-                <SelectArrow />
-              </SelectWrapper>
-            </FormGroup>
-          </FormRow>
-          
-          <FormGroup $active={activeField === 'location'}>
-            <Label htmlFor="location">Location</Label>
-            <InputWithIcon>
-              <Input 
-                type="text" 
-                id="location" 
-                name="location" 
-                value={formData.location}
-                onChange={handleChange}
-                onFocus={() => handleFocus('location')}
-                onBlur={handleBlur}
-                placeholder={formData.meetingType === 'virtual' ? 'Zoom Link / Meeting ID' : 'Physical Address / Room Number'}
-              />
-              <InputIcon as={FaMapMarkerAlt} />
-            </InputWithIcon>
-          </FormGroup>
-          
-          <FormGroup $active={activeField === 'participants'}>
-            <Label htmlFor="participants">Participants</Label>
-            <InputWithIcon>
-              <Input 
-                type="text" 
-                id="participants" 
-                name="participants" 
-                value={formData.participants}
-                onChange={handleChange}
-                onFocus={() => handleFocus('participants')}
-                onBlur={handleBlur}
-                placeholder="E.g., John Smith, Jane Doe, Expert Witness"
-              />
-              <InputIcon as={FaUsers} />
-            </InputWithIcon>
-            <Hint>Separate names with commas</Hint>
-          </FormGroup>
-          
-          <FormGroup $active={activeField === 'relatedCase'}>
-            <Label htmlFor="relatedCase">Related Case</Label>
-            <SelectWrapper>
-              <Select 
-                id="relatedCase" 
-                name="relatedCase" 
-                value={formData.relatedCase}
-                onChange={handleChange}
-                onFocus={() => handleFocus('relatedCase')}
-                onBlur={handleBlur}
-              >
-                <option value="">Not Related to a Case</option>
-                {casesData.map(caseItem => (
-                  <option key={caseItem.id} value={caseItem.id}>
-                    {caseItem.title}
-                  </option>
-                ))}
-              </Select>
-              <InputIcon as={FaFileAlt} />
-              <SelectArrow />
-            </SelectWrapper>
-          </FormGroup>
-          
-          <FormGroup $active={activeField === 'description'}>
-            <Label htmlFor="description">Meeting Description</Label>
-            <TextArea 
-              id="description" 
-              name="description" 
-              rows="3" 
-              value={formData.description}
-              onChange={handleChange}
-              onFocus={() => handleFocus('description')}
-              onBlur={handleBlur}
-              placeholder="Meeting agenda, topics to discuss, preparation notes, etc."
-            />
-          </FormGroup>
-          
-          <CheckboxGroup>
-            <CheckboxLabel>
-              <CheckboxInput 
-                type="checkbox" 
-                name="reminder" 
-                checked={formData.reminder}
-                onChange={handleChange}
-              />
-              <CheckboxCustom />
-              Set reminder notification (15 minutes before meeting)
-            </CheckboxLabel>
-          </CheckboxGroup>
-          
-          <FormActions>
-            <SecondaryButton 
-              type="button" 
-              onClick={() => navigate('/dashboard')}
-            >
-              Cancel
-            </SecondaryButton>
-            <PrimaryButton 
-              type="submit" 
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <Spinner />
-                  Scheduling...
-                </>
-              ) : 'Schedule Meeting'}
-            </PrimaryButton>
-          </FormActions>
-        </Form>
-      </ScheduleMeetingCard>
+      
     </ScheduleMeetingContainer>
   );
 };

@@ -15,7 +15,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import api from '../../api/invoiceApi';
 import generatePDF from '../../utils/legal/generatePDF';
-
+import '../../styles/pages/InvoiceBillingSystem.css';
 const InvoiceBillingSystem = () => {
   const [invoices, setInvoices] = useState([]);
   const [showCreateForm, setShowCreateForm] = useState(false);

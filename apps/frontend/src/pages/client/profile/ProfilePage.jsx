@@ -23,6 +23,8 @@ const ProfilePage = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedUser, setEditedUser] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+const [error, setError] = useState(null);
+
 
   const fetchUser = async () => {
     try {
@@ -76,14 +78,43 @@ const ProfilePage = () => {
       </div>
     );
 
+  // Error state
+  if (error && !user) {
+    return (
+      <div className="profile-error">
+        <h2>Error Loading Profile</h2>
+        <p>{error}</p>
+        <button onClick={() => window.location.reload()}>Try Again</button>
+      </div>
+    );
+  }
+
+  // No user data state
+  if (!user) {
+    return (
+      <div className="profile-error">
+        <h2>No Profile Data</h2>
+        <p>Unable to load your profile information.</p>
+        <button onClick={() => window.location.reload()}>Refresh</button>
+      </div>
+    );
+  }
+
   return (
     <>
-      <ClientNavbar />
+      
       <div className="profile-page">
         <div className="profile-header">
           <h1>My Profile</h1>
           <p>Manage your account information and view your cases</p>
         </div>
+
+        {error && (
+          <div className="error-message">
+            <p>{error}</p>
+            <button onClick={() => setError(null)}>Dismiss</button>
+          </div>
+        )}
 
         <div className="profile-content">
           <div className="upper-box">
@@ -215,9 +246,7 @@ const ProfilePage = () => {
             <div className="profile-section" id="card-appointment">
               <div className="section-header">
                 <h3>Upcoming Appointments</h3>
-                <a href="/appointments" className="view-all">
-                  View All
-                </a>
+                <a href="/appointments" className="view-all">View All</a>
               </div>
               <div className="appointments-list">
                 {appointments.length ? (

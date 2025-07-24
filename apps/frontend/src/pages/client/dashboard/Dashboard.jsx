@@ -13,8 +13,9 @@ import {
 import ReactModal from 'react-modal';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../context/client/AuthContext';
+import { useSocket } from '../../../context/SocketContext';
 import api from '../../../services/legal/axios';
-import ChatRoomPage from '../communication/ChatRoomPage'; // Ensure this path is correct
+import ChatRoomPage from '../communication/ChatRoomPage.jsx';
 import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {
@@ -362,7 +363,7 @@ const Dashboard = () => {
         ariaHideApp={false}
         style={{ overlay: { zIndex: 1000 } }}
       >
-        {lawyerId && <ChatRoomPage lawyerId={lawyerId} onClose={() => setIsChatOpen(false)} />}
+        {/* {lawyerId && <ChatRoomPage lawyerId={lawyerId} onClose={() => setIsChatOpen(false)} />} */}
       </ReactModal>
     </>
   );

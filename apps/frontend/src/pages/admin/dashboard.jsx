@@ -27,6 +27,7 @@ import { useAuth } from '../../context/client/AuthContext';
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "../../components/admin/DocumentVersionControl";
 import axios from 'axios';
+import { useSocket } from '../../context/SocketContext';
 
 
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
@@ -1230,32 +1231,7 @@ useEffect(() => {
 
   </DashboardHeader>
 
-  <DashboardCard style={{ gridColumn: 'span 12' }}>
-  <h3><FaClock /> Your Recent Time Records</h3>
-  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
-    <thead>
-      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-        <th>Date</th>
-        <th>Clock In</th>
-        <th>Clock Out</th>
-        <th>Total Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      {timeRecords.length === 0 && (
-        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
-      )}
-      {timeRecords.map((rec, idx) => (
-        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
-          <td>{rec.clockIn}</td>
-          <td>{rec.clockOut}</td>
-          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</DashboardCard>
+
 
 
   <DashboardGrid>

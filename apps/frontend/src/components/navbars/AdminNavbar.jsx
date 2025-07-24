@@ -14,7 +14,7 @@ const AdminNavbar = () => {
 
   const navLinks = [
     { to: '/admin-dashboard', label: 'Dashboard' },
-    { to: '/admin/client-management', label: 'Manage Users' },
+    { to: '/admin/client-management', label: 'My Clients' },
     { to: '/admin/invite-employee', label: 'Invite Employee' },
     { to: '/admin/elibrary', label: 'E-Library' },
     { to: '/admin/reports', label: 'Reports' },
