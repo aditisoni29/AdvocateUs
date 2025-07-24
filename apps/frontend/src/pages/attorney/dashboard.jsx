@@ -7,8 +7,14 @@ import {
   FaChevronRight,
   FaClock,
   FaComments,
+  FaEnvelopeOpenText,
   FaFileAlt,
+  FaFilePdf,
+  FaHistory,
+  FaMagic,
+  FaPenNib,
   FaPlus,
+  FaPuzzlePiece,
   FaUsers
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
@@ -1019,63 +1025,56 @@ const handleTaskToggle = (taskId, currentStatus) => {
     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
   ];
 
+  // Replace docFeatures array with admin version
   const docFeatures = [
     {
-      title: "📄 PDF Viewing & Collaboration",
-      api: "PDF Embed API",
+      title: "\ud83d\udcc4 PDF Viewing & Collaboration",
+      icon: <FaFileAlt style={{ color: '#6366f1' }} />, 
       description: "View PDFs in-browser with annotations.",
       action: "View PDF",
-      icon: <FaFileAlt />
     },
     {
-      title: "🔄 PDF Conversion",
-      api: "PDF Services API",
+      title: "\ud83d\udd04 PDF Conversion",
+      icon: <FaFilePdf style={{ color: '#3b82f6' }} />, 
       description: "Convert Word/Excel/PowerPoint to PDF.",
       action: "Convert File",
-      icon: <FaFileAlt />
     },
     {
-      title: "🧩 Merge/Split PDFs",
-      api: "PDF Services API",
+      title: "\ud83e\uddf9 Merge/Split PDFs",
+      icon: <FaPuzzlePiece style={{ color: '#22c55e' }} />, 
       description: "Combine or split PDF documents.",
       action: "Manage PDFs",
-      icon: <FaFileAlt />
     },
     {
-      title: "✍️ E-signatures",
-      api: "Acrobat Sign API",
+      title: "\u270d\ufe0f E-signatures",
+      icon: <FaPenNib style={{ color: '#f59e42' }} />, 
       description: "Send and track legal signatures.",
       action: "Start Signing",
-      icon: <FaFileAlt />
     },
     {
-      title: "📝 Auto Document Generation",
-      api: "Document Generation API",
+      title: "\ud83d\udcdd Auto Document Generation",
+      icon: <FaMagic style={{ color: '#f472b6' }} />, 
       description: "Generate documents from templates.",
       action: "Generate Doc",
-      icon: <FaFileAlt />
     },
     {
-      title: "📜 Version Control",
-      api: "Custom Backend",
+      title: "\ud83d\udcdc Version Control",
+      icon: <FaHistory style={{ color: '#fbbf24' }} />, 
       description: "Track document versions & history.",
       action: "View History",
-      icon: <FaFileAlt />
     },
     {
-      title: "💬 Real-Time Collaboration",
-      api: "Socket.IO / Firebase",
+      title: "\ud83d\udcac Real-Time Collaboration",
+      icon: <FaComments style={{ color: '#a21caf' }} />, 
       description: "Edit and comment with others live.",
       action: "Collaborate",
-      icon: <FaFileAlt />
     },
     {
-      title: "📩 Auto-capture from Email/WhatsApp",
-      api: "Gmail/Twilio Webhooks",
+      title: "\ud83d\udce9 Auto-capture from Email/WhatsApp",
+      icon: <FaEnvelopeOpenText style={{ color: '#ef4444' }} />, 
       description: "Auto-route attachments to folders.",
       action: "Capture File",
-      icon: <FaFileAlt />
-    }
+    },
   ];
 
   if (loading || loadingDocs) {
@@ -1366,6 +1365,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
               value={selectedDocId}
               onChange={e => setSelectedDocId(e.target.value)}
             >
+              <option value="">Select a document</option>
               {docs.map(doc => (
                 <option key={doc._id} value={doc._id}>
                   {doc.metadata?.title || doc.fileUrl.split("/").pop()}
@@ -1379,16 +1379,22 @@ const handleTaskToggle = (taskId, currentStatus) => {
               <DocumentFeatureCard
                 key={idx}
                 title={f.title}
-                api={f.api}
                 description={f.description}
                 action={f.action}
                 icon={f.icon}
                 docId={selectedDocId}
                 onClick={
-                  f.title === "📜 Version Control"
+                  f.title === "\ud83d\udcc4 PDF Viewing & Collaboration"
+                    ? () => {
+                        if (selectedDocId) {
+                          navigate(`/attorney/view-document/${selectedDocId}`);
+                        }
+                      }
+                    : f.title === "\ud83d\udcdc Version Control"
                     ? () => navigate(`/versions/${selectedDocId}`)
                     : undefined
                 }
+                disabled={f.title === "\ud83d\udcc4 PDF Viewing & Collaboration" && !selectedDocId}
               />
             ))}
           </div>

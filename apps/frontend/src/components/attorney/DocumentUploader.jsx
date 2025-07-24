@@ -25,7 +25,7 @@ const DocumentUploadForm = () => {
     const uploadPromises = selectedFiles.map(async (file) => {
       // Build the "extra" object that MUST contain title & uploadedBy
       const extra = {
-        title: file.name,         // you can change this to a user‐entered title
+        title: file.name,         // you can change this to a user entered title
         uploadedBy: 'devUser123', // replace with actual user ID when you have auth
         // If you want to send sharedWith, do:
         // sharedWith: JSON.stringify(['userA', 'userB']),
@@ -37,7 +37,7 @@ const DocumentUploadForm = () => {
 
         toast.success(
           <span>
-            ✅ Uploaded <strong>{file.name}</strong>
+            705 Uploaded <strong>{file.name}</strong>
             <br />
             <a
               href={`/view/${document._id}`} 
@@ -50,7 +50,7 @@ const DocumentUploadForm = () => {
           </span>
         );
       } catch (err) {
-        toast.error(`❌ Failed to upload ${file.name}`);
+        toast.error(`74c Failed to upload ${file.name}`);
         console.error(err);
       }
     });
@@ -61,42 +61,144 @@ const DocumentUploadForm = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-6 bg-white rounded-xl shadow-md mt-10">
-      <h2 className="text-2xl font-bold mb-4 text-gray-800 flex items-center">
-        <FiUploadCloud className="mr-2 text-blue-600" /> Upload Documents
-      </h2>
+    <>
+      <style>{`
+        .docuploader-bg {
+          min-height: 40vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 2px 2px;
+        }
+        .docuploader-card {
+          width: 190%;
+          max-width: 400px;
+          background: #fff;
+          border-radius: 20px;
+          box-shadow: 0 6px 24px rgba(30, 64, 175, 0.10), 0 1.5px 6px rgba(0,0,0,0.06);
+          border: 1.5px solid #e5e7eb;
+          padding: 28px 20px 24px 20px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+        .docuploader-title {
+          font-size: 1.6rem;
+          font-weight: 800;
+          color: #1e293b;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 12px;
+        }
+        .docuploader-label {
+          width: 100%;
+          margin-bottom: 14px;
+        }
+        .docuploader-file-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .docuploader-file-input {
+          display: none;
+        }
+        .docuploader-file-btn {
+          display: inline-flex;
+          align-items: center;
+          padding: 10px 18px;
+          background: #2563eb;
+          color: #fff;
+          border-radius: 8px;
+          font-weight: 600;
+          font-size: 1rem;
+          border: none;
+          box-shadow: 0 1.5px 6px rgba(37,99,235,0.10);
+          cursor: pointer;
+          transition: background 0.18s;
+        }
+        .docuploader-file-btn:hover {
+          background: #1e40af;
+        }
+        .docuploader-upload-btn {
+          width: 100%;
+          margin-top: 12px;
+          padding: 12px 0;
+          border-radius: 10px;
+          font-size: 1rem;
+          font-weight: 700;
+          color: #fff;
+          background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
+          border: none;
+          box-shadow: 0 1.5px 6px rgba(37,99,235,0.10);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          cursor: pointer;
+          transition: background 0.18s, opacity 0.18s;
+        }
+        .docuploader-upload-btn:disabled {
+          background: #cbd5e1;
+          color: #64748b;
+          cursor: not-allowed;
+          opacity: 0.7;
+        }
+        .docuploader-files-list {
+          margin-top: 16px;
+          width: 100%;
+          background: #f1f5f9;
+          border-radius: 7px;
+          padding: 10px 12px;
+          font-size: 0.97rem;
+          color: #334155;
+          box-shadow: 0 1px 4px rgba(30,64,175,0.05);
+        }
+        .docuploader-files-list li {
+          margin-bottom: 4px;
+          font-weight: 500;
+        }
+      `}</style>
+      <div className="docuploader-bg">
+        <div className="docuploader-card">
+          <h2 className="docuploader-title">
+            <FiUploadCloud style={{ color: '#2563eb', fontSize: 34 }} /> Upload Documents
+          </h2>
 
-      <div className="flex flex-col gap-4">
-        <input
-          type="file"
-          multiple
-          onChange={handleFileChange}
-          className="block w-full text-sm text-gray-700
-                     file:mr-4 file:py-2 file:px-4
-                     file:rounded-lg file:border-0
-                     file:text-sm file:font-semibold
-                     file:bg-blue-50 file:text-blue-700
-                     hover:file:bg-blue-100"
-        />
+          <div className="docuploader-label">
+            <div className="docuploader-file-row">
+              <input
+                id="file-upload"
+                type="file"
+                multiple
+                onChange={handleFileChange}
+                className="docuploader-file-input"
+              />
+              <label htmlFor="file-upload" className="docuploader-file-btn">
+                <FiUploadCloud style={{ marginRight: 8 }} /> Choose Files
+              </label>
+            </div>
+          </div>
 
-        <button
-          onClick={handleUpload}
-          disabled={isUploading}
-          className="px-5 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow
-                     disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isUploading ? 'Uploading...' : 'Upload Selected Files'}
-        </button>
+          <button
+            onClick={handleUpload}
+            disabled={isUploading}
+            className="docuploader-upload-btn"
+          >
+            <FiUploadCloud style={{ marginRight: 8 }} />
+            {isUploading ? 'Uploading...' : 'Upload Selected Files'}
+          </button>
+
+          {selectedFiles.length > 0 && (
+            <ul className="docuploader-files-list">
+              {selectedFiles.map((file, idx) => (
+                <li key={idx}>{file.name}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
-
-      {selectedFiles.length > 0 && (
-        <ul className="mt-4 text-sm text-gray-700 list-disc pl-5">
-          {selectedFiles.map((file, idx) => (
-            <li key={idx}>{file.name}</li>
-          ))}
-        </ul>
-      )}
-    </div>
+    </>
   );
 };
 
