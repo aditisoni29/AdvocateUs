@@ -6,20 +6,25 @@ import {
   FaCheck,
   FaChevronRight,
   FaClock,
+  FaComments,
   FaFileAlt,
   FaPlus,
   FaUsers
 } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import Popup from 'reactjs-popup';
+import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
-import DocumentFeatureCard from "../components/DocumentFeatureCard";
-import DocumentUploader from "../components/DocumentUploader";
-import { listDocuments } from '../services/documentService';
+import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
+import DocumentUploader from "../../components/attorney/DocumentUploader";
+// import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
+import PendingAppointments from '../../components/PendingAppointments';
+import { useSocket } from '../../context/SocketContext';
+import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
+import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
-import { Link } from 'react-router-dom';
-import axios from 'axios';
 
-import InvoiceBillingSystem from '../pages/InvoiceBillingSystem'; // Adjusted import path
+import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
 
 
 // Animations
@@ -119,49 +124,51 @@ const DashboardSubtitle = styled.p`
 
 const QuickActions = styled.div`
   display: flex;
-  gap: 1.25rem;
+  gap: 0.75rem;
 
   .btn {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    border-radius: 6px;
     font-weight: 600;
     transition: all 0.2s ease;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-    
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    border: 1px solid transparent;
+
+    &.btn-primary {
+      background-color: #1e3a8a;
+      color: white;
+      border-color: #1e3a8a;
+
+      &:hover {
+        background-color: #1e40af;
+      }
     }
-  }
 
-  .btn-primary {
-    background: linear-gradient(to right, var(--primary)); 
-    color: white;
-    border: none;
-  }
+    &.btn-secondary {
+      background-color: white;
+      color: #1e3a8a;
+      border: 1px solid #e2e8f0;
 
-  .btn-secondary {
-    background: white;
-    color: var(--primary); 
-    border: 1px solid #e2e8f0;
-    
-    &:hover {
-      border-color: #c7d2fe; 
+      &:hover {
+        background-color: #f3f4f6;
+        border-color: #cbd5e1;
+      }
     }
   }
 
   @media (max-width: 768px) {
-    width: 100%;
-    
+    flex-direction: column;
     .btn {
-      flex: 1;
+      width: 100%;
       justify-content: center;
     }
   }
 `;
+
+
 
 const DashboardGrid = styled.div`
   display: grid;
@@ -213,7 +220,7 @@ const CardHeader = styled.div`
   margin-bottom: 1.5rem;
 `;
 
-const ViewAll = styled(Link)`
+const ViewAll = styled.a`
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -785,6 +792,8 @@ const BillingCard = styled(DashboardCard)`
     grid-column: span 1;
   }
 
+  
+
   /* Adjustments to make the BillingInvoicePage's internal elements fit nicely */
   & h1 { /* Targeting the H1 inside BillingInvoicePage */
     font-size: 1.75rem; /* Slightly smaller than dashboard H1 for hierarchy */
@@ -815,7 +824,6 @@ const BillingCard = styled(DashboardCard)`
 `;
 
 
-// Component
 const Dashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
@@ -824,7 +832,109 @@ const Dashboard = () => {
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
+  const [isClockedIn, setIsClockedIn] = useState(false);
+const [clockInTime, setClockInTime] = useState(null);
+const [timeRecords, setTimeRecords] = useState(() => {
+  const saved = localStorage.getItem('timeRecords');
+  return saved ? JSON.parse(saved) : [];
+});
+const [tasks, setTasks] = useState([]);
+const [tasksLoading, setTasksLoading] = useState(true);
+const [inviteNotifications, setInviteNotifications] = useState([]);
+const [notifModalOpen, setNotifModalOpen] = useState(false);
+const [notifLoading, setNotifLoading] = useState(false);
+const [notifError, setNotifError] = useState('');
+// Remove rcsOpen state, we will use navigation
+
+
+  // 👇 ADD THESE 3 LINES HERE
+  const [employeeId, setEmployeeId] = useState('');
+  const [attendanceMsg, setAttendanceMsg] = useState('');
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
+  const API_URL = 'http://localhost:5001'; // or your backend URL
+  const { socket, isConnected } = useSocket();
+  const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
+
+  useEffect(() => {
+  const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
+  const savedClockInTime = localStorage.getItem('clockInTime');
+
+  if (savedIsClockedIn && savedClockInTime) {
+    setIsClockedIn(true);
+    setClockInTime(new Date(savedClockInTime));
+    setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
+  }
+}, []);
+
+
+const handleClockToggle = () => {
+  const now = new Date();
+
+  if (!isClockedIn) {
+    setClockInTime(now);
+    setIsClockedIn(true);
+    setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
+
+    localStorage.setItem('isClockedIn', 'true');
+    localStorage.setItem('clockInTime', now.toISOString());
+
+    // ⬇ Emit online status
+    if (socket && currentUser?._id) {
+      socket.emit('lawyerOnline', currentUser._id);
+    }
+  } else {
+    const clockOutTime = now;
+    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000);
+
+    const newRecord = {
+      date: new Date(clockInTime).toLocaleDateString(),
+      clockIn: new Date(clockInTime).toLocaleTimeString(),
+      clockOut: clockOutTime.toLocaleTimeString(),
+      totalMinutes: duration
+    };
+
+    const updatedRecords = [newRecord, ...timeRecords];
+    setTimeRecords(updatedRecords);
+    localStorage.setItem('timeRecords', JSON.stringify(updatedRecords));
+
+    setClockInTime(null);
+    setIsClockedIn(false);
+    setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+
+    localStorage.removeItem('isClockedIn');
+    localStorage.removeItem('clockInTime');
+
+    // ⬇ Emit offline status
+    if (socket && currentUser?._id) {
+      socket.emit('lawyerOffline', currentUser._id);
+    }
+  }
+};
+
+
+
+const handleTaskToggle = (taskId, currentStatus) => {
+  const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+  fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify({ status: !currentStatus }),
+  })
+    .then(res => res.json())
+    .then(() => {
+      setTasksLoading(true);
+      fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      })
+        .then(res => res.json())
+        .then(data => setTasks(Array.isArray(data) ? data : data.tasks || []))
+        .finally(() => setTasksLoading(false));
+    });
+};
+
 
   useEffect(() => {
     // This useEffect hook was previously used to set RGB CSS variables.
@@ -835,6 +945,44 @@ const Dashboard = () => {
     // expected to be defined in your global CSS (e.g., app.css or billinginvoice.css)
     // as per your initial root variable setup.
   }, []);
+
+  useEffect(() => {
+    console.log('Attorney dashboard socket useEffect running. currentUser:', currentUser);
+    if (!currentUser?._id || !isConnected) return;
+
+    const handleConnect = () => {
+      console.log('Socket.IO connected:', socket.id);
+      console.log('Emitting lawyerOnline', currentUser._id);
+      socket.emit('lawyerOnline', currentUser._id);
+    };
+    const handleReconnect = () => {
+      console.log('Socket.IO reconnected:', socket.id);
+      console.log('Emitting lawyerOnline (reconnect)', currentUser._id);
+      socket.emit('lawyerOnline', currentUser._id);
+    };
+    const handleConnectError = (err) => {
+      console.error('Socket.IO connect_error:', err);
+    };
+
+    socket.on('connect', handleConnect);
+    socket.on('reconnect', handleReconnect);
+    socket.on('connect_error', handleConnectError);
+
+    // On window/tab close, emit offline
+    const handleBeforeUnload = () => {
+      console.log('Emitting lawyerOffline', currentUser._id);
+      socket.emit('lawyerOffline', currentUser._id);
+      // Do not disconnect the socket here; let the provider manage it
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      socket.off('connect', handleConnect);
+      socket.off('reconnect', handleReconnect);
+      socket.off('connect_error', handleConnectError);
+    };
+  }, [currentUser?._id]);
 
 
   async function loadDocuments() {
@@ -852,42 +1000,42 @@ const Dashboard = () => {
     }
   }
 
-  const fetchUpcomingEvents = async () => {
-    try {
-      const res = await axios.get('http://localhost:5001/api/calendarevent/events', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
+  useEffect(() => {
+    loadDocuments();
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    fetch('http://localhost:5001/api/auth/me', {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    })
+      .then(res => res.json())
+      .then(data => {
+        setUserData(data.user || data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error('Failed to fetch user data', err);
+        setLoading(false);
       });
-      const now = new Date();
-      const events = (res.data || [])
-        .filter(ev => new Date(ev.date) >= now)
-        .sort((a, b) => new Date(a.date) - new Date(b.date))
-        .slice(0, 5);
-      setUpcomingEvents(events);
-    } catch (err) {
-      setUpcomingEvents([]);
-    }
-  };
+  }, []);
 
   useEffect(() => {
-    // Simulate fetching user data
-    setTimeout(() => {
-      setUserData({
-        name: "Manu Mahawar",
-        accountType: "Attorney",
-        notifications: 3,
-        activeClients: 8,
-        pendingCases: 5,
-        activeMatters: 12,
-        profileImage: "https://res.cloudinary.com/deznpnojk/image/upload/v1749665414/lrr84iwg7yn4omrof00s.jpg"
-      });
-      setLoading(false);
-    }, 1000);
-
-    loadDocuments();
-    fetchUpcomingEvents();
-    const interval = setInterval(fetchUpcomingEvents, 10000);
-    return () => clearInterval(interval);
-  }, []);
+    if (!currentUser?._id) return;
+    setTasksLoading(true);
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    })
+      .then(res => res.json())
+      .then(data => {
+        console.log('Fetched tasks:', data);
+        setTasks(Array.isArray(data) ? data : data.tasks || []);
+      })
+      .catch(err => console.error('Failed to load tasks', err))
+      .finally(() => setTasksLoading(false));
+  }, [currentUser?._id]);
 
   // Mock data
   const recentActivity = [
@@ -956,6 +1104,47 @@ const Dashboard = () => {
     }
   ];
 
+  // Fetch invite notifications
+  useEffect(() => {
+    if (!currentUser?._id) return;
+    setNotifLoading(true);
+    setNotifError('');
+    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+    })
+      .then(res => res.json())
+      .then(data => setInviteNotifications(Array.isArray(data) ? data : []))
+      .catch(err => setNotifError('Failed to load notifications'))
+      .finally(() => setNotifLoading(false));
+  }, [currentUser?._id]);
+
+  // Handle Accept/Reject
+  const handleInviteResponse = async (notificationId, status) => {
+    setNotifLoading(true);
+    setNotifError('');
+    try {
+      await fetch(`http://localhost:5001/api/v1/lawyers/notifications/${notificationId}/respond`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ response: status }) // <-- use 'response' key
+      });
+      // Refresh notifications
+      const res = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+      });
+      const data = await res.json();
+      setInviteNotifications(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setNotifError('Failed to update notification');
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
+
   if (loading || loadingDocs) {
     return (
       <DashboardLoading>
@@ -967,63 +1156,233 @@ const Dashboard = () => {
 
   return (
     <DashboardPage>
-      <DashboardHeader>
-        <WelcomeContainer>
-          <h1>Welcome back, {userData.name}</h1>
-          <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
-        </WelcomeContainer>
-        <QuickActions>
-          <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
-            <FaPlus /> New Case
-          </button>
-          <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
-            <FaCalendarAlt /> Schedule
-          </button>
-        </QuickActions>
-      </DashboardHeader>
+  <DashboardHeader>
+    <WelcomeContainer>
+      <h1>Welcome back, {userData?.firstName} {userData?.lastName}</h1>
+      <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
+    </WelcomeContainer>
+ <QuickActions>
+  <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
+    <FaPlus /> New Case
+  </button>
+  <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
+    <FaCalendarAlt /> Schedule
+  </button>
+  
 
-      <DashboardGrid>
-        <StatsCard>
-          <h3><FaChartLine /> Practice Overview</h3>
-          <StatsGrid>
-            <StatItem>
-              <StatIcon type="client">
-                <FaUsers />
-              </StatIcon>
-              <StatInfo>
-                <h4>{userData.activeClients}</h4>
-                <p>Active Clients</p>
-              </StatInfo>
-            </StatItem>
-            <StatItem>
-              <StatIcon type="case">
-                <FaFileAlt />
-              </StatIcon>
-              <StatInfo>
-                <h4>{userData.pendingCases}</h4>
-                <p>Pending Cases</p>
-              </StatInfo>
-            </StatItem>
-            <StatItem>
-              <StatIcon type="matter">
-                <FaChartLine />
-              </StatIcon>
-              <StatInfo>
-                <h4>{userData.activeMatters}</h4>
-                <p>Active Matters</p>
-              </StatInfo>
-            </StatItem>
-            <StatItem>
-              <StatIcon type="notification">
-                <FaBell />
-              </StatIcon>
-              <StatInfo>
-                <h4>{userData.notifications}</h4>
-                <p>Notifications</p>
-              </StatInfo>
-            </StatItem>
-          </StatsGrid>
-        </StatsCard>
+<Popup
+  trigger={
+    <button className="btn btn-secondary">
+      <FaClock /> Clock In/Out
+    </button>
+  }
+  position="bottom right"
+  closeOnDocumentClick
+>
+  <div
+    style={{
+      padding: '1.25rem',
+      backgroundColor: 'white',
+      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+      border: '1px solid #e2e8f0',
+      borderRadius: '10px',
+      minWidth: '260px',
+      fontFamily: 'inherit'
+    }}
+  >
+    <div style={{ marginBottom: '0.75rem' }}>
+      <label style={{ fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+        Employee ID
+      </label>
+      <input
+        type="text"
+        value={employeeId}
+        onChange={(e) => setEmployeeId(e.target.value)}
+        placeholder="Enter ID"
+        style={{
+          marginTop: '0.35rem',
+          width: '100%',
+          padding: '0.5rem 0.75rem',
+          borderRadius: '8px',
+          border: '1px solid #cbd5e1',
+          fontSize: '0.95rem'
+        }}
+      />
+    </div>
+
+    <button
+      onClick={handleClockToggle}
+      style={{
+        width: '100%',
+        backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
+        color: 'white',
+        padding: '0.65rem',
+        fontWeight: 600,
+        border: 'none',
+        borderRadius: '8px',
+        fontSize: '0.95rem',
+        cursor: 'pointer',
+        marginBottom: attendanceMsg ? '0.75rem' : 0,
+        transition: 'background 0.3s ease'
+      }}
+    >
+      {isClockedIn ? 'Clock Out' : 'Clock In'}
+    </button>
+
+    {attendanceMsg && (
+      <div
+        style={{
+          backgroundColor: attendanceMsg.includes('out') ? '#dcfce7' : '#e0f2fe',
+          color: attendanceMsg.includes('out') ? '#166534' : '#075985',
+          padding: '0.5rem 0.75rem',
+          borderRadius: '6px',
+          fontSize: '0.875rem',
+          fontWeight: 500
+        }}
+      >
+        {attendanceMsg}
+      </div>
+    )}
+  </div>
+</Popup>
+
+<button className="btn btn-secondary" onClick={() => navigate('/attorney/rcs')}>
+  <FaComments /> Open RCS Chat
+</button>
+
+
+</QuickActions>
+
+
+
+
+  </DashboardHeader>
+
+
+<DashboardCard style={{ gridColumn: 'span 12' }}>
+  <h3><FaClock /> Your Recent Time Records</h3>
+  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
+    <thead>
+      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
+        <th>Date</th>
+        <th>Clock In</th>
+        <th>Clock Out</th>
+        <th>Total Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {timeRecords.length === 0 && (
+        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
+      )}
+      {timeRecords.map((rec, idx) => (
+        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
+          <td>{rec.clockIn}</td>
+          <td>{rec.clockOut}</td>
+          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</DashboardCard>
+
+  <DashboardCard style={{ gridColumn: 'span 12' }}>
+  <h3><FaClock /> Your Recent Time Records</h3>
+  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
+    <thead>
+      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
+        <th>Date</th>
+        <th>Clock In</th>
+        <th>Clock Out</th>
+        <th>Total Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {timeRecords.length === 0 && (
+        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
+      )}
+      {timeRecords.map((rec, idx) => (
+        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
+          <td>{rec.clockIn}</td>
+          <td>{rec.clockOut}</td>
+          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</DashboardCard>
+
+
+  <DashboardGrid>
+
+    
+
+    {/* Stats Section */}
+    <StatsCard>
+  <h3><FaChartLine /> Practice Overview</h3>
+  <StatsGrid>
+    <StatItem>
+      <StatIcon type="client">
+        <FaUsers />
+      </StatIcon>
+      <StatInfo>
+        <h4>{userData.activeClients}</h4>
+        <p>Active Clients</p>
+      </StatInfo>
+    </StatItem>
+
+    <StatItem>
+      <StatIcon type="case">
+        <FaFileAlt />
+      </StatIcon>
+      <StatInfo>
+        <h4>{userData.pendingCases}</h4>
+        <p>Pending Cases</p>
+      </StatInfo>
+    </StatItem>
+
+    {/* ⬇️ Your Pending Appointments component here */}
+    <PendingAppointments />
+
+    <StatItem>
+      <StatIcon type="matter">
+        <FaChartLine />
+      </StatIcon>
+      <StatInfo>
+        <h4>{userData.activeMatters}</h4>
+        <p>Active Matters</p>
+      </StatInfo>
+    </StatItem>
+
+    <StatItem style={{ cursor: 'pointer', position: 'relative' }} onClick={() => setNotifModalOpen(true)}>
+      <StatIcon type="notification">
+        <FaBell />
+        {inviteNotifications.filter(n => n.status === 'pending').length > 0 && (
+          <span style={{
+            position: 'absolute',
+            top: 6,
+            right: 6,
+            background: '#f59e0b',
+            color: 'white',
+            borderRadius: '50%',
+            padding: '2px 8px',
+            fontSize: 14,
+            fontWeight: 700,
+            zIndex: 2
+          }}>
+            {inviteNotifications.filter(n => n.status === 'pending').length}
+          </span>
+        )}
+      </StatIcon>
+      <StatInfo>
+        <h4>{inviteNotifications.filter(n => n.status === 'pending').length}</h4>
+        <p>Notifications</p>
+      </StatInfo>
+    </StatItem>
+  </StatsGrid>
+</StatsCard>
+
 
         <ActivityCard>
           <CardHeader>
@@ -1078,6 +1437,9 @@ const Dashboard = () => {
           </EventsList>
         </CalendarCard>
 
+
+
+
         <TasksCard>
           <CardHeader>
             <h3><FaCheck /> Priority Tasks</h3>
@@ -1089,41 +1451,44 @@ const Dashboard = () => {
             <TaskProgress>
               <ProgressInfo>
                 <span>Overall Progress</span>
-                <span>68%</span>
+                <span>
+                  {tasks.length
+                    ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                    : '0%'}
+                </span>
               </ProgressInfo>
               <ProgressBar>
-                <ProgressFill style={{ width: '68%' }} />
+                <ProgressFill
+                  style={{
+                    width: tasks.length
+                      ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                      : '0%',
+                  }}
+                />
               </ProgressBar>
             </TaskProgress>
             <TaskList>
-              <TaskItem>
-                <TaskCheckbox id="task1" />
-                <TaskLabel htmlFor="task1">
-                  <TaskTitle className="task-title">File motion in Wilson case</TaskTitle>
-                  <TaskDue>Due tomorrow</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task2" />
-                <TaskLabel htmlFor="task2">
-                  <TaskTitle className="task-title">Prepare client documents</TaskTitle>
-                  <TaskDue>Due Apr 20</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task3" checked readOnly />
-                <TaskLabel htmlFor="task3">
-                  <TaskTitle className="task-title">Review contract amendments</TaskTitle>
-                  <TaskDue>Completed</TaskDue>
-                </TaskLabel>
-              </TaskItem>
-              <TaskItem>
-                <TaskCheckbox id="task4" />
-                <TaskLabel htmlFor="task4">
-                  <TaskTitle className="task-title">Contact expert witness</TaskTitle>
-                  <TaskDue>Due Apr 22</TaskDue>
-                </TaskLabel>
-              </TaskItem>
+              {tasksLoading ? (
+                <div>Loading tasks…</div>
+              ) : tasks.length === 0 ? (
+                <div>No tasks assigned.</div>
+              ) : (
+                tasks.map(task => (
+                  <TaskItem key={task._id}>
+                    <TaskCheckbox
+                      id={`task${task._id}`}
+                      checked={task.status === 'completed'}
+                      onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
+                    />
+                    <TaskLabel htmlFor={`task${task._id}`}>
+                      <TaskTitle className="task-title">{task.title}</TaskTitle>
+                      <TaskDue>
+                        {task.status === 'completed' ? 'Completed' : `Due ${task.dueDate}`}
+                      </TaskDue>
+                    </TaskLabel>
+                  </TaskItem>
+                ))
+              )}
             </TaskList>
           </TasksContent>
         </TasksCard>
@@ -1190,371 +1555,157 @@ const Dashboard = () => {
           )}
         </DocumentCard>
       </DashboardGrid>
+
+      {/* Invite Notification Modal */}
+      {notifModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(30,41,59,0.32)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            transition: 'background 0.3s',
+          }}
+          onClick={() => setNotifModalOpen(false)}
+          aria-modal="true"
+          role="dialog"
+        >
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%)',
+              borderRadius: 22,
+              boxShadow: '0 8px 32px #1e293b33',
+              padding: '32px 24px 24px 24px',
+              minWidth: 320,
+              maxWidth: 420,
+              width: '100%',
+              position: 'relative',
+              border: '2.5px solid #60a5fa',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 18,
+              animation: 'fadeIn 0.4s cubic-bezier(0.4,0,0.2,1)',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1e3a8a', margin: 0, letterSpacing: 0.5 }}>Pending Notifications</h2>
+              <button
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: 26,
+                  color: '#64748b',
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  marginLeft: 8,
+                  transition: 'color 0.2s',
+                }}
+                onClick={() => setNotifModalOpen(false)}
+                aria-label="Close"
+                onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+              >
+                ×
+              </button>
+            </div>
+            <hr style={{ border: 'none', borderTop: '1.5px solid #dbeafe', margin: '0 0 18px 0' }} />
+            {notifLoading ? (
+              <div style={{ textAlign: 'center', padding: 24, color: '#2563eb', fontWeight: 600, fontSize: 18 }}>Loading...</div>
+            ) : notifError ? (
+              <div style={{ color: '#dc2626', marginBottom: 12, textAlign: 'center', fontWeight: 600 }}>{notifError}</div>
+            ) : inviteNotifications.filter(n => n.status === 'pending').length === 0 ? (
+              <div style={{ color: '#64748b', textAlign: 'center', fontSize: 18, fontWeight: 500 }}>No pending notifications.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {inviteNotifications.filter(n => n.status === 'pending').map(n => (
+                  <div
+                    key={n._id}
+                    style={{
+                      border: '1.5px solid #60a5fa',
+                      borderRadius: 14,
+                      padding: '18px 16px',
+                      background: '#f1f5f9',
+                      marginBottom: 0,
+                      boxShadow: '0 2px 8px #93c5fd22',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                      transition: 'box-shadow 0.2s',
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, color: '#1e40af', fontSize: 17, marginBottom: 2, letterSpacing: 0.2 }}>{n.title}</div>
+                    <div style={{ color: '#334155', marginBottom: 2, fontSize: 15 }}>{n.message}</div>
+                    <div style={{ color: '#64748b', fontSize: 13, marginBottom: 6 }}>Sent: {n.sentAt ? new Date(n.sentAt).toLocaleString() : '-'}</div>
+                    <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
+                      <button
+                        style={{
+                          background: 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
+                          color: '#166534',
+                          fontWeight: 700,
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          cursor: 'pointer',
+                          fontSize: 15,
+                          boxShadow: '0 2px 8px #bbf7d055',
+                          transition: 'background 0.2s, box-shadow 0.2s',
+                        }}
+                        onClick={() => handleInviteResponse(n._id, 'accepted')}
+                        disabled={notifLoading}
+                        onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #16a34a 0%, #4ade80 100%)')}
+                        onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)')}
+                      >
+                        Accept
+                      </button>
+                      <button
+                        style={{
+                          background: 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
+                          color: '#991b1b',
+                          fontWeight: 700,
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          cursor: 'pointer',
+                          fontSize: 15,
+                          boxShadow: '0 2px 8px #fecaca55',
+                          transition: 'background 0.2s, box-shadow 0.2s',
+                        }}
+                        onClick={() => handleInviteResponse(n._id, 'rejected')}
+                        disabled={notifLoading}
+                        onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #dc2626 0%, #fca5a5 100%)')}
+                        onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)')}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <style>{`
+            @media (max-width: 600px) {
+              .modal-content {
+                min-width: 0 !important;
+                max-width: 98vw !important;
+                padding: 18px 4px !important;
+              }
+            }
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(20px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
+        </div>
+      )}
     </DashboardPage>
   );
 };
 
 export default Dashboard;
 
-
-
-
-
-
-
-
-
-
-
-
-// import { useEffect, useState } from 'react';
-// import { FaCalendarAlt, FaChartLine, FaClock, FaComments, FaFileAlt, FaUsers } from 'react-icons/fa';
-// import { useNavigate } from 'react-router-dom';
-// import DocumentFeatureCard from "../components/DocumentFeatureCard";
-// import DocumentUploader from "../components/DocumentUploader";
-// import { listDocuments } from '../services/documentService';
-// import DocumentVersionControl from "./Version";
-
-
-// fetch("/api/dashboard")
-
-// const Dashboard = () => {
-//   const navigate = useNavigate();
-//   const [loading, setLoading] = useState(true);
-//   const [userData, setUserData] = useState(null);
-//   const [docs, setDocs]             = useState([]);
-//   const [selectedDocId, setSelectedDocId] = useState("");
-//   const [loadingDocs, setLoadingDocs]     = useState(true);
-
-
-//     const API_BASE = process.env.REACT_APP_API_URL.replace(/\/+$/, "");
-
-//   async function loadDocuments() {
-//   setLoadingDocs(true);
-//    try {
-//      const arr = await listDocuments();
-//      setDocs(arr);
-//      if (arr.length > 0 && !selectedDocId) {
-//         setSelectedDocId(arr[0]._id);
-//       }
-//     } catch (err) {
-//       console.error("Failed to load documents", err);
-//     } finally {
-//      setLoadingDocs(false);
-//    }
-//  }
-//   useEffect(() => {
-//   // 1️⃣ Simulate fetching user data
-//   setTimeout(() => {
-//     setUserData({
-//       name: "Jane Smith",
-//       accountType: "Attorney",
-//       notifications: 3,
-//       activeClients: 8,
-//       pendingCases: 5,
-//       activeMatters: 12
-//     });
-//     setLoading(false);
-//   }, 1000);
-
-//   loadDocuments();
-// }, []);
-
-
-//   // Mock data for charts and stats
-//   const recentActivity = [
-//     { id: 1, type: 'case', title: 'Wilson v. State', date: '3 hours ago', action: 'Document uploaded' },
-//     { id: 2, type: 'meeting', title: 'Client consultation', date: 'Yesterday', action: 'Meeting notes added' },
-//     { id: 3, type: 'case', title: 'Hernandez Estate', date: '2 days ago', action: 'New deadline set' },
-//     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
-//   ];
-
-//   const upcomingEvents = [
-//     { id: 1, title: 'Case Hearing - Wilson v. State', date: 'Apr 18, 2025', time: '10:00 AM', location: 'County Courthouse' },
-//     { id: 2, title: 'Client Meeting - Mark Johnson', date: 'Apr 19, 2025', time: '2:30 PM', location: 'Office' },
-//     { id: 3, title: 'Conference Call - Johnson Legal Team', date: 'Apr 21, 2025', time: '11:00 AM', location: 'Virtual' }
-//   ];
-
-//   const docFeatures = [
-//   {
-//     title: "📄 PDF Viewing & Collaboration",
-//     api: "PDF Embed API",
-//     description: "View PDFs in-browser with annotations.",
-//     action: "View PDF"
-//   },
-//   {
-//     title: "🔄 PDF Conversion",
-//     api: "PDF Services API",
-//     description: "Convert Word/Excel/PowerPoint to PDF.",
-//     action: "Convert File"
-//   },
-//   {
-//     title: "🧩 Merge/Split PDFs",
-//     api: "PDF Services API",
-//     description: "Combine or split PDF documents.",
-//     action: "Manage PDFs"
-//   },
-//   {
-//     title: "✍️ E-signatures",
-//     api: "Acrobat Sign API",
-//     description: "Send and track legal signatures.",
-//     action: "Start Signing"
-//   },
-//   {
-//     title: "📝 Auto Document Generation",
-//     api: "Document Generation API",
-//     description: "Generate documents from templates.",
-//     action: "Generate Doc"
-//   },
-//   {
-//     title: "📜 Version Control",
-//     api: "Custom Backend",
-//     description: "Track document versions & history.",
-//     action: "View History"
-//   },
-//   {
-//     title: "💬 Real-Time Collaboration",
-//     api: "Socket.IO / Firebase",
-//     description: "Edit and comment with others live.",
-//     action: "Collaborate"
-//   },
-//   {
-//     title: "📩 Auto-capture from Email/WhatsApp",
-//     api: "Gmail/Twilio Webhooks",
-//     description: "Auto-route attachments to folders.",
-//     action: "Capture File"
-//   }
-// ];
-
-
-
-
-//   if (loading || loadingDocs) {
-//     return (
-//       <div className="dashboard-loading">
-//         <div className="spinner-large"></div>
-//         <p>Loading your dashboard...</p>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="dashboard-page">
-//       <div className="dashboard-header">
-//         <div className="welcome-container">
-//           <h1>Welcome back, {userData.name}</h1>
-//           <p className="dashboard-subtitle">Here's an overview of your legal practice today</p>
-//         </div>
-//         <div className="quick-actions">
-//           <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
-//             <FaFileAlt /> New Case
-//           </button>
-//           <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
-//             <FaCalendarAlt /> Schedule Meeting
-//           </button>
-//         </div>
-//       </div>
-
-//       <div className="dashboard-grid">
-//         <div className="dashboard-card stats-card">
-//           <h3>Practice Overview</h3>
-//           <div className="stats-grid">
-//             <div className="stat-item">
-//               <div className="stat-icon client-icon">
-//                 <FaUsers />
-//               </div>
-//               <div className="stat-info">
-//                 <h4>{userData.activeClients}</h4>
-//                 <p>Active Clients</p>
-//               </div>
-//             </div>
-//             <div className="stat-item">
-//               <div className="stat-icon case-icon">
-//                 <FaFileAlt />
-//               </div>
-//               <div className="stat-info">
-//                 <h4>{userData.pendingCases}</h4>
-//                 <p>Pending Cases</p>
-//               </div>
-//             </div>
-//             <div className="stat-item">
-//               <div className="stat-icon matter-icon">
-//                 <FaChartLine />
-//               </div>
-//               <div className="stat-info">
-//                 <h4>{userData.activeMatters}</h4>
-//                 <p>Active Matters</p>
-//               </div>
-//             </div>
-//             <div className="stat-item">
-//               <div className="stat-icon notification-icon">
-//                 <FaComments />
-//               </div>
-//               <div className="stat-info">
-//                 <h4>{userData.notifications}</h4>
-//                 <p>Notifications</p>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-
-//         <div className="dashboard-card activity-card">
-//           <div className="card-header">
-//             <h3>Recent Activity</h3>
-//             <a href="/activity" className="view-all">View All</a>
-//           </div>
-//           <div className="activity-list">
-//             {recentActivity.map(activity => (
-//               <div className="activity-item" key={activity.id}>
-//                 <div className="activity-icon">
-//                   {activity.type === 'case' && <FaFileAlt />}
-//                   {activity.type === 'meeting' && <FaUsers />}
-//                   {activity.type === 'document' && <FaFileAlt />}
-//                 </div>
-//                 <div className="activity-content">
-//                   <h4>{activity.title}</h4>
-//                   <p>{activity.action}</p>
-//                   <span className="activity-date">{activity.date}</span>
-//                 </div>
-//               </div>
-//             ))}
-//           </div>
-//         </div>
-
-//         <div className="dashboard-card calendar-card">
-//           <div className="card-header">
-//             <h3>Upcoming Events</h3>
-//             <a href="/calendar" className="view-all">Full Calendar</a>
-//           </div>
-//           <div className="events-list">
-//             {upcomingEvents.map(event => (
-//               <div className="event-item" key={event.id}>
-//                 <div className="event-date">
-//                   <FaCalendarAlt />
-//                   <span>{event.date}</span>
-//                 </div>
-//                 <div className="event-details">
-//                   <h4>{event.title}</h4>
-//                   <div className="event-meta">
-//                     <span><FaClock /> {event.time}</span>
-//                     <span>{event.location}</span>
-//                   </div>
-//                 </div>
-//               </div>
-//             ))}
-//           </div>
-//         </div>
-
-        
-
-
-        
-
-//         <div className="dashboard-card tasks-card">
-//           <div className="card-header">
-//             <h3>Priority Tasks</h3>
-//             <a href="/task-section" className="view-all">All Tasks</a>
-//           </div>
-//           <div className="tasks-content">
-//             <div className="task-progress">
-//               <div className="progress-info">
-//                 <span>Overall Progress</span>
-//                 <span>68%</span>
-//               </div>
-//               <div className="progress-bar">
-//                 <div className="progress-fill" style={{ width: '68%' }}></div>
-//               </div>
-//             </div>
-//             <div className="task-list">
-//               <div className="task-item">
-//                 <input type="checkbox" id="task1" />
-//                 <label htmlFor="task1">
-//                   <span className="task-title">File motion in Wilson case</span>
-//                   <span className="task-due">Due tomorrow</span>
-//                 </label>
-//               </div>
-//               <div className="task-item">
-//                 <input type="checkbox" id="task2" />
-//                 <label htmlFor="task2">
-//                   <span className="task-title">Prepare client documents</span>
-//                   <span className="task-due">Due Apr 20</span>
-//                 </label>
-//               </div>
-//               <div className="task-item">
-//                 <input type="checkbox" id="task3" checked readOnly />
-//                 <label htmlFor="task3">
-//                   <span className="task-title">Review contract amendments</span>
-//                   <span className="task-due">Completed</span>
-//                 </label>
-//               </div>
-//               <div className="task-item">
-//                 <input type="checkbox" id="task4" />
-//                 <label htmlFor="task4">
-//                   <span className="task-title">Contact expert witness</span>
-//                   <span className="task-due">Due Apr 22</span>
-//                 </label>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-// <div className="dashboard-card document-card col-span-3 p-6 bg-white rounded-lg shadow-md">
-//   <div className="mb-4 border-b pb-2">
-//     <h3 className="text-2xl font-semibold text-gray-800">📁 Document Management System</h3>
-//     <p className="text-sm text-gray-500 mt-1">Access and manage legal documents using integrated Adobe features</p>
-//   </div>
-
-//   <div className="mb-4">
-//       <DocumentUploader
-//         onUploaded={doc => {
-//           // after we upload, re-load list and select the new one
-//           loadDocuments();
-//           setSelectedDocId(doc._id);
-//         }}
-//       />
-//     </div>
-//    <div className="mb-4 flex items-center justify-between">
-//   <label className="text-gray-700 mr-2">Choose Document:</label>
-//   <select
-//     className="border rounded p-1"
-//     value={selectedDocId}
-//     onChange={e => setSelectedDocId(e.target.value)}
-//   >
-//     {docs.map(doc => (
-//       <option key={doc._id} value={doc._id}>
-//         {doc.metadata?.title || doc.fileUrl.split("/").pop()}
-//       </option>
-//     ))}
-//   </select>
-//  </div>
-//   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-    
-//     {docFeatures.map((f, idx) => (
-//     <DocumentFeatureCard
-//       key={idx}
-//        title={f.title}
-//        api={f.api}
-//        description={f.description}
-//        action={f.action}
-//        docId={selectedDocId}
-//        onClick={
-//         f.title === "📜 Version Control"
-//           ? () => navigate(`/versions/${selectedDocId}`)
-//           : undefined
-//       }
-//     />
-//   ))}
-//   </div>
-//   {/* ↓ Inline version-history UI ↓ */}
-//   {selectedDocId && (
-//    <div className="mt-8">
-//      <h4 className="text-xl font-semibold mb-4">Version History</h4>
-//       <DocumentVersionControl docId={selectedDocId} />
-//     </div>
-//   )}
-// </div>   
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Dashboard;

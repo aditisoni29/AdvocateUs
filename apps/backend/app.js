@@ -1,3 +1,5 @@
+import './models/user/Employee.js';
+
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -68,6 +70,7 @@ import shareableLinks from './routes/client/shareableLinks.js';
 import invoiceRoutes from './routes/invoice.js';
 // import path from 'path';
 import fs from 'fs';
+
 
 import socketRcsHandler from './services/legal/socketRcsHandler.js';
 

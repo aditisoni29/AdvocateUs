@@ -855,7 +855,30 @@ const [notifError, setNotifError] = useState('');
   const { socket, isConnected } = useSocket();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
 
+  // Real-time invite notification updates
   useEffect(() => {
+    if (!socket || !currentUser?._id) return;
+    // Join the lawyer's room
+    socket.emit('joinLawyerRoom', currentUser._id);
+    // Listen for new invite notifications
+    const handleNewInviteNotification = (notification) => {
+      console.log('Received newInviteNotification:', notification);
+      setInviteNotifications(prev => {
+        // Avoid duplicates
+        if (prev.some(n => n._id === notification._id)) return prev;
+        return [notification, ...prev];
+      });
+    };
+    socket.on('newInviteNotification', handleNewInviteNotification);
+    // Cleanup on unmount
+    return () => {
+      socket.emit('leaveLawyerRoom', currentUser._id);
+      socket.off('newInviteNotification', handleNewInviteNotification);
+    };
+  }, [socket, currentUser?._id]);
+
+
+useEffect(() => {
   const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
   const savedClockInTime = localStorage.getItem('clockInTime');
 

@@ -3,7 +3,6 @@ import React, { Suspense, lazy } from "react";
 import { Toaster } from "react-hot-toast";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import { AuthProvider } from "./context/client/AuthContext";
 import { ErrorProvider } from "./context/client/ErrorContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
 import { UserProfileProvider } from "./context/client/UserProfileContext";
@@ -74,6 +73,7 @@ const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes
 const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
+const EmployeeDashboard= lazy(()=>import("./pages/employee/dashboard"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -177,7 +177,6 @@ function App() {
       <Toaster position="top-center" reverseOrder={false} />
       <ErrorProvider>
         <ErrorBoundary>
-          <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
                 <Suspense fallback={<LoadingSpinner />}>
@@ -215,6 +214,15 @@ function App() {
                           <DashboardLayout><Dashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
+                      />
+                      <Route
+                      path="/employee-dashboard"
+                      element={
+                        <ProtectedRoute requiredRole="employee">
+                          <DashboardLayout><EmployeeDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+
                     />
                     <Route
                       path="/book-appointment"
@@ -647,7 +655,6 @@ function App() {
                 <Backtop />
               </UserProfileProvider>
             </ThemeProvider>
-          </AuthProvider>
         </ErrorBoundary>
       </ErrorProvider>
     </GoogleOAuthProvider>
