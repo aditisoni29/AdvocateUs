@@ -1,15 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/client/AuthContext.jsx';
 import logo from '../assets/images/logo.png';
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { currentUser } = useAuth();
+  const [firmName, setFirmName] = useState('');
 
-  // Close menu when route changes
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location]);
+
+  useEffect(() => {
+    async function fetchFirm() {
+      if (currentUser && currentUser.role === 'employee' && currentUser.firmId) {
+        try {
+          const res = await axios.get(`/api/v1/lawfirms/${currentUser.firmId}`);
+          setFirmName(res.data?.name || '');
+        } catch (err) {
+          setFirmName('');
+        }
+      }
+    }
+    fetchFirm();
+  }, [currentUser]);
 
   const isActive = (path) => location.pathname === path;
 
@@ -20,6 +37,16 @@ export default function Navbar() {
           <img src={logo} alt="Logo" className="brand-logo" />
         </Link>
       </div>
+
+      {/* Show firm name and LMD if employee */}
+      {currentUser && currentUser.role === 'employee' && (
+        <div style={{ marginLeft: 24, fontSize: 15, color: '#2563eb', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 16 }}>
+          Employee at {firmName || 'Firm'}
+          <span style={{ color: '#64748b', fontWeight: 500, fontSize: 14 }}>
+            LMD: {currentUser.updatedAt ? new Date(currentUser.updatedAt).toLocaleDateString() : ''}
+          </span>
+        </div>
+      )}
 
       <button
         className="menu-toggle"

@@ -3,7 +3,6 @@ import React, { Suspense, lazy } from "react";
 import { Toaster } from "react-hot-toast";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import { AuthProvider } from "./context/client/AuthContext";
 import { ErrorProvider } from "./context/client/ErrorContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
 import { UserProfileProvider } from "./context/client/UserProfileContext";
@@ -22,10 +21,9 @@ import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
 import { useAuth } from "./hooks/client/useAuth";
 
-import { useEffect } from 'react';
 import "./App.css";
 import "./i18n";
-
+//  import api from './services/legal/axios';
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 
 
@@ -69,11 +67,12 @@ const NotificationsPage = lazy(() => import("./pages/client/notifications/Notifi
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
-const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard.jsx"));
+const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes
-const LawyerDashboard = lazy(() => import("./pages/admin/LMD"));
+const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
+const EmployeeDashboard= lazy(()=>import("./pages/employee/dashboard"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -146,6 +145,10 @@ const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
 const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
 const AttorneyChatPage = React.lazy(() => import("./pages/attorney/ChatPage"));
+const AdminNavbar = lazy(() =>
+  import("./components/navbars/AdminNavbar")
+);
+
 
 const Meeting = React.lazy(() => import("./components/attorney/schedule-meeting"));
 
@@ -155,30 +158,11 @@ function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
 
-
-
-  // ✅ Fetch CSRF token once on app load
-  useEffect(() => {
-    fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/csrf-token`, {
-      credentials: 'include'
-    })
-      .then(res => res.json())
-      .then(data => {
-        console.log('✅ CSRF token fetched:', data.csrfToken);
-      })
-      .catch(err => {
-        console.error('❌ Failed to fetch CSRF token:', err);
-      });
-  }, []);
-
-
-  
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <Toaster position="top-center" reverseOrder={false} />
       <ErrorProvider>
         <ErrorBoundary>
-          <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
 
@@ -217,6 +201,15 @@ function App() {
                           <DashboardLayout><Dashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
+                      />
+                      <Route
+                      path="/employee-dashboard"
+                      element={
+                        <ProtectedRoute requiredRole="employee">
+                          <DashboardLayout><EmployeeDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+
                     />
                     <Route
                       path="/book-appointment"
@@ -383,7 +376,7 @@ function App() {
                     <Route
                       path="/attorney-dashboard"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -393,7 +386,7 @@ function App() {
                     <Route
                       path="/attorney/clients"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ClientManagement /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -410,7 +403,7 @@ function App() {
                     <Route
                       path="/attorney/cases"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><CaseList /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -418,7 +411,7 @@ function App() {
                     <Route
                       path="/attorney/causelist"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyCauseList /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -426,7 +419,7 @@ function App() {
                     <Route
                       path="/attorney/elibrary"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ELibrary /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -436,7 +429,7 @@ function App() {
                     <Route
                       path="/attorney/profile"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ProfilePage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -444,7 +437,7 @@ function App() {
                     <Route
                       path="/attorney/settings"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneySettings /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -452,7 +445,7 @@ function App() {
                     <Route
                       path="/attorney/availability"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyAvailability /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -488,7 +481,7 @@ function App() {
                       path="/attorney/appointments"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><CaseList /></DashboardLayout>
+                          <DashboardLayout><PendingAppointments /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -530,7 +523,7 @@ function App() {
                     <Route
                       path="/admin/lmd"
                       element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <ProtectedRoute requiredRole={["admin", "firm", "employee"]}>
                           <DashboardLayout><LMD /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -621,19 +614,16 @@ function App() {
                     />
                     <Route
                       path="/versions/:docId"
-// <<<<<<< feature-navbar-billing_siddhant
-// =======
-//                       element={
-//                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
-//                           <DashboardLayout>
-//                             <Version />
-//                           </DashboardLayout>
-//                         </ProtectedRoute>
-//                       }
-//                     />
-//                     <Route
-//                       path="/admin/rcs-chat"
-// >>>>>>> main
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+                          <DashboardLayout>
+                            <Version />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/rcs-chat"
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
                           <DashboardLayout>
@@ -665,7 +655,6 @@ function App() {
                 <Backtop />
               </UserProfileProvider>
             </ThemeProvider>
-          </AuthProvider>
         </ErrorBoundary>
       </ErrorProvider>
     </GoogleOAuthProvider>

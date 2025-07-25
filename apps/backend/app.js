@@ -1,27 +1,28 @@
+import './models/user/Employee.js';
+
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 import axios from 'axios';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-// import csrf from 'csurf';
+import csrf from 'csurf';
 import express from 'express';
+import fs from 'fs';
 import helmet from 'helmet';
 import http from 'http';
 import { Server as SocketServer } from 'socket.io';
-import onlineLawyers from './utils/legal/onlineLawyers.js'; // adjust path if needed
+
+import socketRcsHandler from './services/legal/socketRcsHandler.js';
+import onlineLawyers from './utils/legal/onlineLawyers.js';
 import { verifySocketJwt } from './utils/verifySocketJwt.js';
 
-
-
-
-// --- Legal routes (v1) ---
+// Legal routes
 import { default as appointmentRoutesV1, default as availabilityRoutesV1 } from './routes/appointmentRoutes.js';
 import authRoutesV1 from './routes/auth.js';
 import calendarRoutesV1 from './routes/calendarEventRoutes.js';
@@ -51,10 +52,11 @@ import whatsappRoutes from './routes/whatsappRoutes.js';
 
 
 
+import inviteemployeeRoutes from './routes/inviteemployeeRoutes.js';
 import chatRoutes from './routes/legal/chat.routes.js';
 import messageRoutes from './routes/legal/messageRoutes.js';
 
-// --- Client routes ---
+// Client routes
 import appointments from './routes/appointmentRoutes.js';
 import calendarEventRoutes from './routes/calendarEventRoutes.js';
 import authRoutes from './routes/client/authRoutes.js';
@@ -66,9 +68,8 @@ import rulesRouter from './routes/client/rules.js';
 import shareableLinks from './routes/client/shareableLinks.js';
 import invoiceRoutes from './routes/invoice.js';
 // import path from 'path';
-import fs from 'fs';
 
-import socketRcsHandler from './services/legal/socketRcsHandler.js';
+
 
 
 const app = express();
@@ -80,128 +81,116 @@ app.use((req, res, next) => {
   next();
 });
 
-// CORS setup
+// CORS
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
   ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
   : [ process.env.NODE_ENV === 'production' ? process.env.FRONTEND_URL : 'http://localhost:3000' ];
 
 app.use(cors({
   origin: (origin, callback) => {
-    console.log('[CORS DEBUG] Incoming origin:', origin);
-    if (!origin || origin.startsWith('http://localhost:3000') || origin.startsWith('http://localhost:5001') || ALLOWED_ORIGINS.includes(origin)) {
+    if (!origin || ALLOWED_ORIGINS.includes(origin) || origin.startsWith('http://localhost')) {
       return callback(null, true);
     }
     return callback(new Error('Not allowed by CORS'));
   },
-  methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
-  allowedHeaders: [
-    'Content-Type',
-    'Authorization',
-    'ngrok-skip-browser-warning',
-    'X-Requested-With',
-    'Accept'
-    // ❌ REMOVE 'X-CSRF-Token'
-  ],
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With', 'Accept']
 }));
 
+// CSRF
+const csrfProtection = csrf({
+  cookie: { httpOnly: true, secure: false, sameSite: 'lax' },
+});
 
-// Security headers
+// Debug CSRF values before CSRF middleware
+app.use((req, res, next) => {
+  if (req.path.includes('respond')) {
+    console.log('DEBUG: cookies:', req.cookies);
+    console.log('DEBUG: x-csrf-token:', req.headers['x-csrf-token']);
+  }
+  next();
+});
+
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   crossOriginOpenerPolicy: { policy: 'unsafe-none' }
 }));
-
-// Parsers, cookies, static
-app.use(cookieParser(process.env.COOKIE_SECRET || 'secret-key'));
+app.use(cookieParser());
 app.use(express.json({ limit: '16kb' }));
 app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 app.use(express.static(path.join(process.cwd(), 'public')));
-// app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+const csrfExcludedRoutes = [
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/refresh-token',
+  '/api/auth/forgot-password',
+  '/api/auth/reset-password',
+  '/api/v1/users/me',
+  '/api/v1/appointments/client',
+  '/api/v1/cases/my'
+];
 
-// // CSRF protection for non-API routes
-// const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
-// app.use((req, res, next) => {
-//   if (req.path.startsWith('/api')) return next();
-//   csrfProtection(req, res, next);
-// });
+app.use((req, res, next) => {
+  if (csrfExcludedRoutes.some(r => req.path.startsWith(r))) {
+    return next();
+  }
+  csrfProtection(req, res, next);
+});
 
-// Root endpoint
+
+
+app.get('/api/csrf-token', csrfProtection, (req, res) => {
+  res.json({ csrfToken: req.csrfToken() });
+});
+
 app.get('/', (req, res) => res.send('Welcome to AdvocateUS API'));
 
-// Create HTTP server and Socket.IO
 const server = http.createServer(app);
 const io = new SocketServer(server, {
   cors: { origin: ALLOWED_ORIGINS, methods: ['GET','POST','PATCH','DELETE'] },
   path: '/socket.io'
 });
 
-
-
-
-
-
-
-// Socket.IO JWT authentication middleware
 io.use(async (socket, next) => {
   try {
-    // Debug: log the full handshake
-    console.log('[Socket.IO Auth] handshake:', socket.handshake);
-    // Always extract token from socket.handshake.auth.token (matches frontend)
     const token = socket.handshake.query?.token;
-    console.log('[Socket.IO Auth] Received token:', token);
-    if (!token) {
-      return next(new Error('Unauthorized: No token provided'));
-    }
+    if (!token) return next(new Error('Unauthorized: No token'));
     const user = await verifySocketJwt(token);
-    socket.user = user; // Attach user to socket
+    socket.user = user;
     next();
   } catch (err) {
     next(new Error('Authentication error: ' + err.message));
   }
 });
 
-
-// Attach io to req
 app.use((req, res, next) => { req.io = io; next(); });
 
-
-// Socket.IO handlers
 const socketToLawyer = new Map();
 io.on('connection', socket => {
   console.log('Socket connected:', socket.id);
 
-
- // When a lawyer comes online
-socket.on('lawyerOnline', (lawyerId) => {
-  console.log('lawyerOnline received', lawyerId);
-  if (lawyerId) {
-    onlineLawyers.add(lawyerId);
-    socketToLawyer.set(socket.id, lawyerId);
-    console.log('Current onlineLawyers:', Array.from(onlineLawyers));
-    console.log('Broadcasting lawyerStatusChanged', { lawyerId, status: 'online' });
-    io.emit('lawyerStatusChanged', { lawyerId, status: 'online' });
-  }
-});
-
-
-// When a lawyer explicitly goes offline
-socket.on('lawyerOffline', (lawyerId) => {
-  console.log('lawyerOffline received', lawyerId);
-  if (lawyerId) {
-    onlineLawyers.delete(lawyerId);
-    // Remove mapping
-    for (const [sid, lid] of socketToLawyer.entries()) {
-      if (lid === lawyerId) socketToLawyer.delete(sid);
+  socket.on('lawyerOnline', (lawyerId) => {
+    if (lawyerId) {
+      onlineLawyers.add(lawyerId);
+      socketToLawyer.set(socket.id, lawyerId);
+      io.emit('lawyerStatusChanged', { lawyerId, status: 'online' });
     }
-    console.log('Current onlineLawyers:', Array.from(onlineLawyers));
-    console.log('Broadcasting lawyerStatusChanged', { lawyerId, status: 'offline' });
-    io.emit('lawyerStatusChanged', { lawyerId, status: 'offline' });
-  }
-});
+  });
+
+  socket.on('lawyerOffline', (lawyerId) => {
+    if (lawyerId) {
+      onlineLawyers.delete(lawyerId);
+      for (const [sid, lid] of socketToLawyer.entries()) {
+        if (lid === lawyerId) socketToLawyer.delete(sid);
+      }
+      io.emit('lawyerStatusChanged', { lawyerId, status: 'offline' });
+    }
+  });
 
   socket.on('joinLawyerRoom', id => socket.join(`lawyer_${id}`));
   socket.on('leaveLawyerRoom', id => socket.leave(`lawyer_${id}`));
+
   socket.on('createEvent', async data => {
     try {
       const EventModel = (await import('./models/modal.Event.js')).default;
@@ -213,7 +202,6 @@ socket.on('lawyerOffline', (lawyerId) => {
     }
   });
 
-  // Client events
   socket.on('joinDoc', docId => socket.join(docId));
   socket.on('leaveDoc', docId => socket.leave(docId));
 
@@ -226,12 +214,10 @@ socket.on('lawyerOffline', (lawyerId) => {
     console.log('Socket disconnected:', socket.id);
   });
 
-  
-  // RCS (real-time chat) event handlers
   socketRcsHandler(io, socket);
 });
 
-// --- Mount all routes ---
+// Mount routes
 app.use('/api/v1/calendar', calendarRoutesV1);
 app.use('/api/v1/client-docs', clientDocumentRoutes);
 app.use('/api/v1/clients', clientRoutes);
@@ -260,17 +246,13 @@ app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use('/api/v1/lawfirms', lawFirmRoutes);
 app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/users', userRoutes);
-
-
 app.use('/api/v1/messages', messageRoutes);
+app.use('/api/v1', inviteemployeeRoutes);
 
-// --- Mount Client routes under /api ---
+// Client routes
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
-
-
-// --- Client routes ---
 app.use('/api/invoices', invoiceRoutes);
-app.use('/api/clients',onlyclientroute)
+app.use('/api/clients', onlyclientroute);
 app.use('/api/auth', authRoutes);
 app.use('/api/appointments', appointments);
 app.use('/api/lawyers', lawyers);
@@ -281,20 +263,26 @@ app.use('/api/rules', rulesRouter);
 app.use('/api', shareableLinks);
 app.use('/api/documents/coedit', coeditRouter);
 
-// Chatbot endpoint
+// Chatbot route
 app.post('/api/chatbot/query', async (req, res) => {
   const { query } = req.body;
   if (!query) return res.status(400).json({ error: 'Missing "query"' });
   try {
     const { data } = await axios.post(
       'https://openrouter.ai/api/v1/chat/completions',
-      { model: 'openrouter/auto', messages: [{ role: 'user', content: query }], max_tokens: 150 },
-      { headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': process.env.FRONTEND_URL || 'http://localhost:3000/',
-        'X-Title': 'YourKicks Chatbot'
-      }}
+      {
+        model: 'openrouter/auto',
+        messages: [{ role: 'user', content: query }],
+        max_tokens: 150
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': process.env.FRONTEND_URL || 'http://localhost:3000/',
+          'X-Title': 'YourKicks Chatbot'
+        }
+      }
     );
     res.json({ reply: data.choices[0].message.content });
   } catch (err) {
@@ -303,7 +291,7 @@ app.post('/api/chatbot/query', async (req, res) => {
   }
 });
 
-// Serve React frontend
+// Serve frontend
 if (process.env.NODE_ENV === 'production') {
   const frontendPath = path.join(process.cwd(), 'frontend', 'build');
   app.use(express.static(frontendPath));
@@ -313,20 +301,17 @@ if (process.env.NODE_ENV === 'production') {
     else res.status(404).send('React build not found.');
   });
 }
+
+// Global error handler
 app.use((err, req, res, next) => {
   console.error('[GLOBAL ERROR HANDLER]', {
     message: err.message,
     status: err.statusCode || err.status || 500,
     stack: err.stack
   });
-
   const status = err.statusCode || err.status || 500;
-  res.status(status).json({
-    success: false,
-    message: err.message || 'Internal server error'
-  });
+  res.status(status).json({ success: false, message: err.message || 'Internal server error' });
 });
-
 
 export { io, server };
 
