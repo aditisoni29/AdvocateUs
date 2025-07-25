@@ -13,7 +13,7 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled
     "Manage PDFs": "/merge-split",
     "Start Signing": "/sign",
     "Generate Doc": "/generate",
-    "View History": docId ? `/versions/${docId}` : null,
+      "View History": docId ? `/versions/${docId}` : null,
     "Collaborate": "/collaborate",
     "Capture File": "/capture",
     "Upload": "/upload",
@@ -35,14 +35,14 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled
     e.stopPropagation();
     if (disabled) return;
     addRipple(e);
-    const route = routeMap[action];
+  const route = routeMap[action];
     if (!route || (action === "View PDF" && !isValidObjectId(docId))) {
       alert("Please select a valid document first");
-      return;
-    }
+    return;
+  }
     if (onClick) return onClick();
-    navigate(route);
-  };
+  navigate(route);
+};
 
   const handleKeyDown = (e) => {
     if (disabled) return;
@@ -181,10 +181,10 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled
           onClick={handleButtonClick}
           className="docfeature-btn"
           disabled={disabled}
-        >
-          {action}
-        </button>
-      </div>
+      >
+        {action}
+      </button>
+    </div>
     </>
   );
 };
