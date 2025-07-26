@@ -625,3 +625,39 @@
       max-height: calc(100vh - 180px);
     }
   }
+
+/* Attorney Sidebar Layout Styles */
+.attorney-layout {
+  padding-left: 0;
+  position: relative;
+}
+
+.attorney-layout .attorney-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+}
+
+.dashboard-main.with-sidebar {
+  margin-left: 280px;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dashboard-main.without-sidebar {
+  margin-left: 0;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 768px) {
+  .dashboard-main.with-sidebar,
+  .dashboard-main.without-sidebar {
+    margin-left: 0;
+    width: 100%;
+  }
+  
+  .attorney-layout .dashboard-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}

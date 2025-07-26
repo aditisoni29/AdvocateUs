@@ -493,16 +493,14 @@ function App() {
                       }
                     />
 
-
                     <Route
-                      path="/attorney/appointments"
+                      path="/attorney/billing"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><PendingAppointments /></DashboardLayout>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                          <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
-
 
                     {/* Admin/Firm Routes */}
                     <Route

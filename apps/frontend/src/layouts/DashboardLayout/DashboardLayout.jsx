@@ -7,6 +7,7 @@ import AttorneyNavbar from '../../components/navbars/AttorneyNavbar';
 import EmployeeNavbar from '../../components/navbars/EmployeeNavbar';
 import ClientNavbar from '../../components/navbars/ClientNavbar';
 import FirmNavbar from '../../components/navbars/AdminNavbar'; // ✅ Add this line
+import AttorneySidebar from '../../components/attorney/AttorneySidebar';
 import { useAuth } from '../../context/client/AuthContext';
 import './dashboardlayout.css';
 
@@ -15,6 +16,7 @@ const DashboardLayout = ({ children }) => {
   const location = useLocation();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [attorneySidebarOpen, setAttorneySidebarOpen] = useState(true);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
 
@@ -59,8 +61,31 @@ const DashboardLayout = ({ children }) => {
   }
 
   if (currentUser.role === 'attorney' || currentUser.role === 'lawyer') {
-    return simpleLayout(AttorneyNavbar);
+    return (
+      <>
+        <AttorneyNavbar
+          onSidebarToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
+          sidebarOpen={attorneySidebarOpen}
+        />
+        <div className="dashboard-layout attorney-layout">
+          <AttorneySidebar
+            isOpen={attorneySidebarOpen}
+            onToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
+          />
+          <div className={`dashboard-main ${attorneySidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+            <main className="dashboard-content">
+              <ErrorBoundary>
+                <Suspense fallback={<LoadingSpinner />}>
+                  {children}
+                </Suspense>
+              </ErrorBoundary>
+            </main>
+          </div>
+        </div>
+      </>
+    );
   }
+  
   if (currentUser.role === 'employee') {
     return simpleLayout(EmployeeNavbar);
   }

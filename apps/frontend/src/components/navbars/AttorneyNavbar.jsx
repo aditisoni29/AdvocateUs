@@ -4,7 +4,7 @@ import { useAuth } from '../../context/client/AuthContext';
 import logo from '../../assets/images/logo.png';
 import './Navbar.css';
 
-const AttorneyNavbar = () => {
+const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
@@ -29,6 +29,24 @@ const AttorneyNavbar = () => {
     <nav className="navbar">
       <div className="navbar-container">
         <div className="navbar-content">
+          {/* Sidebar Toggle Button */}
+          <button
+            className="navbar-sidebar-toggle"
+            onClick={onSidebarToggle}
+            aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+            title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+          >
+            {sidebarOpen ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              </svg>
+            )}
+          </button>
+
           {/* Logo */}
           <Link to="/attorney-dashboard" className="navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />
