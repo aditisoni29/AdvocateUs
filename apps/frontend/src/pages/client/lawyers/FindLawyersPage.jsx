@@ -22,7 +22,7 @@ const FindLawyers = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const limit = 10;
+  const limit = 9; // Changed from 10 to 9
   const [appliedLawyers, setAppliedLawyers] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState(null);
@@ -123,9 +123,20 @@ const FindLawyers = () => {
 
   const filteredLawyers = getFilteredLawyers();
 
-  // Remove this useEffect that fetches lawyers on search/filter change
-  // useEffect(() => { ... }, [searchTerm, filters, currentPage]);
-  // Instead, always filter client-side using getFilteredLawyers()
+  // Calculate pagination for filtered lawyers
+  const startIdx = (currentPage - 1) * limit;
+  const endIdx = startIdx + limit;
+  const paginatedLawyers = filteredLawyers.slice(startIdx, endIdx);
+
+  // Update total pages when filtered results change
+  useEffect(() => {
+    setTotalPages(Math.ceil(filteredLawyers.length / limit));
+    // Reset to page 1 if current page is beyond the new total
+    if (currentPage > Math.ceil(filteredLawyers.length / limit)) {
+      setCurrentPage(1);
+    }
+  }, [filteredLawyers.length, currentPage, limit]);
+
 //booking button  handler
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -303,7 +314,7 @@ const FindLawyers = () => {
         </div>
       ) : (
         <div className="lawyers-grid">
-          {filteredLawyers.map((lawyer) => (
+          {paginatedLawyers.map((lawyer) => (
             <div className="lawyer-card" key={lawyer.id}>
               <div className="lawyer-image-container">
                 <div
