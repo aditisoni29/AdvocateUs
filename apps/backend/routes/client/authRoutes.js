@@ -249,20 +249,34 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    console.log('[LOGIN DEBUG] Attempting login for email:', email);
+
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required.' });
     }
 
     // Find user by email
     const user = await User.findOne({ email }).select('+password');
+    console.log('[LOGIN DEBUG] User found:', user ? 'Yes' : 'No');
+    if (user) {
+      console.log('[LOGIN DEBUG] User role:', user.role);
+      console.log('[LOGIN DEBUG] User email:', user.email);
+      console.log('[LOGIN DEBUG] Password hash exists:', !!user.password);
+      console.log('[LOGIN DEBUG] Password hash starts with $2b$:', user.password ? user.password.startsWith('$2b$') : 'No password');
+    }
 
     if (!user) {
+      console.log('[LOGIN DEBUG] User not found in database');
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
     // Compare password using the method defined in the User model
+    console.log('[LOGIN DEBUG] Attempting password comparison...');
     const isMatch = await user.comparePassword(password);
+    console.log('[LOGIN DEBUG] Password match result:', isMatch);
+    
     if (!isMatch) {
+      console.log('[LOGIN DEBUG] Password does not match');
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
     

@@ -12,16 +12,21 @@ class AuthService {
   }
 
   async getCsrfToken() {
+    console.log('[CSRF] Fetching CSRF token...');
     if (!this.csrfToken) {
       try {
-        const response = await api.get('/auth/csrf-token');
-        this.csrfToken = response.data.token;
+        // Fetch from the correct endpoint and with credentials
+        const response = await api.get('/csrf-token', { withCredentials: true });
+        // Use the correct key from the backend response
+        this.csrfToken = response.data.csrfToken;
+        console.log('[CSRF] Received token:', this.csrfToken);
         return this.csrfToken;
       } catch (error) {
         console.error('Failed to get CSRF token:', error);
         throw error;
       }
     }
+    console.log('[CSRF] Using cached token:', this.csrfToken);
     return this.csrfToken;
   }
 
@@ -37,6 +42,33 @@ class AuthService {
         headers: {
           'X-CSRF-Token': csrf
         }
+      });
+      if (response.data.token) {
+        localStorage.setItem('authToken', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+      }
+      return response.data;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Signup a new client user (with CSRF token)
+   * @param {FormData} formData - Client signup data (may include file)
+   * @returns {Promise} - API response
+   */
+  async signup(formData) {
+    try {
+      console.log('[Signup] Fetching CSRF token before signup...');
+      const csrf = await this.getCsrfToken();
+      console.log('[Signup] Using CSRF token:', csrf);
+      const response = await api.post('/auth/signup', formData, {
+        headers: {
+          'X-CSRF-Token': csrf,
+          ...((formData instanceof FormData) ? { 'Content-Type': 'multipart/form-data' } : {})
+        },
+        withCredentials: true,
       });
       if (response.data.token) {
         localStorage.setItem('authToken', response.data.token);
