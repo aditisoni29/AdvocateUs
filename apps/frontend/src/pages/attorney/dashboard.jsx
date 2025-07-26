@@ -31,6 +31,7 @@ import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
+import MyRequests from './MyRequests';
 
 
 // Animations
@@ -1411,8 +1412,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    {/* ⬇️ Your Pending Appointments component here */}
-        <PendingAppointments />
+    <MyRequests onCardClick={handleRequestsCardClick} />
 
     <StatItem>
       <StatIcon type="matter">
