@@ -439,13 +439,13 @@ const FindLawyers = () => {
             style={{
               background: 'white',
               borderRadius: '12px',
-              padding: '32px',
-              maxWidth: '600px',
-              width: '100%',
-              maxHeight: '90vh',
+              padding: '40px',
+              maxWidth: '800px',
+              width: '90%',
+              maxHeight: '95vh',
               overflowY: 'auto',
               position: 'relative',
-              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)'
+              boxShadow: '0 15px 40px rgba(0, 0, 0, 0.3)'
             }}
             onClick={(e) => e.stopPropagation()}
           >
