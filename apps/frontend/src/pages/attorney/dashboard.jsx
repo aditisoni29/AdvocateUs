@@ -7,8 +7,14 @@ import {
   FaChevronRight,
   FaClock,
   FaComments,
+  FaEnvelopeOpenText,
   FaFileAlt,
+  FaFilePdf,
+  FaHistory,
+  FaMagic,
+  FaPenNib,
   FaPlus,
+  FaPuzzlePiece,
   FaUsers
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
@@ -22,7 +28,6 @@ import DocumentUploader from "../../components/attorney/DocumentUploader";
 import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
-import MyRequests from './MyRequests';
 import DocumentVersionControl from "./Version";
 
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
@@ -895,9 +900,9 @@ useEffect(() => {
 }, []);
 
 
-const handleClockToggle = () => {
+ const handleClockToggle = () => {
   const now = new Date();
-
+  
   if (!isClockedIn) {
     setClockInTime(now);
     setIsClockedIn(true);
@@ -1073,63 +1078,56 @@ const handleTaskToggle = (taskId, currentStatus) => {
     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
   ];
 
+  // Replace docFeatures array with admin version (icons and color styles)
   const docFeatures = [
     {
       title: "📄 PDF Viewing & Collaboration",
-      api: "PDF Embed API",
+      icon: <FaFileAlt style={{ color: '#6366f1' }} />, 
       description: "View PDFs in-browser with annotations.",
       action: "View PDF",
-      icon: <FaFileAlt />
     },
     {
       title: "🔄 PDF Conversion",
-      api: "PDF Services API",
+      icon: <FaFilePdf style={{ color: '#3b82f6' }} />, 
       description: "Convert Word/Excel/PowerPoint to PDF.",
       action: "Convert File",
-      icon: <FaFileAlt />
     },
     {
       title: "🧩 Merge/Split PDFs",
-      api: "PDF Services API",
+      icon: <FaPuzzlePiece style={{ color: '#22c55e' }} />, 
       description: "Combine or split PDF documents.",
       action: "Manage PDFs",
-      icon: <FaFileAlt />
     },
     {
       title: "✍️ E-signatures",
-      api: "Acrobat Sign API",
+      icon: <FaPenNib style={{ color: '#f59e42' }} />, 
       description: "Send and track legal signatures.",
       action: "Start Signing",
-      icon: <FaFileAlt />
     },
     {
       title: "📝 Auto Document Generation",
-      api: "Document Generation API",
+      icon: <FaMagic style={{ color: '#f472b6' }} />, 
       description: "Generate documents from templates.",
       action: "Generate Doc",
-      icon: <FaFileAlt />
     },
     {
       title: "📜 Version Control",
-      api: "Custom Backend",
+      icon: <FaHistory style={{ color: '#fbbf24' }} />, 
       description: "Track document versions & history.",
       action: "View History",
-      icon: <FaFileAlt />
     },
     {
       title: "💬 Real-Time Collaboration",
-      api: "Socket.IO / Firebase",
+      icon: <FaComments style={{ color: '#a21caf' }} />, 
       description: "Edit and comment with others live.",
       action: "Collaborate",
-      icon: <FaFileAlt />
     },
     {
       title: "📩 Auto-capture from Email/WhatsApp",
-      api: "Gmail/Twilio Webhooks",
+      icon: <FaEnvelopeOpenText style={{ color: '#ef4444' }} />, 
       description: "Auto-route attachments to folders.",
       action: "Capture File",
-      icon: <FaFileAlt />
-    }
+    },
   ];
 
   // Fetch invite notifications
@@ -1226,20 +1224,20 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }
 
   return (
-    <DashboardPage>
+   <DashboardPage>
   <DashboardHeader>
     <WelcomeContainer>
       <h1>Welcome back, {userData?.firstName} {userData?.lastName}</h1>
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
     </WelcomeContainer>
  <QuickActions>
-  <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
+  <button className="btn btn-primary" onClick={() => navigate('/attorney/new-case-component')}>
     <FaPlus /> New Case
   </button>
   <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
     <FaCalendarAlt /> Schedule
   </button>
-  
+
 
 <Popup
   trigger={
@@ -1265,20 +1263,20 @@ const handleTaskToggle = (taskId, currentStatus) => {
       <label style={{ fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
         Employee ID
       </label>
-      <input
-        type="text"
-        value={employeeId}
-        onChange={(e) => setEmployeeId(e.target.value)}
+    <input
+      type="text"
+      value={employeeId}
+      onChange={(e) => setEmployeeId(e.target.value)}
         placeholder="Enter ID"
-        style={{
+      style={{
           marginTop: '0.35rem',
           width: '100%',
-          padding: '0.5rem 0.75rem',
+        padding: '0.5rem 0.75rem',
           borderRadius: '8px',
           border: '1px solid #cbd5e1',
           fontSize: '0.95rem'
-        }}
-      />
+      }}
+    />
     </div>
 
     <button
@@ -1357,7 +1355,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   </table>
 </DashboardCard>
 
-  <DashboardCard style={{ gridColumn: 'span 12' }}>
+<DashboardCard style={{ gridColumn: 'span 12' }}>
   <h3><FaClock /> Your Recent Time Records</h3>
   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
     <thead>
@@ -1413,8 +1411,8 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    {/* My Requests section for appointment requests */}
-    <MyRequests onCardClick={handleRequestsCardClick} />
+    {/* ⬇️ Your Pending Appointments component here */}
+        <PendingAppointments />
 
     <StatItem>
       <StatIcon type="matter">

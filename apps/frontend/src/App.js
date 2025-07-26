@@ -87,6 +87,12 @@ const Reports = lazy(() => import("./pages/admin/Reports"));
 const AttorneySettings = lazy(() => import("./pages/attorney/settings"));
 const AttorneyAvailability = lazy(() => import("./pages/attorney/availability"));
 
+// ADDED: New Case Component for Admin Dashboard
+const NewCase = lazy(() => import("./components/admin/new-case-component"));
+
+// ADDED: New Case Component for Attorney Dashboard
+const AttorneyNewCase = lazy(() => import("./components/attorney/new-case-component"));
+
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
   client: '/dashboard',
@@ -565,6 +571,22 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm"]}>
                           <DashboardLayout><Reports /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/new-case-component"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><NewCase /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/attorney/new-case-component"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                          <DashboardLayout><AttorneyNewCase /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
