@@ -15,6 +15,10 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
     throw new ApiError(401, "Unauthorized: No token provided");
   }
 
+  if (!process.env.JWT_SECRET) {
+    throw new ApiError(500, "JWT_SECRET is not set in environment variables");
+  }
+
   let payload;
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);

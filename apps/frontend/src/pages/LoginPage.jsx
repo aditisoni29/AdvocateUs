@@ -1,6 +1,6 @@
 // src/pages/LoginPage.jsx
 import { motion } from 'framer-motion';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/client/AuthContext';
 import '../styles/pages/SignupGlobal.css';
@@ -8,7 +8,7 @@ import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
 import PublicNavbar from '../components/navbars/PublicNavbar';
 
 const LoginPage = () => {
-  const { login, isAuthenticated, currentUser } = useAuth();
+  const { login, isAuthenticated, currentUser, loading } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -20,18 +20,32 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Redirect away if already logged in
-  if (isAuthenticated && currentUser) {
-    const roleToDashboardPath = {
-      client: '/dashboard',
-      lawyer: '/attorney-dashboard',
-      firm: '/admin-dashboard',
-      admin: '/admin-dashboard',
-      employee: '/employee-dashboard',
-    };
-    const dashboardPath = roleToDashboardPath[currentUser.role] || '/dashboard';
-    return <Navigate to={dashboardPath} replace />;
+  // Handle redirect after successful login
+  useEffect(() => {
+    if (isAuthenticated && currentUser && !loading) {
+      console.log('[LoginPage] User authenticated, redirecting to dashboard');
+      const roleToDashboardPath = {
+        client: '/dashboard',
+        lawyer: '/attorney-dashboard',
+        firm: '/admin-dashboard',
+        admin: '/admin-dashboard',
+        employee: '/employee-dashboard',
+      };
+      const dashboardPath = roleToDashboardPath[currentUser.role] || '/dashboard';
+      navigate(dashboardPath, { replace: true });
+    }
+  }, [isAuthenticated, currentUser, loading, navigate]);
+
+  // Show loading while auth is initializing
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <div>Loading...</div>
+      </div>
+    );
   }
+
+
 
   const handleInputChange = e => {
     const { name, value, type, checked } = e.target;
@@ -70,23 +84,12 @@ const LoginPage = () => {
     setErrors({});
 
     try {
-      const user = await login(formData.email, formData.password);
-
-      console.log('🔍 Login successful, user data:', user);
-      console.log('🔍 User role:', user.role);
-
-      // Role-based redirect
-      const roleToDashboardPath = {
-        client: '/dashboard',
-        lawyer: '/attorney-dashboard',
-        firm: '/admin-dashboard',
-        admin: '/admin-dashboard',
-        employee: '/employee-dashboard',
-      };
-      const dashboardPath = roleToDashboardPath[user.role] || '/home';
-      console.log('🔍 Redirecting to:', dashboardPath);
-      navigate(dashboardPath);
+      console.log('[LoginPage] Attempting login...');
+      await login(formData.email, formData.password);
+      console.log('[LoginPage] Login successful, redirect will be handled by useEffect');
+      // Don't navigate here - useEffect will handle the redirect
     } catch (apiError) {
+      console.error('[LoginPage] Login error:', apiError);
       setErrors({ general: apiError.message || 'An unexpected error occurred. Please try again.' });
     } finally {
       setIsSubmitting(false);
@@ -171,7 +174,7 @@ const LoginPage = () => {
                   />
                   <span>Remember me</span>
                 </label>
-                <Link to="/auth/reset-password" className="forgot-password" style={{ color: '#2563eb', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+                <Link to="/forgot-password" className="forgot-password" style={{ color: '#2563eb', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
                   Forgot Password?
                 </Link>
               </div>

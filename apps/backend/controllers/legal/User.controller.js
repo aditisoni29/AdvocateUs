@@ -30,7 +30,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
     );
     const refreshToken = jwt.sign(
       payload,
-      process.env.JWT_SECRET,
+      process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET,
       { expiresIn: "7d" }
     );
 

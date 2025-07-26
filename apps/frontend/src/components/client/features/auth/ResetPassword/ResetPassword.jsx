@@ -1,64 +1,59 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import axios from 'axios';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import api from '../../../../../api/axios';
 import './resetpassword.css';
 
 const ResetPassword = () => {
-  const [searchParams] = useSearchParams();
+  const { token } = useParams();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
-  const [token, setToken] = useState('');
 
   useEffect(() => {
-    const tokenParam = searchParams.get('token');
-    if (!tokenParam) {
+    if (!token) {
       setMessage('Invalid reset link. Please request a new password reset.');
       setMessageType('error');
     }
-    setToken(tokenParam);
-  }, [searchParams]);
+  }, [token]);
 
   const handleSubmit = async e => {
     e.preventDefault();
-    
     if (!token) {
       setMessage('Invalid reset link. Please request a new password reset.');
       setMessageType('error');
       return;
     }
-
     if (!password || !confirmPassword) {
       setMessage('Please enter and confirm your new password');
       setMessageType('error');
       return;
     }
-
     if (password !== confirmPassword) {
       setMessage('Passwords do not match');
       setMessageType('error');
       return;
     }
-
     if (password.length < 8) {
       setMessage('Password must be at least 8 characters long');
       setMessageType('error');
       return;
     }
-
     setIsSubmitting(true);
     setMessage('');
     setMessageType('');
-
     try {
-      const response = await axios.post('/auth/reset-password', { token, password });
+      console.log('[ResetPassword] Sending reset request with token:', token ? token.substring(0, 10) + '...' : 'MISSING');
+      
+      // Send reset password request without CSRF token for now
+      const response = await api.post(
+        '/auth/reset-password',
+        { token, password }
+      );
       setMessage(response.data.message);
       setMessageType('success');
-      
-      // Redirect to login after 3 seconds
       setTimeout(() => {
         navigate('/login');
       }, 3000);
@@ -78,9 +73,7 @@ const ResetPassword = () => {
           <h2>Reset Password</h2>
           <p>Enter your new password below</p>
         </div>
-
         {message && <div className={`message ${messageType}`}>{message}</div>}
-
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="password">New Password</label>
@@ -94,7 +87,6 @@ const ResetPassword = () => {
               minLength="8"
             />
           </div>
-
           <div className="form-group">
             <label htmlFor="confirmPassword">Confirm Password</label>
             <input
@@ -107,7 +99,6 @@ const ResetPassword = () => {
               minLength="8"
             />
           </div>
-
           <button
             type="submit"
             className={`btn btn-primary btn-full ${isSubmitting ? 'loading' : ''}`}
@@ -123,7 +114,6 @@ const ResetPassword = () => {
             )}
           </button>
         </form>
-
         <div className="reset-password-footer">
           <p>
             Remember your password? <Link to="/login">Log In</Link>

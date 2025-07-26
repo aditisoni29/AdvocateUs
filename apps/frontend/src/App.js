@@ -197,6 +197,7 @@ function App() {
                       <Route path="/auth/signup-type" element={<SignupUserType />} />
                       <Route path="/forgot-password" element={<ForgotPassword />} />
                       <Route path="/reset-password" element={<ResetPassword />} />
+                      <Route path="/reset-password/:token" element={<ResetPassword />} />
                     </Route>
 
                     {/* Protected Routes - Client Dashboard */}

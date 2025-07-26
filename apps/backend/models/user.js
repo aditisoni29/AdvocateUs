@@ -26,6 +26,11 @@ const userSchema = new mongoose.Schema({
   isEmailVerified: { type: Boolean, default: false },
   isActive: { type: Boolean, default: true },
   isDeleted: { type: Boolean, default: false },
+  // Password reset fields
+  passwordResetToken: String,
+  passwordResetExpires: Date,
+  // Refresh token for JWT
+  refreshToken: String,
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 }, {
@@ -37,10 +42,17 @@ const userSchema = new mongoose.Schema({
 
 userSchema.pre('save', async function(next) {
   if (this.isModified('password')) {
+    console.log('[UserModel] Password modified, checking if needs hashing');
+    console.log('[UserModel] Password starts with bcrypt:', this.password.startsWith('$2b$') || this.password.startsWith('$2a$'));
+    
     // If password is already a bcrypt hash, skip re-hashing
     if (!this.password.startsWith('$2b$') && !this.password.startsWith('$2a$')) {
+      console.log('[UserModel] Hashing password for user:', this.email);
       const salt = await bcrypt.genSalt(10);
       this.password = await bcrypt.hash(this.password, salt);
+      console.log('[UserModel] Password hashed successfully');
+    } else {
+      console.log('[UserModel] Password already hashed, skipping');
     }
   }
   next();
@@ -48,6 +60,9 @@ userSchema.pre('save', async function(next) {
 
 // in models/user.js or wherever your base schema is
 userSchema.methods.generateAccessToken = function () {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not set in environment variables");
+  }
   return jwt.sign(
     {
       _id: this._id,
@@ -60,13 +75,16 @@ userSchema.methods.generateAccessToken = function () {
 };
 
 userSchema.methods.generateRefreshToken = function () {
+  if (!process.env.REFRESH_TOKEN_SECRET && !process.env.JWT_SECRET) {
+    throw new Error("REFRESH_TOKEN_SECRET or JWT_SECRET is not set in environment variables");
+  }
   return jwt.sign(
     {
       _id: this._id,
       email: this.email,
       role: this.role
     },
-    process.env.REFRESH_TOKEN_SECRET,
+    process.env.REFRESH_TOKEN_SECRET || process.env.JWT_SECRET,
     { expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "30d" }
   );
 };

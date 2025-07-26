@@ -64,11 +64,18 @@ const verifyToken = (req, res, next) => {
     return res.status(401).json({ message: 'No token provided.' });
   }
 
+  if (!process.env.JWT_SECRET) {
+    console.error('❌ JWT_SECRET is not set in environment variables');
+    return res.status(500).json({ message: 'Server configuration error. Please contact administrator.' });
+  }
+
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log('[VerifyToken] Decoded token:', decoded);
     req.user = decoded;
     next();
   } catch (err) {
+    console.error('[VerifyToken] Token verification failed:', err.message);
     return res.status(401).json({ message: 'Invalid or expired token.' });
   }
 };
@@ -76,17 +83,46 @@ const verifyToken = (req, res, next) => {
 // Verify token route (using MongoDB)
 router.get('/verify', verifyToken, async (req, res) => {
   try {
+    console.log('[Verify] Token payload:', req.user);
+    
     // Find user by ID in MongoDB
-    const user = await User.findById(req.user._id).select('-password'); // Exclude password
+    const userId = req.user._id;
+    console.log('[Verify] Looking for user with ID:', userId);
+    
+    const user = await User.findById(userId).select('-password'); // Exclude password
     
     if (!user) {
+      console.error('[Verify] User not found for ID:', userId);
       return res.status(404).json({ message: 'User not found.' });
     }
 
+    console.log('[Verify] User found:', { id: user._id, email: user.email, role: user.role });
     res.json({ user });
   } catch (err) {
     console.error('Token verification error:', err);
     res.status(500).json({ message: 'Server error during token verification.' });
+  }
+});
+
+// Debug endpoint to check what's in the token
+router.get('/debug-token', verifyToken, async (req, res) => {
+  try {
+    console.log('[DebugToken] Full request user object:', req.user);
+    console.log('[DebugToken] User ID from token:', req.user._id);
+    
+    // Find user by ID
+    const userId = req.user._id;
+    const user = await User.findById(userId);
+    
+    res.json({
+      tokenPayload: req.user,
+      userId: userId,
+      userFound: !!user,
+      user: user ? { id: user._id, email: user.email, role: user.role } : null
+    });
+  } catch (err) {
+    console.error('[DebugToken] Error:', err);
+    res.status(500).json({ error: err.message });
   }
 });
 
@@ -95,10 +131,102 @@ router.get('/health', (req, res) => {
   res.json({ status: 'ok', message: 'Auth service is running.' });
 });
 
+// Simple token test endpoint (no verification required)
+router.get('/test-token', (req, res) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) {
+    return res.json({ hasToken: false, message: 'No token provided' });
+  }
+  
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    res.json({ 
+      hasToken: true, 
+      valid: true, 
+      payload: decoded,
+      message: 'Token is valid' 
+    });
+  } catch (err) {
+    res.json({ 
+      hasToken: true, 
+      valid: false, 
+      error: err.message,
+      message: 'Token is invalid' 
+    });
+  }
+});
+
+// Debug endpoint to check users in database
+router.get('/debug/users', async (req, res) => {
+  try {
+    const users = await User.find({}).select('email role createdAt').lean();
+    console.log('🔍 Debug: All users in database:', users);
+    res.json({ 
+      message: 'Users found in database',
+      count: users.length,
+      users: users.map(u => ({ email: u.email, role: u.role, createdAt: u.createdAt }))
+    });
+  } catch (err) {
+    console.error('❌ Debug endpoint error:', err);
+    res.status(500).json({ message: 'Error fetching users', error: err.message });
+  }
+});
+
+// Debug endpoint to test password for a specific user
+router.post('/debug/test-password', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email and password are required.' });
+    }
+    
+    console.log('🔍 Debug: Testing password for:', email);
+    
+    // Try different ways to find the user
+    const user1 = await User.findOne({ email });
+    const user2 = await User.findOne({ email }).select('+password');
+    const user3 = await Client.findOne({ email });
+    const user4 = await Client.findOne({ email }).select('+password');
+    
+    console.log('🔍 Debug: User search results:', {
+      user1: user1 ? { id: user1._id, role: user1.role, hasPassword: !!user1.password } : null,
+      user2: user2 ? { id: user2._id, role: user2.role, hasPassword: !!user2.password } : null,
+      user3: user3 ? { id: user3._id, role: user3.role, hasPassword: !!user3.password } : null,
+      user4: user4 ? { id: user4._id, role: user4.role, hasPassword: !!user4.password } : null,
+    });
+    
+    // Use the user with password if available
+    const user = user2 || user4;
+    
+    if (!user) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+    
+    if (!user.password) {
+      return res.status(400).json({ message: 'User has no password field.' });
+    }
+    
+    const isMatch = await user.comparePassword(password);
+    
+    res.json({
+      message: 'Password test completed',
+      userFound: !!user,
+      hasPassword: !!user.password,
+      passwordMatch: isMatch,
+      userRole: user.role,
+      userId: user._id
+    });
+  } catch (err) {
+    console.error('❌ Debug password test error:', err);
+    res.status(500).json({ message: 'Error testing password', error: err.message });
+  }
+});
+
 // CSRF Token endpoint - no CSRF protection needed for this endpoint
 const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
 router.get('/csrf-token', csrfProtection, (req, res) => {
-  res.json({ token: req.csrfToken() });
+  res.json({ csrfToken: req.csrfToken() });
 });
 
 // Signup route (using MongoDB)
@@ -217,6 +345,12 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
 
     await user.save();
 
+    // Validate JWT secret for signup
+    if (!process.env.JWT_SECRET) {
+      console.error('❌ JWT_SECRET is not set in environment variables');
+      return res.status(500).json({ message: 'Server configuration error. Please contact administrator.' });
+    }
+
     const token = jwt.sign(
       { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
@@ -248,51 +382,92 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-
-    console.log('[LOGIN DEBUG] Attempting login for email:', email);
-
+    
+    console.log('=== LOGIN ATTEMPT ===');
+    console.log('Email:', email);
+    console.log('Password provided:', password ? '[HIDDEN]' : 'MISSING');
+    
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required.' });
     }
 
-    // Find user by email
+    // Try to find user with password field included
     const user = await User.findOne({ email }).select('+password');
-    console.log('[LOGIN DEBUG] User found:', user ? 'Yes' : 'No');
-    if (user) {
-      console.log('[LOGIN DEBUG] User role:', user.role);
-      console.log('[LOGIN DEBUG] User email:', user.email);
-      console.log('[LOGIN DEBUG] Password hash exists:', !!user.password);
-      console.log('[LOGIN DEBUG] Password hash starts with $2b$:', user.password ? user.password.startsWith('$2b$') : 'No password');
-    }
+    console.log('User found:', user ? {
+      id: user._id,
+      email: user.email,
+      role: user.role,
+      hasPassword: !!user.password,
+      passwordStartsWith: user.password ? user.password.substring(0, 7) : 'NO_PASSWORD'
+    } : 'NO_USER');
 
     if (!user) {
-      console.log('[LOGIN DEBUG] User not found in database');
+      console.log('❌ User not found for email:', email);
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
-    // Compare password using the method defined in the User model
-    console.log('[LOGIN DEBUG] Attempting password comparison...');
+    console.log('✅ User found:', {
+      id: user._id,
+      email: user.email,
+      role: user.role,
+      hasPassword: !!user.password,
+      passwordStartsWith: user.password ? user.password.substring(0, 7) : 'NO_PASSWORD'
+    });
+
     const isMatch = await user.comparePassword(password);
-    console.log('[LOGIN DEBUG] Password match result:', isMatch);
+    console.log('🔐 Password match result:', isMatch);
     
     if (!isMatch) {
-      console.log('[LOGIN DEBUG] Password does not match');
+      console.log('❌ Password does not match for user:', email);
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
     
-    const token = jwt.sign(
+    console.log('✅ Login successful for user:', email, 'role:', user.role);
+
+    // Validate JWT secrets
+    if (!process.env.JWT_SECRET) {
+      console.error('❌ JWT_SECRET is not set in environment variables');
+      return res.status(500).json({ message: 'Server configuration error. Please contact administrator.' });
+    }
+
+    // Generate tokens
+    const accessToken = jwt.sign(
       { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
+      { expiresIn: '15m' }
+    );
+
+    const refreshToken = jwt.sign(
+      { _id: user._id },
+      process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
+    // Save refresh token to user
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    // Set refresh token as HTTP-only cookie
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    });
+
     res.json({
-      token,
-      user: { ...user.toJSON(), password: undefined } // Return user object without password
+      message: 'Login successful',
+      accessToken,
+      user: {
+        id: user._id,
+        email: user.email,
+        role: user.role,
+        name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim()
+      }
     });
   } catch (err) {
-    console.error('Login error:', err);
-    res.status(500).json({ message: 'Server error during login.', error: err.message, stack: err.stack });
+    console.error('❌ Login error:', err);
+    res.status(500).json({ message: 'Server error during login.' });
   }
 });
 
@@ -328,9 +503,15 @@ router.post('/google', async (req, res) => {
       }
     }
 
+    // Validate JWT secret for Google OAuth
+    if (!process.env.JWT_SECRET) {
+      console.error('❌ JWT_SECRET is not set in environment variables');
+      return res.status(500).json({ message: 'Server configuration error. Please contact administrator.' });
+    }
+
     // Generate JWT token
     const authToken = jwt.sign(
-      { id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
+      { _id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
@@ -355,6 +536,8 @@ const passwordResetLimiter = rateLimit({
 });
 
 // Email transporter setup
+console.log('EMAIL_USER:', process.env.EMAIL_USER);
+console.log('EMAIL_PASS:', process.env.EMAIL_PASS ? 'Loaded' : 'Missing');
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
@@ -364,62 +547,46 @@ const transporter = nodemailer.createTransport({
 });
 
 // Password reset token storage (in production, use Redis or a database)
-const passwordResetTokens = new Map();
+// const passwordResetTokens = new Map(); // REMOVE this for production
 
 // Forgot password route
 router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
   try {
     const { email } = req.body;
-    
     if (!email) {
       return res.status(400).json({ message: 'Email is required.' });
     }
-
     const user = await User.findOne({ email });
-
     if (!user) {
       // Send a success response even if user not found to prevent email enumeration
       return res.status(200).json({ message: 'If a user with that email exists, a password reset link has been sent.' });
     }
-
     // Generate a reset token (using crypto built-in module)
     const resetToken = crypto.randomBytes(32).toString('hex');
-    const passwordResetToken = crypto
-      .createHash('sha256')
-      .update(resetToken)
-      .digest('hex');
+    const passwordResetToken = crypto.createHash('sha256').update(resetToken).digest('hex');
     const passwordResetExpires = Date.now() + 3600000; // 1 hour
-
+    
+    console.log('[ForgotPassword] Generated reset token for user:', user.email);
+    console.log('[ForgotPassword] Reset token (first 10 chars):', resetToken.substring(0, 10) + '...');
+    console.log('[ForgotPassword] Hashed token (first 10 chars):', passwordResetToken.substring(0, 10) + '...');
+    console.log('[ForgotPassword] Token expires at:', new Date(passwordResetExpires));
+    
     user.passwordResetToken = passwordResetToken;
     user.passwordResetExpires = passwordResetExpires;
     await user.save();
-
-    // In a real application, you would send an email here
-    // For now, we'll just log the token
-    console.log(`Password Reset Token (for email: ${email}): ${resetToken}`);
-
+    
+    console.log('[ForgotPassword] Token saved to database for user:', user.email);
     // Construct reset URL (replace with your frontend URL)
-    const resetUrl = `${req.protocol}://${req.get('host')}/reset-password/${resetToken}`;
-    console.log(`Password Reset URL: ${resetUrl}`);
-
-    // TODO: Implement email sending using Nodemailer
-    // Example (requires nodemailer setup and configuration in .env):
-    // const transporter = nodemailer.createTransport({...});
-    // const mailOptions = {
-    //   from: 'your-email@example.com',
-    //   to: user.email,
-    //   subject: 'Password Reset Request',
-    //   text: `You are receiving this email because you (or someone else) has requested the reset of a password.
-    // Please click on the following link, or paste this into your browser to complete the process:
-    //
-    // ${resetUrl}
-    //
-    // If you did not request this, please ignore this email and your password will remain unchanged.`;
-    // };
-    // await transporter.sendMail(mailOptions);
-
+    const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-password/${resetToken}`;
+    // Send email using Nodemailer
+    const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: user.email,
+      subject: 'Password Reset Request',
+      text: `You are receiving this email because you (or someone else) has requested the reset of a password.\n\nPlease click on the following link, or paste this into your browser to complete the process:\n\n${resetUrl}\n\nIf you did not request this, please ignore this email and your password will remain unchanged.`
+    };
+    await transporter.sendMail(mailOptions);
     res.status(200).json({ message: 'If a user with that email exists, a password reset link has been sent.' });
-
   } catch (err) {
     console.error('Forgot password error:', err);
     res.status(500).json({ message: 'Server error during password reset request.', error: err.message, stack: err.stack });
@@ -430,45 +597,42 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
 router.post('/reset-password', passwordResetLimiter, async (req, res) => {
   try {
     const { token, password } = req.body;
-
+    
+    console.log('[ResetPassword] Received request:', { token: token ? 'PRESENT' : 'MISSING', password: password ? 'PRESENT' : 'MISSING' });
+    
     if (!token || !password) {
-      return res.status(400).json({ message: 'Token and new password are required.' });
+      return res.status(400).json({ message: 'Token and password are required.' });
     }
 
-    // Validate token
-    const tokenData = passwordResetTokens.get(token);
-    if (!tokenData || tokenData.expiry < Date.now()) {
-      passwordResetTokens.delete(token);
+    // Hash the token to match the stored hashed token
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+    console.log('[ResetPassword] Hashed token:', hashedToken.substring(0, 10) + '...');
+
+    const user = await User.findOne({
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: Date.now() }
+    });
+
+    console.log('[ResetPassword] User found:', user ? { id: user._id, email: user.email } : 'NOT_FOUND');
+
+    if (!user) {
+      console.log('[ResetPassword] Invalid or expired token');
       return res.status(400).json({ message: 'Invalid or expired reset token.' });
     }
 
-    // Password strength validation
-    if (password.length < 8) {
-      return res.status(400).json({ message: 'Password must be at least 8 characters long.' });
-    }
+    console.log('[ResetPassword] Updating password for user:', user.email);
+    
+    // Update password (will be hashed by pre-save middleware)
+    user.password = password;
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    await user.save();
 
-    const users = await User.find();
-    const userIndex = users.findIndex(u => u.passwordResetToken === tokenData.token);
-
-    if (userIndex === -1) {
-      return res.status(404).json({ message: 'User not found.' });
-    }
-
-    // Update password
-    const hashedPassword = await bcrypt.hash(password, 10);
-    await User.findByIdAndUpdate(users[userIndex]._id, {
-      password: hashedPassword,
-      passwordResetToken: undefined,
-      passwordResetExpires: undefined
-    });
-
-    // Remove used token
-    passwordResetTokens.delete(token);
-
-    res.json({ message: 'Password has been reset successfully.' });
+    console.log('[ResetPassword] Password updated successfully for user:', user.email);
+    res.json({ message: 'Password reset successful. You can now log in with your new password.' });
   } catch (err) {
-    console.error('Password reset error:', err);
-    res.status(500).json({ message: 'Error resetting password.', error: err.message, stack: err.stack });
+    console.error('[ResetPassword] Error:', err);
+    res.status(500).json({ message: 'Server error during password reset.' });
   }
 });
 
@@ -530,6 +694,31 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
       return res.status(400).json({ message: 'File size too large. Maximum size is 5MB.' });
     }
     res.status(500).json({ message: 'Server error updating user profile.', error: err.message, stack: err.stack });
+  }
+});
+
+// Test password reset token endpoint
+router.get('/test-reset-token/:token', async (req, res) => {
+  try {
+    const { token } = req.params;
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+    
+    const user = await User.findOne({
+      passwordResetToken: hashedToken,
+      passwordResetExpires: { $gt: Date.now() }
+    });
+    
+    res.json({
+      token: token.substring(0, 10) + '...',
+      hashedToken: hashedToken.substring(0, 10) + '...',
+      userFound: !!user,
+      user: user ? { id: user._id, email: user.email } : null,
+      expiresAt: user ? new Date(user.passwordResetExpires) : null,
+      isExpired: user ? user.passwordResetExpires < Date.now() : null
+    });
+  } catch (err) {
+    console.error('[TestResetToken] Error:', err);
+    res.status(500).json({ error: err.message });
   }
 });
 

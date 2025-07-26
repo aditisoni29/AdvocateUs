@@ -37,6 +37,9 @@ export const AuthProvider = ({ children }) => {
       const token = localStorage.getItem('token');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
+        console.log('[Axios] Request with token:', config.url);
+      } else {
+        console.log('[Axios] Request without token:', config.url);
       }
       return config;
     });
@@ -46,7 +49,14 @@ export const AuthProvider = ({ children }) => {
       res => res,
       err => {
         if (err.response?.status === 401) {
-          logout();
+          console.log('[Axios] 401 error, logging out user');
+          // Only clear auth data if we're not in initialization phase
+          if (!loading) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userData');
+            setCurrentUser(null);
+            setToken(null);
+          }
         }
         return Promise.reject(handleApiError(err));
       }
@@ -68,26 +78,50 @@ export const AuthProvider = ({ children }) => {
       setLoading(true);
       const token = localStorage.getItem('token');
       setToken(token);
+      
       if (token) {
         try {
-          const resp = await api.get('/auth/verify');
-          // resp.data may contain { user } or nested data
-          const payload = resp.data.user || resp.data.data?.user || resp.data.data;
-          if (!payload) {
-            throw new Error('Invalid verify response');
+          console.log('[Init] Testing token first...');
+          // First test if token is valid
+          const testResp = await api.get('/auth/test-token');
+          console.log('[Init] Token test response:', testResp.data);
+          
+          if (!testResp.data.valid) {
+            throw new Error('Token is invalid: ' + testResp.data.error);
           }
+          
+          console.log('[Init] Token is valid, verifying user...');
+          const resp = await api.get('/auth/verify');
+          console.log('[Init] Verify response:', resp.data);
+          
+          // resp.data contains { user }
+          const payload = resp.data.user;
+          if (!payload) {
+            console.error('[Init] No user data in verify response:', resp.data);
+            throw new Error('Invalid verify response - no user data');
+          }
+          
+          console.log('[Init] Setting current user:', payload);
           setCurrentUser(payload);
           localStorage.setItem('userData', JSON.stringify(payload));
         } catch (err) {
-          logout();
+          console.error('[Init] Token verification failed:', err);
+          // Don't call logout() here as it might cause issues
+          localStorage.removeItem('token');
+          localStorage.removeItem('userData');
+          setCurrentUser(null);
+          setToken(null);
           setError('Session expired. Please log in again.');
         }
+      } else {
+        console.log('[Init] No token found, user not authenticated');
       }
+      
       setLoading(false);
       setInitialized(true);
     };
     initializeAuth();
-  }, [api]);
+  }, []);
 
   // Sign up
   const signup = async formData => {
@@ -124,18 +158,29 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
+      console.log('[Login] Attempting login for:', email);
       const resp = await api.post('/auth/login', { email, password });
-      const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
-      const user = resp.data.user || resp.data.data?.user;
+      console.log('[Login] Response received:', resp.data);
+      
+      // Backend returns { message, accessToken, user }
+      const token = resp.data.accessToken;
+      const user = resp.data.user;
+      
       if (!token || !user) {
-        throw new Error('Invalid login response');
+        console.error('[Login] Invalid response structure:', resp.data);
+        throw new Error('Invalid login response from server');
       }
-      localStorage.setItem('token', token); // Standardized
+      
+      console.log('[Login] Setting token and user data');
+      localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
+      
+      console.log('[Login] Login successful for user:', user.email, 'role:', user.role);
       return user;
     } catch (err) {
+      console.error('[Login] Error:', err);
       const msg = err.response?.data?.message || 'Invalid email or password';
       setError(msg);
       throw new Error(msg);

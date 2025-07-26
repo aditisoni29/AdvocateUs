@@ -7,6 +7,12 @@ export async function verifySocketJwt(token) {
     console.log('[verifySocketJwt] No token provided');
     throw new Error('Unauthorized: No token provided');
   }
+  
+  if (!process.env.JWT_SECRET) {
+    console.log('[verifySocketJwt] JWT_SECRET is not set in environment variables');
+    throw new Error('Server configuration error');
+  }
+  
   let payload;
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);

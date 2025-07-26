@@ -18,6 +18,10 @@ const router = express.Router();
 const UPLOADS_DIR = path.join(path.dirname(new URL(import.meta.url).pathname), '../uploads');
 const JWT_SECRET = process.env.JWT_SECRET;
 
+if (!JWT_SECRET) {
+  console.error('❌ JWT_SECRET is not set in environment variables');
+}
+
 const googleClient = new OAuth2Client('993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com');
 
 // Ensure uploads directory exists
@@ -60,6 +64,11 @@ const verifyToken = (req, res, next) => {
   
   if (!token) {
     return res.status(401).json({ message: 'No token provided.' });
+  }
+
+  if (!JWT_SECRET) {
+    console.error('❌ JWT_SECRET is not set in environment variables');
+    return res.status(500).json({ message: 'Server configuration error. Please contact administrator.' });
   }
 
   try {
@@ -209,6 +218,11 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
+    if (!JWT_SECRET) {
+      console.error('❌ JWT_SECRET is not set in environment variables');
+      return res.status(500).json({ message: 'Server configuration error. Please contact administrator.' });
+    }
+
     const token = jwt.sign(
       { id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
       JWT_SECRET,
@@ -258,6 +272,11 @@ router.post('/google', async (req, res) => {
     }
 
     // Generate JWT token
+    if (!JWT_SECRET) {
+      console.error('❌ JWT_SECRET is not set in environment variables');
+      return res.status(500).json({ message: 'Server configuration error. Please contact administrator.' });
+    }
+
     const authToken = jwt.sign(
       { id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
       JWT_SECRET,
