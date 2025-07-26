@@ -7,9 +7,16 @@ import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 
 // Middleware: Verify JWT from cookie or Authorization header
 export const verifyJwt = asyncHandler(async (req, res, next) => {
+  console.log('=== AUTH MIDDLEWARE DEBUG ===');
+  console.log('Request path:', req.path);
+  console.log('Authorization header:', req.header("Authorization"));
+  console.log('Cookies:', req.cookies);
+  
   const token =
     req.cookies?.accessToken ||
     req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
+
+  console.log('Extracted token:', token ? 'Token exists' : 'No token');
 
   if (!token) {
     throw new ApiError(401, "Unauthorized: No token provided");
@@ -18,13 +25,17 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
   let payload;
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);
+    console.log('Token payload:', payload);
   } catch (err) {
+    console.error('Token verification failed:', err.message);
     throw new ApiError(401, "Invalid or expired token");
   }
 
   const user = await User.findById(payload._id)
     .select("-password -refreshToken")
     .lean();
+
+  console.log('Found user:', user ? { _id: user._id, email: user.email, role: user.role } : 'No user found');
 
   if (!user) {
     throw new ApiError(401, "User not found");

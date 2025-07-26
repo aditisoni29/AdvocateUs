@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { FaBriefcase, FaFilter, FaGavel, FaMapMarkerAlt, FaSearch, FaStar } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-import { FaSearch, FaFilter, FaStar, FaMapMarkerAlt, FaBriefcase, FaGavel } from 'react-icons/fa';
-import '../../../styles/pages/findlawyer.css';
 import lawyerService from '../../../api/client/lawyerService';
+import '../../../styles/pages/findlawyer.css';
+
+// Use the existing axios instance from config/api.js which has proper CSRF handling
+import api from '../../../config/api.js';
 
 const FindLawyers = () => {
   const navigate = useNavigate();
@@ -19,7 +22,11 @@ const FindLawyers = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const limit = 10;
+  const limit = 9; // Changed from 10 to 9
+  const [appliedLawyers, setAppliedLawyers] = useState([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selectedLawyer, setSelectedLawyer] = useState(null);
+  const [bookingLoading, setBookingLoading] = useState(false);
 
   // Fetch all lawyers on mount
   useEffect(() => {
@@ -116,10 +123,21 @@ const FindLawyers = () => {
 
   const filteredLawyers = getFilteredLawyers();
 
-  // Remove this useEffect that fetches lawyers on search/filter change
-  // useEffect(() => { ... }, [searchTerm, filters, currentPage]);
-  // Instead, always filter client-side using getFilteredLawyers()
+  // Calculate pagination for filtered lawyers
+  const startIdx = (currentPage - 1) * limit;
+  const endIdx = startIdx + limit;
+  const paginatedLawyers = filteredLawyers.slice(startIdx, endIdx);
 
+  // Update total pages when filtered results change
+  useEffect(() => {
+    setTotalPages(Math.ceil(filteredLawyers.length / limit));
+    // Reset to page 1 if current page is beyond the new total
+    if (currentPage > Math.ceil(filteredLawyers.length / limit)) {
+      setCurrentPage(1);
+    }
+  }, [filteredLawyers.length, currentPage, limit]);
+
+//booking button  handler
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setCurrentPage(1);
@@ -144,8 +162,45 @@ const FindLawyers = () => {
     setCurrentPage(1);
   };
 
-  const handleBookAppointment = (lawyerId) => {
-    navigate(`/book-appointment/${lawyerId}`);
+  const handleBookAppointment = async (lawyerId) => {
+    try {
+      setBookingLoading(true);
+      console.log('Booking appointment for lawyer ID:', lawyerId);
+      console.log('Request payload:', { lawyer: lawyerId });
+      
+      // The api instance from config/api.js automatically handles CSRF tokens and authentication
+      await api.post('/v1/attorney/requests', { lawyer: lawyerId });
+      setAppliedLawyers(prev => [...prev, lawyerId]);
+      setModalOpen(false);
+      setSelectedLawyer(null);
+      alert('Appointment request sent successfully!');
+    } catch (err) {
+      console.error('Booking appointment error:', err);
+      if (err.response?.status === 403) {
+        if (err.response.data?.message?.includes('csrf')) {
+          alert('Security token error. Please refresh the page and try again.');
+        } else {
+          alert('Access denied. Please make sure you are logged in as a client.');
+        }
+      } else if (err.response?.status === 400) {
+        alert(err.response.data.error || 'Failed to apply for appointment. Please try again.');
+      } else {
+        alert('Failed to apply for appointment. Please try again.');
+      }
+    } finally {
+      setBookingLoading(false);
+    }
+  };
+
+  const openLawyerModal = (lawyer) => {
+    setSelectedLawyer(lawyer);
+    setModalOpen(true);
+  };
+
+  const closeLawyerModal = () => {
+    setModalOpen(false);
+    setSelectedLawyer(null);
+    setBookingLoading(false);
   };
 
   const handlePageChange = (page) => {
@@ -259,7 +314,7 @@ const FindLawyers = () => {
         </div>
       ) : (
         <div className="lawyers-grid">
-          {filteredLawyers.map((lawyer) => (
+          {paginatedLawyers.map((lawyer) => (
             <div className="lawyer-card" key={lawyer.id}>
               <div className="lawyer-image-container">
                 <div
@@ -325,9 +380,10 @@ const FindLawyers = () => {
                 </div>
                 <button
                   className="btn btn-primary book-btn"
-                  onClick={() => handleBookAppointment(lawyer.id)}
+                  onClick={() => openLawyerModal(lawyer)}
+                  disabled={appliedLawyers.includes(lawyer._id || lawyer.id)}
                 >
-                  Book Appointment
+                  {appliedLawyers.includes(lawyer._id || lawyer.id) ? 'Applied' : 'Book Appointment'}
                 </button>
               </div>
             </div>
@@ -360,6 +416,206 @@ const FindLawyers = () => {
           Next →
         </button>
       </div>
+
+      {/* Lawyer Details Modal */}
+      {modalOpen && selectedLawyer && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+          onClick={closeLawyerModal}
+        >
+          <div
+            style={{
+              background: 'white',
+              borderRadius: '12px',
+              padding: '40px',
+              maxWidth: '800px',
+              width: '90%',
+              maxHeight: '95vh',
+              overflowY: 'auto',
+              position: 'relative',
+              boxShadow: '0 15px 40px rgba(0, 0, 0, 0.3)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close Button */}
+            <button
+              style={{
+                position: 'absolute',
+                top: '16px',
+                right: '16px',
+                background: 'none',
+                border: 'none',
+                fontSize: '24px',
+                cursor: 'pointer',
+                color: '#666',
+                fontWeight: 'bold'
+              }}
+              onClick={closeLawyerModal}
+            >
+              ×
+            </button>
+
+            {/* Lawyer Image */}
+            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <div
+                style={{
+                  width: '120px',
+                  height: '120px',
+                  borderRadius: '50%',
+                  backgroundImage: `url(${selectedLawyer.profileImage || selectedLawyer.image || '/default-avatar.png'})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  margin: '0 auto',
+                  border: '4px solid #f0f0f0'
+                }}
+              />
+            </div>
+
+            {/* Lawyer Name */}
+            <h2 style={{ 
+              textAlign: 'center', 
+              marginBottom: '8px',
+              fontSize: '28px',
+              fontWeight: 'bold',
+              color: '#333'
+            }}>
+              {selectedLawyer.firmName
+                ? selectedLawyer.firmName
+                : (selectedLawyer.firstName || selectedLawyer.lastName
+                    ? `${selectedLawyer.firstName || ''} ${selectedLawyer.lastName || ''}`.trim()
+                    : 'N/A')}
+            </h2>
+
+            {/* Specialization */}
+            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <span style={{
+                background: '#e3f2fd',
+                color: '#1976d2',
+                padding: '6px 16px',
+                borderRadius: '20px',
+                fontSize: '14px',
+                fontWeight: '500'
+              }}>
+                {Array.isArray(selectedLawyer.specialties) && selectedLawyer.specialties.length > 0
+                  ? selectedLawyer.specialties.join(', ')
+                  : selectedLawyer.specialization || 'N/A'}
+              </span>
+            </div>
+
+            {/* Rating */}
+            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+              <div style={{ marginBottom: '8px' }}>
+                {renderStars(selectedLawyer.rating || 0)}
+              </div>
+              <span style={{ color: '#666', fontSize: '14px' }}>
+                {selectedLawyer.rating || 'N/A'} ({selectedLawyer.reviewsCount || selectedLawyer.reviews || 0} reviews)
+              </span>
+            </div>
+
+            {/* Details Grid */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '20px',
+              marginBottom: '32px'
+            }}>
+              {/* Experience */}
+              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
+                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Experience</div>
+                <div style={{ color: '#666' }}>{selectedLawyer.yearsOfExperience || selectedLawyer.experience || 'N/A'} years</div>
+              </div>
+
+              {/* Rate */}
+              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
+                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Consultation Fee</div>
+                <div style={{ color: '#666' }}>${selectedLawyer.consultationFee || selectedLawyer.hourlyRate || 'N/A'}/hour</div>
+              </div>
+
+              {/* Location */}
+              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
+                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Location</div>
+                <div style={{ color: '#666' }}>{selectedLawyer.firmAddress || selectedLawyer.cityState || selectedLawyer.location || 'N/A'}</div>
+              </div>
+
+              {/* Availability */}
+              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
+                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Availability</div>
+                <div style={{ color: '#666' }}>{selectedLawyer.availability || 'N/A'}</div>
+              </div>
+            </div>
+
+            {/* Additional Details */}
+            {(selectedLawyer.barNumber || selectedLawyer.contact_phone || selectedLawyer.website) && (
+              <div style={{ marginBottom: '32px' }}>
+                <h3 style={{ marginBottom: '16px', color: '#333', fontSize: '18px' }}>Additional Information</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {selectedLawyer.barNumber && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ fontWeight: '500', color: '#333' }}>Bar Number:</span>
+                      <span style={{ color: '#666' }}>{selectedLawyer.barNumber}</span>
+                    </div>
+                  )}
+                  {selectedLawyer.contact_phone && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ fontWeight: '500', color: '#333' }}>Contact:</span>
+                      <span style={{ color: '#666' }}>{selectedLawyer.contact_phone}</span>
+                    </div>
+                  )}
+                  {selectedLawyer.website && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span style={{ fontWeight: '500', color: '#333' }}>Website:</span>
+                      <a 
+                        href={selectedLawyer.website} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        style={{ color: '#1976d2', textDecoration: 'none' }}
+                      >
+                        {selectedLawyer.website}
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Book Button */}
+            <div style={{ textAlign: 'center' }}>
+              <button
+                style={{
+                  background: '#1976d2',
+                  color: 'white',
+                  border: 'none',
+                  padding: '12px 32px',
+                  borderRadius: '8px',
+                  fontSize: '16px',
+                  fontWeight: 'bold',
+                  cursor: bookingLoading ? 'not-allowed' : 'pointer',
+                  opacity: bookingLoading ? 0.7 : 1,
+                  transition: 'background 0.2s'
+                }}
+                onMouseOver={(e) => !bookingLoading && (e.target.style.background = '#1565c0')}
+                onMouseOut={(e) => !bookingLoading && (e.target.style.background = '#1976d2')}
+                onClick={() => handleBookAppointment(selectedLawyer._id || selectedLawyer.id)}
+                disabled={bookingLoading}
+              >
+                {bookingLoading ? 'Booking...' : 'Book Appointment'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

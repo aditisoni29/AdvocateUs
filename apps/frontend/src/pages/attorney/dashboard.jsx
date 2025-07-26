@@ -24,7 +24,7 @@ import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
-import PendingAppointments from '../../components/PendingAppointments';
+
 import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
@@ -847,9 +847,13 @@ const [timeRecords, setTimeRecords] = useState(() => {
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
 const [inviteNotifications, setInviteNotifications] = useState([]);
-const [notifModalOpen, setNotifModalOpen] = useState(false);
-const [notifLoading, setNotifLoading] = useState(false);
-const [notifError, setNotifError] = useState('');
+  const [notifModalOpen, setNotifModalOpen] = useState(false);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [notifError, setNotifError] = useState('');
+  const [requestsModalOpen, setRequestsModalOpen] = useState(false);
+  const [requests, setRequests] = useState([]);
+  const [selectedRequestIndex, setSelectedRequestIndex] = useState(0);
+  const [actionLoading, setActionLoading] = useState(false);
 // Remove rcsOpen state, we will use navigation
 
 
@@ -1168,6 +1172,44 @@ const handleTaskToggle = (taskId, currentStatus) => {
       setNotifError('Failed to update notification');
     } finally {
       setNotifLoading(false);
+    }
+  };
+
+  const handleRequestsCardClick = (requestsData) => {
+    setRequests(requestsData);
+    setSelectedRequestIndex(0);
+    setRequestsModalOpen(true);
+  };
+
+  const handleRequestAction = async (id, action) => {
+    setActionLoading(true);
+    try {
+      await fetch(`http://localhost:5001/api/v1/attorney/requests/${id}/${action}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`
+        }
+      });
+      // Refresh requests
+      const res = await fetch('http://localhost:5001/api/v1/attorney/requests', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+      });
+      const data = await res.json();
+      setRequests(data);
+      setRequestsModalOpen(false);
+    } catch (err) {
+      console.error('Error updating request:', err);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const navigateRequest = (direction) => {
+    if (direction === 'next' && selectedRequestIndex < requests.length - 1) {
+      setSelectedRequestIndex(selectedRequestIndex + 1);
+    } else if (direction === 'prev' && selectedRequestIndex > 0) {
+      setSelectedRequestIndex(selectedRequestIndex - 1);
     }
   };
 
@@ -1713,6 +1755,193 @@ const handleTaskToggle = (taskId, currentStatus) => {
                   </div>
                 ))}
               </div>
+            )}
+          </div>
+          <style>{`
+            @media (max-width: 600px) {
+              .modal-content {
+                min-width: 0 !important;
+                max-width: 98vw !important;
+                padding: 18px 4px !important;
+              }
+            }
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(20px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
+        </div>
+      )}
+
+      {/* Requests Modal */}
+      {requestsModalOpen && requests.length > 0 && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(30,41,59,0.32)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            transition: 'background 0.3s',
+          }}
+          onClick={() => setRequestsModalOpen(false)}
+          aria-modal="true"
+          role="dialog"
+        >
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%)',
+              borderRadius: 22,
+              boxShadow: '0 8px 32px #1e293b33',
+              padding: '32px 24px 24px 24px',
+              minWidth: 320,
+              maxWidth: 420,
+              width: '100%',
+              position: 'relative',
+              border: '2.5px solid #60a5fa',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 18,
+              animation: 'fadeIn 0.4s cubic-bezier(0.4,0,0.2,1)',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1e3a8a', margin: 0, letterSpacing: 0.5 }}>
+                Appointment Request ({selectedRequestIndex + 1} of {requests.length})
+              </h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {selectedRequestIndex > 0 && (
+                  <button
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      fontSize: 18,
+                      color: '#64748b',
+                      cursor: 'pointer',
+                      fontWeight: 700,
+                      transition: 'color 0.2s',
+                    }}
+                    onClick={() => navigateRequest('prev')}
+                    aria-label="Previous"
+                    onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                    onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+                  >
+                    ‹
+                  </button>
+                )}
+                {selectedRequestIndex < requests.length - 1 && (
+                  <button
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      fontSize: 18,
+                      color: '#64748b',
+                      cursor: 'pointer',
+                      fontWeight: 700,
+                      transition: 'color 0.2s',
+                    }}
+                    onClick={() => navigateRequest('next')}
+                    aria-label="Next"
+                    onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                    onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+                  >
+                    ›
+                  </button>
+                )}
+                <button
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: 26,
+                    color: '#64748b',
+                    cursor: 'pointer',
+                    fontWeight: 700,
+                    marginLeft: 8,
+                    transition: 'color 0.2s',
+                  }}
+                  onClick={() => setRequestsModalOpen(false)}
+                  aria-label="Close"
+                  onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                  onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+            <hr style={{ border: 'none', borderTop: '1.5px solid #dbeafe', margin: '0 0 18px 0' }} />
+            
+            {requests[selectedRequestIndex] && (
+              <>
+                <div style={{ marginBottom: 10 }}>
+                  <strong>Client:</strong> {requests[selectedRequestIndex].clientName}
+                </div>
+                <div style={{ marginBottom: 10 }}>
+                  <strong>Time:</strong> {requests[selectedRequestIndex].time ? new Date(requests[selectedRequestIndex].time).toLocaleString() : 'N/A'}
+                </div>
+                <div style={{ marginBottom: 10 }}>
+                  <strong>Type:</strong> {requests[selectedRequestIndex].type || 'N/A'}
+                </div>
+                <div style={{ marginBottom: 10 }}>
+                  <strong>Status:</strong> 
+                  <span style={{ 
+                    color: requests[selectedRequestIndex].status === 'Accepted' ? 'green' : 
+                           requests[selectedRequestIndex].status === 'Rejected' ? 'red' : '#f59e0b',
+                    marginLeft: '8px',
+                    fontWeight: 600
+                  }}>
+                    {requests[selectedRequestIndex].status}
+                  </span>
+                </div>
+                
+                {requests[selectedRequestIndex].status === 'Pending' && (
+                  <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
+                    <button
+                      style={{
+                        background: 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
+                        color: '#166534',
+                        fontWeight: 700,
+                        border: 'none',
+                        borderRadius: 8,
+                        padding: '8px 18px',
+                        cursor: 'pointer',
+                        fontSize: 15,
+                        boxShadow: '0 2px 8px #bbf7d055',
+                        transition: 'background 0.2s, box-shadow 0.2s',
+                      }}
+                      onClick={() => handleRequestAction(requests[selectedRequestIndex]._id, 'accept')}
+                      disabled={actionLoading}
+                      onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #16a34a 0%, #4ade80 100%)')}
+                      onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)')}
+                    >
+                      {actionLoading ? 'Processing...' : 'Accept'}
+                    </button>
+                    <button
+                      style={{
+                        background: 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
+                        color: '#991b1b',
+                        fontWeight: 700,
+                        border: 'none',
+                        borderRadius: 8,
+                        padding: '8px 18px',
+                        cursor: 'pointer',
+                        fontSize: 15,
+                        boxShadow: '0 2px 8px #fecaca55',
+                        transition: 'background 0.2s, box-shadow 0.2s',
+                      }}
+                      onClick={() => handleRequestAction(requests[selectedRequestIndex]._id, 'reject')}
+                      disabled={actionLoading}
+                      onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #dc2626 0%, #fca5a5 100%)')}
+                      onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)')}
+                    >
+                      {actionLoading ? 'Processing...' : 'Reject'}
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
           <style>{`

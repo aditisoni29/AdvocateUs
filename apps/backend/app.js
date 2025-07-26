@@ -31,6 +31,7 @@ import onlyclientroute from './routes/client/clientroutes.js';
 import invoiceRoutesV1 from './routes/invoice.js';
 import lawyerRoutesV1 from './routes/legal/Lawyer.js';
 import attachmentRoutes from './routes/legal/attachmentRoutes.js';
+import attorneyRequestsRouter from './routes/legal/attorneyRequests.js';
 import CartRouter from './routes/legal/cart.router.js';
 import caseRoutes from './routes/legal/caseRoutes.js';
 import clientDocumentRoutes from './routes/legal/clientDocuments.js';
@@ -64,6 +65,7 @@ import coeditRouter from './routes/client/coedit.js';
 import documentsRouter from './routes/client/documents.js';
 import foldersRouter from './routes/client/folders.js';
 import lawyers from './routes/client/lawyerRoutes.js';
+import notificationsRouter from './routes/client/notifications.js';
 import rulesRouter from './routes/client/rules.js';
 import shareableLinks from './routes/client/shareableLinks.js';
 import invoiceRoutes from './routes/invoice.js';
@@ -128,7 +130,8 @@ const csrfExcludedRoutes = [
   '/api/auth/reset-password',
   '/api/v1/users/me',
   '/api/v1/appointments/client',
-  '/api/v1/cases/my'
+  '/api/v1/cases/my',
+  '/api/v1/attorney/requests'
 ];
 
 app.use((req, res, next) => {
@@ -248,6 +251,7 @@ app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/messages', messageRoutes);
 app.use('/api/v1', inviteemployeeRoutes);
+app.use('/api/v1/attorney', attorneyRequestsRouter);
 
 // Client routes
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
@@ -259,6 +263,7 @@ app.use('/api/lawyers', lawyers);
 app.use('/api/calendarevent', calendarEventRoutes);
 app.use('/api/documents', documentsRouter);
 app.use('/api/folders', foldersRouter);
+app.use('/api/notifications', notificationsRouter);
 app.use('/api/rules', rulesRouter);
 app.use('/api', shareableLinks);
 app.use('/api/documents/coedit', coeditRouter);
