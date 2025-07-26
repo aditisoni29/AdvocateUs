@@ -328,7 +328,7 @@ const Dashboard = () => {
               )}
             </div>
             <div className="card-footer">
-              <Link to="/book-appointment" className="btn btn-secondary">
+              <Link to="/dashboard/new-case" className="btn btn-secondary">
                 New Case Consultation
               </Link>
             </div>

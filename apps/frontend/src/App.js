@@ -93,6 +93,9 @@ const NewCase = lazy(() => import("./components/admin/new-case-component"));
 // ADDED: New Case Component for Attorney Dashboard
 const AttorneyNewCase = lazy(() => import("./components/attorney/new-case-component"));
 
+// ADDED: New Case Component for Client Dashboard
+const ClientNewCase = lazy(() => import("./components/client/features/dashboard/NewCase"));
+
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
   client: '/dashboard',
@@ -238,6 +241,14 @@ function App() {
                       element={
                         <ProtectedRoute requiredRole="client">
                           <DashboardLayout><MyCasesPage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/dashboard/new-case"
+                      element={
+                        <ProtectedRoute requiredRole="client">
+                          <DashboardLayout><ClientNewCase /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
