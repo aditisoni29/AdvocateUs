@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { FaBriefcase, FaFilter, FaGavel, FaMapMarkerAlt, FaSearch, FaStar } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-import { FaSearch, FaFilter, FaStar, FaMapMarkerAlt, FaBriefcase, FaGavel } from 'react-icons/fa';
-import '../../../styles/pages/findlawyer.css';
 import lawyerService from '../../../api/client/lawyerService';
+import '../../../styles/pages/findlawyer.css';
+
+// Use the existing axios instance from config/api.js which has proper CSRF handling
+import api from '../../../config/api.js';
 
 const FindLawyers = () => {
   const navigate = useNavigate();
@@ -20,6 +23,7 @@ const FindLawyers = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const limit = 10;
+  const [appliedLawyers, setAppliedLawyers] = useState([]);
 
   // Fetch all lawyers on mount
   useEffect(() => {
@@ -119,7 +123,7 @@ const FindLawyers = () => {
   // Remove this useEffect that fetches lawyers on search/filter change
   // useEffect(() => { ... }, [searchTerm, filters, currentPage]);
   // Instead, always filter client-side using getFilteredLawyers()
-
+//booking button  handler
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setCurrentPage(1);
@@ -144,8 +148,29 @@ const FindLawyers = () => {
     setCurrentPage(1);
   };
 
-  const handleBookAppointment = (lawyerId) => {
-    navigate(`/book-appointment/${lawyerId}`);
+  const handleBookAppointment = async (lawyerId) => {
+    try {
+      console.log('Booking appointment for lawyer ID:', lawyerId);
+      console.log('Request payload:', { lawyer: lawyerId });
+      
+      // The api instance from config/api.js automatically handles CSRF tokens and authentication
+      await api.post('/v1/attorney/requests', { lawyer: lawyerId });
+      setAppliedLawyers(prev => [...prev, lawyerId]);
+      alert('Appointment request sent successfully!');
+    } catch (err) {
+      console.error('Booking appointment error:', err);
+      if (err.response?.status === 403) {
+        if (err.response.data?.message?.includes('csrf')) {
+          alert('Security token error. Please refresh the page and try again.');
+        } else {
+          alert('Access denied. Please make sure you are logged in as a client.');
+        }
+      } else if (err.response?.status === 400) {
+        alert(err.response.data.error || 'Failed to apply for appointment. Please try again.');
+      } else {
+        alert('Failed to apply for appointment. Please try again.');
+      }
+    }
   };
 
   const handlePageChange = (page) => {
@@ -325,9 +350,10 @@ const FindLawyers = () => {
                 </div>
                 <button
                   className="btn btn-primary book-btn"
-                  onClick={() => handleBookAppointment(lawyer.id)}
+                  onClick={() => handleBookAppointment(lawyer._id || lawyer.id)}
+                  disabled={appliedLawyers.includes(lawyer._id || lawyer.id)}
                 >
-                  Book Appointment
+                  {appliedLawyers.includes(lawyer._id || lawyer.id) ? 'Applied' : 'Book Appointment'}
                 </button>
               </div>
             </div>
