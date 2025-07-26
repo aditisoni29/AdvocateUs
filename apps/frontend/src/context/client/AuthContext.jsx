@@ -93,8 +93,15 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
+      // Fetch CSRF token
+      const csrfResp = await api.get('/csrf-token', { withCredentials: true });
+      const csrfToken = csrfResp.data.csrfToken;
       const resp = await api.post('/auth/signup', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          'X-CSRF-Token': csrfToken
+        },
+        withCredentials: true
       });
       const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
@@ -119,21 +126,31 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Login
+  // Login function
   const login = async (email, password) => {
     setLoading(true);
     setError('');
     try {
-      const resp = await api.post('/auth/login', { email, password });
+      const csrfResp = await api.get('/csrf-token', { withCredentials: true });
+      const csrfToken = csrfResp.data.csrfToken;
+      
+      const resp = await api.post('/auth/login', { email, password }, {
+        headers: { 'X-CSRF-Token': csrfToken },
+        withCredentials: true
+      });
+      
       const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
+      
       if (!token || !user) {
         throw new Error('Invalid login response');
       }
-      localStorage.setItem('token', token); // Standardized
+      
+      localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
+      
       return user;
     } catch (err) {
       const msg = err.response?.data?.message || 'Invalid email or password';

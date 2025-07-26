@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../../../../../api/axios';
 import './forgotpassword.css';
 
 const ForgotPassword = () => {
@@ -22,7 +22,16 @@ const ForgotPassword = () => {
     setMessageType('');
 
     try {
-      const response = await axios.post('/auth/forgot-password', { email });
+      // Fetch CSRF token
+      const csrfResp = await api.get('/csrf-token');
+      const csrfToken = csrfResp.data.csrfToken;
+      const response = await api.post(
+        '/auth/forgot-password',
+        { email },
+        {
+          headers: { 'X-CSRF-Token': csrfToken }
+        }
+      );
       setMessage(response.data.message);
       setMessageType('success');
     } catch (error) {

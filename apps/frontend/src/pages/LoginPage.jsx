@@ -72,9 +72,6 @@ const LoginPage = () => {
     try {
       const user = await login(formData.email, formData.password);
 
-      console.log('🔍 Login successful, user data:', user);
-      console.log('🔍 User role:', user.role);
-
       // Role-based redirect
       const roleToDashboardPath = {
         client: '/dashboard',
@@ -84,7 +81,6 @@ const LoginPage = () => {
         employee: '/employee-dashboard',
       };
       const dashboardPath = roleToDashboardPath[user.role] || '/home';
-      console.log('🔍 Redirecting to:', dashboardPath);
       navigate(dashboardPath);
     } catch (apiError) {
       setErrors({ general: apiError.message || 'An unexpected error occurred. Please try again.' });
@@ -171,7 +167,7 @@ const LoginPage = () => {
                   />
                   <span>Remember me</span>
                 </label>
-                <Link to="/auth/reset-password" className="forgot-password" style={{ color: '#2563eb', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+                <Link to="/forgot-password" className="forgot-password" style={{ color: '#2563eb', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
                   Forgot Password?
                 </Link>
               </div>
