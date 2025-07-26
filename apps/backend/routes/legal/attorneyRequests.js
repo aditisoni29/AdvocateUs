@@ -2,6 +2,7 @@
 import express from 'express';
 import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js'; // Adjust path as needed
 import AppointmentRequest from '../../models/legal/AppointmentRequests.js';
+import ClientNotification from '../../models/legal/ClientNotification.js';
 
 const router = express.Router();
 
@@ -114,10 +115,83 @@ router.post('/requests/:id/accept', verifyJwt, requireRoles('lawyer','employee',
       { _id: req.params.id, lawyer: req.user._id },
       { status: 'Accepted' },
       { new: true }
-    );
+    ).populate('client', 'name email').populate('lawyer', 'firstName lastName email name');
+    
     if (!request) return res.status(404).json({ error: 'Request not found' });
+
+    console.log('=== NOTIFICATION DEBUG ===');
+    console.log('Request lawyer object:', request.lawyer);
+    console.log('Request lawyer firstName:', request.lawyer?.firstName);
+    console.log('Request lawyer lastName:', request.lawyer?.lastName);
+    console.log('Request lawyer name:', request.lawyer?.name);
+    console.log('Request lawyer email:', request.lawyer?.email);
+    console.log('Request lawyer firstName type:', typeof request.lawyer?.firstName);
+    console.log('Request lawyer lastName type:', typeof request.lawyer?.lastName);
+    console.log('Request lawyer firstName length:', request.lawyer?.firstName?.length);
+    console.log('Request lawyer lastName length:', request.lawyer?.lastName?.length);
+
+    // Improved lawyer name logic
+    let lawyerName = 'the lawyer';
+    if (request.lawyer) {
+      // Try firstName + lastName first
+      const firstName = request.lawyer.firstName?.trim();
+      const lastName = request.lawyer.lastName?.trim();
+      console.log('Trimmed firstName:', firstName);
+      console.log('Trimmed lastName:', lastName);
+      console.log('firstName truthy check:', !!firstName);
+      console.log('lastName truthy check:', !!lastName);
+      
+      if (firstName || lastName) {
+        lawyerName = `${firstName || ''} ${lastName || ''}`.trim();
+        console.log('Using firstName + lastName:', lawyerName);
+      }
+      // If no firstName/lastName, try the name field
+      else if (request.lawyer.name?.trim()) {
+        lawyerName = request.lawyer.name.trim();
+        console.log('Using name field:', lawyerName);
+      }
+      // If no name, use email
+      else if (request.lawyer.email) {
+        lawyerName = request.lawyer.email;
+        console.log('Using email as fallback:', lawyerName);
+      }
+    } else {
+      console.log('Lawyer not populated, fetching separately...');
+      // If lawyer is not populated, fetch it separately
+      try {
+        const User = (await import('../../models/user.js')).default;
+        const lawyer = await User.findById(req.user._id).select('firstName lastName email name');
+        console.log('Fetched lawyer separately:', lawyer);
+        if (lawyer) {
+          const firstName = lawyer.firstName?.trim();
+          const lastName = lawyer.lastName?.trim();
+          if (firstName || lastName) {
+            lawyerName = `${firstName || ''} ${lastName || ''}`.trim();
+          } else if (lawyer.name?.trim()) {
+            lawyerName = lawyer.name.trim();
+          } else if (lawyer.email) {
+            lawyerName = lawyer.email;
+          }
+        }
+      } catch (fetchErr) {
+        console.error('Error fetching lawyer separately:', fetchErr);
+      }
+    }
+
+    console.log('Final lawyer name for notification:', lawyerName);
+
+    const notification = new ClientNotification({
+      client: request.client._id,
+      title: 'Appointment Request Accepted',
+      message: `Your appointment request with ${lawyerName} has been accepted.`,
+      type: 'appointment_request',
+      appointmentRequest: request._id
+    });
+    await notification.save();
+
     res.json({ success: true, status: request.status });
   } catch (err) {
+    console.error('Error accepting request:', err);
     res.status(500).json({ error: 'Failed to update request' });
   }
 });
@@ -129,10 +203,70 @@ router.post('/requests/:id/reject', verifyJwt, requireRoles('lawyer','employee',
       { _id: req.params.id, lawyer: req.user._id },
       { status: 'Rejected' },
       { new: true }
-    );
+    ).populate('client', 'name email').populate('lawyer', 'firstName lastName email name');
+    
     if (!request) return res.status(404).json({ error: 'Request not found' });
+
+    console.log('=== NOTIFICATION DEBUG ===');
+    console.log('Request lawyer object:', request.lawyer);
+    console.log('Request lawyer firstName:', request.lawyer?.firstName);
+    console.log('Request lawyer lastName:', request.lawyer?.lastName);
+    console.log('Request lawyer name:', request.lawyer?.name);
+    console.log('Request lawyer email:', request.lawyer?.email);
+
+    // Improved lawyer name logic
+    let lawyerName = 'the lawyer';
+    if (request.lawyer) {
+      // Try firstName + lastName first
+      const firstName = request.lawyer.firstName?.trim();
+      const lastName = request.lawyer.lastName?.trim();
+      if (firstName || lastName) {
+        lawyerName = `${firstName || ''} ${lastName || ''}`.trim();
+      }
+      // If no firstName/lastName, try the name field
+      else if (request.lawyer.name?.trim()) {
+        lawyerName = request.lawyer.name.trim();
+      }
+      // If no name, use email
+      else if (request.lawyer.email) {
+        lawyerName = request.lawyer.email;
+      }
+    } else {
+      // If lawyer is not populated, fetch it separately
+      try {
+        const User = (await import('../../models/user.js')).default;
+        const lawyer = await User.findById(req.user._id).select('firstName lastName email name');
+        console.log('Fetched lawyer separately:', lawyer);
+        if (lawyer) {
+          const firstName = lawyer.firstName?.trim();
+          const lastName = lawyer.lastName?.trim();
+          if (firstName || lastName) {
+            lawyerName = `${firstName || ''} ${lastName || ''}`.trim();
+          } else if (lawyer.name?.trim()) {
+            lawyerName = lawyer.name.trim();
+          } else if (lawyer.email) {
+            lawyerName = lawyer.email;
+          }
+        }
+      } catch (fetchErr) {
+        console.error('Error fetching lawyer separately:', fetchErr);
+      }
+    }
+
+    console.log('Final lawyer name for notification:', lawyerName);
+
+    const notification = new ClientNotification({
+      client: request.client._id,
+      title: 'Appointment Request Rejected',
+      message: `Your appointment request with ${lawyerName} has been rejected.`,
+      type: 'appointment_request',
+      appointmentRequest: request._id
+    });
+    await notification.save();
+
     res.json({ success: true, status: request.status });
   } catch (err) {
+    console.error('Error rejecting request:', err);
     res.status(500).json({ error: 'Failed to update request' });
   }
 });
