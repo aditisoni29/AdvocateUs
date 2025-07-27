@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../api/axios'; // Axios instance with baseURL and headers
 import { useNavigate } from 'react-router-dom';
+// import socket from "@/services/api/socket"; // Removed - not used in this context
 
 const AuthContext = createContext();
 
@@ -13,13 +14,20 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
+  // Check if user is authenticated (computed property)
+  const isAuthenticated = !!currentUser;
+
   // Fetch user profile if token exists
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
       api.get('/auth/me')
         .then(res => setCurrentUser(res.data.user))
-        .catch(() => setCurrentUser(null))
+        .catch(() => {
+          // If token is invalid, remove it
+          localStorage.removeItem('token');
+          setCurrentUser(null);
+        })
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
@@ -55,7 +63,9 @@ export const AuthProvider = ({ children }) => {
           navigate('/');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+      const errorMessage = err.response?.data?.message || 'Login failed';
+      setError(errorMessage);
+      throw new Error(errorMessage); // Re-throw so Login component can handle it
     } finally {
       setLoading(false);
     }
@@ -71,10 +81,7 @@ export const AuthProvider = ({ children }) => {
       setCurrentUser(res.data.user);
 
       console.log("Token:", res.data.token);
-console.log("User Role:", res.data.user.role);
-
-// console.log("Decoded user:", req.user);  // will help confirm role
-
+      console.log("User Role:", res.data.user.role);
 
       // Redirect based on role
       const { role: userRole } = res.data.user;
@@ -96,7 +103,9 @@ console.log("User Role:", res.data.user.role);
           navigate('/');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      const errorMessage = err.response?.data?.message || 'Registration failed';
+      setError(errorMessage);
+      throw new Error(errorMessage); // Re-throw so components can handle it
     } finally {
       setLoading(false);
     }
@@ -104,19 +113,23 @@ console.log("User Role:", res.data.user.role);
 
   // Logout
   const logout = async () => {
-    localStorage.removeItem('token');
-    setCurrentUser(null);
-    setLoading(false);
-    navigate('/login');
     try {
       await api.post('/auth/logout');
-    } catch {}
+    } catch (err) {
+      console.error('Logout API call failed:', err);
+    } finally {
+      localStorage.removeItem('token');
+      setCurrentUser(null);
+      setLoading(false);
+      navigate('/login');
+    }
   };
 
   const value = {
     currentUser,
     loading,
     error,
+    isAuthenticated, // Add this for easier checking
     login,
     register,
     logout,

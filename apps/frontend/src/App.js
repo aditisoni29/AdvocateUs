@@ -27,6 +27,7 @@ import "./App.css";
 import "./i18n";
 
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
+import VerifyEmail from './pages/VerifyEmail.jsx';
 
 
 // Lazy-loaded components
@@ -153,24 +154,30 @@ const Book = React.lazy(() => import("./components/client/features/dashboard/Boo
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
-  const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
+  const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '349310284532-trlptk68tfdldmb1hgrrr1ng706givei.apps.googleusercontent.com';
 
 
 
   // ✅ Fetch CSRF token once on app load
-  useEffect(() => {
-    fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/csrf-token`, {
-      credentials: 'include'
+// ✅ Fixed CSRF fetch in App.js
+useEffect(() => {
+  console.log('🔍 Debug - REACT_APP_API_URL:', process.env.REACT_APP_API_URL);
+  console.log('🔍 Debug - All REACT_APP env vars:', Object.keys(process.env).filter(key => key.startsWith('REACT_APP')));
+  
+  const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
+  console.log('🔍 Final API URL:', apiUrl);
+  
+  fetch(`${apiUrl}/v1/csrf-token`, {
+    credentials: 'include'
+  })
+    .then(res => res.json())
+    .then(data => {
+      console.log('✅ CSRF token fetched:', data.csrfToken);
     })
-      .then(res => res.json())
-      .then(data => {
-        console.log('✅ CSRF token fetched:', data.csrfToken);
-      })
-      .catch(err => {
-        console.error('❌ Failed to fetch CSRF token:', err);
-      });
-  }, []);
-
+    .catch(err => {
+      console.error('❌ Failed to fetch CSRF token:', err);
+    });
+}, []);
 
   
   return (
@@ -187,6 +194,9 @@ function App() {
                     <Route path="/" element={<RootRedirect />} />
                     <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
                     <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
+
+                    <Route path="/verify-email/:token" element={<VerifyEmail />} />
+
 
                     {/* Find Lawyers Route */}
                     <Route
@@ -484,8 +494,6 @@ function App() {
                     />
 
 
-<<<<<<< HEAD
-=======
                     <Route
                       path="/attorney/appointments"
                       element={
@@ -494,7 +502,6 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
->>>>>>> 277ab200ec0f822ddecc61f54f46e3be23de59e6
 
 
                     {/* Admin/Firm Routes */}

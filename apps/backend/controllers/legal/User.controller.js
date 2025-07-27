@@ -108,6 +108,7 @@ const registerUser = asyncHandler(async (req, res) => {
  */
 const loginUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
+
   if (!email) {
     throw new ApiError(400, "Email is required");
   }
@@ -123,13 +124,23 @@ const loginUser = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Invalid credentials");
   }
 
+  // ✅ Email verification check
+  if (!user.isEmailVerified) {
+    throw new ApiError(403, "Please verify your email before logging in");
+  }
+
   const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user._id);
   const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
 
-  const cookieOpts = { httpOnly: true, secure: false, sameSite: "lax" };
+  const cookieOpts = {
+    httpOnly: true,
+    secure: false, // change to true if using HTTPS
+    sameSite: "lax"
+  };
+
   return res
     .status(200)
-    .cookie("accessToken",  accessToken,  cookieOpts)
+    .cookie("accessToken", accessToken, cookieOpts)
     .cookie("refreshToken", refreshToken, cookieOpts)
     .json(
       new ApiResponse(
