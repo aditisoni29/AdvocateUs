@@ -1,8 +1,8 @@
 // src/contexts/client/AuthContext.jsx
 import axios from 'axios';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { handleApiError } from '../../utils/client/errorHandler';
 import clientAuthService from '../../services/client/authService';
+import { handleApiError } from '../../utils/client/errorHandler';
 
 // Create Authentication Context
 export const AuthContext = createContext();
@@ -144,6 +144,17 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Set user data directly (for Google OAuth login)
+  const setUserData = (user, token) => {
+    if (token && user) {
+      localStorage.setItem('token', token);
+      localStorage.setItem('userData', JSON.stringify(user));
+      setCurrentUser(user);
+      setToken(token);
+      setError('');
+    }
+  };
+
   // placeholders
   const requestPasswordReset = async email => {};
   const resetPassword = async (t, p) => {};
@@ -167,7 +178,8 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: !!currentUser,
         api,
         token,
-        setToken
+        setToken,
+        setUserData
       }}
     >
       {!loading && children}

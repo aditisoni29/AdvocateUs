@@ -1,11 +1,17 @@
 // src/pages/SignupUserType.jsx
-import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import '../styles/pages/SignupGlobal.css';
+import { GoogleLogin } from '@react-oauth/google';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import PublicNavbar from '../components/navbars/PublicNavbar';
+import api from '../config/api';
+import { useAuth } from '../context/client/AuthContext';
+import '../styles/pages/SignupGlobal.css';
 
 const SignupUserType = () => {
   const navigate = useNavigate();
+  const { login, setUserData } = useAuth();
+  const [selectedRole, setSelectedRole] = useState(null);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const accountTypes = [
     { 
@@ -29,7 +35,61 @@ const SignupUserType = () => {
   ];
 
   const handleTypeSelection = (type) => {
-    navigate(`/signup/${type}`);
+    setSelectedRole(type);
+  };
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    if (!selectedRole) {
+      alert('Please select an account type first');
+      return;
+    }
+
+    setIsGoogleLoading(true);
+    try {
+      console.log('Google OAuth success for role:', selectedRole);
+      console.log('Credential:', credentialResponse.credential);
+
+      // Use the configured api instance instead of direct fetch
+      const response = await api.post('/v1/auth/google', {
+        credential: credentialResponse.credential,
+        role: selectedRole
+      });
+
+      const data = response.data;
+
+      if (response.status === 200) {
+        if (selectedRole === 'client') {
+          // Client: Direct navigation, no extra forms
+          const token = data.accessToken || data.token;
+          const user = data.user;
+          
+          if (token && user) {
+            setUserData(user, token);
+          }
+          navigate('/dashboard');
+        } else {
+          // Lawyer/Firm: Show Step 2 form
+          navigate(`/signup/${selectedRole}/step2`, {
+            state: {
+              googleData: data.googleData, // Pre-fill name, email
+              userId: data.userId // To link the Step 2 data
+            }
+          });
+        }
+      } else {
+        alert(data.message || 'Google signup failed. Please try again.');
+      }
+    } catch (error) {
+      console.error('Google signup error:', error);
+      alert(error.response?.data?.message || 'Google signup failed. Please try again.');
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    alert('Google signup failed. Please try again.');
+    setIsGoogleLoading(false);
   };
 
   const cardStyle = (selected) => ({
@@ -74,12 +134,12 @@ const SignupUserType = () => {
               {accountTypes.map(type => (
                 <div
                   key={type.value}
-                  style={cardStyle(false)}
+                  style={cardStyle(selectedRole === type.value)}
                   onClick={() => handleTypeSelection(type.value)}
                   onKeyDown={e => e.key === 'Enter' && handleTypeSelection(type.value)}
                   tabIndex={0}
                   role="button"
-                  aria-pressed="false"
+                  aria-pressed={selectedRole === type.value}
                 >
                   <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>
                     {type.icon}
@@ -93,6 +153,43 @@ const SignupUserType = () => {
                 </div>
               ))}
             </div>
+
+            {/* Google OAuth Button - Only show if role is selected */}
+            {selectedRole && (
+              <div style={{ marginBottom: 24 }}>
+                <div style={{ 
+                  textAlign: 'center', 
+                  marginBottom: 16,
+                  padding: '12px',
+                  background: '#f8fafc',
+                  borderRadius: '8px',
+                  border: '1px solid #e2e8f0'
+                }}>
+                  <p style={{ margin: '0 0 12px 0', fontSize: '14px', color: '#64748b' }}>
+                    Sign up with Google as a <strong>{selectedRole}</strong>
+                  </p>
+                  <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={handleGoogleError}
+                    disabled={isGoogleLoading}
+                    size="large"
+                    width="300"
+                  />
+                </div>
+                
+                <div style={{ textAlign: 'center', marginBottom: 16 }}>
+                  <span style={{ color: '#64748b', fontSize: '14px' }}>OR</span>
+                </div>
+                
+                <button
+                  onClick={() => navigate(`/signup/${selectedRole}`)}
+                  className="btn btn-primary btn-large"
+                  style={{ width: '100%' }}
+                >
+                  Continue with Email
+                </button>
+              </div>
+            )}
 
             <div className="signup-login-link">
               Already have an account? <Link to="/login">Sign in</Link>
