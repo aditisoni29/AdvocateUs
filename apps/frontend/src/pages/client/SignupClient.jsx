@@ -65,33 +65,38 @@ const SignupClient = () => {
     setIdProofFile(e.target.files[0]);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      const payload = { ...formData, name: formData.fullName };
-      delete payload.fullName;
-      delete payload.firstName;
-      delete payload.lastName;
-      // Use FormData for file upload
-      const formPayload = new FormData();
-      Object.entries(payload).forEach(([key, value]) => {
-        formPayload.append(key, value);
-      });
-      if (idProofFile) {
-        formPayload.append('idProof', idProofFile);
-      }
-      const response = await signup(formPayload);
-      console.log('Registration response:', response);
-      alert('Signup successful! Proceeding to dashboard...');
-      navigate('/dashboard');
-    } catch (error) {
-      console.log("error in signup client", error);
-      // ... existing error handling ...
-    } finally {
-      setIsSubmitting(false);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsSubmitting(true);
+  try {
+    const payload = { ...formData, name: formData.fullName };
+    delete payload.fullName;
+    delete payload.firstName;
+    delete payload.lastName;
+
+    const formPayload = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+      formPayload.append(key, value);
+    });
+
+    if (idProofFile) {
+      formPayload.append('idProof', idProofFile);
     }
-  };
+
+    const response = await signup(formPayload);
+    console.log('Registration response:', response);
+
+    // 🚀 NEW: Navigate to email sent screen
+    navigate('/email-sent', { state: { email: formData.email } });
+
+  } catch (error) {
+    console.log("error in signup client", error);
+    // Handle errors here if needed
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
 
   return (
     <div>

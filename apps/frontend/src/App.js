@@ -25,6 +25,13 @@ import "./App.css";
 import "./i18n";
 //  import api from './services/legal/axios';
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
+import VerifyEmail from "./pages/client/VerifyEmail";
+import VerificationNotice from "./pages/client/VerificationNotice";
+import EmailSent from "./pages/client/EmailSent";
+
+
+
+
 
 
 // Lazy-loaded components
@@ -211,6 +218,15 @@ function App() {
                         </ProtectedRoute>
                       }
                       />
+
+                      <Route path="/verify-email/:token" element={<VerifyEmail />} />
+                    
+<Route path="/email-sent" element={<VerificationNotice />} />
+
+
+<Route path="/email-sent" element={<EmailSent />} />
+
+
                       <Route
                       path="/employee-dashboard"
                       element={

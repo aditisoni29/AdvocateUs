@@ -1,25 +1,41 @@
 import express from 'express';
-import { getProfile, listAllUsers, login, logout, register } from '../controllers/legal/authController.js';
+import {
+  getProfile,
+  listAllUsers,
+  login,
+  logout,
+  register,
+  verifyEmail, // ✅ NEW
+} from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import { upload } from '../middlewares/legal/multer.middleware.js';
 
-
 const router = express.Router();
 
-// Public routes
-router.post('/register', (req, res, next) => {
-  console.log('[REGISTER ROUTE] Incoming request');
-  next();
-}, upload.single('idProof'), (req, res, next) => {
-  console.log('[REGISTER ROUTE] After multer:', {
-    body: req.body,
-    file: req.file
-  });
-  next();
-}, register);
+// --------------------- Public Routes ---------------------
 
-// Add POST /api/v1/auth/signup for user registration
+router.post(
+  '/register',
+  (req, res, next) => {
+    console.log('[REGISTER ROUTE] Incoming request');
+    next();
+  },
+  upload.single('idProof'),
+  (req, res, next) => {
+    console.log('[REGISTER ROUTE] After multer:', {
+      body: req.body,
+      file: req.file,
+    });
+    next();
+  },
+  register
+);
+
+// Optional alternate signup route
 router.post('/signup', register);
+
+// ✅ Email verification route
+router.get('/verify-email/:token', verifyEmail);
 
 // Multer error handler
 router.use((err, req, res, next) => {
@@ -32,11 +48,13 @@ router.use((err, req, res, next) => {
 
 router.post('/login', login);
 
-// Protected routes (require authentication)
+// --------------------- Protected Routes ---------------------
+
 router.get('/profile', verifyJwt, getProfile);
 router.post('/logout', verifyJwt, logout);
 
-// Role-based routes
+// --------------------- Role-based Routes ---------------------
+
 router.get('/admin-dashboard', verifyJwt, requireRoles('admin'), (req, res) => {
   res.status(200).json({ message: 'Welcome to the Admin Dashboard' });
 });
@@ -49,17 +67,17 @@ router.get('/client-dashboard', verifyJwt, requireRoles('client'), (req, res) =>
   res.status(200).json({ message: 'Welcome to the Client Dashboard' });
 });
 
-// Admin-only routes
+// --------------------- Admin-only Routes ---------------------
+
 router.get('/all-users', verifyJwt, requireRoles('admin'), listAllUsers);
 
-// Role-specific user management
+// --------------------- Shared Role Management ---------------------
+
 router.get('/lawyers', verifyJwt, requireRoles('admin', 'lawyer'), (req, res) => {
-  // List all lawyers (admin can see all, lawyer can see other lawyers)
   res.status(200).json({ message: 'Lawyers list' });
 });
 
 router.get('/clients', verifyJwt, requireRoles('admin', 'lawyer'), (req, res) => {
-  // List clients (admin and lawyers can see clients)
   res.status(200).json({ message: 'Clients list' });
 });
 

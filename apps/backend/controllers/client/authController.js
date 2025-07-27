@@ -1,7 +1,10 @@
+import jwt from 'jsonwebtoken'; // ← make sure this is already imported
+import crypto from 'crypto'; // ✅ ADDED: for generating verification token
 import User from '../../models/user.js';
 import Client from '../../models/user/Client.js';
 import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import sendEmail from '../../utils/sendEmail.js'; // ✅ ADDED: email utility
 
 export const signup = async (req, res) => {
   try {
@@ -40,7 +43,6 @@ export const signup = async (req, res) => {
       if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
         return res.status(400).json({ message: 'All required fields are missing for law firm.' });
       }
-      // Split fullName into firstName and lastName for contact person
       const nameParts = (req.body.fullName || '').trim().split(' ');
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
@@ -65,7 +67,27 @@ export const signup = async (req, res) => {
       return res.status(400).json({ message: 'Invalid user type.' });
     }
 
+    // ✅ GENERATE VERIFICATION TOKEN
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    user.emailVerificationToken = verificationToken;
+    user.emailVerificationExpires = Date.now() + 60 * 60 * 1000; // optional: 1 hour expiry
+
     await user.save();
+
+    // ✅ SEND VERIFICATION EMAIL
+    const verifyUrl = `${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`;
+    const message = `
+      <h3>Verify your email address</h3>
+      <p>Please click the following link to verify your email:</p>
+      <a href="${verifyUrl}" target="_blank">${verifyUrl}</a>
+      <p>This link will expire in 1 hour.</p>
+    `;
+
+    await sendEmail({
+      to: user.email,
+      subject: 'Email Verification - AdvocateUs',
+      html: message,
+    });
 
     const token = jwt.sign(
       { _id: user._id, email: user.email, role: user.role },
@@ -74,6 +96,7 @@ export const signup = async (req, res) => {
     );
 
     res.status(201).json({
+      message: 'Signup successful. Please verify your email.',
       token,
       user: { ...user.toJSON(), password: undefined }
     });
@@ -88,4 +111,4 @@ export const signup = async (req, res) => {
     }
     res.status(500).json({ message: 'Server error during signup.', error: err.message, stack: err.stack });
   }
-}; 
+};

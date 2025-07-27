@@ -14,6 +14,7 @@ import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
 import Lawyer from '../../models/user/Lawyer.js';
+import sendEmail from '../../utils/sendEmail.js';
 
 const router = express.Router();
 
@@ -73,6 +74,17 @@ const verifyToken = (req, res, next) => {
   }
 };
 
+router.get('/check-verification', async (req, res) => {
+  const { email } = req.query;
+  if (!email) return res.status(400).json({ verified: false });
+
+  const user = await User.findOne({ email });
+  if (!user) return res.status(404).json({ verified: false });
+
+  return res.json({ verified: user.isVerified });
+});
+
+
 // Verify token route (using MongoDB)
 router.get('/verify', verifyToken, async (req, res) => {
   try {
@@ -101,14 +113,12 @@ router.get('/csrf-token', csrfProtection, (req, res) => {
   res.json({ token: req.csrfToken() });
 });
 
-// Signup route (using MongoDB)
 router.post('/signup', upload.single('idProof'), async (req, res) => {
   console.log('=== SIGNUP ROUTE HIT ===');
   console.log('Request body:', req.body);
   console.log('Request file:', req.file);
-  
+
   try {
-    // Default to client if userType is not provided (for Signup.jsx component)
     const userType = req.body.userType || 'client';
     console.log('=== USER TYPE DEBUG ===');
     console.log('userType:', userType);
@@ -117,11 +127,10 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
     console.log('userType === "attorney":', userType === 'attorney');
     console.log('userType === "firm":', userType === 'firm');
     console.log('=======================');
-    
+
     let user;
 
     if (userType === 'client') {
-      // Debug: Log what we're receiving
       console.log('Client signup request body:', {
         name: req.body.name,
         email: req.body.email,
@@ -129,8 +138,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         password: req.body.password ? '[HIDDEN]' : 'MISSING',
         userType: req.body.userType
       });
-      
-      // Validate required fields
+
       if (!req.body.name || !req.body.email || !req.body.phone || !req.body.password) {
         console.log('Validation failed - missing fields:', {
           name: !req.body.name,
@@ -140,15 +148,12 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         });
         return res.status(400).json({ message: 'All required fields are missing for client.' });
       }
-      
-      // Clean phone number - remove any non-digit characters
+
       const cleanPhone = req.body.phone.replace(/\D/g, '');
-      
-      // Validate phone number format
       if (cleanPhone.length !== 10) {
         return res.status(400).json({ message: 'Phone number must be exactly 10 digits.' });
       }
-      
+
       user = new Client({
         email: req.body.email,
         password: req.body.password,
@@ -168,11 +173,12 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         yearsOfExperience: !!req.body.yearsOfExperience,
         specialties: !!req.body.specialties
       });
-      
+
       if (!req.body.firstName || !req.body.lastName || !req.body.contact_phone || !req.body.email || !req.body.password || !req.body.barNumber || !req.body.yearsOfExperience || !req.body.specialties) {
         console.log('Lawyer validation failed - missing fields');
         return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
       }
+
       user = new Lawyer({
         email: req.body.email,
         password: req.body.password,
@@ -190,10 +196,11 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
         return res.status(400).json({ message: 'All required fields are missing for law firm.' });
       }
-      // Split fullName into firstName and lastName for contact person
+
       const nameParts = (req.body.fullName || '').trim().split(' ');
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
+
       user = new Firm({
         email: req.body.email,
         password: req.body.password,
@@ -215,17 +222,35 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       return res.status(400).json({ message: 'Invalid user type.' });
     }
 
+    // ✅ ADD EMAIL VERIFICATION TOKEN
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const hashedToken = crypto.createHash('sha256').update(verificationToken).digest('hex');
+
+    user.isVerified = false;
+    user.verificationToken = hashedToken;
+    user.verificationTokenExpires = Date.now() + 60 * 60 * 1000; // 1 hour
+
     await user.save();
 
-    const token = jwt.sign(
-      { _id: user._id, email: user.email, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
+    // ✅ SEND EMAIL VERIFICATION LINK
+   const verificationUrl = `${process.env.CLIENT_URL}/client/verify-email?token=${token}&email=${email}`;
 
-    res.status(201).json({
-      token,
-      user: { ...user.toJSON(), password: undefined }
+    const message = `
+      <h2>Welcome to AdvocateUs!</h2>
+      <p>Please click the link below to verify your email:</p>
+      <a href="${verificationUrl}" target="_blank">${verificationUrl}</a>
+    `;
+
+    await sendEmail({
+      to: user.email,
+      subject: 'Verify your AdvocateUs account',
+      html: message
+    });
+
+    return res.status(201).json({
+      message: 'Signup successful. Please check your email to verify your account.',
+      email: user.email,
+      role: user.role
     });
   } catch (err) {
     console.error('Signup error:', err);
@@ -234,7 +259,6 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       return res.status(400).json({ message: messages.join(', ') });
     }
     if (err.code === 11000) {
-      // Duplicate key error (email already exists)
       return res.status(409).json({ message: 'Email already registered. Please use a different email or try logging in.' });
     }
     if (err.code === 'LIMIT_FILE_SIZE') {
@@ -243,6 +267,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
     res.status(500).json({ message: 'Server error during signup. Please try again.' });
   }
 });
+
 
 // Login route (using MongoDB)
 router.post('/login', async (req, res) => {

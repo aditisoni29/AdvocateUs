@@ -4,6 +4,7 @@ import User from '../../models/user.js';
 import Client from '../../models/user/Client.js';
 import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import sendEmail from '../../utils/sendEmail.js';
 
 
 // Input validation helper
@@ -82,7 +83,30 @@ export const register = async (req, res) => {
     await user.save();
 
     // Generate tokens
-    const accessToken  = user.generateAccessToken();
+    // Generate email verification token
+const token = crypto.randomBytes(32).toString('hex');
+user.emailVerificationToken = token;
+user.emailVerificationExpires = Date.now() + 3600000; // 1 hour
+await user.save({ validateBeforeSave: false });
+
+// Send email with verification link
+const verifyUrl = `${process.env.BASE_URL}/auth/verify-email/${token}`;
+const html = `
+  <p>Hello ${user.firstName || user.name || user.email},</p>
+  <p>Please verify your email by clicking the link below:</p>
+  <a href="${verifyUrl}">${verifyUrl}</a>
+  <p>This link will expire in 1 hour.</p>
+`;
+
+await sendEmail({
+  to: user.email,
+  subject: 'Verify your email - AdvocateUs',
+  html
+});
+
+// Generate tokens
+const accessToken = user.generateAccessToken();
+
     const refreshToken = user.generateRefreshToken();
 
     // Save refresh token to user
@@ -146,7 +170,30 @@ export const login = async (req, res) => {
     console.log('[Login] User authenticated successfully:', user.email);
 
     // Generate tokens
-    const accessToken  = user.generateAccessToken();
+   // Generate email verification token
+const token = crypto.randomBytes(32).toString('hex');
+user.emailVerificationToken = token;
+user.emailVerificationExpires = Date.now() + 3600000; // 1 hour
+await user.save({ validateBeforeSave: false });
+
+// Send email with verification link
+const verifyUrl = `${process.env.BASE_URL}/auth/verify-email/${token}`;
+const html = `
+  <p>Hello ${user.firstName || user.name || user.email},</p>
+  <p>Please verify your email by clicking the link below:</p>
+  <a href="${verifyUrl}">${verifyUrl}</a>
+  <p>This link will expire in 1 hour.</p>
+`;
+
+await sendEmail({
+  to: user.email,
+  subject: 'Verify your email - AdvocateUs',
+  html
+});
+
+// Generate tokens
+const accessToken = user.generateAccessToken();
+
     const refreshToken = user.generateRefreshToken();
 
     // Save refresh token to user
@@ -317,5 +364,33 @@ export const listAllUsers = async (req, res) => {
   } catch (err) {
     console.error('List users error:', err);
     res.status(500).json({ error: 'Failed to fetch users', details: err.message });
+  }
+};
+
+export const verifyEmail = async (req, res) => {
+  try {
+    const { token } = req.params;
+    if (!token) {
+      return res.status(400).json({ error: 'Verification token is required.' });
+    }
+
+    const user = await User.findOne({
+      emailVerificationToken: token,
+      emailVerificationExpires: { $gt: Date.now() } // ensure not expired
+    });
+
+    if (!user) {
+      return res.status(400).json({ error: 'Invalid or expired verification token.' });
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationToken = undefined;
+    user.emailVerificationExpires = undefined;
+    await user.save({ validateBeforeSave: false });
+
+    return res.status(200).json({ message: 'Email verified successfully.' });
+  } catch (err) {
+    console.error('Email verification error:', err);
+    res.status(500).json({ error: 'Email verification failed', details: err.message });
   }
 };
