@@ -14,6 +14,18 @@ import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
 import Lawyer from '../../models/user/Lawyer.js';
+import sendVerificationEmail from '../../utils/sendVerificationEmail.js';
+import {
+  register,
+  verifyEmail,
+  login,
+  logout,
+  getProfile,
+  listAllUsers
+} from '../../controllers/client/authController.js';
+
+
+
 
 const router = express.Router();
 
@@ -27,6 +39,8 @@ const googleClient = new OAuth2Client('993870144333-2po21j6mpn0vqnp84vmfgiujvekb
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR);
 }
+
+
 
 // Multer setup for file uploads
 const storage = multer.diskStorage({
@@ -72,6 +86,23 @@ const verifyToken = (req, res, next) => {
     return res.status(401).json({ message: 'Invalid or expired token.' });
   }
 };
+router.get('/verify-email', async (req, res) => {
+  const { token, email } = req.query;
+  const user = await User.findOne({ email });
+
+  if (!user || user.emailVerificationToken !== token || user.emailVerificationExpires < Date.now()) {
+    return res.status(400).json({ message: 'Invalid or expired token' });
+  }
+
+  user.isEmailVerified = true;
+  user.emailVerificationToken = undefined;
+  user.emailVerificationExpires = undefined;
+  await user.save();
+
+  res.status(200).json({ message: 'Email verified successfully' });
+});
+
+
 
 // Verify token route (using MongoDB)
 router.get('/verify', verifyToken, async (req, res) => {
@@ -100,6 +131,10 @@ const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite:
 router.get('/csrf-token', csrfProtection, (req, res) => {
   res.json({ token: req.csrfToken() });
 });
+
+
+router.post('/signup', register);
+
 
 // Signup route (using MongoDB)
 router.post('/signup', upload.single('idProof'), async (req, res) => {
@@ -217,11 +252,18 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
 
     await user.save();
 
-    const token = jwt.sign(
-      { _id: user._id, email: user.email, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
+    const emailToken = jwt.sign(
+  { _id: user._id },
+  process.env.JWT_SECRET,
+  { expiresIn: '1d' }
+);
+
+// Send verification email
+await sendVerificationEmail(user.email, emailToken);
+
+res.status(201).json({
+  message: 'Signup successful. Please check your email to verify your account.'
+});
 
     res.status(201).json({
       token,

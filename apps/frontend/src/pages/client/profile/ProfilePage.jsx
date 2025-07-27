@@ -102,7 +102,7 @@ const ProfilePage = () => {
 
   return (
     <>
-      <ClientNavbar />
+     
       <div className="profile-page">
         <div className="profile-header">
           <h1>My Profile</h1>

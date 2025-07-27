@@ -1,83 +1,25 @@
-// models/User.js
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
-import { customAlphabet } from 'nanoid';
-
-const nanoid = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 8);
+import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema({
-  email: {
-    type: String, required: true, unique: true, lowercase: true, trim: true,
-    match: [ /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, 'Invalid email' ]
-  },
-  password: {
-    type: String,
-    required: true,
-    minlength: 8,
-    select: false
-  },
-  role: {
-    type: String,
-    required: true,
-    enum: ['client', 'lawyer', 'firm', 'admin', 'employee']
-  },
-  idProof: String,
-  isEmailVerified: { type: Boolean, default: false },
-  isActive: { type: Boolean, default: true },
-  isDeleted: { type: Boolean, default: false },
-  createdAt: { type: Date, default: Date.now },
-  updatedAt: { type: Date, default: Date.now }
-}, {
-  discriminatorKey: 'role',
-  timestamps: true,
-  toJSON: { virtuals: true },
-  toObject: { virtuals: true }
-});
+  email: { type: String, required: true, unique: true, trim: true },
+  password: { type: String, required: true },
+  emailVerified: { type: Boolean, default: false },
+  verificationToken: { type: String },
+  verificationTokenExpires: { type: Date },
+  role: { type: String, required: true }, // e.g., client, lawyer, firm
+  // Add any other fields as needed
+}, { timestamps: true });
 
-userSchema.pre('save', async function(next) {
-  if (this.isModified('password')) {
-    // If password is already a bcrypt hash, skip re-hashing
-    if (!this.password.startsWith('$2b$') && !this.password.startsWith('$2a$')) {
-      const salt = await bcrypt.genSalt(10);
-      this.password = await bcrypt.hash(this.password, salt);
-    }
-  }
+// Hash password before saving
+userSchema.pre('save', async function (next) {
+  if (!this.isModified('password')) return next();
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
   next();
 });
 
-// in models/user.js or wherever your base schema is
-userSchema.methods.generateAccessToken = function () {
-  return jwt.sign(
-    {
-      _id: this._id,
-      email: this.email,
-      role: this.role
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-};
-
-userSchema.methods.generateRefreshToken = function () {
-  return jwt.sign(
-    {
-      _id: this._id,
-      email: this.email,
-      role: this.role
-    },
-    process.env.REFRESH_TOKEN_SECRET,
-    { expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "30d" }
-  );
-};
-
-
-
-userSchema.methods.comparePassword = function(plain) {
-  return bcrypt.compare(plain, this.password);
-};
-
+// ✅ This avoids OverwriteModelError during hot reload or multiple imports
 const User = mongoose.models.User || mongoose.model('User', userSchema);
-
 
 export default User;

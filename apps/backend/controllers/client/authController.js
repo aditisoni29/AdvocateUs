@@ -1,91 +1,77 @@
+import crypto from 'crypto';
 import User from '../../models/user.js';
 import Client from '../../models/user/Client.js';
 import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import sendEmail from '../../utils/sendEmail.js';
 
-export const signup = async (req, res) => {
+
+
+export const register = async (req, res) => {
+  const { email, password, role } = req.body;
+
   try {
-    const { userType } = req.body;
-    let user;
+    const userExists = await User.findOne({ email });
+    if (userExists) return res.status(400).json({ message: 'Email already exists' });
 
-    if (userType === 'client') {
-      if (!(req.body.fullName || req.body.name) || !req.body.email || !req.body.phone || !req.body.password) {
-        return res.status(400).json({ message: 'All required fields are missing for client.' });
-      }
-      user = new Client({
-        email: req.body.email,
-        password: req.body.password,
-        role: 'client',
-        name: req.body.fullName || req.body.name,
-        phone: req.body.phone,
-        idProof: req.file ? req.file.filename : undefined
-      });
-    } else if (userType === 'lawyer') {
-      if (!req.body.firstName || !req.body.lastName || !req.body.phone || !req.body.email || !req.body.password || !req.body.barId || !req.body.years || !req.body.specialization) {
-        return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
-      }
-      user = new Lawyer({
-        email: req.body.email,
-        password: req.body.password,
-        role: 'lawyer',
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
-        contact_phone: req.body.phone,
-        barNumber: req.body.barId,
-        yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined
-      });
-    } else if (userType === 'firm') {
-      if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
-        return res.status(400).json({ message: 'All required fields are missing for law firm.' });
-      }
-      // Split fullName into firstName and lastName for contact person
-      const nameParts = (req.body.fullName || '').trim().split(' ');
-      const firstName = nameParts[0] || '';
-      const lastName = nameParts.slice(1).join(' ') || '';
-      user = new Firm({
-        email: req.body.email,
-        password: req.body.password,
-        role: 'firm',
-        firstName,
-        lastName,
-        contact_phone: req.body.phone,
-        firmName: req.body.firmName,
-        firmAddress: req.body.firmAddress,
-        regNumber: req.body.regNumber,
-        cityState: req.body.cityState,
-        website: req.body.website,
-        barNumber: req.body.barId,
-        yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined
-      });
-    } else {
-      return res.status(400).json({ message: 'Invalid user type.' });
-    }
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const verificationTokenExpires = Date.now() + 1000 * 60 * 60 * 24; // 24 hrs
+
+    const newUser = new User({
+      email,
+      password,
+      role,
+      verificationToken,
+      verificationTokenExpires,
+    });
+
+    await newUser.save();
+    await sendVerificationEmail(email, verificationToken);
+
+    res.status(201).json({ message: 'Registration successful. Please verify your email.' });
+  } catch (err) {
+    res.status(500).json({ message: 'Error registering user', error: err.message });
+  }
+};
+
+export const verifyEmail = async (req, res) => {
+  const { token } = req.params;
+
+  try {
+    const user = await User.findOne({
+      verificationToken: token,
+      verificationTokenExpires: { $gt: Date.now() },
+    });
+
+    if (!user) return res.status(400).json({ message: 'Invalid or expired token' });
+
+    user.emailVerified = true;
+    user.verificationToken = undefined;
+    user.verificationTokenExpires = undefined;
 
     await user.save();
 
-    const token = jwt.sign(
-      { _id: user._id, email: user.email, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    res.status(201).json({
-      token,
-      user: { ...user.toJSON(), password: undefined }
-    });
+    res.status(200).json({ message: 'Email verified successfully' });
   } catch (err) {
-    console.error('Signup error:', err);
-    if (err.name === 'ValidationError') {
-      const messages = Object.values(err.errors).map(val => val.message);
-      return res.status(400).json({ message: messages.join(', ') });
-    }
-    if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ message: 'File size too large. Maximum size is 5MB.' });
-    }
-    res.status(500).json({ message: 'Server error during signup.', error: err.message, stack: err.stack });
+    res.status(500).json({ message: 'Email verification failed', error: err.message });
   }
-}; 
+};
+
+
+// Dummy login/logout/getProfile/listAllUsers (replace with real logic)
+export const login = async (req, res) => {
+  res.status(200).json({ message: 'Login successful' });
+};
+
+export const logout = async (req, res) => {
+  res.status(200).json({ message: 'Logout successful' });
+};
+
+export const getProfile = async (req, res) => {
+  res.status(200).json({ user: req.user });
+};
+
+export const listAllUsers = async (req, res) => {
+  const users = await User.find({});
+  res.status(200).json(users);
+};
