@@ -1102,6 +1102,9 @@ useEffect(() => {
   <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
     <FaPlus /> New Case
   </button>
+  <button className="btn btn-secondary" onClick={() => navigate('/admin/clients')}>
+    <FaUsers /> Client Management
+  </button>
   <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
     <FaCalendarAlt /> Schedule
   </button>
@@ -1280,6 +1283,53 @@ useEffect(() => {
         </StatItem>
       </StatsGrid>
     </StatsCard>
+
+    {/* Client Management Quick Access Card */}
+    <DashboardCard style={{ gridColumn: 'span 4', animationDelay: '0.1s' }}>
+      <CardHeader>
+        <h3><FaUsers /> Client Management</h3>
+        <ViewAll to="/admin/clients">
+          View All <FaChevronRight />
+        </ViewAll>
+      </CardHeader>
+      <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+        <div style={{ 
+          width: '80px', 
+          height: '80px', 
+          borderRadius: '50%', 
+          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          margin: '0 auto 1rem',
+          color: 'white',
+          fontSize: '2rem'
+        }}>
+          <FaUsers />
+        </div>
+        <h4 style={{ margin: '0 0 0.5rem', color: '#1e293b', fontSize: '1.1rem' }}>
+          Manage Clients
+        </h4>
+        <p style={{ margin: '0 0 1.5rem', color: '#64748b', fontSize: '0.9rem' }}>
+          Add, edit, and manage client information
+        </p>
+        <button 
+          onClick={() => navigate('/admin/clients')}
+          style={{
+            backgroundColor: 'var(--primary)',
+            color: 'white',
+            border: 'none',
+            padding: '0.75rem 1.5rem',
+            borderRadius: '8px',
+            fontWeight: '600',
+            cursor: 'pointer',
+            transition: 'all 0.2s ease'
+          }}
+        >
+          Open Client Management
+        </button>
+      </div>
+    </DashboardCard>
 
         <ActivityCard>
           <CardHeader>

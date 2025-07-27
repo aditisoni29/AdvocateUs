@@ -4,7 +4,7 @@ import logo from '../../assets/images/logo.png';
 import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
-const AdminNavbar = () => {
+const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
@@ -14,7 +14,7 @@ const AdminNavbar = () => {
 
   const navLinks = [
     { to: '/admin-dashboard', label: 'Dashboard' },
-    { to: '/admin/client-management', label: 'My Clients' },
+    { to: '/admin/clients', label: 'Client Management' },
     { to: '/admin/invite-employee', label: 'Invite Employee' },
     { to: '/admin/elibrary', label: 'E-Library' },
     { to: '/admin/reports', label: 'Reports' },
@@ -30,10 +30,21 @@ const AdminNavbar = () => {
     <nav className="navbar">
       <div className="navbar-container">
         <div className="navbar-content">
+          {/* Sidebar Toggle Button */}
+          <button
+            onClick={onSidebarToggle}
+            className="navbar-sidebar-toggle"
+            aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+          >
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
           {/* Logo */}
           <Link to="/admin-dashboard" className="navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />
-            <span className="navbar-logo-text">AdvocateUs</span>
+            {!sidebarOpen && <span className="navbar-logo-text">AdvocateUs</span>}
           </Link>
 
           {/* Desktop Navigation */}

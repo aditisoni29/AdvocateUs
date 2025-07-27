@@ -23,6 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
 import '../../../styles/pages/clientmanagement.css';
+
 const ClientDetails = ({
   client,
   onEdit,
@@ -36,31 +37,6 @@ const ClientDetails = ({
 }) => {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
-
-
-import CommunicationLogs from './CommunicationLogs';
-import ConsentHistory from './ConsentHistory';
-import DocumentVault from './DocumentVault';
-import TagManager from './TagManager';
-import TimelineView from './TimelineView';
-import { useNavigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-
-import '../../../styles/pages/clientmanagement.css';
-const ClientDetails = ({
-  client,
-  onEdit,
-  onBack,
-  tags,
-  setTags,
-  availableTags,
-  documents,
-  setDocuments,
-  refreshClients
-}) => {
-  const navigate = useNavigate();
-  const [saving, setSaving] = useState(false);
-
 
   if (!client) return null;
 
@@ -97,7 +73,7 @@ const handleSaveChanges = async () => {
     } else {
       alert('Changes saved successfully!');
       await refreshClients();         // ✅ Refresh AFTER update
-      navigate('/attorney/clients');  // ✅ Then redirect
+      navigate('/admin/clients');  // ✅ Updated to use admin route
     }
   } catch (error) {
     console.error('Network error:', error);

@@ -11,7 +11,7 @@ import {
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
 import { Link } from 'react-router-dom';
-import ClientNavbar from '../../../components/navbars/ClientNavbar';
+
 import { useAuth } from '../../../context/client/AuthContext';
 import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
@@ -157,7 +157,6 @@ const Dashboard = () => {
 
   return (
     <>
-      <ClientNavbar />
       <div className="dashboard-page">
         <div className="dashboard-header">
           <h1>Client Dashboard</h1>
