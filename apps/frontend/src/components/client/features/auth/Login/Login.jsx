@@ -121,27 +121,10 @@ console.log('Logged in user ID:', userData?.id);
     }
   }, []);
 
-  const handleGoogleSuccess = async (credentialResponse) => {
-    try {
-      const response = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: credentialResponse.credential }),
-      });
-      const data = await response.json();
-      if (response.ok) {
-        // Store the token and user data
-        localStorage.setItem('authToken', data.token);
-        localStorage.setItem('userData', JSON.stringify(data.user));
-        window.location.reload();
-      } else {
-        alert(data.message || 'Google login failed');
-      }
-    } catch (err) {
-      console.error('Google login error:', err);
-      alert('Google login failed');
-    }
-  };
+ const handleGoogleSuccess = async (credentialResponse) => {
+  console.log('Google login success:', credentialResponse);
+  alert('Google login worked! Token: ' + credentialResponse.credential);
+};
 
   const handleGoogleError = () => {
     alert('Google login failed');

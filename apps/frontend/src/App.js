@@ -25,6 +25,7 @@ import "./App.css";
 import "./i18n";
 //  import api from './services/legal/axios';
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
+import VerifyEmail from './pages/VerifyEmail.jsx';
 
 
 // Lazy-loaded components
@@ -167,6 +168,24 @@ function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
 
+
+
+  // ✅ Fetch CSRF token once on app load
+  useEffect(() => {
+    fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/csrf-token`, {
+      credentials: 'include'
+    })
+      .then(res => res.json())
+      .then(data => {
+        console.log('✅ CSRF token fetched:', data.csrfToken);
+      })
+      .catch(err => {
+        console.error('❌ Failed to fetch CSRF token:', err);
+      });
+  }, []);
+
+
+  
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <Toaster position="top-center" reverseOrder={false} />
@@ -180,6 +199,9 @@ function App() {
                     <Route path="/" element={<RootRedirect />} />
                     <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
                     <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
+
+                    <Route path="/verify-email/:token" element={<VerifyEmail />} />
+
 
                     {/* Find Lawyers Route */}
                     <Route
@@ -493,6 +515,7 @@ function App() {
                       }
                     />
 
+
                     <Route
                       path="/attorney/billing"
                       element={
@@ -501,6 +524,7 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+
 
                     {/* Admin/Firm Routes */}
                     <Route

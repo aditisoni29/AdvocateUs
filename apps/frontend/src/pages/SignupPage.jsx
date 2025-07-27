@@ -14,10 +14,13 @@ import '../styles/pages/SignupGlobal.css';
 
 const SignupPage = () => {
   const { accountType } = useParams(); // "client" | "lawyer" | "lawfirm"
-  const navigate        = useNavigate();
+  const navigate = useNavigate();
+  
+  // Add loading state for Google OAuth
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   // track steps for multi-step roles
-  const [lawyerStep, setLawyerStep]   = useState(1);
+  const [lawyerStep, setLawyerStep] = useState(1);
   const [lawFirmStep, setLawFirmStep] = useState(1);
 
   // LIFTED STATE: Always define hooks at the top level!
@@ -49,13 +52,100 @@ const SignupPage = () => {
     navigate('/signup');
   };
 
-  let formContent    = null;
+  // FIXED: Google OAuth Success Handler
+  const handleGoogleSuccess = async (credentialResponse) => {
+    console.log('Google credential received:', credentialResponse);
+    setIsGoogleLoading(true);
+    
+    try {
+      // FIXED: Use correct backend URL with port
+      const response = await fetch('http://localhost:5001/auth/google', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          // Add CSRF token if available
+          ...(window.csrfToken && { 'X-CSRF-Token': window.csrfToken })
+        },
+        credentials: 'include', // Important for CSRF cookies
+        body: JSON.stringify({ 
+          token: credentialResponse.credential,
+          accountType: accountType || 'client' // Use the current account type or default to client
+        }),
+      });
+      
+      console.log('Backend response status:', response.status);
+      const data = await response.json();
+      console.log('Backend response data:', data);
+      
+      if (response.ok) {
+        // FIXED: Store the token properly
+        if (data.token) {
+          localStorage.setItem('authToken', data.token);
+          localStorage.setItem('userData', JSON.stringify(data.user));
+          
+          // Set authorization header for future requests
+          window.authToken = data.token;
+          
+          console.log('Authentication successful, redirecting...');
+          console.log('User role:', data.user.role);
+          
+          // FIXED: Better role-based navigation
+          const userRole = data.user.role;
+          let redirectPath = '/dashboard'; // default fallback
+          
+          switch (userRole) {
+            case 'client':
+              redirectPath = '/client/dashboard';
+              break;
+            case 'attorney':
+            case 'lawyer':
+              redirectPath = '/attorney/dashboard';
+              break;
+            case 'admin':
+            case 'firm':
+              redirectPath = '/admin/dashboard';
+              break;
+            default:
+              redirectPath = '/dashboard';
+          }
+          
+          console.log('Redirecting to:', redirectPath);
+          
+          // Use replace to prevent going back to signup page
+          navigate(redirectPath, { replace: true });
+          
+          // Optional: Show success message
+          // You can add a toast notification here if you have one
+          
+        } else {
+          console.error('No token received from backend');
+          alert('Authentication failed: No token received');
+        }
+      } else {
+        console.error('Backend returned error:', data);
+        alert(data.message || 'Google signup failed. Please try again.');
+      }
+    } catch (err) {
+      console.error('Google signup error:', err);
+      alert('Network error during Google signup. Please check your connection and try again.');
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
+  const handleGoogleError = (error) => {
+    console.error('Google Sign In Failed:', error);
+    setIsGoogleLoading(false);
+    alert('Google Sign In Failed. Please try again.');
+  };
+
+  let formContent = null;
   let progressIndicator = null;
-  let pageTitle      = "Create Your Account";
+  let pageTitle = "Create Your Account";
 
   switch (accountType) {
     case 'client':
-      pageTitle   = "Create Your User Account";
+      pageTitle = "Create Your User Account";
       formContent = (
         <SignupClient
           role="client"
@@ -142,15 +232,27 @@ const SignupPage = () => {
 
             <div style={{ width: '100%', margin: '24px 0 0 0' }}>
               <GoogleLogin
-                onSuccess={credentialResponse => {
-                  console.log('Google credential:', credentialResponse);
-                  // TODO: send credentialResponse.credential + accountType to your backend
-                }}
-                onError={() => {
-                  console.log('Google Sign In Failed');
-                }}
+                onSuccess={handleGoogleSuccess}
+                onError={handleGoogleError}
                 width="100%"
+                text="signup_with"
+                disabled={isGoogleLoading}
+                // Add theme and other props if desired
+                theme="outline"
+                size="large"
               />
+              
+              {isGoogleLoading && (
+                <div style={{ 
+                  textAlign: 'center', 
+                  marginTop: '8px', 
+                  fontSize: '14px', 
+                  color: '#666' 
+                }}>
+                  Processing Google authentication...
+                </div>
+              )}
+              
               <button
                 type="button"
                 className="signup-btn-main"

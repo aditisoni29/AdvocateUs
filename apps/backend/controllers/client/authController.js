@@ -1,7 +1,9 @@
+import jwt from 'jsonwebtoken';
 import User from '../../models/user.js';
 import Client from '../../models/user/Client.js';
 import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import { sendVerificationEmail } from '../../utils/sendVerificationEmail.js'; // ✅ add this
 
 export const signup = async (req, res) => {
   try {
@@ -40,7 +42,6 @@ export const signup = async (req, res) => {
       if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
         return res.status(400).json({ message: 'All required fields are missing for law firm.' });
       }
-      // Split fullName into firstName and lastName for contact person
       const nameParts = (req.body.fullName || '').trim().split(' ');
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
@@ -67,6 +68,9 @@ export const signup = async (req, res) => {
 
     await user.save();
 
+    // ✅ Send verification email
+    await sendVerificationEmail(user);
+
     const token = jwt.sign(
       { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
@@ -75,8 +79,10 @@ export const signup = async (req, res) => {
 
     res.status(201).json({
       token,
-      user: { ...user.toJSON(), password: undefined }
+      user: { ...user.toJSON(), password: undefined },
+      message: 'Signup successful. Please verify your email.'
     });
+
   } catch (err) {
     console.error('Signup error:', err);
     if (err.name === 'ValidationError') {
@@ -86,6 +92,27 @@ export const signup = async (req, res) => {
     if (err.code === 'LIMIT_FILE_SIZE') {
       return res.status(400).json({ message: 'File size too large. Maximum size is 5MB.' });
     }
-    res.status(500).json({ message: 'Server error during signup.', error: err.message, stack: err.stack });
+    res.status(500).json({ message: 'Server error during signup.', error: err.message });
   }
-}; 
+};
+
+export const verifyEmailToken = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    const user = await User.findById(decoded.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (user.isEmailVerified)
+      return res.status(400).json({ message: 'Email already verified' });
+
+    user.isEmailVerified = true;
+    await user.save();
+
+    res.status(200).json({ message: 'Email verified successfully' });
+  } catch (err) {
+    console.error(err);
+    res.status(400).json({ message: 'Invalid or expired token' });
+  }
+};

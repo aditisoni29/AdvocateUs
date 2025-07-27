@@ -30,7 +30,7 @@ router.post("/lawyer",requireRoles("lawyer","admin"),setAvailability);
 
 
 // Clients can book a new appointment
-// <<<<<<< feature-navbar-billing_siddhant
+//
 // router.post("/book", bookAppointment);
 
 // // Check availability

@@ -14,6 +14,7 @@ import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
 import Lawyer from '../../models/user/Lawyer.js';
+import { verifyEmailToken } from '../../controllers/client/authController.js';
 
 const router = express.Router();
 
@@ -296,55 +297,122 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// Google OAuth endpoint (using MongoDB)
+// Google OAuth endpoint (using MongoDB)// Replace your existing Google OAuth route in authRoutes.js with this:
+
 router.post('/google', async (req, res) => {
-  const { token } = req.body;
+  console.log('=== GOOGLE OAUTH REQUEST ===');
+  console.log('Request body:', req.body);
+  
+  const { token, accountType } = req.body;
+  
   try {
+    if (!token) {
+      return res.status(400).json({ message: 'Google token is required' });
+    }
+
     const ticket = await googleClient.verifyIdToken({
       idToken: token,
       audience: '993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com',
     });
+    
     const payload = ticket.getPayload();
+    console.log('Google payload received for:', payload.email);
     
     // Find user by googleId or email
     let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email: payload.email }] });
     
     if (!user) {
-      // Create new user if doesn't exist
-      user = new User({
-        name: payload.name,
-        email: payload.email,
-        picture: payload.picture,
-        role: 'client', // Default to client for Google signups
-        googleId: payload.sub,
-        createdAt: new Date()
-      });
+      console.log('Creating new user from Google OAuth...');
+      
+      // FIXED: Create specific user type based on accountType
+      const userRole = accountType === 'lawyer' || accountType === 'attorney' ? 'lawyer' 
+                     : accountType === 'lawfirm' || accountType === 'firm' ? 'firm' 
+                     : 'client';
+      
+      if (userRole === 'client') {
+        user = new Client({
+          name: payload.name,
+          email: payload.email,
+          picture: payload.picture,
+          role: 'client',
+          googleId: payload.sub,
+          phone: '', // Required field - will need to be updated later
+          createdAt: new Date()
+        });
+      } else if (userRole === 'lawyer') {
+        const nameParts = (payload.name || '').split(' ');
+        user = new Lawyer({
+          firstName: nameParts[0] || '',
+          lastName: nameParts.slice(1).join(' ') || '',
+          email: payload.email,
+          picture: payload.picture,
+          role: 'lawyer',
+          googleId: payload.sub,
+          contact_phone: '', // Required - needs to be filled later
+          barNumber: '', // Required - needs to be filled later
+          yearsOfExperience: 0,
+          specialties: [],
+          createdAt: new Date()
+        });
+      } else if (userRole === 'firm') {
+        const nameParts = (payload.name || '').split(' ');
+        user = new Firm({
+          firstName: nameParts[0] || '',
+          lastName: nameParts.slice(1).join(' ') || '',
+          email: payload.email,
+          picture: payload.picture,
+          role: 'firm',
+          googleId: payload.sub,
+          contact_phone: '',
+          firmName: '',
+          firmAddress: '',
+          regNumber: '',
+          cityState: '',
+          barNumber: '',
+          yearsOfExperience: 0,
+          specialties: [],
+          createdAt: new Date()
+        });
+      }
+      
       await user.save();
+      console.log('New user created with role:', userRole);
+      
     } else {
       // Update existing user with Google ID if they signed up via email previously
       if (!user.googleId) {
         user.googleId = payload.sub;
+        if (payload.picture && !user.picture) {
+          user.picture = payload.picture;
+        }
         await user.save();
       }
     }
 
-    // Generate JWT token
+    // FIXED: Use consistent JWT payload structure (_id instead of id)
     const authToken = jwt.sign(
-      { id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
+      { _id: user._id, email: user.email, role: user.role }, // Use _id consistently
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
+    console.log('Google OAuth successful for user:', user.email, 'Role:', user.role);
+
     res.json({
       token: authToken,
-      user: { ...user.toJSON(), password: undefined } // Return user object without password
+      user: { ...user.toJSON(), password: undefined }
     });
+    
   } catch (error) {
     console.error('Google auth error:', error);
-    res.status(401).json({ message: 'Invalid Google token' });
+    
+    if (error.message?.includes('Token used too late')) {
+      return res.status(401).json({ message: 'Google token expired. Please try again.' });
+    }
+    
+    res.status(500).json({ message: 'Google authentication failed. Please try again.' });
   }
 });
-
 // Rate limiting middleware
 const passwordResetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -532,5 +600,8 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
     res.status(500).json({ message: 'Server error updating user profile.', error: err.message, stack: err.stack });
   }
 });
+
+router.get('/verify-email/:token', verifyEmailToken); // NEW route
+
 
 export default router; 
