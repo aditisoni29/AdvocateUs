@@ -4,7 +4,7 @@ import { useAuth } from '../../context/client/AuthContext';
 import logo from '../../assets/images/logo.png';
 import './Navbar.css';
 
-const ClientNavbar = () => {
+const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
@@ -29,6 +29,17 @@ const ClientNavbar = () => {
     <nav className="navbar">
       <div className="navbar-container">
         <div className="navbar-content">
+          {/* Sidebar Toggle Button */}
+          <button
+            onClick={onSidebarToggle}
+            className="navbar-sidebar-toggle"
+            aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+          >
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
           {/* Logo */}
           <Link to="/home" className="navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />

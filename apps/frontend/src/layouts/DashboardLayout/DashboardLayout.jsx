@@ -8,6 +8,8 @@ import EmployeeNavbar from '../../components/navbars/EmployeeNavbar';
 import ClientNavbar from '../../components/navbars/ClientNavbar';
 import FirmNavbar from '../../components/navbars/AdminNavbar'; // ✅ Add this line
 import AttorneySidebar from '../../components/attorney/AttorneySidebar';
+import AdminSidebar from '../../components/admin/AdminSidebar';
+import ClientSidebar from '../../components/client/ClientSidebar';
 import { useAuth } from '../../context/client/AuthContext';
 import './dashboardlayout.css';
 
@@ -15,10 +17,49 @@ const DashboardLayout = ({ children }) => {
   const { currentUser, isAuthenticated, logout, loading } = useAuth();
   const location = useLocation();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    try {
+      const saved = localStorage.getItem('clientSidebarOpen');
+      return saved ? JSON.parse(saved) : true; // Default to open for clients
+    } catch (error) {
+      console.warn('Failed to load sidebar state from localStorage:', error);
+      return true;
+    }
+  });
   const [attorneySidebarOpen, setAttorneySidebarOpen] = useState(true);
+  const [adminSidebarOpen, setAdminSidebarOpen] = useState(true);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
+
+  // Save sidebar state to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('clientSidebarOpen', JSON.stringify(sidebarOpen));
+    } catch (error) {
+      console.warn('Failed to save sidebar state to localStorage:', error);
+    }
+  }, [sidebarOpen]);
+
+  // Auto-close sidebar on mobile
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth <= 768 && sidebarOpen) {
+        setSidebarOpen(false);
+      }
+    };
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [sidebarOpen]);
+
+  // Force re-render on mount
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -53,11 +94,55 @@ const DashboardLayout = ({ children }) => {
 
   // ✅ Handle each role with proper navbar and layout
   if (currentUser.role === 'admin') {
-    return simpleLayout(AdminNavbar);
+    return (
+      <>
+        <AdminNavbar
+          onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
+          sidebarOpen={adminSidebarOpen}
+        />
+        <div className="dashboard-layout admin-layout">
+          <AdminSidebar
+            isOpen={adminSidebarOpen}
+            onToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
+          />
+          <div className={`dashboard-main ${adminSidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+            <main className="dashboard-content">
+              <ErrorBoundary>
+                <Suspense fallback={<LoadingSpinner />}>
+                  {children}
+                </Suspense>
+              </ErrorBoundary>
+            </main>
+          </div>
+        </div>
+      </>
+    );
   }
 
   if (currentUser.role === 'firm') {
-    return simpleLayout(FirmNavbar); // ✅ Use separate navbar/layout for firm
+    return (
+      <>
+        <FirmNavbar
+          onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
+          sidebarOpen={adminSidebarOpen}
+        />
+        <div className="dashboard-layout admin-layout">
+          <AdminSidebar
+            isOpen={adminSidebarOpen}
+            onToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
+          />
+          <div className={`dashboard-main ${adminSidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+            <main className="dashboard-content">
+              <ErrorBoundary>
+                <Suspense fallback={<LoadingSpinner />}>
+                  {children}
+                </Suspense>
+              </ErrorBoundary>
+            </main>
+          </div>
+        </div>
+      </>
+    );
   }
 
   if (currentUser.role === 'attorney' || currentUser.role === 'lawyer') {
@@ -92,20 +177,21 @@ const DashboardLayout = ({ children }) => {
 
   // ✅ Default layout for client
   const toggleSidebar = () => setSidebarOpen(open => !open);
-  const shouldShowSidebar = !location.pathname.startsWith('/profile');
 
   return (
     <ErrorBoundary>
       <Suspense fallback={<LoadingSpinner />}>
         <>
-          <ClientNavbar />
-          <div className="dashboard-layout">
-            {shouldShowSidebar && (
-              <div className={`dashboard-sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
-                {/* Add client sidebar items if needed */}
-              </div>
-            )}
-            <div className={`dashboard-main ${shouldShowSidebar && sidebarOpen ? '' : 'expanded'}`}>
+          <ClientNavbar 
+            onSidebarToggle={toggleSidebar}
+            sidebarOpen={sidebarOpen}
+          />
+          <div className="dashboard-layout client-layout">
+            <ClientSidebar
+              isOpen={sidebarOpen}
+              onToggle={toggleSidebar}
+            />
+            <div className={`dashboard-main ${sidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
               <main className="dashboard-content">
                 <ErrorBoundary>
                   <Suspense fallback={<LoadingSpinner />}>

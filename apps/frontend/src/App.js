@@ -71,11 +71,11 @@ const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes
-const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
 const EmployeeDashboard= lazy(()=>import("./pages/employee/dashboard"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
+const AdminClientManagement = lazy(() => import("./pages/admin/ClientManagement"));
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
@@ -512,13 +512,14 @@ function App() {
                       }
                     />
                     <Route
-                      path="/LMD"
+                      path="/admin/clients"
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><ClientManagement /></DashboardLayout>
+                          <DashboardLayout><AdminClientManagement /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
+
                     <Route
                       path="/admin/invite-employee"
                       element={
