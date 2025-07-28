@@ -8,6 +8,10 @@ import {
   FaGavel,
   FaMoneyBillWave,
   FaUserCircle,
+  FaPlus,
+  FaSearch,
+  FaBook,
+  FaCog
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
 import { Link } from 'react-router-dom';
@@ -59,6 +63,7 @@ const Dashboard = () => {
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(true);
   const [notificationsError, setNotificationsError] = useState(null);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [lawyerId, setLawyerId] = useState(null);
@@ -157,102 +162,132 @@ const Dashboard = () => {
 
   return (
     <>
-      <div className="dashboard-page">
+      <div className="dashboard-container">
+        {/* Dashboard Header - Simplified for sidebar layout */}
         <div className="dashboard-header">
-          <h1>Client Dashboard</h1>
-          <div className="dashboard-actions">
-            <Link to="/book-appointment" className="btn btn-primary">
-              <FaCalendarCheck /> Book New Appointment
-            </Link>
-            <button className="btn btn-secondary" onClick={handleChatClick}>
-              <FaComments /> Chat
-            </button>
-            <div className="notification-dropdown">
-              <button className="notification-btn">
-                <FaBell />
-                {unreadCount > 0 && (
-                  <span className="notification-badge">
-                    {unreadCount}
-                  </span>
-                )}
-              </button>
-              <div className="notification-menu">
-                <h4>Notifications</h4>
-                {notificationsLoading ? (
-                  <p style={{ padding: '16px', textAlign: 'center', color: '#6c757d' }}>Loading notifications...</p>
-                ) : notificationsError ? (
-                  <p style={{ color: '#dc3545', fontSize: '0.9rem', textAlign: 'center', padding: '16px' }}>{notificationsError}</p>
-                ) : notifications.length > 0 ? (
-                  <ul className="notification-list">
-                    {notifications.slice(0, 5).map(notification => (
-                      <li
-                        key={notification._id}
-                        className={`notification-item ${!notification.read ? 'unread' : ''}`}
-                        onClick={() => markNotificationAsRead(notification._id)}
-                      >
-                        <div className="notification-content">
-                          <h5 style={{ 
-                            margin: '0 0 4px 0', 
-                            fontSize: '0.95rem', 
-                            fontWeight: 600, 
-                            color: '#2c3e50' 
-                          }}>
-                            {notification.title}
-                          </h5>
-                          <p style={{ 
-                            margin: '0 0 4px 0', 
-                            fontSize: '0.9rem', 
-                            color: '#2c3e50', 
-                            lineHeight: '1.3' 
-                          }}>
-                            {notification.message}
-                          </p>
-                          <span className="notification-time">
-                            {new Date(notification.createdAt).toLocaleString()}
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="empty-message">No notifications</p>
-                )}
-                <div className="notification-footer">
-                  <Link to="/notifications">View All</Link>
+          <div className="header-content">
+            <div className="welcome-section">
+              <h1>Welcome back, {currentUser?.firstName || 'Client'}!</h1>
+              <p>Here's what's happening with your legal matters today.</p>
+            </div>
+            
+            <div className="header-actions">
+              <div className="notification-dropdown">
+                <button 
+                  className="notification-btn"
+                  onClick={() => setShowNotifications(!showNotifications)}
+                >
+                  <FaBell />
                   {unreadCount > 0 && (
-                    <button 
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#8b4513',
-                        cursor: 'pointer',
-                        fontSize: '0.85rem',
-                        padding: '8px 12px',
-                        borderRadius: '4px',
-                        transition: 'background 0.2s ease',
-                        marginTop: '8px',
-                        width: '100%'
-                      }}
-                      onMouseOver={(e) => e.target.style.background = 'rgba(139, 69, 19, 0.1)'}
-                      onMouseOut={(e) => e.target.style.background = 'none'}
-                      onClick={markAllNotificationsAsRead}
-                    >
-                      Mark All as Read
-                    </button>
+                    <span className="notification-badge">
+                      {unreadCount}
+                    </span>
                   )}
-                </div>
+                </button>
+                {showNotifications && (
+                  <div className="notification-menu">
+                    <div className="notification-header">
+                      <h4>Notifications</h4>
+                      {unreadCount > 0 && (
+                        <button 
+                          className="mark-all-read"
+                          onClick={markAllNotificationsAsRead}
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+                    <div className="notification-list">
+                      {notificationsLoading ? (
+                        <p className="loading-message">Loading notifications...</p>
+                      ) : notificationsError ? (
+                        <p className="error-message">{notificationsError}</p>
+                      ) : notifications.length > 0 ? (
+                        notifications.slice(0, 5).map(notification => (
+                          <div
+                            key={notification._id}
+                            className={`notification-item ${!notification.read ? 'unread' : ''}`}
+                            onClick={() => markNotificationAsRead(notification._id)}
+                          >
+                            <div className="notification-content">
+                              <h5>{notification.title}</h5>
+                              <p>{notification.message}</p>
+                              <span className="notification-time">
+                                {new Date(notification.createdAt).toLocaleString()}
+                              </span>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="empty-message">No notifications</p>
+                      )}
+                    </div>
+                    <div className="notification-footer">
+                      <Link to="/notifications">View All Notifications</Link>
+                    </div>
+                  </div>
+                )}
               </div>
+              
+              <button className="chat-btn" onClick={handleChatClick}>
+                <FaComments />
+                <span>Chat</span>
+              </button>
             </div>
           </div>
         </div>
 
+        {/* Quick Stats Section */}
+        <div className="quick-stats">
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FaCalendarCheck />
+            </div>
+            <div className="stat-content">
+              <h3>{upcomingAppointments.length}</h3>
+              <p>Upcoming Appointments</p>
+            </div>
+          </div>
+          
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FaGavel />
+            </div>
+            <div className="stat-content">
+              <h3>{activeCases.length}</h3>
+              <p>Active Cases</p>
+            </div>
+          </div>
+          
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FaBell />
+            </div>
+            <div className="stat-content">
+              <h3>{unreadCount}</h3>
+              <p>Unread Notifications</p>
+            </div>
+          </div>
+          
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FaMoneyBillWave />
+            </div>
+            <div className="stat-content">
+              <h3>$1,750</h3>
+              <p>Total Payments</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Dashboard Grid */}
         <div className="dashboard-grid">
           <div className="dashboard-card">
             <div className="card-header">
               <h3>
                 <FaCalendarCheck /> Upcoming Events
               </h3>
-              <Link to="/calendar" className="view-all">
+              <Link to="/dashboard/appointments" className="view-all">
                 View All
               </Link>
             </div>
@@ -280,13 +315,14 @@ const Dashboard = () => {
                   ))}
                 </ul>
               ) : (
-                <p className="empty-message">No upcoming events</p>
+                <div className="empty-state">
+                  <FaCalendarCheck className="empty-icon" />
+                  <p>No upcoming appointments</p>
+                  <Link to="/book-appointment" className="btn btn-primary">
+                    <FaPlus /> Book Appointment
+                  </Link>
+                </div>
               )}
-            </div>
-            <div className="card-footer">
-              <Link to="/find-lawyers" className="btn btn-secondary">
-                Find a Lawyer
-              </Link>
             </div>
           </div>
 
@@ -323,13 +359,14 @@ const Dashboard = () => {
                   ))}
                 </ul>
               ) : (
-                <p className="empty-message">No active cases</p>
+                <div className="empty-state">
+                  <FaGavel className="empty-icon" />
+                  <p>No active cases</p>
+                  <Link to="/dashboard/new-case" className="btn btn-primary">
+                    <FaPlus /> New Case
+                  </Link>
+                </div>
               )}
-            </div>
-            <div className="card-footer">
-              <Link to="/dashboard/new-case" className="btn btn-secondary">
-                New Case Consultation
-              </Link>
             </div>
           </div>
 
@@ -392,7 +429,7 @@ const Dashboard = () => {
               <div className="quick-links-grid">
                 <Link to="/find-lawyers" className="quick-link">
                   <div className="quick-link-icon">
-                    <FaUserCircle />
+                    <FaSearch />
                   </div>
                   <span>Find Lawyers</span>
                 </Link>
@@ -414,11 +451,24 @@ const Dashboard = () => {
                   </div>
                   <span>Make Payment</span>
                 </Link>
+                <Link to="/book-appointment" className="quick-link">
+                  <div className="quick-link-icon">
+                    <FaCalendarCheck />
+                  </div>
+                  <span>Book Appointment</span>
+                </Link>
+                <Link to="/settings" className="quick-link">
+                  <div className="quick-link-icon">
+                    <FaCog />
+                  </div>
+                  <span>Settings</span>
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </div>
+      
       <ReactModal
         isOpen={isChatOpen}
         onRequestClose={() => setIsChatOpen(false)}
