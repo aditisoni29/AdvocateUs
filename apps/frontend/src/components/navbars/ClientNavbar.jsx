@@ -11,6 +11,7 @@ const ClientNavbar = () => {
   const { currentUser, logout } = useAuth();
 
   const isActive = (path) => location.pathname === path;
+  const isBillingPage = location.pathname.startsWith('/dashboard/billing');
 
   const navLinks = [
     { to: '/home', label: 'Home' },
@@ -18,6 +19,13 @@ const ClientNavbar = () => {
     { to: '/find-lawyers', label: 'Find Lawyers' },
     { to: '/dashboard', label: 'Dashboard' },
     { to: '/dashboard/billing', label: 'Invoices' }, // Billing tab stays as one top-level link
+  ];
+
+  const billingLinks = [
+    { to: '/dashboard/billing', label: 'Overview' },
+    { to: '/dashboard/billing/invoices', label: 'Invoices' },
+    { to: '/dashboard/billing/payments', label: 'Payments' },
+    { to: '/dashboard/billing/history', label: 'History' },
   ];
 
   const handleLogout = () => {
@@ -37,7 +45,7 @@ const ClientNavbar = () => {
 
           {/* Desktop Navigation */}
           <ul className="navbar-links">
-            {navLinks.map((link) => (
+            {(isBillingPage ? billingLinks : navLinks).map((link) => (
               <li key={link.to}>
                 <Link
                   to={link.to}
@@ -114,7 +122,7 @@ const ClientNavbar = () => {
         {mobileMenuOpen && (
           <div className="navbar-mobile-menu">
             <ul className="navbar-mobile-links">
-              {navLinks.map((link) => (
+              {(isBillingPage ? billingLinks : navLinks).map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
