@@ -1,6 +1,6 @@
 // src/components/client/features/auth/SignupLawFirmStep1.jsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
@@ -14,7 +14,7 @@ const LawFirmIcon = () => (
   </svg>
 );
 
-const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
+const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill }) => {
   
   const [formData, setFormData] = useState({
     fullName: lawFirmData.fullName || '',
@@ -28,6 +28,17 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Watch for Google prefill data
+  useEffect(() => {
+    if (googlePrefill) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: googlePrefill.fullName || prev.fullName,
+        email: googlePrefill.email || prev.email
+      }));
+    }
+  }, [googlePrefill]);
 
   const handleInputChange = e => {
     const { name, value } = e.target;
@@ -75,6 +86,27 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
     // advance to Step 2
     onNext?.();
     setIsSubmitting(false);
+  };
+
+  const handleGoogleSuccess = (credentialResponse) => {
+    const decodeJwt = (token) => {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return {};
+      }
+    };
+    const info = decodeJwt(credentialResponse.credential);
+    setFormData(fd => ({
+      ...fd,
+      fullName: info.name || fd.fullName,
+      email: info.email || fd.email
+    }));
   };
 
   return (

@@ -3,12 +3,12 @@ import { GoogleLogin } from '@react-oauth/google';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import PublicNavbar from '../components/navbars/PublicNavbar';
 import SignupLawFirmStep1 from './admin/SignupLawFirmStep1';
 import SignupLawFirmStep2 from './admin/SignupLawFirmStep2';
 import SignupLawFirmStep3 from './admin/SignupLawFirmStep3';
 import SignupLawyer from './attorney/SignupLawyer';
 import SignupClient from './client/SignupClient';
-import PublicNavbar from '../components/navbars/PublicNavbar';
 
 import '../styles/pages/SignupGlobal.css';
 
@@ -42,6 +42,10 @@ const SignupPage = () => {
     idProof: null,
   });
 
+  // Prefill state for Google autofill
+  const [clientGooglePrefill, setClientGooglePrefill] = useState(null);
+  const [lawyerGooglePrefill, setLawyerGooglePrefill] = useState(null);
+
   // reset step counters whenever the role changes
   useEffect(() => {
     setLawyerStep(1);
@@ -52,84 +56,33 @@ const SignupPage = () => {
     navigate('/signup');
   };
 
-  // FIXED: Google OAuth Success Handler
-  const handleGoogleSuccess = async (credentialResponse) => {
-    console.log('Google credential received:', credentialResponse);
-    setIsGoogleLoading(true);
-    
-    try {
-      // FIXED: Use correct backend URL with port
-      const response = await fetch('http://localhost:5001/auth/google', {
-        method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          // Add CSRF token if available
-          ...(window.csrfToken && { 'X-CSRF-Token': window.csrfToken })
-        },
-        credentials: 'include', // Important for CSRF cookies
-        body: JSON.stringify({ 
-          token: credentialResponse.credential,
-          accountType: accountType || 'client' // Use the current account type or default to client
-        }),
-      });
-      
-      console.log('Backend response status:', response.status);
-      const data = await response.json();
-      console.log('Backend response data:', data);
-      
-      if (response.ok) {
-        // FIXED: Store the token properly
-        if (data.token) {
-          localStorage.setItem('authToken', data.token);
-          localStorage.setItem('userData', JSON.stringify(data.user));
-          
-          // Set authorization header for future requests
-          window.authToken = data.token;
-          
-          console.log('Authentication successful, redirecting...');
-          console.log('User role:', data.user.role);
-          
-          // FIXED: Better role-based navigation
-          const userRole = data.user.role;
-          let redirectPath = '/dashboard'; // default fallback
-          
-          switch (userRole) {
-            case 'client':
-              redirectPath = '/client/dashboard';
-              break;
-            case 'attorney':
-            case 'lawyer':
-              redirectPath = '/attorney/dashboard';
-              break;
-            case 'admin':
-            case 'firm':
-              redirectPath = '/admin/dashboard';
-              break;
-            default:
-              redirectPath = '/dashboard';
-          }
-          
-          console.log('Redirecting to:', redirectPath);
-          
-          // Use replace to prevent going back to signup page
-          navigate(redirectPath, { replace: true });
-          
-          // Optional: Show success message
-          // You can add a toast notification here if you have one
-          
-        } else {
-          console.error('No token received from backend');
-          alert('Authentication failed: No token received');
-        }
-      } else {
-        console.error('Backend returned error:', data);
-        alert(data.message || 'Google signup failed. Please try again.');
+  // Google OAuth Success Handler for prefill only
+  const handleGoogleSuccess = (credentialResponse) => {
+    const decodeJwt = (token) => {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return {};
       }
-    } catch (err) {
-      console.error('Google signup error:', err);
-      alert('Network error during Google signup. Please check your connection and try again.');
-    } finally {
-      setIsGoogleLoading(false);
+    };
+    const info = decodeJwt(credentialResponse.credential);
+    switch (accountType) {
+      case 'client':
+        setClientGooglePrefill({ fullName: info.name, email: info.email });
+        break;
+      case 'lawyer':
+        setLawyerGooglePrefill({ fullName: info.name, email: info.email });
+        break;
+      case 'lawfirm':
+        setLawFirmData(prev => ({ ...prev, fullName: info.name || prev.fullName, email: info.email || prev.email }));
+        break;
+      default:
+        break;
     }
   };
 
@@ -150,6 +103,7 @@ const SignupPage = () => {
         <SignupClient
           role="client"
           onSuccess={() => navigate('/client/dashboard')}
+          googlePrefill={clientGooglePrefill}
         />
       );
       break;
@@ -157,7 +111,10 @@ const SignupPage = () => {
     case 'lawyer':
       pageTitle = "Create Your Attorney/Lawyer Account";
       formContent = (
-        <SignupLawyer onSuccess={() => navigate('/attorney-dashboard')} />
+        <SignupLawyer
+          onSuccess={() => navigate('/attorney-dashboard')}
+          googlePrefill={lawyerGooglePrefill}
+        />
       );
       break;
 
@@ -170,6 +127,7 @@ const SignupPage = () => {
             lawFirmData={lawFirmData}
             setLawFirmData={setLawFirmData}
             onNext={() => setLawFirmStep(2)}
+            googlePrefill={lawFirmData.fullName && lawFirmData.email ? { fullName: lawFirmData.fullName, email: lawFirmData.email } : null}
           />
         );
       } else if (lawFirmStep === 2) {

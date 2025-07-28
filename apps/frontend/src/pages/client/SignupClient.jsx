@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { GoogleLogin } from '@react-oauth/google';
-import '../../styles/pages/SignupGlobal.css';
-import { validateForm, CLIENT_REGISTRATION_VALIDATION_RULES } from '../../utils/validation';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
+import '../../styles/pages/SignupGlobal.css';
+import { CLIENT_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
 const LawIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
@@ -15,7 +14,7 @@ const LawIcon = () => (
   </svg>
 );
 
-const SignupClient = () => {
+const SignupClient = ({ googlePrefill }) => {
   const { signup } = useAuth();
   const [formData, setFormData] = useState({
     fullName: '',
@@ -32,6 +31,17 @@ const SignupClient = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [idProofFile, setIdProofFile] = useState(null);
   const navigate = useNavigate();
+
+  // Watch for Google prefill data
+  useEffect(() => {
+    if (googlePrefill) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: googlePrefill.fullName || prev.fullName,
+        email: googlePrefill.email || prev.email
+      }));
+    }
+  }, [googlePrefill]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -97,6 +107,10 @@ const SignupClient = () => {
     <div>
       <LawIcon />
       <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>Client Registration</h2>
+      <div style={{ textAlign: 'center', marginBottom: 16 }}>
+        {/* Removed GoogleLogin button */}
+        <div style={{ color: '#64748b', fontSize: '14px', margin: '8px 0' }}>or continue with email</div>
+      </div>
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
         Register as a client to securely access legal services and manage your cases with confidence.
       </p>

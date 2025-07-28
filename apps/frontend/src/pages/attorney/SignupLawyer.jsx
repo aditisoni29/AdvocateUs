@@ -1,12 +1,12 @@
 // src/pages/admin/SignupLawyer.jsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import {
-  LAWYER_REGISTRATION_VALIDATION_RULES,
-  LAWYER_STEP2_VALIDATION_RULES,
-  validateForm
+    LAWYER_REGISTRATION_VALIDATION_RULES,
+    LAWYER_STEP2_VALIDATION_RULES,
+    validateForm
 } from '../../utils/validation';
 import SignupLawyerStep1 from './SignupLawyerStep1';
 import SignupLawyerStep2 from './SignupLawyerStep2';
@@ -28,7 +28,7 @@ const initialStep2 = {
   idProof: null,
 };
 
-const SignupLawyer = ({ onSuccess }) => {
+const SignupLawyer = ({ onSuccess, googlePrefill }) => {
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -37,6 +37,17 @@ const SignupLawyer = ({ onSuccess }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Watch for Google prefill data
+  useEffect(() => {
+    if (googlePrefill) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: googlePrefill.fullName || prev.fullName,
+        email: googlePrefill.email || prev.email
+      }));
+    }
+  }, [googlePrefill]);
 
   const handleNext = () => {
     const validationErrors = validateForm(formData, LAWYER_REGISTRATION_VALIDATION_RULES);

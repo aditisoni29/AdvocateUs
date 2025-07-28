@@ -1,5 +1,4 @@
 // src/pages/SignupUserType.jsx
-import { GoogleLogin } from '@react-oauth/google';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PublicNavbar from '../components/navbars/PublicNavbar';
@@ -155,32 +154,12 @@ const SignupUserType = () => {
             </div>
 
             {/* Google OAuth Button - Only show if role is selected */}
+            {/* Removed Google OAuth button and related logic as per new workflow */}
             {selectedRole && (
               <div style={{ marginBottom: 24 }}>
-                <div style={{ 
-                  textAlign: 'center', 
-                  marginBottom: 16,
-                  padding: '12px',
-                  background: '#f8fafc',
-                  borderRadius: '8px',
-                  border: '1px solid #e2e8f0'
-                }}>
-                  <p style={{ margin: '0 0 12px 0', fontSize: '14px', color: '#64748b' }}>
-                    Sign up with Google as a <strong>{selectedRole}</strong>
-                  </p>
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={handleGoogleError}
-                    disabled={isGoogleLoading}
-                    size="large"
-                    width="300"
-                  />
-                </div>
-                
                 <div style={{ textAlign: 'center', marginBottom: 16 }}>
                   <span style={{ color: '#64748b', fontSize: '14px' }}>OR</span>
                 </div>
-                
                 <button
                   onClick={() => navigate(`/signup/${selectedRole}`)}
                   className="btn btn-primary btn-large"
