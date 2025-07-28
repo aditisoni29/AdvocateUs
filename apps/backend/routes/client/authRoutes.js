@@ -15,6 +15,7 @@ import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
 import Lawyer from '../../models/user/Lawyer.js';
 import sendEmail from '../../utils/sendEmail.js';
+import { verifyEmail } from '../../controllers/client/authController.js';
 
 const router = express.Router();
 
@@ -23,6 +24,8 @@ const __dirname = path.dirname(__filename);
 const UPLOADS_DIR = path.join(__dirname, '../uploads');
 
 const googleClient = new OAuth2Client('993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com');
+ const baseUrl = process.env.CLIENT_URL || process.env.BASE_URL || 'http://localhost:3000';
+
 
 // Ensure uploads directory exists
 if (!fs.existsSync(UPLOADS_DIR)) {
@@ -73,6 +76,8 @@ const verifyToken = (req, res, next) => {
     return res.status(401).json({ message: 'Invalid or expired token.' });
   }
 };
+
+router.get('/verify-email', verifyEmail);
 
 router.get('/check-verification', async (req, res) => {
   const { email } = req.query;
@@ -233,7 +238,13 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
     await user.save();
 
     // ✅ SEND EMAIL VERIFICATION LINK
-   const verificationUrl = `${process.env.CLIENT_URL}/client/verify-email?token=${token}&email=${email}`;
+    const verificationUrl = `${baseUrl}/verify-email?token=${verificationToken}&email=${user.email}`;
+
+
+ 
+const verifyUrl = `${baseUrl}/verify-email?token=${verificationToken}&email=${user.email}`;
+
+
 
     const message = `
       <h2>Welcome to AdvocateUs!</h2>

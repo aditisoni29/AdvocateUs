@@ -1,50 +1,58 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import React from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
-const VerifyNotice = () => {
-  const [timeLeft, setTimeLeft] = useState(180); // 3 minutes
-  const location = useLocation();
+const EmailVerificationNotice = () => {
   const navigate = useNavigate();
-  const email = new URLSearchParams(location.search).get("email");
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const formatTime = (s) => {
-    const min = Math.floor(s / 60);
-    const sec = s % 60;
-    return `${min}:${sec.toString().padStart(2, "0")}`;
-  };
-
-  const checkVerification = async () => {
-    try {
-      const res = await fetch(`${process.env.REACT_APP_API_URL}/auth/check-verification?email=${email}`, {
-        credentials: "include",
-      });
-      const data = await res.json();
-      if (data.verified) {
-        navigate("/client/dashboard");
-      } else {
-        alert("Email not verified yet.");
-      }
-    } catch (err) {
-      console.error("Verification check failed:", err);
-    }
-  };
+  const location = useLocation();
+  const email = location.state?.email || '';
 
   return (
-    <div style={{ padding: "2rem", textAlign: "center" }}>
-      <h2>Email Verification Sent</h2>
-      <p>We’ve sent a verification email to <strong>{email}</strong></p>
-      <p>Please check your inbox and verify your account.</p>
-      <p>Waiting for verification... {formatTime(timeLeft)}</p>
-      <button onClick={checkVerification}>I’ve Verified My Email</button>
+    <div style={styles.container}>
+      <div style={styles.card}>
+        <h2 style={styles.icon}>📧</h2>
+        <h3>Verify Your Email</h3>
+        <p>
+          A verification email has been sent to <strong>{email}</strong>. Please check your
+          inbox and follow the link to activate your account.
+        </p>
+        <button style={styles.button} onClick={() => navigate('/login')}>
+          Go to Login
+        </button>
+      </div>
     </div>
   );
 };
 
-export default VerifyNotice;
+const styles = {
+  container: {
+    height: '100vh',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f4f4f4',
+  },
+  card: {
+    padding: '30px',
+    borderRadius: '10px',
+    backgroundColor: '#fff',
+    textAlign: 'center',
+    width: '90%',
+    maxWidth: '400px',
+    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+  },
+  icon: {
+    fontSize: '48px',
+    marginBottom: '10px',
+  },
+  button: {
+    marginTop: '20px',
+    padding: '10px 20px',
+    border: 'none',
+    backgroundColor: '#007bff',
+    color: '#fff',
+    borderRadius: '5px',
+    cursor: 'pointer',
+  },
+};
+
+export default EmailVerificationNotice;

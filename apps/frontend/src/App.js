@@ -1,6 +1,8 @@
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import React, { Suspense, lazy } from "react";
 import { Toaster } from "react-hot-toast";
+import { toast } from 'react-toastify';
+
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { ErrorProvider } from "./context/client/ErrorContext";
@@ -28,6 +30,11 @@ import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 import VerifyEmail from "./pages/client/VerifyEmail";
 import VerificationNotice from "./pages/client/VerificationNotice";
 import EmailSent from "./pages/client/EmailSent";
+
+import EmailVerificationNotice from "./pages/client/VerificationNotice";
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 
 
 
@@ -181,7 +188,7 @@ function App() {
         <ErrorBoundary>
             <ThemeProvider>
               <UserProfileProvider>
-
+                
                 <Suspense fallback={<LoadingSpinner />}>
                   <Routes>
                     <Route path="/" element={<RootRedirect />} />
@@ -219,9 +226,13 @@ function App() {
                       }
                       />
 
-                      <Route path="/verify-email/:token" element={<VerifyEmail />} />
+                      {/* <Route path="/verify-email/:token" element={<VerifyEmail />} /> */}
+                      <Route path="/verify-email" element={<VerifyEmail />} />
+                      <Route path="/email-verification-notice" element={<EmailVerificationNotice />} />
+
+
                     
-<Route path="/email-sent" element={<VerificationNotice />} />
+{/* <Route path="/email-sent" element={<VerificationNotice />} /> */}
 
 
 <Route path="/email-sent" element={<EmailSent />} />
@@ -702,6 +713,7 @@ function App() {
                 <Backtop />
               </UserProfileProvider>
             </ThemeProvider>
+            <ToastContainer />
         </ErrorBoundary>
       </ErrorProvider>
     </GoogleOAuthProvider>

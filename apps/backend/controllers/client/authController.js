@@ -112,3 +112,34 @@ export const signup = async (req, res) => {
     res.status(500).json({ message: 'Server error during signup.', error: err.message, stack: err.stack });
   }
 };
+
+export const verifyEmail = async (req, res) => {
+  const { token, email } = req.query;
+
+  if (!token || !email) {
+    return res.status(400).json({ error: 'Invalid or missing token/email' });
+  }
+
+  try {
+    const user = await User.findOne({
+      email,
+      emailVerificationToken: token,
+      emailVerificationExpires: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ error: 'Invalid or expired verification link' });
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationToken = undefined;
+    user.emailVerificationExpires = undefined;
+
+    await user.save();
+
+    res.status(200).json({ message: 'Email successfully verified' });
+  } catch (error) {
+    console.error('Email verification error:', error);
+    res.status(500).json({ error: 'Server error during email verification' });
+  }
+};

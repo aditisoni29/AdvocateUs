@@ -1,52 +1,78 @@
-import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from 'react';
 import axios from "../../utils/legal/axiosInstance.js"; // Adjust as needed
-import "../../styles/pages/verify-email.css"; // Add this CSS file
+import { useNavigate, useLocation } from 'react-router-dom';
 
 const VerifyEmail = () => {
-  const { token } = useParams();
   const navigate = useNavigate();
-  const [status, setStatus] = useState("verifying"); // 'verifying', 'success', 'error'
-  const [message, setMessage] = useState("Verifying your email...");
+  const location = useLocation();
+  const [status, setStatus] = useState('verifying'); // verifying | success | error
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
-    const verify = async () => {
-      try {
-        const res = await axios.get(`/auth/verify-email/${token}`);
-        if (res.data?.message) {
-          setStatus("success");
-          setMessage("Your email has been verified! Redirecting to login...");
-          setTimeout(() => navigate("/login"), 3000);
-        } else {
-          setStatus("error");
-          setMessage("Invalid or expired verification link.");
-        }
-      } catch (err) {
-        setStatus("error");
-        setMessage(
-          err?.response?.data?.message ||
-            "Verification failed. Please try again later."
-        );
-      }
-    };
+    const queryParams = new URLSearchParams(location.search);
+    const token = queryParams.get('token');
+    const email = queryParams.get('email');
 
-    if (token) verify();
-    else {
-      setStatus("error");
-      setMessage("No token found in URL.");
+    if (!token || !email) {
+      setStatus('error');
+      setMessage('Invalid or missing verification link');
+      return;
     }
-  }, [token, navigate]);
+
+    axios
+      .get(`/auth/verify-email?token=${token}&email=${email}`)
+      .then((res) => {
+        setStatus('success');
+        setMessage(res.data.message || 'Email verified successfully!');
+        setTimeout(() => navigate('/login'), 3000); // redirect after 3 seconds
+      })
+      .catch((err) => {
+        console.error(err);
+        setStatus('error');
+        setMessage(
+          err?.response?.data?.error || 'Failed to verify email. Please try again.'
+        );
+      });
+  }, [location, navigate]);
 
   return (
-    <div className="verify-container">
-      <div className="verify-card">
-        <h2>Email Verification</h2>
-
-        {status === "verifying" && <div className="spinner" />}
-        <p className={`verify-message ${status}`}>{message}</p>
+    <div style={styles.container}>
+      <div style={styles.card}>
+        {status === 'verifying' && <p>Verifying your email...</p>}
+        {status === 'success' && (
+          <>
+            <h2 style={{ color: 'green' }}>✅ Success</h2>
+            <p>{message}</p>
+            <p>Redirecting to login...</p>
+          </>
+        )}
+        {status === 'error' && (
+          <>
+            <h2 style={{ color: 'red' }}>❌ Error</h2>
+            <p>{message}</p>
+          </>
+        )}
       </div>
     </div>
   );
+};
+
+const styles = {
+  container: {
+    minHeight: '100vh',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    background: '#f9f9f9',
+  },
+  card: {
+    padding: '30px',
+    borderRadius: '10px',
+    background: '#fff',
+    boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+    textAlign: 'center',
+    maxWidth: '400px',
+  },
 };
 
 export default VerifyEmail;
