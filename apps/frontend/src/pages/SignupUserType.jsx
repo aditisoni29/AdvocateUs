@@ -158,14 +158,14 @@ const SignupUserType = () => {
             {selectedRole && (
               <div style={{ marginBottom: 24 }}>
                 <div style={{ textAlign: 'center', marginBottom: 16 }}>
-                  <span style={{ color: '#64748b', fontSize: '14px' }}>OR</span>
+                  <span style={{ color: '#64748b', fontSize: '14px' }}></span>
                 </div>
                 <button
                   onClick={() => navigate(`/signup/${selectedRole}`)}
                   className="btn btn-primary btn-large"
                   style={{ width: '100%' }}
                 >
-                  Continue with Email
+                  Continue Your Registration
                 </button>
               </div>
             )}
