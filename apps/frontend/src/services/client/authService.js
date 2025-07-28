@@ -12,16 +12,21 @@ class AuthService {
   }
 
   async getCsrfToken() {
+    console.log('[CSRF] Fetching CSRF token...');
     if (!this.csrfToken) {
       try {
-        const response = await api.get('/auth/csrf-token');
-        this.csrfToken = response.data.token;
+        // Fetch from the correct endpoint and with credentials
+        const response = await api.get('/csrf-token', { withCredentials: true });
+        // Use the correct key from the backend response
+        this.csrfToken = response.data.csrfToken;
+        console.log('[CSRF] Received token:', this.csrfToken);
         return this.csrfToken;
       } catch (error) {
         console.error('Failed to get CSRF token:', error);
         throw error;
       }
     }
+    console.log('[CSRF] Using cached token:', this.csrfToken);
     return this.csrfToken;
   }
 
@@ -37,6 +42,33 @@ class AuthService {
         headers: {
           'X-CSRF-Token': csrf
         }
+      });
+      if (response.data.token) {
+        localStorage.setItem('authToken', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+      }
+      return response.data;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+
+  /**
+   * Signup a new client user (with CSRF token)
+   * @param {FormData} formData - Client signup data (may include file)
+   * @returns {Promise} - API response
+   */
+  async signup(formData) {
+    try {
+      console.log('[Signup] Fetching CSRF token before signup...');
+      const csrf = await this.getCsrfToken();
+      console.log('[Signup] Using CSRF token:', csrf);
+      const response = await api.post('/auth/signup', formData, {
+        headers: {
+          'X-CSRF-Token': csrf,
+          ...((formData instanceof FormData) ? { 'Content-Type': 'multipart/form-data' } : {})
+        },
+        withCredentials: true,
       });
       if (response.data.token) {
         localStorage.setItem('authToken', response.data.token);
@@ -103,47 +135,47 @@ class AuthService {
    * @param {string} password - User password
    * @returns {Promise} - API response with user data and token
    */
-  async login(email, password) {
-    try {
-      console.log('Attempting login for:', email);
-      const csrf = await this.getCsrfToken();
-      console.log('Fetched CSRF token:', csrf);
-      
-      await this.checkLoginAttempts(email);
-      console.log('Login attempts check passed.');
+ async login(email, password) {
+  try {
+    console.log('Attempting login for:', email);
+    const csrf = await this.getCsrfToken();
+    console.log('Fetched CSRF token:', csrf);
+    
+    await this.checkLoginAttempts(email);
+    console.log('Login attempts check passed.');
 
-      const response = await api.post('/auth/login', { email, password }, {
-        headers: {
-          // 'X-CSRF-Token': csrf
-        }
-      });
-      
-      console.log('Login API response received:', response);
+    const response = await api.post('/auth/login', { email, password }, {
+      withCredentials: true,
+      headers: {
+        'X-CSRF-Token': csrf
+      }
+    });
+    
+    console.log('Login API response received:', response);
 
-      if (response.data.token) {
-        localStorage.setItem('authToken', response.data.token);
-        if (response.data.user) {
-          localStorage.setItem('user', JSON.stringify(response.data.user));
-        }
-        this.resetLoginAttempts(email);
-        console.log('Login successful.');
-        return response.data;
+    if (response.data.token) {
+      localStorage.setItem('authToken', response.data.token);
+      if (response.data.user) {
+        localStorage.setItem('user', JSON.stringify(response.data.user));
       }
-      console.error('Login failed: No token in response data.', response.data);
-      throw new Error('Login failed');
-    } catch (error) {
-      console.error('Login process error:', error);
-      // Check if the error is from checkLoginAttempts or API
-      if (error.message && error.message.includes('locked')) {
-        // This is a lockout error, re-throw directly
-        throw error;
-      } else {
-        // This is likely an API error or other unexpected issue
-        this.incrementLoginAttempts(email);
-        throw this.handleError(error);
-      }
+      this.resetLoginAttempts(email);
+      console.log('Login successful.');
+      return response.data;
+    }
+
+    console.error('Login failed: No token in response data.', response.data);
+    throw new Error('Login failed');
+  } catch (error) {
+    console.error('Login process error:', error);
+    if (error.message && error.message.includes('locked')) {
+      throw error;
+    } else {
+      this.incrementLoginAttempts(email);
+      throw this.handleError(error);
     }
   }
+}
+
 
   /**
    * Logout a user

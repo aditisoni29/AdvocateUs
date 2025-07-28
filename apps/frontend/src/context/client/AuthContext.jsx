@@ -2,6 +2,7 @@
 import axios from 'axios';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { handleApiError } from '../../utils/client/errorHandler';
+import clientAuthService from '../../services/client/authService';
 
 // Create Authentication Context
 export const AuthContext = createContext();
@@ -93,15 +94,14 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
-      const resp = await api.post('/auth/signup', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
-      const user = resp.data.user || resp.data.data?.user;
+      console.log('[Signup] Calling clientAuthService.signup with FormData:', formData);
+      const resp = await clientAuthService.signup(formData);
+      const token = resp.token;
+      const user = resp.user;
       if (!token || !user) {
         throw new Error('Invalid signup response');
       }
-      localStorage.setItem('token', token);
+      localStorage.setItem('token', token); // Standardized
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
@@ -130,9 +130,7 @@ export const AuthProvider = ({ children }) => {
       if (!token || !user) {
         throw new Error('Invalid login response');
       }
-      console.log('🔍 AuthContext: Login successful, user:', user);
-      console.log('🔍 AuthContext: User role:', user.role);
-      localStorage.setItem('token', token);
+      localStorage.setItem('token', token); // Standardized
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);

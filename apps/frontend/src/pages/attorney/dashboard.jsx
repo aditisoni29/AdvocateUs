@@ -7,8 +7,14 @@ import {
   FaChevronRight,
   FaClock,
   FaComments,
+  FaEnvelopeOpenText,
   FaFileAlt,
+  FaFilePdf,
+  FaHistory,
+  FaMagic,
+  FaPenNib,
   FaPlus,
+  FaPuzzlePiece,
   FaUsers
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,14 +24,14 @@ import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
+
 import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
-//import PendingAppointments from '../../components/PendingAppointments';
 
-import io from 'socket.io-client';
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
+import MyRequests from './MyRequests';
 
 
 // Animations
@@ -832,6 +838,7 @@ const Dashboard = () => {
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
+  const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [isClockedIn, setIsClockedIn] = useState(false);
 const [clockInTime, setClockInTime] = useState(null);
 const [timeRecords, setTimeRecords] = useState(() => {
@@ -840,29 +847,78 @@ const [timeRecords, setTimeRecords] = useState(() => {
 });
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
+const [inviteNotifications, setInviteNotifications] = useState([]);
+  const [notifModalOpen, setNotifModalOpen] = useState(false);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [notifError, setNotifError] = useState('');
+  const [requestsModalOpen, setRequestsModalOpen] = useState(false);
+  const [requests, setRequests] = useState([]);
+  const [selectedRequestIndex, setSelectedRequestIndex] = useState(0);
+  const [actionLoading, setActionLoading] = useState(false);
 // Remove rcsOpen state, we will use navigation
 
 
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
-  const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
+  const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001').replace(/\/+$/, "");
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
+
+  // Real-time invite notification updates
+  useEffect(() => {
+    if (!socket || !currentUser?._id) return;
+    // Join the lawyer's room
+    socket.emit('joinLawyerRoom', currentUser._id);
+    // Listen for new invite notifications
+    const handleNewInviteNotification = (notification) => {
+      console.log('Received newInviteNotification:', notification);
+      setInviteNotifications(prev => {
+        // Avoid duplicates
+        if (prev.some(n => n._id === notification._id)) return prev;
+        return [notification, ...prev];
+      });
+    };
+    socket.on('newInviteNotification', handleNewInviteNotification);
+    // Cleanup on unmount
+    return () => {
+      socket.emit('leaveLawyerRoom', currentUser._id);
+      socket.off('newInviteNotification', handleNewInviteNotification);
+    };
+  }, [socket, currentUser?._id]);
+
+
+useEffect(() => {
+  const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
+  const savedClockInTime = localStorage.getItem('clockInTime');
+
+  if (savedIsClockedIn && savedClockInTime) {
+    setIsClockedIn(true);
+    setClockInTime(new Date(savedClockInTime));
+    setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
+  }
+}, []);
+
 
  const handleClockToggle = () => {
   const now = new Date();
   
   if (!isClockedIn) {
-    // Clock In
     setClockInTime(now);
     setIsClockedIn(true);
     setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
+
+    localStorage.setItem('isClockedIn', 'true');
+    localStorage.setItem('clockInTime', now.toISOString());
+
+    // ⬇ Emit online status
+    if (socket && currentUser?._id) {
+      socket.emit('lawyerOnline', currentUser._id);
+    }
   } else {
-    // Clock Out
     const clockOutTime = now;
-    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000); // in minutes
+    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000);
 
     const newRecord = {
       date: new Date(clockInTime).toLocaleDateString(),
@@ -878,11 +934,21 @@ const [tasksLoading, setTasksLoading] = useState(true);
     setClockInTime(null);
     setIsClockedIn(false);
     setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+
+    localStorage.removeItem('isClockedIn');
+    localStorage.removeItem('clockInTime');
+
+    // ⬇ Emit offline status
+    if (socket && currentUser?._id) {
+      socket.emit('lawyerOffline', currentUser._id);
+    }
   }
 };
 
+
+
 const handleTaskToggle = (taskId, currentStatus) => {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem('authToken') || localStorage.getItem('token');
   fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
     method: 'PATCH',
     headers: {
@@ -970,7 +1036,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
   useEffect(() => {
     loadDocuments();
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch('http://localhost:5001/api/auth/me', {
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -990,7 +1056,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   useEffect(() => {
     if (!currentUser?._id) return;
     setTasksLoading(true);
-    const token = localStorage.getItem('authToken');
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -1013,64 +1079,141 @@ const handleTaskToggle = (taskId, currentStatus) => {
     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
   ];
 
+  // Replace docFeatures array with admin version (icons and color styles)
   const docFeatures = [
     {
       title: "📄 PDF Viewing & Collaboration",
-      api: "PDF Embed API",
+      icon: <FaFileAlt style={{ color: '#6366f1' }} />, 
       description: "View PDFs in-browser with annotations.",
       action: "View PDF",
-      icon: <FaFileAlt />
     },
     {
       title: "🔄 PDF Conversion",
-      api: "PDF Services API",
+      icon: <FaFilePdf style={{ color: '#3b82f6' }} />, 
       description: "Convert Word/Excel/PowerPoint to PDF.",
       action: "Convert File",
-      icon: <FaFileAlt />
     },
     {
       title: "🧩 Merge/Split PDFs",
-      api: "PDF Services API",
+      icon: <FaPuzzlePiece style={{ color: '#22c55e' }} />, 
       description: "Combine or split PDF documents.",
       action: "Manage PDFs",
-      icon: <FaFileAlt />
     },
     {
       title: "✍️ E-signatures",
-      api: "Acrobat Sign API",
+      icon: <FaPenNib style={{ color: '#f59e42' }} />, 
       description: "Send and track legal signatures.",
       action: "Start Signing",
-      icon: <FaFileAlt />
     },
     {
       title: "📝 Auto Document Generation",
-      api: "Document Generation API",
+      icon: <FaMagic style={{ color: '#f472b6' }} />, 
       description: "Generate documents from templates.",
       action: "Generate Doc",
-      icon: <FaFileAlt />
     },
     {
       title: "📜 Version Control",
-      api: "Custom Backend",
+      icon: <FaHistory style={{ color: '#fbbf24' }} />, 
       description: "Track document versions & history.",
       action: "View History",
-      icon: <FaFileAlt />
     },
     {
       title: "💬 Real-Time Collaboration",
-      api: "Socket.IO / Firebase",
+      icon: <FaComments style={{ color: '#a21caf' }} />, 
       description: "Edit and comment with others live.",
       action: "Collaborate",
-      icon: <FaFileAlt />
     },
     {
       title: "📩 Auto-capture from Email/WhatsApp",
-      api: "Gmail/Twilio Webhooks",
+      icon: <FaEnvelopeOpenText style={{ color: '#ef4444' }} />, 
       description: "Auto-route attachments to folders.",
       action: "Capture File",
-      icon: <FaFileAlt />
-    }
+    },
   ];
+
+  // Fetch invite notifications
+  useEffect(() => {
+    if (!currentUser?._id) return;
+    setNotifLoading(true);
+    setNotifError('');
+    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+    })
+      .then(res => res.json())
+      .then(data => setInviteNotifications(Array.isArray(data) ? data : []))
+      .catch(err => setNotifError('Failed to load notifications'))
+      .finally(() => setNotifLoading(false));
+  }, [currentUser?._id]);
+
+  // Handle Accept/Reject
+  const handleInviteResponse = async (notificationId, status) => {
+    setNotifLoading(true);
+    setNotifError('');
+    try {
+      // Fetch CSRF token
+      const csrfRes = await fetch('http://localhost:5001/api/csrf-token', { credentials: 'include' });
+      const { csrfToken } = await csrfRes.json();
+      await fetch(`http://localhost:5001/api/v1/lawyers/notifications/${notificationId}/respond`, {
+        method: 'POST',
+        credentials: 'include', // Ensure cookies are sent
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+          'X-CSRF-Token': csrfToken
+        },
+        body: JSON.stringify({ response: status })
+      });
+      // Refresh notifications
+      const res = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+      });
+      const data = await res.json();
+      setInviteNotifications(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setNotifError('Failed to update notification');
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
+  const handleRequestsCardClick = (requestsData) => {
+    setRequests(requestsData);
+    setSelectedRequestIndex(0);
+    setRequestsModalOpen(true);
+  };
+
+  const handleRequestAction = async (id, action) => {
+    setActionLoading(true);
+    try {
+      await fetch(`http://localhost:5001/api/v1/attorney/requests/${id}/${action}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`
+        }
+      });
+      // Refresh requests
+      const res = await fetch('http://localhost:5001/api/v1/attorney/requests', {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+      });
+      const data = await res.json();
+      setRequests(data);
+      setRequestsModalOpen(false);
+    } catch (err) {
+      console.error('Error updating request:', err);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const navigateRequest = (direction) => {
+    if (direction === 'next' && selectedRequestIndex < requests.length - 1) {
+      setSelectedRequestIndex(selectedRequestIndex + 1);
+    } else if (direction === 'prev' && selectedRequestIndex > 0) {
+      setSelectedRequestIndex(selectedRequestIndex - 1);
+    }
+  };
+
 
   if (loading || loadingDocs) {
     return (
@@ -1089,45 +1232,129 @@ const handleTaskToggle = (taskId, currentStatus) => {
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
     </WelcomeContainer>
  <QuickActions>
-  <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
+  <button className="btn btn-primary" onClick={() => navigate('/attorney/new-case-component')}>
     <FaPlus /> New Case
   </button>
   <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
     <FaCalendarAlt /> Schedule
   </button>
 
- <Popup>
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+
+<Popup
+  trigger={
+    <button className="btn btn-secondary">
+      <FaClock /> Clock In/Out
+    </button>
+  }
+  position="bottom right"
+  closeOnDocumentClick
+>
+  <div
+    style={{
+      padding: '1.25rem',
+      backgroundColor: 'white',
+      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+      border: '1px solid #e2e8f0',
+      borderRadius: '10px',
+      minWidth: '260px',
+      fontFamily: 'inherit'
+    }}
+  >
+    <div style={{ marginBottom: '0.75rem' }}>
+      <label style={{ fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
+        Employee ID
+      </label>
     <input
       type="text"
-      placeholder="Employee ID"
       value={employeeId}
       onChange={(e) => setEmployeeId(e.target.value)}
+        placeholder="Enter ID"
       style={{
+          marginTop: '0.35rem',
+          width: '100%',
         padding: '0.5rem 0.75rem',
-        borderRadius: '6px',
-        border: '1px solid #e2e8f0',
+          borderRadius: '8px',
+          border: '1px solid #cbd5e1',
+          fontSize: '0.95rem'
       }}
     />
+    </div>
+
     <button
       onClick={handleClockToggle}
-      className={`btn ${isClockedIn ? 'btn-secondary' : 'btn-primary'}`}
+      style={{
+        width: '100%',
+        backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
+        color: 'white',
+        padding: '0.65rem',
+        fontWeight: 600,
+        border: 'none',
+        borderRadius: '8px',
+        fontSize: '0.95rem',
+        cursor: 'pointer',
+        marginBottom: attendanceMsg ? '0.75rem' : 0,
+        transition: 'background 0.3s ease'
+      }}
     >
-      {isClockedIn ? "Clock Out" : "Clock In"}
+      {isClockedIn ? 'Clock Out' : 'Clock In'}
     </button>
+
     {attendanceMsg && (
-      <p style={{ color: attendanceMsg.includes('out') ? 'green' : 'blue', fontWeight: '500' }}>
+      <div
+        style={{
+          backgroundColor: attendanceMsg.includes('out') ? '#dcfce7' : '#e0f2fe',
+          color: attendanceMsg.includes('out') ? '#166534' : '#075985',
+          padding: '0.5rem 0.75rem',
+          borderRadius: '6px',
+          fontSize: '0.875rem',
+          fontWeight: 500
+        }}
+      >
         {attendanceMsg}
-      </p>
+      </div>
     )}
   </div>
 </Popup>
+
+<button className="btn btn-secondary" onClick={() => navigate('/attorney/rcs')}>
+  <FaComments /> Open RCS Chat
+</button>
+
 
 </QuickActions>
 
 
 
+
   </DashboardHeader>
+
+
+<DashboardCard style={{ gridColumn: 'span 12' }}>
+  <h3><FaClock /> Your Recent Time Records</h3>
+  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
+    <thead>
+      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
+        <th>Date</th>
+        <th>Clock In</th>
+        <th>Clock Out</th>
+        <th>Total Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {timeRecords.length === 0 && (
+        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
+      )}
+      {timeRecords.map((rec, idx) => (
+        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
+          <td>{rec.clockIn}</td>
+          <td>{rec.clockOut}</td>
+          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</DashboardCard>
 
 <DashboardCard style={{ gridColumn: 'span 12' }}>
   <h3><FaClock /> Your Recent Time Records</h3>
@@ -1185,16 +1412,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    {/* ✅ New StatItem for Pending Appointments */}
-    {/* <StatItem>
-      <StatIcon type="appointment">
-        <FaCalendarAlt />
-      </StatIcon>
-      <StatInfo>
-        <PendingAppointments />
-        <p>Pending Appointments</p>
-      </StatInfo>
-    </StatItem> */}
+    <MyRequests onCardClick={handleRequestsCardClick} />
 
     <StatItem>
       <StatIcon type="matter">
@@ -1206,12 +1424,28 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    <StatItem>
+    <StatItem style={{ cursor: 'pointer', position: 'relative' }} onClick={() => setNotifModalOpen(true)}>
       <StatIcon type="notification">
         <FaBell />
+        {inviteNotifications.filter(n => n.status === 'pending').length > 0 && (
+          <span style={{
+            position: 'absolute',
+            top: 6,
+            right: 6,
+            background: '#f59e0b',
+            color: 'white',
+            borderRadius: '50%',
+            padding: '2px 8px',
+            fontSize: 14,
+            fontWeight: 700,
+            zIndex: 2
+          }}>
+            {inviteNotifications.filter(n => n.status === 'pending').length}
+          </span>
+        )}
       </StatIcon>
       <StatInfo>
-        <h4>{userData.notifications}</h4>
+        <h4>{inviteNotifications.filter(n => n.status === 'pending').length}</h4>
         <p>Notifications</p>
       </StatInfo>
     </StatItem>
@@ -1303,10 +1537,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
               </ProgressBar>
             </TaskProgress>
             <TaskList>
-              {/* Debug: Plain visible checkbox to test reload behavior */}
-              <div style={{marginBottom: '1rem'}}>
-                <input type="checkbox" /> Plain test checkbox (should not reload page)
-              </div>
               {tasksLoading ? (
                 <div>Loading tasks…</div>
               ) : tasks.length === 0 ? (
@@ -1318,7 +1548,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
                       id={`task${task._id}`}
                       checked={task.status === 'completed'}
                       onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
-                      style={{position: 'static', opacity: 1, marginRight: '1rem'}} // Make visible for debugging
                     />
                     <TaskLabel htmlFor={`task${task._id}`}>
                       <TaskTitle className="task-title">{task.title}</TaskTitle>
@@ -1395,18 +1624,344 @@ const handleTaskToggle = (taskId, currentStatus) => {
           )}
         </DocumentCard>
       </DashboardGrid>
+
+      {/* Invite Notification Modal */}
+      {notifModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(30,41,59,0.32)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            transition: 'background 0.3s',
+          }}
+          onClick={() => setNotifModalOpen(false)}
+          aria-modal="true"
+          role="dialog"
+        >
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%)',
+              borderRadius: 22,
+              boxShadow: '0 8px 32px #1e293b33',
+              padding: '32px 24px 24px 24px',
+              minWidth: 320,
+              maxWidth: 420,
+              width: '100%',
+              position: 'relative',
+              border: '2.5px solid #60a5fa',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 18,
+              animation: 'fadeIn 0.4s cubic-bezier(0.4,0,0.2,1)',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1e3a8a', margin: 0, letterSpacing: 0.5 }}>Pending Notifications</h2>
+              <button
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: 26,
+                  color: '#64748b',
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  marginLeft: 8,
+                  transition: 'color 0.2s',
+                }}
+                onClick={() => setNotifModalOpen(false)}
+                aria-label="Close"
+                onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+              >
+                ×
+              </button>
+            </div>
+            <hr style={{ border: 'none', borderTop: '1.5px solid #dbeafe', margin: '0 0 18px 0' }} />
+            {notifLoading ? (
+              <div style={{ textAlign: 'center', padding: 24, color: '#2563eb', fontWeight: 600, fontSize: 18 }}>Loading...</div>
+            ) : notifError ? (
+              <div style={{ color: '#dc2626', marginBottom: 12, textAlign: 'center', fontWeight: 600 }}>{notifError}</div>
+            ) : inviteNotifications.filter(n => n.status === 'pending').length === 0 ? (
+              <div style={{ color: '#64748b', textAlign: 'center', fontSize: 18, fontWeight: 500 }}>No pending notifications.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {inviteNotifications.filter(n => n.status === 'pending').map(n => (
+                  <div
+                    key={n._id}
+                    style={{
+                      border: '1.5px solid #60a5fa',
+                      borderRadius: 14,
+                      padding: '18px 16px',
+                      background: '#f1f5f9',
+                      marginBottom: 0,
+                      boxShadow: '0 2px 8px #93c5fd22',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 8,
+                      transition: 'box-shadow 0.2s',
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, color: '#1e40af', fontSize: 17, marginBottom: 2, letterSpacing: 0.2 }}>{n.title}</div>
+                    <div style={{ color: '#334155', marginBottom: 2, fontSize: 15 }}>{n.message}</div>
+                    <div style={{ color: '#64748b', fontSize: 13, marginBottom: 6 }}>Sent: {n.sentAt ? new Date(n.sentAt).toLocaleString() : '-'}</div>
+                    <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
+                      <button
+                        style={{
+                          background: 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
+                          color: '#166534',
+                          fontWeight: 700,
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          cursor: 'pointer',
+                          fontSize: 15,
+                          boxShadow: '0 2px 8px #bbf7d055',
+                          transition: 'background 0.2s, box-shadow 0.2s',
+                        }}
+                        onClick={() => handleInviteResponse(n._id, 'accepted')}
+                        disabled={notifLoading}
+                        onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #16a34a 0%, #4ade80 100%)')}
+                        onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)')}
+                      >
+                        Accept
+                      </button>
+                      <button
+                        style={{
+                          background: 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
+                          color: '#991b1b',
+                          fontWeight: 700,
+                          border: 'none',
+                          borderRadius: 8,
+                          padding: '8px 18px',
+                          cursor: 'pointer',
+                          fontSize: 15,
+                          boxShadow: '0 2px 8px #fecaca55',
+                          transition: 'background 0.2s, box-shadow 0.2s',
+                        }}
+                        onClick={() => handleInviteResponse(n._id, 'rejected')}
+                        disabled={notifLoading}
+                        onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #dc2626 0%, #fca5a5 100%)')}
+                        onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)')}
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <style>{`
+            @media (max-width: 600px) {
+              .modal-content {
+                min-width: 0 !important;
+                max-width: 98vw !important;
+                padding: 18px 4px !important;
+              }
+            }
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(20px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
+        </div>
+      )}
+
+      {/* Requests Modal */}
+      {requestsModalOpen && requests.length > 0 && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(30,41,59,0.32)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            transition: 'background 0.3s',
+          }}
+          onClick={() => setRequestsModalOpen(false)}
+          aria-modal="true"
+          role="dialog"
+        >
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%)',
+              borderRadius: 22,
+              boxShadow: '0 8px 32px #1e293b33',
+              padding: '32px 24px 24px 24px',
+              minWidth: 320,
+              maxWidth: 420,
+              width: '100%',
+              position: 'relative',
+              border: '2.5px solid #60a5fa',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 18,
+              animation: 'fadeIn 0.4s cubic-bezier(0.4,0,0.2,1)',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1e3a8a', margin: 0, letterSpacing: 0.5 }}>
+                Appointment Request ({selectedRequestIndex + 1} of {requests.length})
+              </h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {selectedRequestIndex > 0 && (
+                  <button
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      fontSize: 18,
+                      color: '#64748b',
+                      cursor: 'pointer',
+                      fontWeight: 700,
+                      transition: 'color 0.2s',
+                    }}
+                    onClick={() => navigateRequest('prev')}
+                    aria-label="Previous"
+                    onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                    onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+                  >
+                    ‹
+                  </button>
+                )}
+                {selectedRequestIndex < requests.length - 1 && (
+                  <button
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      fontSize: 18,
+                      color: '#64748b',
+                      cursor: 'pointer',
+                      fontWeight: 700,
+                      transition: 'color 0.2s',
+                    }}
+                    onClick={() => navigateRequest('next')}
+                    aria-label="Next"
+                    onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                    onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+                  >
+                    ›
+                  </button>
+                )}
+                <button
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: 26,
+                    color: '#64748b',
+                    cursor: 'pointer',
+                    fontWeight: 700,
+                    marginLeft: 8,
+                    transition: 'color 0.2s',
+                  }}
+                  onClick={() => setRequestsModalOpen(false)}
+                  aria-label="Close"
+                  onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
+                  onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+            <hr style={{ border: 'none', borderTop: '1.5px solid #dbeafe', margin: '0 0 18px 0' }} />
+            
+            {requests[selectedRequestIndex] && (
+              <>
+                <div style={{ marginBottom: 10 }}>
+                  <strong>Client:</strong> {requests[selectedRequestIndex].clientName}
+                </div>
+                <div style={{ marginBottom: 10 }}>
+                  <strong>Time:</strong> {requests[selectedRequestIndex].time ? new Date(requests[selectedRequestIndex].time).toLocaleString() : 'N/A'}
+                </div>
+                <div style={{ marginBottom: 10 }}>
+                  <strong>Type:</strong> {requests[selectedRequestIndex].type || 'N/A'}
+                </div>
+                <div style={{ marginBottom: 10 }}>
+                  <strong>Status:</strong> 
+                  <span style={{ 
+                    color: requests[selectedRequestIndex].status === 'Accepted' ? 'green' : 
+                           requests[selectedRequestIndex].status === 'Rejected' ? 'red' : '#f59e0b',
+                    marginLeft: '8px',
+                    fontWeight: 600
+                  }}>
+                    {requests[selectedRequestIndex].status}
+                  </span>
+                </div>
+                
+                {requests[selectedRequestIndex].status === 'Pending' && (
+                  <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
+                    <button
+                      style={{
+                        background: 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
+                        color: '#166534',
+                        fontWeight: 700,
+                        border: 'none',
+                        borderRadius: 8,
+                        padding: '8px 18px',
+                        cursor: 'pointer',
+                        fontSize: 15,
+                        boxShadow: '0 2px 8px #bbf7d055',
+                        transition: 'background 0.2s, box-shadow 0.2s',
+                      }}
+                      onClick={() => handleRequestAction(requests[selectedRequestIndex]._id, 'accept')}
+                      disabled={actionLoading}
+                      onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #16a34a 0%, #4ade80 100%)')}
+                      onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)')}
+                    >
+                      {actionLoading ? 'Processing...' : 'Accept'}
+                    </button>
+                    <button
+                      style={{
+                        background: 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
+                        color: '#991b1b',
+                        fontWeight: 700,
+                        border: 'none',
+                        borderRadius: 8,
+                        padding: '8px 18px',
+                        cursor: 'pointer',
+                        fontSize: 15,
+                        boxShadow: '0 2px 8px #fecaca55',
+                        transition: 'background 0.2s, box-shadow 0.2s',
+                      }}
+                      onClick={() => handleRequestAction(requests[selectedRequestIndex]._id, 'reject')}
+                      disabled={actionLoading}
+                      onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #dc2626 0%, #fca5a5 100%)')}
+                      onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)')}
+                    >
+                      {actionLoading ? 'Processing...' : 'Reject'}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          <style>{`
+            @media (max-width: 600px) {
+              .modal-content {
+                min-width: 0 !important;
+                max-width: 98vw !important;
+                padding: 18px 4px !important;
+              }
+            }
+            @keyframes fadeIn {
+              from { opacity: 0; transform: translateY(20px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
+          `}</style>
+        </div>
+      )}
     </DashboardPage>
   );
 };
 
 export default Dashboard;
-
-
-
-
-
-
-
-
-
 

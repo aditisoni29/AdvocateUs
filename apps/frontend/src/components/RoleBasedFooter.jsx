@@ -1,5 +1,6 @@
 import React from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/client/AuthContext'; // ✅ correct file
+
 import AdminFooter from './admin/footer';
 import EmployeeFooter from './employee/footer';
 import AttorneyFooter from './attorney/footer';

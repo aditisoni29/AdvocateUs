@@ -6,10 +6,9 @@ import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext();
 
-export const useAuth = () => useContext(AuthContext);
-
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token') || null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
@@ -19,7 +18,6 @@ export const AuthProvider = ({ children }) => {
 
   // Fetch user profile if token exists
   useEffect(() => {
-    const token = localStorage.getItem('token');
     if (token) {
       api.get('/auth/me')
         .then(res => setCurrentUser(res.data.user))
@@ -32,7 +30,7 @@ export const AuthProvider = ({ children }) => {
     } else {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   // Login function
   const login = async (email, password) => {
@@ -136,9 +134,8 @@ export const AuthProvider = ({ children }) => {
     setError,
     setCurrentUser,
   };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider value={{ currentUser, token, login, logout, isAuthenticated, loading, error, setError, register, setCurrentUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/client/AuthContext';
 import logo from '../../assets/images/logo.png';
+import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
 const EmployeeNavbar = () => {
@@ -13,11 +13,12 @@ const EmployeeNavbar = () => {
   const isActive = (path) => location.pathname === path;
 
   const navLinks = [
-    { to: '/dashboard', label: 'Dashboard' },
-    { to: '/cases', label: 'Cases' },
-    { to: '/documents', label: 'Documents' },
-    { to: '/elibrary', label: 'E-Library' },
-    { to: '/causelist', label: 'Cause List' },
+    { to: '/employee-dashboard', label: 'Dashboard' },
+    { to: '/attorney/clients', label: 'My Clients' },
+    { to: '/attorney/cases', label: 'Cases' },
+    { to: '/attorney/elibrary', label: 'E-Library' },
+    { to: '/attorney/causelist', label: 'Cause List' },
+    { to: '/admin/lmd', label: 'Lawyer Management System' },
   ];
 
   const handleLogout = () => {
@@ -30,7 +31,7 @@ const EmployeeNavbar = () => {
       <div className="navbar-container">
         <div className="navbar-content">
           {/* Logo */}
-          <Link to="/dashboard" className="navbar-logo">
+          <Link to="/attorney-dashboard" className="navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />
             <span className="navbar-logo-text">AdvocateUs</span>
           </Link>
@@ -68,25 +69,25 @@ const EmployeeNavbar = () => {
               {userMenuOpen && (
                 <div className="navbar-user-dropdown">
                   <Link
-                    to="/profile"
+                    to="/attorney/profile"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
                     Profile
                   </Link>
                   <Link
-                    to="/settings"
+                    to="/attorney/settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
                     Settings
                   </Link>
                   <Link
-                    to="/tasks"
+                    to="/attorney/availability"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                   >
-                    My Tasks
+                    Availability
                   </Link>
                   <button
                     onClick={handleLogout}
@@ -133,25 +134,25 @@ const EmployeeNavbar = () => {
             </ul>
             <div className="navbar-mobile-auth">
               <Link
-                to="/profile"
+                to="/attorney/profile"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Profile
               </Link>
               <Link
-                to="/settings"
+                to="/attorney/settings"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Settings
               </Link>
               <Link
-                to="/tasks"
+                to="/attorney/availability"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                My Tasks
+                Availability
               </Link>
               <button
                 onClick={handleLogout}

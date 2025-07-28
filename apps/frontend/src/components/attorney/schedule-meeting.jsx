@@ -11,16 +11,23 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import {
-  FaArrowLeft, FaCalendarTimes,
+  FaArrowLeft, 
+  FaCalendarTimes,
   FaChevronDown,
   FaPlusCircle,
-  FaTrash
+  FaTrash,
+  FaClock,
+  FaMapMarkerAlt,
+  FaVideo,
+  FaInfoCircle,
+  FaSave,
+  FaCheck
 } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 import { useAuth } from '../../context/client/AuthContext';
 
-// Styled components (unchanged):
+// Styled components
 const ScheduleMeetingContainer = styled.div`
   padding: 2rem 1rem;
   max-width: 1200px;
@@ -54,11 +61,11 @@ const BackButton = styled.button`
 
 const ScheduleMeetingCard = styled.div`
   background: white;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
   padding: 2.5rem;
-  margin: 0 auto;
-  max-width: 800px;
+  margin: 0 auto 2rem auto;
+  max-width: 100%;
   border: 1px solid #edf2f7;
 
   @media (max-width: 768px) {
@@ -67,10 +74,400 @@ const ScheduleMeetingCard = styled.div`
 
   @media (max-width: 480px) {
     padding: 1.25rem;
-    border-radius: 8px;
+    border-radius: 12px;
   }
 `;
 
+// New styled components for availability management
+const AvailabilityHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+`;
+
+const AvailabilityTitle = styled.h2`
+  color: #1e293b;
+  font-size: 1.875rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  @media (max-width: 480px) {
+    font-size: 1.5rem;
+  }
+`;
+
+const AvailabilitySubtitle = styled.p`
+  color: #64748b;
+  font-size: 1rem;
+  margin: 0.5rem 0 0 0;
+  font-weight: 400;
+`;
+
+const SettingsPanel = styled.div`
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    justify-content: space-between;
+    width: 100%;
+  }
+`;
+
+const SettingGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f8fafc;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+`;
+
+const SettingLabel = styled.label`
+  font-weight: 500;
+  color: #374151;
+  font-size: 0.875rem;
+  white-space: nowrap;
+`;
+
+const SettingSelect = styled.select`
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background: white;
+  min-width: 80px;
+  
+  &:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+`;
+
+const WeekGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const DayCard = styled.div`
+  background: #fafbfc;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #d1d5db;
+    transform: translateY(-1px);
+  }
+`;
+
+const DayHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+`;
+
+const DayName = styled.h3`
+  color: #1f2937;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+`;
+
+const DayToggle = styled.button`
+  background: ${props => props.$active ? '#10b981' : '#e5e7eb'};
+  color: ${props => props.$active ? 'white' : '#6b7280'};
+  border: none;
+  border-radius: 20px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  &:hover {
+    background: ${props => props.$active ? '#059669' : '#d1d5db'};
+  }
+`;
+
+const AddSlotSection = styled.div`
+  background: white;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #9ca3af;
+    background: #f9fafb;
+  }
+`;
+
+const AddSlotRow = styled.div`
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+`;
+
+const TimeInputGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  min-width: 120px;
+`;
+
+const TimeInput = styled.input`
+  border: none;
+  outline: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  width: 100%;
+  background: transparent;
+`;
+
+const ModeSelect = styled.select`
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background: white;
+  color: #374151;
+  min-width: 120px;
+  
+  &:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+`;
+
+const AddButton = styled.button`
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+
+  &:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+  }
+`;
+
+const SlotsList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 100px;
+`;
+
+const SlotItem = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #d1d5db;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  }
+`;
+
+const SlotInfo = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+`;
+
+const SlotTime = styled.span`
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 0.875rem;
+`;
+
+const SlotMode = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  text-transform: capitalize;
+`;
+
+const RemoveButton = styled.button`
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  border-radius: 6px;
+  padding: 0.375rem 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+
+  &:hover {
+    background: #fecaca;
+    transform: scale(1.05);
+  }
+`;
+
+const EmptyState = styled.div`
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.875rem;
+  padding: 2rem 1rem;
+  border: 2px dashed #e5e7eb;
+  border-radius: 8px;
+  background: #fafbfc;
+`;
+
+const HolidaySection = styled.div`
+  background: #fef7f0;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+`;
+
+const HolidayHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+`;
+
+const HolidayTitle = styled.h3`
+  color: #ea580c;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+`;
+
+const HolidayControls = styled.div`
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+`;
+
+const HolidayPicker = styled(DatePicker)`
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  width: 200px;
+`;
+
+const HolidayList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+`;
+
+const HolidayItem = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #374151;
+`;
+
+const SaveIndicator = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: ${props => props.$saving ? '#f59e0b' : '#10b981'};
+  font-size: 0.875rem;
+  font-weight: 500;
+`;
+
+const InfoTooltip = styled.div`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+  
+  &:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: white;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    z-index: 1000;
+    margin-bottom: 0.25rem;
+  }
+`;
+
+// Rest of your existing styled components...
 const MeetingHeader = styled.div`
   margin-bottom: 2.5rem;
   text-align: center;
@@ -398,11 +795,19 @@ const Hint = styled.small`
   display: block;
 `;
 
+// Constants
 const WEEKDAYS = [
   'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 ];
 
-const BUFFER_OPTIONS = [0, 10, 15, 20, 30, 60];
+const BUFFER_OPTIONS = [
+  { value: 0, label: 'No buffer' },
+  { value: 10, label: '10 minutes' },
+  { value: 15, label: '15 minutes' },
+  { value: 20, label: '20 minutes' },
+  { value: 30, label: '30 minutes' },
+  { value: 60, label: '1 hour' }
+];
 
 const locales = { 'en-US': enUS };
 const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales });
@@ -432,14 +837,19 @@ const ScheduleMeeting = () => {
   const [success, setSuccess] = useState('');
   const [casesData, setCasesData] = useState([]);
   const [freeSlots, setFreeSlots] = useState([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);      // <-- new state for available slots
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const [activeField, setActiveField] = useState(null);
   
   // --- Weekly Availability State ---
-  const [availability, setAvailability] = useState([]); // [{ day_of_week, available_slots, timezone }]
+  const [availability, setAvailability] = useState(Array(7).fill().map((_, idx) => ({
+    day_of_week: idx,
+    available_slots: [],
+    timezone: 'UTC',
+    enabled: false
+  })));
   const [bufferTime, setBufferTime] = useState(0);
-  const [holidays, setHolidays] = useState([]); // Array of Date objects
-  const [newSlot, setNewSlot] = useState({}); // { [day]: { start: '', end: '', mode: 'in-person' } }
+  const [holidays, setHolidays] = useState([]);
+  const [newSlot, setNewSlot] = useState({});
   const [loadingAvailability, setLoadingAvailability] = useState(false);
   const [savingAvailability, setSavingAvailability] = useState(false);
 
@@ -447,12 +857,10 @@ const ScheduleMeeting = () => {
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
-  // Fetch “cases” (unchanged)
+  // Fetch "cases" (unchanged)
   useEffect(() => {
-    // Simulate API call to fetch cases
     const fetchCases = async () => {
       try {
-        // In a real app, you would fetch from your API
         const mockCases = [
           { id: 1, title: 'Wilson v. State' },
           { id: 2, title: 'Hernandez Estate' },
@@ -468,7 +876,7 @@ const ScheduleMeeting = () => {
     fetchCases();
   }, []);
 
-  // ─── NEW: Whenever the date changes, fetch available slots for that lawyer ───
+  // Fetch free slots when date changes
   useEffect(() => {
     const fetchFreeSlots = async () => {
       if (!formData.date) {
@@ -476,24 +884,24 @@ const ScheduleMeeting = () => {
         return;
       }
       setLoadingSlots(true);
-   try {
-       const response = await axios.get(
-         `${BACKEND_URL}/availability/${lawyerId}?date=${formData.date}`,
-         { headers: { Authorization: `Bearer ${token}` } }
-       );
-     setFreeSlots(response.data.slots || []);
-     } catch (err) {
-       console.error('Error fetching free slots:', err);
-       setFreeSlots([]); // fallback
-     } finally {
-      setLoadingSlots(false);
-     }
+      try {
+        const response = await axios.get(
+          `${BACKEND_URL}/availability/${lawyerId}?date=${formData.date}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setFreeSlots(response.data.slots || []);
+      } catch (err) {
+        console.error('Error fetching free slots:', err);
+        setFreeSlots([]);
+      } finally {
+        setLoadingSlots(false);
+      }
     };
 
     fetchFreeSlots();
   }, [formData.date, lawyerId]);
 
-  // --- Fetch Weekly Availability on Mount ---
+  // Fetch Weekly Availability on Mount
   useEffect(() => {
     const fetchAvailability = async () => {
       setLoadingAvailability(true);
@@ -503,8 +911,20 @@ const ScheduleMeeting = () => {
           `${BACKEND_URL}/availability/${lawyerId}?date=${today}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        setAvailability(Array.isArray(response.data) ? response.data : []);
-        // TODO: Fetch buffer time and holidays if supported by backend
+        const fetchedAvailability = Array.isArray(response.data) ? response.data : [];
+        
+        // Initialize availability array with fetched data
+        const initializedAvailability = Array(7).fill().map((_, idx) => {
+          const dayData = fetchedAvailability.find(d => d.day_of_week === idx);
+          return {
+            day_of_week: idx,
+            available_slots: dayData?.available_slots || [],
+            timezone: dayData?.timezone || 'UTC',
+            enabled: dayData?.available_slots?.length > 0 || false
+          };
+        });
+        
+        setAvailability(initializedAvailability);
       } catch (err) {
         console.error('Error fetching availability:', err);
       } finally {
@@ -558,17 +978,32 @@ const ScheduleMeeting = () => {
     setActiveField(null);
   };
 
-  // --- Add Slot ---
+  // Toggle day availability
+  const handleDayToggle = (dayIdx) => {
+    setAvailability(prev => prev.map((day, idx) => 
+      idx === dayIdx ? { ...day, enabled: !day.enabled } : day
+    ));
+  };
+
+  // Add Slot with improved UX
   const handleAddSlot = async (dayIdx) => {
     const slot = newSlot[dayIdx];
     if (!slot || !slot.start || !slot.end) return;
+    
+    // Validate time range
+    if (slot.start >= slot.end) {
+      setError('End time must be after start time');
+      return;
+    }
+    
     setSavingAvailability(true);
+    setError('');
+    
     try {
-      const dayAvail = availability[dayIdx] || { day_of_week: dayIdx, available_slots: [], timezone: 'UTC' };
-      
-      // Ensure mode is set
+      const dayAvail = availability[dayIdx];
       const mode = slot.mode || 'in-person';
-      // --- Generate individual 30-minute slots from the time range ---
+      
+      // Generate individual 30-minute slots from the time range
       const newSlots = [];
       let current = dayjs(`2000-01-01T${slot.start}`);
       const end = dayjs(`2000-01-01T${slot.end}`);
@@ -586,53 +1021,109 @@ const ScheduleMeeting = () => {
         available_slots: updatedSlots,
         timezone: dayAvail.timezone
       }, { headers: { Authorization: `Bearer ${token}` } });
-      setAvailability(avail => Array.isArray(avail) ? avail.map((a, i) => i === dayIdx ? { ...a, available_slots: updatedSlots } : a) : []);
-      setNewSlot(ns => ({ ...ns, [dayIdx]: { start: '', end: '', mode: 'in-person' } }));
+      
+      setAvailability(prev => prev.map((day, idx) => 
+        idx === dayIdx ? { 
+          ...day, 
+          available_slots: updatedSlots,
+          enabled: true 
+        } : day
+      ));
+      
+      setNewSlot(prev => ({ 
+        ...prev, 
+        [dayIdx]: { start: '', end: '', mode: 'in-person' } 
+      }));
+      
+      setSuccess('Time slot added successfully!');
+      setTimeout(() => setSuccess(''), 3000);
+      
     } catch (err) {
       console.error('Error adding slot:', err);
+      setError('Failed to add time slot. Please try again.');
     } finally {
       setSavingAvailability(false);
     }
   };
 
-  // --- Remove Slot ---
+  // Remove Slot with confirmation
   const handleRemoveSlot = async (dayIdx, slotIdx) => {
+    if (!window.confirm('Are you sure you want to remove this time slot?')) {
+      return;
+    }
+    
     setSavingAvailability(true);
     try {
       const dayAvail = availability[dayIdx];
       const updatedSlots = dayAvail.available_slots.filter((_, i) => i !== slotIdx);
+      
       await axios.post(`${BACKEND_URL}/availability/lawyer`, {
         lawyer_id: lawyerId,
         day_of_week: dayIdx,
         available_slots: updatedSlots,
         timezone: dayAvail.timezone
       }, { headers: { Authorization: `Bearer ${token}` } });
-      setAvailability(avail => Array.isArray(avail) ? avail.map((a, i) => i === dayIdx ? { ...a, available_slots: updatedSlots } : a) : []);
+      
+      setAvailability(prev => prev.map((day, idx) => 
+        idx === dayIdx ? { 
+          ...day, 
+          available_slots: updatedSlots,
+          enabled: updatedSlots.length > 0
+        } : day
+      ));
+      
+      setSuccess('Time slot removed successfully!');
+      setTimeout(() => setSuccess(''), 3000);
+      
     } catch (err) {
       console.error('Error removing slot:', err);
+      setError('Failed to remove time slot. Please try again.');
     } finally {
       setSavingAvailability(false);
     }
   };
 
-  // --- Buffer Time Change ---
+  // Buffer Time Change
   const handleBufferChange = (e) => {
     setBufferTime(Number(e.target.value));
     // TODO: Save buffer time to backend if supported
   };
 
-  // --- Holiday Picker ---
+  // Holiday Management
   const handleAddHoliday = (date) => {
     if (!date) return;
+    if (holidays.some(h => h.getTime() === date.getTime())) {
+      setError('This date is already marked as a holiday');
+      return;
+    }
     setHolidays(prev => [...prev, date]);
+    setSuccess('Holiday added successfully!');
+    setTimeout(() => setSuccess(''), 3000);
     // TODO: Save to backend if supported
   };
+
   const handleRemoveHoliday = (idx) => {
     setHolidays(prev => prev.filter((_, i) => i !== idx));
+    setSuccess('Holiday removed successfully!');
+    setTimeout(() => setSuccess(''), 3000);
     // TODO: Remove from backend if supported
   };
 
-  // ───────────────────────────────────────────────────────────────────────────
+  // Format slot display
+  const formatSlotDisplay = (slot) => {
+    const [time, mode] = slot.split('|');
+    return { time, mode: mode || 'in-person' };
+  };
+
+  // Get mode icon
+  const getModeIcon = (mode) => {
+    switch(mode) {
+      case 'video': return <FaVideo />;
+      case 'in-person': return <FaMapMarkerAlt />;
+      default: return <FaMapMarkerAlt />;
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -663,29 +1154,28 @@ const ScheduleMeeting = () => {
 
       console.log('📤 Posting payload:', calendarEvent);
       const response = await axios.post(
-       `${ BACKEND_URL}/appointments`,
+        `${BACKEND_URL}/appointments`,
         calendarEvent,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('📥 Response from backend:', response.data);
 
       const appointmentFromBackend = response.data.appointment;
-      // Build the object that CalendarPage expects for `newEvent`
       const newEvent = {
-        _id:            appointmentFromBackend._id,
+        _id: appointmentFromBackend._id,
         start_datetime: appointmentFromBackend.start_datetime,
-        end_datetime:   appointmentFromBackend.end_datetime,
-        mode:           appointmentFromBackend.mode,
-        notes:          appointmentFromBackend.notes
+        end_datetime: appointmentFromBackend.end_datetime,
+        mode: appointmentFromBackend.mode,
+        notes: appointmentFromBackend.notes
       };
 
       setSuccess('Meeting scheduled successfully! Redirecting...');
       setTimeout(() => {
         navigate('/dashboard', { 
           state: { 
-            success:  true,
-            message:  `Meeting "${formData.title}" scheduled successfully`,
-            newEvent  // pass the real appointment object
+            success: true,
+            message: `Meeting "${formData.title}" scheduled successfully`,
+            newEvent
           }
         });
       }, 1500);
@@ -701,7 +1191,6 @@ const ScheduleMeeting = () => {
       setIsSubmitting(false);
     }
   };
-  // ───────────────────────────────────────────────────────────────────────────
 
   return (
     <ScheduleMeetingContainer>
@@ -709,216 +1198,221 @@ const ScheduleMeeting = () => {
         <FaArrowLeft /> Back to Dashboard
       </BackButton>
       
-      {/* --- Weekly Availability Management Section --- */}
-      <ScheduleMeetingCard style={{
-  marginBottom: '2rem',
-  background: '#f9fafb',
-  boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
-  border: 'none'
-}}>
-        <h2 style={{
-          fontWeight: 800,
-          fontSize: '2.2rem',
-          color: '#1e293b',
-          marginBottom: '1.5rem',
-          letterSpacing: '-1px'
-        }}>
-          Weekly Availability Management
-        </h2>
-        <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: 16 }}>
-          <label style={{ fontWeight: 600, color: '#334155' }}>
-            Buffer Time Between Appointments:
-          </label>
-          <select
-            value={bufferTime}
-            onChange={handleBufferChange}
-            style={{
-              padding: '0.5rem 1rem',
-              borderRadius: 8,
-              border: '1px solid #cbd5e1',
-              fontSize: '1rem',
-              background: '#fff',
-              color: '#1e293b'
-            }}
-          >
-            {BUFFER_OPTIONS.map(opt => (
-              <option key={opt} value={opt}>{opt} min</option>
-            ))}
-          </select>
-          <span style={{ color: '#64748b', fontSize: '0.95rem' }}>(Not yet saved to backend)</span>
-        </div>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '2rem',
-          marginBottom: '2rem'
-        }}>
-          {WEEKDAYS.map((day, idx) => (
-            <div key={day} style={{
-              background: '#fff',
-              borderRadius: 10,
-              boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
-              padding: '1.25rem',
-              minWidth: 200,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12
-            }}>
-              <h4 style={{
-                marginBottom: 12,
-                color: '#2563eb',
-                fontWeight: 700,
-                fontSize: '1.1rem',
-                letterSpacing: '-0.5px'
-              }}>{day}</h4>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8
-              }}>
-                <input
-                  type="time"
-                  value={newSlot[idx]?.start || ''}
-                  onChange={e => setNewSlot(ns => ({ ...ns, [idx]: { ...ns[idx], start: e.target.value } }))}
-                  style={{ width: 90, padding: '0.4rem 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '1rem' }}
-                  placeholder="Start"
-                />
-                <span style={{ fontWeight: 600, color: '#64748b' }}>to</span>
-                <input
-                  type="time"
-                  value={newSlot[idx]?.end || ''}
-                  onChange={e => setNewSlot(ns => ({ ...ns, [idx]: { ...ns[idx], end: e.target.value } }))}
-                  style={{ width: 90, padding: '0.4rem 0.5rem', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '1rem' }}
-                  placeholder="End"
-                />
-                {/* Mode Selector */}
-                <div className="form-group">
-                  <label htmlFor={`mode-${idx}`}>Mode</label>
-                  <select
-                    id={`mode-${idx}`}
-                    value={newSlot[idx]?.mode || 'in-person'}
-                    onChange={e => setNewSlot(ns => ({
-                      ...ns,
-                      [idx]: { ...ns[idx], mode: e.target.value || 'in-person' }
-                    }))}
-                  >
-                    <option value="in-person">In Person</option>
-                    <option value="video">Video</option>
-                  </select>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleAddSlot(idx)}
-                  disabled={savingAvailability}
-                  style={{
-                    background: '#22c55e',
-                    border: 'none',
-                    color: '#fff',
-                    borderRadius: '50%',
-                    width: 32,
-                    height: 32,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '1.2rem',
-                    cursor: 'pointer',
-                    boxShadow: '0 1px 4px rgba(34,197,94,0.08)'
-                  }}
-                  title="Add slot"
-                >
-                  <FaPlusCircle />
-                </button>
-              </div>
-              <ul style={{ paddingLeft: 0, listStyle: 'none', marginBottom: 10 }}>
-                {(availability[idx]?.available_slots || []).map((slot, slotIdx) => (
-                  <li key={slotIdx} style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginBottom: 6,
-                    background: '#f1f5f9',
-                    borderRadius: 6,
-                    padding: '0.25rem 0.5rem'
-                  }}>
-                    <span style={{ flex: 1, color: '#334155' }}>{slot}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSlot(idx, slotIdx)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#ef4444',
-                        cursor: 'pointer',
-                        fontSize: '1.1rem',
-                        marginLeft: 6
-                      }}
-                      title="Remove slot"
-                    >
-                      <FaTrash />
-                    </button>
-                  </li>
+      {/* Error/Success Messages */}
+      {error && <AlertError>{error}</AlertError>}
+      {success && <AlertSuccess>{success}</AlertSuccess>}
+      
+      {/* Weekly Availability Management Section */}
+      <ScheduleMeetingCard>
+        <AvailabilityHeader>
+          <div>
+            <AvailabilityTitle>
+              <FaClock />
+              Weekly Availability Management
+              <InfoTooltip data-tooltip="Set your weekly schedule and manage time slots">
+                <FaInfoCircle size={16} color="#64748b" />
+              </InfoTooltip>
+            </AvailabilityTitle>
+            <AvailabilitySubtitle>
+              Configure your weekly schedule and manage available time slots for client appointments
+            </AvailabilitySubtitle>
+          </div>
+          <SettingsPanel>
+            <SettingGroup>
+              <SettingLabel>Buffer Time:</SettingLabel>
+              <SettingSelect value={bufferTime} onChange={handleBufferChange}>
+                {BUFFER_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div style={{ marginTop: '2rem' }}>
-          <label style={{ fontWeight: 600, color: '#334155' }}>Mark Holidays/Unavailable Dates:</label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
-            <DatePicker
+              </SettingSelect>
+            </SettingGroup>
+            <SaveIndicator $saving={savingAvailability}>
+              {savingAvailability ? (
+                <>
+                  <Spinner />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <FaCheck />
+                  Changes saved
+                </>
+              )}
+            </SaveIndicator>
+          </SettingsPanel>
+        </AvailabilityHeader>
+
+        <WeekGrid>
+          {WEEKDAYS.map((day, idx) => {
+            const dayAvailability = availability[idx] || { available_slots: [], enabled: false };
+            const isEnabled = dayAvailability.enabled;
+            
+            return (
+              <DayCard key={day}>
+                <DayHeader>
+                  <DayName>{day}</DayName>
+                  <DayToggle 
+                    $active={isEnabled}
+                    onClick={() => handleDayToggle(idx)}
+                  >
+                    {isEnabled ? 'Active' : 'Inactive'}
+                  </DayToggle>
+                </DayHeader>
+
+                {isEnabled && (
+                  <>
+                    <AddSlotSection>
+                      <AddSlotRow>
+                        <TimeInputGroup>
+                          <FaClock color="#6b7280" size={14} />
+                          <TimeInput
+                            type="time"
+                            value={newSlot[idx]?.start || ''}
+                            onChange={e => setNewSlot(prev => ({ 
+                              ...prev, 
+                              [idx]: { ...prev[idx], start: e.target.value } 
+                            }))}
+                            placeholder="Start time"
+                          />
+                        </TimeInputGroup>
+                        
+                        <span style={{ color: '#6b7280', fontWeight: '500' }}>to</span>
+                        
+                        <TimeInputGroup>
+                          <FaClock color="#6b7280" size={14} />
+                          <TimeInput
+                            type="time"
+                            value={newSlot[idx]?.end || ''}
+                            onChange={e => setNewSlot(prev => ({ 
+                              ...prev, 
+                              [idx]: { ...prev[idx], end: e.target.value } 
+                            }))}
+                            placeholder="End time"
+                          />
+                        </TimeInputGroup>
+                        
+                        <ModeSelect
+                          value={newSlot[idx]?.mode || 'in-person'}
+                          onChange={e => setNewSlot(prev => ({
+                            ...prev,
+                            [idx]: { ...prev[idx], mode: e.target.value }
+                          }))}
+                        >
+                          <option value="in-person">In Person</option>
+                          <option value="video">Video Call</option>
+                        </ModeSelect>
+                        
+                        <AddButton
+                          type="button"
+                          onClick={() => handleAddSlot(idx)}
+                          disabled={savingAvailability || !newSlot[idx]?.start || !newSlot[idx]?.end}
+                        >
+                          <FaPlusCircle />
+                          Add Slot
+                        </AddButton>
+                      </AddSlotRow>
+                    </AddSlotSection>
+
+                    <SlotsList>
+                      {dayAvailability.available_slots.length === 0 ? (
+                        <EmptyState>
+                          No time slots configured for {day}.
+                          <br />
+                          Add your first time slot above to get started.
+                        </EmptyState>
+                      ) : (
+                        dayAvailability.available_slots.map((slot, slotIdx) => {
+                          const { time, mode } = formatSlotDisplay(slot);
+                          return (
+                            <SlotItem key={slotIdx}>
+                              <SlotInfo>
+                                <SlotTime>{time}</SlotTime>
+                                <SlotMode>
+                                  {getModeIcon(mode)}
+                                  {mode}
+                                </SlotMode>
+                              </SlotInfo>
+                              <RemoveButton
+                                type="button"
+                                onClick={() => handleRemoveSlot(idx, slotIdx)}
+                                title="Remove this time slot"
+                              >
+                                <FaTrash size={12} />
+                              </RemoveButton>
+                            </SlotItem>
+                          );
+                        })
+                      )}
+                    </SlotsList>
+                  </>
+                )}
+
+                {!isEnabled && (
+                  <EmptyState>
+                    {day} is currently inactive.
+                    <br />
+                    Click "Inactive" above to enable this day.
+                  </EmptyState>
+                )}
+              </DayCard>
+            );
+          })}
+        </WeekGrid>
+
+        {/* Holiday Management */}
+        <HolidaySection>
+          <HolidayHeader>
+            <FaCalendarTimes color="#ea580c" />
+            <HolidayTitle>Holiday & Unavailable Dates</HolidayTitle>
+            <InfoTooltip data-tooltip="Mark dates when you're unavailable for appointments">
+              <FaInfoCircle size={14} color="#ea580c" />
+            </InfoTooltip>
+          </HolidayHeader>
+          
+          <HolidayControls>
+            <HolidayPicker
               selected={null}
               onChange={handleAddHoliday}
-              placeholderText="Select date"
+              placeholderText="Select a date to mark as unavailable"
               minDate={new Date()}
-              dateFormat="yyyy-MM-dd"
-              style={{
-                padding: '0.5rem 1rem',
-                borderRadius: 8,
-                border: '1px solid #cbd5e1',
-                fontSize: '1rem'
-              }}
+              dateFormat="MMM dd, yyyy"
             />
-            <span style={{ color: '#64748b', fontSize: '0.95rem' }}>(Not yet saved to backend)</span>
-          </div>
-          <ul style={{ paddingLeft: 0, listStyle: 'none', marginTop: 10, display: 'flex', gap: 10 }}>
-            {holidays.map((date, idx) => (
-              <li key={idx} style={{
-                background: '#fbbf24',
-                color: '#fff',
-                padding: '4px 14px',
-                borderRadius: 16,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                fontWeight: 600
-              }}>
-                {date.toLocaleDateString()}
-                <button
-                  type="button"
-                  onClick={() => handleRemoveHoliday(idx)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#fff',
-                    cursor: 'pointer',
-                    fontSize: '1.1rem',
-                    marginLeft: 4
-                  }}
-                  title="Remove holiday"
-                >
-                  <FaCalendarTimes />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+          </HolidayControls>
+          
+          {holidays.length > 0 ? (
+            <HolidayList>
+              {holidays.map((date, idx) => (
+                <HolidayItem key={idx}>
+                  {date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                  })}
+                  <RemoveButton
+                    type="button"
+                    onClick={() => handleRemoveHoliday(idx)}
+                    title="Remove this holiday"
+                  >
+                    <FaTrash size={10} />
+                  </RemoveButton>
+                </HolidayItem>
+              ))}
+            </HolidayList>
+          ) : (
+            <EmptyState style={{ marginTop: '1rem' }}>
+              No holidays marked. Select dates above when you'll be unavailable.
+            </EmptyState>
+          )}
+        </HolidaySection>
       </ScheduleMeetingCard>
-      {/* --- End Weekly Availability Management Section --- */}
       
-      {/* --- Calendar View Section --- */}
-      <ScheduleMeetingCard style={{ marginBottom: '2rem', background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
-        <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
-          Calendar View (Week)
-        </h2>
+      {/* Calendar View Section */}
+      <ScheduleMeetingCard style={{ background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
+        <MeetingHeader>
+          <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
+            Calendar View (Week)
+          </h2>
+        </MeetingHeader>
         <div style={{ minHeight: 400, background: '#fff', borderRadius: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '2rem' }}>
           <Calendar
             localizer={localizer}
@@ -933,13 +1427,14 @@ const ScheduleMeeting = () => {
         </div>
       </ScheduleMeetingCard>
 
-      {/* --- Appointment Management Section --- */}
-      <ScheduleMeetingCard style={{ marginBottom: '2rem', background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
-        <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
-          Appointment Management
-        </h2>
+      {/* Appointment Management Section */}
+      <ScheduleMeetingCard style={{ background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
+        <MeetingHeader>
+          <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
+            Appointment Management
+          </h2>
+        </MeetingHeader>
         <div style={{ background: '#fff', borderRadius: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '2rem' }}>
-          {/* Replace mock data with real appointments */}
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '1rem' }}>
             <thead>
               <tr style={{ background: '#f1f5f9', color: '#334155' }}>
@@ -952,24 +1447,89 @@ const ScheduleMeeting = () => {
             </thead>
             <tbody>
               {appointmentsLoading ? (
-                <tr><td colSpan="5" style={{ textAlign: 'center' }}>Loading...</td></tr>
+                <tr><td colSpan="5" style={{ textAlign: 'center', padding: '2rem' }}>Loading appointments...</td></tr>
               ) : (appointments.length === 0 ? (
-                <tr><td colSpan="5" style={{ textAlign: 'center' }}>No appointments found.</td></tr>
+                <tr><td colSpan="5" style={{ textAlign: 'center', padding: '2rem' }}>No appointments found for the selected date.</td></tr>
               ) : appointments.map(appt => (
                 <tr key={appt._id || appt.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '0.75rem' }}>{appt.start_datetime ? new Date(appt.start_datetime).toLocaleDateString() : ''}</td>
-                  <td style={{ padding: '0.75rem' }}>{appt.start_datetime && appt.end_datetime ? `${new Date(appt.start_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${new Date(appt.end_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}</td>
-                  <td style={{ padding: '0.75rem' }}>{appt.clientName || appt.client?.name || '-'}</td>
-                  <td style={{ padding: '0.75rem' }}>{appt.status || '-'}</td>
                   <td style={{ padding: '0.75rem' }}>
-                    {appt.status === 'pending' && (
-                      <>
-                        <button style={{ background: '#22c55e', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', marginRight: 6, cursor: 'pointer' }}>Accept</button>
-                        <button style={{ background: '#ef4444', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', marginRight: 6, cursor: 'pointer' }}>Decline</button>
-                      </>
-                    )}
-                    <button style={{ background: '#fbbf24', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', marginRight: 6, cursor: 'pointer' }}>Cancel</button>
-                    <button style={{ background: '#2563eb', color: '#fff', border: 'none', borderRadius: 6, padding: '0.4rem 0.9rem', cursor: 'pointer' }}>Reschedule</button>
+                    {appt.start_datetime ? new Date(appt.start_datetime).toLocaleDateString() : '-'}
+                  </td>
+                  <td style={{ padding: '0.75rem' }}>
+                    {appt.start_datetime && appt.end_datetime ? 
+                      `${new Date(appt.start_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${new Date(appt.end_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` 
+                      : '-'
+                    }
+                  </td>
+                  <td style={{ padding: '0.75rem' }}>{appt.clientName || appt.client?.name || '-'}</td>
+                  <td style={{ padding: '0.75rem' }}>
+                    <span style={{ 
+                      background: appt.status === 'confirmed' ? '#dcfce7' : appt.status === 'pending' ? '#fef3c7' : '#fee2e2',
+                      color: appt.status === 'confirmed' ? '#166534' : appt.status === 'pending' ? '#92400e' : '#991b1b',
+                      padding: '0.25rem 0.5rem',
+                      borderRadius: '12px',
+                      fontSize: '0.75rem',
+                      fontWeight: '500',
+                      textTransform: 'capitalize'
+                    }}>
+                      {appt.status || 'pending'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '0.75rem' }}>
+                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      {appt.status === 'pending' && (
+                        <>
+                          <button style={{ 
+                            background: '#22c55e', 
+                            color: '#fff', 
+                            border: 'none', 
+                            borderRadius: 6, 
+                            padding: '0.4rem 0.8rem', 
+                            cursor: 'pointer',
+                            fontSize: '0.75rem',
+                            fontWeight: '500'
+                          }}>
+                            Accept
+                          </button>
+                          <button style={{ 
+                            background: '#ef4444', 
+                            color: '#fff', 
+                            border: 'none', 
+                            borderRadius: 6, 
+                            padding: '0.4rem 0.8rem', 
+                            cursor: 'pointer',
+                            fontSize: '0.75rem',
+                            fontWeight: '500'
+                          }}>
+                            Decline
+                          </button>
+                        </>
+                      )}
+                      <button style={{ 
+                        background: '#f59e0b', 
+                        color: '#fff', 
+                        border: 'none', 
+                        borderRadius: 6, 
+                        padding: '0.4rem 0.8rem', 
+                        cursor: 'pointer',
+                        fontSize: '0.75rem',
+                        fontWeight: '500'
+                      }}>
+                        Cancel
+                      </button>
+                      <button style={{ 
+                        background: '#3b82f6', 
+                        color: '#fff', 
+                        border: 'none', 
+                        borderRadius: 6, 
+                        padding: '0.4rem 0.8rem', 
+                        cursor: 'pointer',
+                        fontSize: '0.75rem',
+                        fontWeight: '500'
+                      }}>
+                        Reschedule
+                      </button>
+                    </div>
                   </td>
                 </tr>
               )))}
@@ -977,9 +1537,6 @@ const ScheduleMeeting = () => {
           </table>
         </div>
       </ScheduleMeetingCard>
-      {/* --- End Appointment Management Section --- */}
-      
-      
     </ScheduleMeetingContainer>
   );
 };

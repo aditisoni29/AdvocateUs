@@ -1001,7 +1001,15 @@ const   OurAttorneys = () => {
   useEffect(() => {
     console.log("lawyerDashboard mounted");
     api.get('/lawyers')
-      .then(res => setLawyers(res.data))
+      .then(res => {
+        let arr = Array.isArray(res.data) ? res.data : res.data.lawyers || [];
+        // Normalize _id for online status tracking
+        arr = arr.map(lawyer => ({
+          ...lawyer,
+          _id: lawyer._id || lawyer.id
+        }));
+        setLawyers(arr);
+      })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -1024,8 +1032,10 @@ const   OurAttorneys = () => {
 
   // sort
   const sorted = [...lawyers].sort((a, b) => {
-    if (sortBy === 'name-asc')   return a.firstName.localeCompare(b.firstName);
-    if (sortBy === 'name-desc')  return b.firstName.localeCompare(a.firstName);
+    const aName = a.firstName || a.name || '';
+    const bName = b.firstName || b.name || '';
+    if (sortBy === 'name-asc')   return aName.localeCompare(bName);
+    if (sortBy === 'name-desc')  return bName.localeCompare(aName);
     if (sortBy === 'exp-high')   return (b.yearsOfExperience||0) - (a.yearsOfExperience||0);
     if (sortBy === 'exp-low')    return (a.yearsOfExperience||0) - (b.yearsOfExperience||0);
     return 0;
@@ -1167,7 +1177,7 @@ const   OurAttorneys = () => {
                   </AttorneyImageContainer>
                   <AttorneyInfo>
                     <h3>
-                      {l.firstName} {l.lastName}
+                      {l.name || `${l.firstName || ''} ${l.lastName || ''}`}
                       <AttorneyStatusBadge className={l.isOnline ? 'online' : 'offline'}>
                         <FaCircle size={8}/> {l.isOnline ? 'Online' : 'Offline'}
                       </AttorneyStatusBadge>

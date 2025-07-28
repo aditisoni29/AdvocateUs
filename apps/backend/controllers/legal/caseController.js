@@ -1,10 +1,21 @@
 // controllers/caseController.js
-// controllers/caseController.js
+
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, '../../.env') }); // ✅ Ensure .env is loaded here
+
 import axios from 'axios';
 import Case from '../../models/legal/case.js';
 
-const IK_BASE = process.env.INDIAN_KANOON_API_URL;    // e.g. "https://api.indiankanoon.org"
-const IK_KEY  = process.env.INDIAN_KANOON_API_KEY;    // your token
+const IK_BASE = process.env.INDIAN_KANOON_API_URL;
+const IK_KEY = process.env.INDIAN_KANOON_API_KEY;
+
+console.log("🌍 IK_BASE:", IK_BASE);
+console.log("🔑 IK_KEY:", IK_KEY);
 
 export async function upsertCaseFromIndianKanoon(caseNumber) {
   // 1) build the form-body
@@ -74,7 +85,8 @@ export async function getCaseByNumber(req, res) {
   } catch (err) {
     console.error('Error in getCaseByNumber:', err);
     if (err.response?.status === 404) {
-      return res.status(404).json({ error: 'Case not found' });
+      return res.status(404).json({ error: 'Case not found in Indian Kanoon' });
+      
     }
     return res.status(502).json({ error: 'Failed to fetch from Indian Kanoon' });
   }

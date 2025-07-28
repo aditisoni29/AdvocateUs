@@ -1,11 +1,9 @@
-// src/services/api/axios.js
-
 import axios from 'axios';
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
 
 const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE,
   withCredentials: true,
   timeout: 10000,
   headers: {
@@ -13,31 +11,36 @@ const api = axios.create({
   },
 });
 
-// Request interceptor to attach JWT token
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+// Attach CSRF token from localStorage (if available)
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers['Authorization'] = `Bearer ${token}`;
+  }
+  return config;
+});
 
-// Response interceptor for error handling
+
+// Handle 401 globally
 api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response) {
-      if (error.response.status === 401) {
-        // Clear token and redirect to login
-        localStorage.removeItem('token');
-        window.location.href = '/login';
-      } 
+  (res) => res,
+  (err) => {
+    if (err.response?.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('csrfToken');
+      window.location.href = '/login';
     }
-    return Promise.reject(error);
+    return Promise.reject(err);
   }
 );
+
+// CSRF fetch utility
+export const fetchCsrfToken = async () => {
+  const res = await api.get('/csrf-token');
+  const csrfToken = res.data.csrfToken;
+  localStorage.setItem('csrfToken', csrfToken);
+  api.defaults.headers['X-CSRF-Token'] = csrfToken;
+  return csrfToken;
+};
 
 export default api;

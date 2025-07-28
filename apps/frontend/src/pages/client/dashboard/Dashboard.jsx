@@ -1,19 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
 import {
-    FaBell,
-    FaCalendarCheck,
-    FaClock,
-    FaComments,
-    FaFileContract,
-    FaGavel,
-    FaMoneyBillWave,
-    FaUserCircle,
+  FaBell,
+  FaCalendarCheck,
+  FaClock,
+  FaComments,
+  FaFileContract,
+  FaGavel,
+  FaMoneyBillWave,
+  FaUserCircle,
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
+import { Link } from 'react-router-dom';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../context/client/AuthContext';
-import { useSocket } from '../../../context/SocketContext';
 import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
 
@@ -57,29 +56,32 @@ const Dashboard = () => {
     },
   ]);
 
-  const [notifications, setNotifications] = useState([
-    {
-      id: 201,
-      message: 'Your appointment with John Doe has been confirmed.',
-      time: '2 hours ago',
-      read: false,
-    },
-    {
-      id: 202,
-      message: 'New document uploaded in your case FL-2025-04789.',
-      time: '1 day ago',
-      read: true,
-    },
-    {
-      id: 203,
-      message: 'Your payment for Legal Consultation has been processed.',
-      time: '2 days ago',
-      read: true,
-    },
-  ]);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [notificationsError, setNotificationsError] = useState(null);
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [lawyerId, setLawyerId] = useState(null);
+
+  // Fetch notifications
+  const fetchNotifications = async () => {
+    try {
+      setNotificationsLoading(true);
+      setNotificationsError(null);
+      const response = await api.get('/notifications');
+      setNotifications(response.data);
+    } catch (err) {
+      console.error('Error fetching notifications:', err);
+      setNotificationsError('Failed to load notifications');
+    } finally {
+      setNotificationsLoading(false);
+    }
+  };
+
+  // Fetch notifications on component mount
+  useEffect(() => {
+    fetchNotifications();
+  }, []);
 
   // Function to find the lawyer ID for this client
   const findLawyerId = async () => {
@@ -118,12 +120,28 @@ const Dashboard = () => {
     findLawyerId();
   }, [currentUser]);
 
-  const markNotificationAsRead = id => {
-    setNotifications(
-      notifications.map(notification =>
-        notification.id === id ? { ...notification, read: true } : notification
-      )
-    );
+  const markNotificationAsRead = async (id) => {
+    try {
+      await api.patch(`/notifications/${id}/read`);
+      setNotifications(prev =>
+        prev.map(notification =>
+          notification._id === id ? { ...notification, read: true } : notification
+        )
+      );
+    } catch (err) {
+      console.error('Error marking notification as read:', err);
+    }
+  };
+
+  const markAllNotificationsAsRead = async () => {
+    try {
+      await api.patch('/notifications/mark-all-read');
+      setNotifications(prev =>
+        prev.map(notification => ({ ...notification, read: true }))
+      );
+    } catch (err) {
+      console.error('Error marking all notifications as read:', err);
+    }
   };
 
   const handleChatClick = () => {
@@ -134,6 +152,8 @@ const Dashboard = () => {
       alert('No lawyer associated with your account. Please contact support.');
     }
   };
+
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
     <>
@@ -151,24 +171,47 @@ const Dashboard = () => {
             <div className="notification-dropdown">
               <button className="notification-btn">
                 <FaBell />
-                {notifications.filter(n => !n.read).length > 0 && (
+                {unreadCount > 0 && (
                   <span className="notification-badge">
-                    {notifications.filter(n => !n.read).length}
+                    {unreadCount}
                   </span>
                 )}
               </button>
               <div className="notification-menu">
                 <h4>Notifications</h4>
-                {notifications.length > 0 ? (
+                {notificationsLoading ? (
+                  <p style={{ padding: '16px', textAlign: 'center', color: '#6c757d' }}>Loading notifications...</p>
+                ) : notificationsError ? (
+                  <p style={{ color: '#dc3545', fontSize: '0.9rem', textAlign: 'center', padding: '16px' }}>{notificationsError}</p>
+                ) : notifications.length > 0 ? (
                   <ul className="notification-list">
-                    {notifications.map(notification => (
+                    {notifications.slice(0, 5).map(notification => (
                       <li
-                        key={notification.id}
+                        key={notification._id}
                         className={`notification-item ${!notification.read ? 'unread' : ''}`}
-                        onClick={() => markNotificationAsRead(notification.id)}
+                        onClick={() => markNotificationAsRead(notification._id)}
                       >
-                        <p>{notification.message}</p>
-                        <span className="notification-time">{notification.time}</span>
+                        <div className="notification-content">
+                          <h5 style={{ 
+                            margin: '0 0 4px 0', 
+                            fontSize: '0.95rem', 
+                            fontWeight: 600, 
+                            color: '#2c3e50' 
+                          }}>
+                            {notification.title}
+                          </h5>
+                          <p style={{ 
+                            margin: '0 0 4px 0', 
+                            fontSize: '0.9rem', 
+                            color: '#2c3e50', 
+                            lineHeight: '1.3' 
+                          }}>
+                            {notification.message}
+                          </p>
+                          <span className="notification-time">
+                            {new Date(notification.createdAt).toLocaleString()}
+                          </span>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -177,6 +220,27 @@ const Dashboard = () => {
                 )}
                 <div className="notification-footer">
                   <Link to="/notifications">View All</Link>
+                  {unreadCount > 0 && (
+                    <button 
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#8b4513',
+                        cursor: 'pointer',
+                        fontSize: '0.85rem',
+                        padding: '8px 12px',
+                        borderRadius: '4px',
+                        transition: 'background 0.2s ease',
+                        marginTop: '8px',
+                        width: '100%'
+                      }}
+                      onMouseOver={(e) => e.target.style.background = 'rgba(139, 69, 19, 0.1)'}
+                      onMouseOut={(e) => e.target.style.background = 'none'}
+                      onClick={markAllNotificationsAsRead}
+                    >
+                      Mark All as Read
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -264,7 +328,7 @@ const Dashboard = () => {
               )}
             </div>
             <div className="card-footer">
-              <Link to="/book-appointment" className="btn btn-secondary">
+              <Link to="/dashboard/new-case" className="btn btn-secondary">
                 New Case Consultation
               </Link>
             </div>

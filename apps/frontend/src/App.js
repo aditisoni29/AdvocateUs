@@ -1,9 +1,8 @@
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import { AuthProvider } from "./context/client/AuthContext";
 import { ErrorProvider } from "./context/client/ErrorContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
 import { UserProfileProvider } from "./context/client/UserProfileContext";
@@ -22,10 +21,9 @@ import Backtop from "./components/employee/Backtop";
 import Scrolltop from "./components/employee/Scrolltotop";
 import { useAuth } from "./hooks/client/useAuth";
 
-import { useEffect } from 'react';
 import "./App.css";
 import "./i18n";
-
+//  import api from './services/legal/axios';
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 import VerifyEmail from './pages/VerifyEmail.jsx';
 
@@ -74,7 +72,8 @@ const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes
-const LawyerDashboard = lazy(() => import("./pages/admin/LMD"));
+const LawyerDashboard= lazy(()=>import("./pages/admin/LMD"));
+const EmployeeDashboard= lazy(()=>import("./pages/employee/dashboard"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -88,6 +87,15 @@ const FirmSettings = lazy(() => import("./pages/admin/FirmSettings"));
 const Reports = lazy(() => import("./pages/admin/Reports"));
 const AttorneySettings = lazy(() => import("./pages/attorney/settings"));
 const AttorneyAvailability = lazy(() => import("./pages/attorney/availability"));
+
+// ADDED: New Case Component for Admin Dashboard
+const NewCase = lazy(() => import("./components/admin/new-case-component"));
+
+// ADDED: New Case Component for Attorney Dashboard
+const AttorneyNewCase = lazy(() => import("./components/attorney/new-case-component"));
+
+// ADDED: New Case Component for Client Dashboard
+const ClientNewCase = lazy(() => import("./components/client/features/dashboard/NewCase"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -147,6 +155,10 @@ const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
 const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
 const AttorneyChatPage = React.lazy(() => import("./pages/attorney/ChatPage"));
+const AdminNavbar = lazy(() =>
+  import("./components/navbars/AdminNavbar")
+);
+
 
 const Meeting = React.lazy(() => import("./components/attorney/schedule-meeting"));
 
@@ -185,7 +197,6 @@ useEffect(() => {
       <Toaster position="top-center" reverseOrder={false} />
       <ErrorProvider>
         <ErrorBoundary>
-          <AuthProvider>
             <ThemeProvider>
               <UserProfileProvider>
 
@@ -227,6 +238,15 @@ useEffect(() => {
                           <DashboardLayout><Dashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
+                      />
+                      <Route
+                      path="/employee-dashboard"
+                      element={
+                        <ProtectedRoute requiredRole="employee">
+                          <DashboardLayout><EmployeeDashboard /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+
                     />
                     <Route
                       path="/book-appointment"
@@ -249,6 +269,14 @@ useEffect(() => {
                       element={
                         <ProtectedRoute requiredRole="client">
                           <DashboardLayout><MyCasesPage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/dashboard/new-case"
+                      element={
+                        <ProtectedRoute requiredRole="client">
+                          <DashboardLayout><ClientNewCase /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -393,7 +421,7 @@ useEffect(() => {
                     <Route
                       path="/attorney-dashboard"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyDashboard /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -403,7 +431,7 @@ useEffect(() => {
                     <Route
                       path="/attorney/clients"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ClientManagement /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -420,7 +448,7 @@ useEffect(() => {
                     <Route
                       path="/attorney/cases"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><CaseList /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -428,7 +456,7 @@ useEffect(() => {
                     <Route
                       path="/attorney/causelist"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyCauseList /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -436,7 +464,7 @@ useEffect(() => {
                     <Route
                       path="/attorney/elibrary"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ELibrary /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -446,7 +474,7 @@ useEffect(() => {
                     <Route
                       path="/attorney/profile"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><ProfilePage /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -454,7 +482,7 @@ useEffect(() => {
                     <Route
                       path="/attorney/settings"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneySettings /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -462,7 +490,7 @@ useEffect(() => {
                     <Route
                       path="/attorney/availability"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
                           <DashboardLayout><AttorneyAvailability /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -493,16 +521,14 @@ useEffect(() => {
                       }
                     />
 
-
                     <Route
-                      path="/attorney/appointments"
+                      path="/attorney/billing"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
-                          <DashboardLayout><CaseList /></DashboardLayout>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                          <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
-
 
                     {/* Admin/Firm Routes */}
                     <Route
@@ -540,7 +566,7 @@ useEffect(() => {
                     <Route
                       path="/admin/lmd"
                       element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <ProtectedRoute requiredRole={["admin", "firm", "employee"]}>
                           <DashboardLayout><LMD /></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -582,6 +608,22 @@ useEffect(() => {
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm"]}>
                           <DashboardLayout><Reports /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/new-case-component"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><NewCase /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/attorney/new-case-component"
+                      element={
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                          <DashboardLayout><AttorneyNewCase /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -631,19 +673,16 @@ useEffect(() => {
                     />
                     <Route
                       path="/versions/:docId"
-// <<<<<<< feature-navbar-billing_siddhant
-// =======
-//                       element={
-//                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
-//                           <DashboardLayout>
-//                             <Version />
-//                           </DashboardLayout>
-//                         </ProtectedRoute>
-//                       }
-//                     />
-//                     <Route
-//                       path="/admin/rcs-chat"
-// >>>>>>> main
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
+                          <DashboardLayout>
+                            <Version />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/rcs-chat"
                       element={
                         <ProtectedRoute requiredRole={["admin", "firm","client"]}>
                           <DashboardLayout>
@@ -675,7 +714,6 @@ useEffect(() => {
                 <Backtop />
               </UserProfileProvider>
             </ThemeProvider>
-          </AuthProvider>
         </ErrorBoundary>
       </ErrorProvider>
     </GoogleOAuthProvider>
