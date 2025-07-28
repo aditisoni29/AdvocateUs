@@ -3,9 +3,9 @@ import { FaBriefcase, FaFilter, FaGavel, FaMapMarkerAlt, FaSearch, FaStar } from
 import { useNavigate } from 'react-router-dom';
 import lawyerService from '../../../api/client/lawyerService';
 import '../../../styles/pages/findlawyer.css';
-
-// Use the existing axios instance from config/api.js which has proper CSRF handling
 import api from '../../../config/api.js';
+
+// DO NOT import or render ClientNavbar or ClientSidebar here!
 
 const FindLawyers = () => {
   const navigate = useNavigate();

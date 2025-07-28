@@ -207,8 +207,10 @@ function App() {
                     <Route
                       path="/find-lawyers"
                       element={
-                        <ProtectedRoute>
-                          <MainLayout><FindLawyersPage /></MainLayout>
+                        <ProtectedRoute requiredRole="client">
+                          <DashboardLayout>
+                            <FindLawyersPage />
+                          </DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
