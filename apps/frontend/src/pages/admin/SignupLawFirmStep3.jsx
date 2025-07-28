@@ -1,7 +1,7 @@
 
 // src/pages/admin/SignupLawFirmStep3.jsx
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
@@ -14,7 +14,7 @@ const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
-const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSubmit, onBack }) => {
+const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSuccess, onBack }) => {
   const { signup, login } = useAuth();
   const [formData, setFormData] = useState({
     firmName: lawFirmData.firmName || '',
@@ -31,7 +31,22 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSubmit, onBack }) =
   const [successMsg, setSuccessMsg] = useState('');
   const errorRef = useRef('');
   const [forceUpdate, setForceUpdate] = useState(0);
+  const formRef = useRef(null);
   const navigate                    = useNavigate();
+
+  // Force re-render when error states change
+  useEffect(() => {
+    // Error states changed - component will re-render
+    console.log('🔍 Law Firm Form Debug - useEffect triggered');
+    console.log('🔍 Form ref current:', formRef.current);
+    console.log('🔍 Form element exists:', !!formRef.current);
+  }, [globalError, generalError, forceUpdate]);
+
+  // Debug form ref on mount
+  useEffect(() => {
+    console.log('🔍 Law Firm Form Debug - Component mounted');
+    console.log('🔍 Form ref current:', formRef.current);
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value, type, files } = e.target;
@@ -64,6 +79,18 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSubmit, onBack }) =
     e.preventDefault();
     setIsSubmitting(true);
 
+    // Clear only field-specific errors, not general errors
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      // Remove field-specific errors but keep general error
+      Object.keys(newErrors).forEach(key => {
+        if (key !== 'general') {
+          delete newErrors[key];
+        }
+      });
+      return newErrors;
+    });
+
     // run full-step3 validation
     const validationErrors = validateForm(lawFirmData, LAW_FIRM_STEP3_VALIDATION_RULES);
     if (Object.keys(validationErrors).length) {
@@ -76,24 +103,19 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSubmit, onBack }) =
     const [firstName, ...lastArr] = (lawFirmData.fullName || '').trim().split(' ');
     const lastName = lastArr.join(' ');
     const payload = {
-      name: lawFirmData.firmName, // Backend expects 'name' for LawFirm
-      firmName: lawFirmData.firmName,
-      adminName: lawFirmData.fullName,
-      firstName,
-      lastName,
+      fullName: lawFirmData.fullName,
       email: lawFirmData.email,
       phone: lawFirmData.phone,
-      contact_phone: lawFirmData.phone,
       password: lawFirmData.password,
-      userType: 'firm',
-      role: 'firm',
-      barNumber: lawFirmData.barId, // Map barId to barNumber
-      yearsOfExperience: Number(lawFirmData.years), // Ensure number
-      specialties: [lawFirmData.specialization], // Array
+      firmName: lawFirmData.firmName,
       firmAddress: lawFirmData.firmAddress,
       regNumber: lawFirmData.regNumber,
       cityState: lawFirmData.cityState,
+      barId: lawFirmData.barId, // Backend expects barId, not barNumber
+      years: lawFirmData.years, // Backend expects years, not yearsOfExperience
+      specialization: lawFirmData.specialization, // Backend expects specialization, not specialties
       website: lawFirmData.website || '',
+      userType: 'firm'
     };
 
     // Debug: Log what's being sent
@@ -101,28 +123,20 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSubmit, onBack }) =
     console.log('🔍 SignupLawFirmStep3: userType in data:', lawFirmData.userType);
 
     try {
-      const res = await fetch('/api/v1/lawfirms/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        const errJson = await res.json().catch(() => null);
-        throw new Error((errJson && errJson.message) || `Signup failed (${res.status})`);
-      }
-      // Only redirect if the backend returns a valid law firm object
-      const data = await res.json();
-      if ((res.status === 200 || res.status === 201) && data && data.user && data.token) {
-        setSuccessMsg('Law firm registered successfully! Logging you in...');
-        try {
-          // Attempt to log in the user automatically
-          await login(lawFirmData.email, lawFirmData.password);
+      // Use the signup function from useAuth which handles CSRF tokens properly
+      await signup(payload);
+      setSuccessMsg('Law firm registered successfully! Logging you in...');
+      try {
+        // Attempt to log in the user automatically
+        await login(lawFirmData.email, lawFirmData.password);
+        // Use onSuccess prop instead of direct navigation
+        if (onSuccess) {
+          onSuccess();
+        } else {
           navigate('/admin-dashboard', { replace: true });
-        } catch (loginErr) {
-          setErrors({ general: 'Signup succeeded, but auto-login failed. Please log in manually.' });
         }
-      } else {
-        throw new Error('Signup failed: Invalid response from server');
+      } catch (loginErr) {
+        setErrors({ general: 'Signup succeeded, but auto-login failed. Please log in manually.' });
       }
     } catch (err) {
       // Handle different types of errors
@@ -187,9 +201,35 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSubmit, onBack }) =
       errorDiv.textContent = errorMessage;
       
       // Find the form and insert the error at the top
-      const form = document.querySelector('.signup-form-main');
+      const form = formRef.current;
+      console.log('🔍 Law Firm Error Debug - Form ref:', !!form);
+      console.log('🔍 Law Firm Error Debug - Form element:', form);
       if (form) {
         form.insertBefore(errorDiv, form.firstChild);
+        console.log('🔍 Law Firm Error Debug - Error div inserted');
+      } else {
+        // If form not found, try querySelector as fallback
+        const queryForm = document.querySelector('.signup-form-main');
+        console.log('🔍 Law Firm Error Debug - QuerySelector form:', !!queryForm);
+        if (queryForm) {
+          queryForm.insertBefore(errorDiv, queryForm.firstChild);
+          console.log('🔍 Law Firm Error Debug - Error div inserted via querySelector');
+        } else {
+          // If form not found, try again after a longer delay
+          setTimeout(() => {
+            const retryForm = formRef.current || document.querySelector('.signup-form-main');
+            console.log('🔍 Law Firm Error Debug - Retry form ref:', !!retryForm);
+            if (retryForm) {
+              retryForm.insertBefore(errorDiv, retryForm.firstChild);
+              console.log('🔍 Law Firm Error Debug - Error div inserted on retry');
+            } else {
+              console.log('🔍 Law Firm Error Debug - Form still not found after retry');
+              // As a last resort, try to append to body
+              document.body.appendChild(errorDiv);
+              console.log('🔍 Law Firm Error Debug - Error div appended to body');
+            }
+          }, 500); // Increased timeout
+        }
       }
     } finally {
       setIsSubmitting(false);
@@ -205,7 +245,7 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSubmit, onBack }) =
         Set up your law firm admin profile to complete registration and start managing your team.
       </p>
 
-      <form onSubmit={handleSubmit} className="signup-form-main">
+      <form ref={formRef} onSubmit={handleSubmit} className="signup-form-main">
         {/* General Error Display */}
         {(globalError || errorRef.current || generalError) && (
           <div className="signup-error-main" style={{ 
