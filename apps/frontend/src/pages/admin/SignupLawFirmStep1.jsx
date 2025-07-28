@@ -133,7 +133,16 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
             placeholder="e.g. Jane Doe"
             required
           />
-          {errors.fullName && <div className="signup-error-main">{errors.fullName}</div>}
+          {errors.fullName && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.fullName}
+            </div>
+          )}
         </div>
 
         {/* Email */}
@@ -149,7 +158,16 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
             placeholder="firm@email.com"
             required
           />
-          {errors.email && <div className="signup-error-main">{errors.email}</div>}
+          {errors.email && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.email}
+            </div>
+          )}
         </div>
 
         {/* Phone */}
@@ -165,7 +183,16 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
             placeholder="+1 555 123 4567"
             required
           />
-          {errors.phone && <div className="signup-error-main">{errors.phone}</div>}
+          {errors.phone && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.phone}
+            </div>
+          )}
         </div>
 
         {/* Password */}

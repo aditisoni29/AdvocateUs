@@ -1,21 +1,36 @@
 
 // src/pages/admin/SignupLawFirmStep3.jsx
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP3_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
+// Global variable to store error message
+let globalError = '';
+
 const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
-const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
-  const [errors, setErrors]         = useState({});
+const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSubmit, onBack }) => {
+  const { signup, login } = useAuth();
+  const [formData, setFormData] = useState({
+    firmName: lawFirmData.firmName || '',
+    address: lawFirmData.address || '',
+    city: lawFirmData.city || '',
+    state: lawFirmData.state || '',
+    zipCode: lawFirmData.zipCode || '',
+    website: lawFirmData.website || '',
+    description: lawFirmData.description || ''
+  });
+  const [errors, setErrors] = useState({});
+  const [generalError, setGeneralError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
-  const { signup, login } = useAuth();
+  const errorRef = useRef('');
+  const [forceUpdate, setForceUpdate] = useState(0);
   const navigate                    = useNavigate();
 
   const handleInputChange = (e) => {
@@ -110,7 +125,72 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
         throw new Error('Signup failed: Invalid response from server');
       }
     } catch (err) {
-      setErrors({ general: err.message });
+      // Handle different types of errors
+      let errorMessage = 'Registration failed. Please try again.';
+      
+      // Check multiple possible error message locations
+      const errorMsg = err.message || 
+                      err.response?.data?.message || 
+                      err.data?.message ||
+                      err.originalError?.response?.data?.message ||
+                      err.response?.data?.error || 
+                      err.response?.data?.msg ||
+                      '';
+      
+      if (errorMsg) {
+        // Check for various duplicate email error patterns
+        if (errorMsg.toLowerCase().includes('duplicate') || 
+            errorMsg.toLowerCase().includes('already exists') ||
+            errorMsg.toLowerCase().includes('email already') ||
+            errorMsg.toLowerCase().includes('email already registered') ||
+            errorMsg.toLowerCase().includes('e11000') ||
+            errorMsg.toLowerCase().includes('unique constraint') ||
+            errorMsg.toLowerCase().includes('email is already')) {
+          errorMessage = 'An account with this email already exists. Please sign in or use a different email.';
+        } else if (errorMsg.toLowerCase().includes('validation')) {
+          errorMessage = 'Please check your information and try again.';
+        } else if (errorMsg.toLowerCase().includes('network') || errorMsg.toLowerCase().includes('connection')) {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else if (errorMsg.toLowerCase().includes('firm') || errorMsg.toLowerCase().includes('firm name')) {
+          errorMessage = 'Please provide a valid firm name.';
+        } else if (errorMsg.toLowerCase().includes('bar') || errorMsg.toLowerCase().includes('bar number')) {
+          errorMessage = 'Please provide a valid bar number.';
+        } else if (errorMsg.toLowerCase().includes('phone') || errorMsg.toLowerCase().includes('contact')) {
+          errorMessage = 'Please provide a valid phone number.';
+        } else {
+          errorMessage = errorMsg;
+        }
+      }
+      
+      // Store error in global variable for immediate access
+      globalError = errorMessage;
+      
+      // Set ref and state for consistency
+      errorRef.current = errorMessage;
+      setGeneralError(errorMessage);
+      setForceUpdate(prev => prev + 1);
+      
+      // Create error element and append it to the form immediately
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'signup-error-main';
+      errorDiv.style.cssText = `
+        text-align: center;
+        margin-bottom: 16px;
+        padding: 12px;
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        color: #dc2626;
+        font-size: 14px;
+        font-weight: bold;
+      `;
+      errorDiv.textContent = errorMessage;
+      
+      // Find the form and insert the error at the top
+      const form = document.querySelector('.signup-form-main');
+      if (form) {
+        form.insertBefore(errorDiv, form.firstChild);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -126,6 +206,22 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onBack }) => {
       </p>
 
       <form onSubmit={handleSubmit} className="signup-form-main">
+        {/* General Error Display */}
+        {(globalError || errorRef.current || generalError) && (
+          <div className="signup-error-main" style={{ 
+            textAlign: 'center', 
+            marginBottom: 16, 
+            padding: '12px', 
+            backgroundColor: '#fef2f2', 
+            border: '1px solid #fecaca', 
+            borderRadius: '8px',
+            color: '#dc2626',
+            fontSize: '14px',
+            fontWeight: 'bold'
+          }}>
+            {globalError || errorRef.current || generalError}
+          </div>
+        )}
         {/* Bar Council ID */}
         <div>
           <label className="signup-label-main">

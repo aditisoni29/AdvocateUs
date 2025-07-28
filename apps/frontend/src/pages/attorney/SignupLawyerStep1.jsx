@@ -90,7 +90,16 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
             required 
             placeholder="e.g. Jane Smith" 
           />
-          {errors.fullName && <div className="signup-error-main">{errors.fullName}</div>}
+          {errors.fullName && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.fullName}
+            </div>
+          )}
         </div>
         
         <div>
@@ -105,7 +114,16 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
             required 
             placeholder="you@email.com" 
           />
-          {errors.email && <div className="signup-error-main">{errors.email}</div>}
+          {errors.email && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.email}
+            </div>
+          )}
         </div>
         
         <div>
@@ -120,7 +138,16 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
             required 
             placeholder="+1 555 123 4567" 
           />
-          {errors.phone && <div className="signup-error-main">{errors.phone}</div>}
+          {errors.phone && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.phone}
+            </div>
+          )}
         </div>
         
         <div>

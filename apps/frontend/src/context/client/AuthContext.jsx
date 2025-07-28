@@ -94,7 +94,6 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
-      console.log('[Signup] Calling clientAuthService.signup with FormData:', formData);
       const resp = await clientAuthService.signup(formData);
       const token = resp.token;
       const user = resp.user;
@@ -113,7 +112,15 @@ export const AuthProvider = ({ children }) => {
         else msg = err.response.data.message || msg;
       }
       setError(msg);
-      throw new Error(msg);
+      
+      // Preserve the original error structure
+      const enhancedError = new Error(err.response?.data?.message || 'An unexpected error occurred');
+      enhancedError.response = err.response;
+      enhancedError.status = err.response?.status;
+      enhancedError.data = err.response?.data;
+      enhancedError.originalError = err;
+      
+      throw enhancedError;
     } finally {
       setLoading(false);
     }
