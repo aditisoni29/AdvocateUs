@@ -1,37 +1,56 @@
-import React, { useState } from 'react';
-import { GoogleLogin } from '@react-oauth/google';
-import '../../styles/pages/SignupGlobal.css';
-import { validateForm, CLIENT_REGISTRATION_VALIDATION_RULES } from '../../utils/validation';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
+import '../../styles/pages/SignupGlobal.css';
+import { CLIENT_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
+
+// Global variable to store error message
+let globalError = '';
 
 const LawIcon = () => (
-  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
-    <rect x="10" y="18" width="24" height="18" rx="3" fill="#2563eb"/>
-    <rect x="16" y="10" width="12" height="8" rx="2" fill="#3b82f6"/>
-    <rect x="20" y="6" width="4" height="4" rx="1.5" fill="#60a5fa"/>
-    <rect x="18" y="24" width="2" height="8" rx="1" fill="#fff"/>
-    <rect x="24" y="24" width="2" height="8" rx="1" fill="#fff"/>
-  </svg>
+  <div style={{ textAlign: 'center', marginBottom: 16 }}>
+    <div style={{ fontSize: '2rem', marginBottom: 8 }}>⚖️</div>
+  </div>
 );
 
-const SignupClient = () => {
-  const { signup } = useAuth();
+const SignupClient = ({ googlePrefill }) => {
+  const { signup, isAuthenticated, currentUser, refreshAuth } = useAuth();
+  const navigate = useNavigate();
+  const { accountType } = useParams(); // Get the role from the URL
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     password: '',
-    confirmPassword: '',
-    userType: 'client'
+    confirmPassword: ''
   });
   const [errors, setErrors] = useState({});
+  const [generalError, setGeneralError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [idProofFile, setIdProofFile] = useState(null);
-  const navigate = useNavigate();
+  const errorRef = useRef('');
+  const [forceUpdate, setForceUpdate] = useState(0);
+  // Remove pendingRedirect
+
+  // Watch for Google prefill data
+  useEffect(() => {
+    if (googlePrefill) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: googlePrefill.fullName || prev.fullName,
+        email: googlePrefill.email || prev.email
+      }));
+    }
+  }, [googlePrefill]);
+
+  useEffect(() => {
+    if (isAuthenticated && currentUser?.role === 'client') {
+      navigate('/dashboard');
+    }
+  }, [isAuthenticated, currentUser, navigate]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -40,12 +59,30 @@ const SignupClient = () => {
       [name]: value
     }));
     
-    // Clear error for this field when user starts typing
+    // Clear error for this specific field when user starts typing
     if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
+    }
+    
+    // Real-time validation for certain fields
+    if (name === 'email' || name === 'phone' || name === 'password' || name === 'confirmPassword') {
+      const fieldErrors = validateForm({ ...formData, [name]: value }, { [name]: CLIENT_REGISTRATION_VALIDATION_RULES[name] });
+      if (fieldErrors[name]) {
+        setErrors(prev => ({
+          ...prev,
+          [name]: fieldErrors[name]
+        }));
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev };
+          delete newErrors[name];
+          return newErrors;
+        });
+      }
     }
   };
 
@@ -58,6 +95,13 @@ const SignupClient = () => {
         ...prev,
         [name]: fieldErrors[name]
       }));
+    } else {
+      // Clear error if field is valid
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
     }
   };
 
@@ -66,13 +110,35 @@ const SignupClient = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     setIsSubmitting(true);
+    
+    // Clear only field-specific errors, not general errors
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      // Remove field-specific errors but keep general error
+      Object.keys(newErrors).forEach(key => {
+        if (key !== 'general') {
+          delete newErrors[key];
+        }
+      });
+      return newErrors;
+    });
+    
     try {
+      // Client-side validation
+      const validationErrors = validateForm(formData, CLIENT_REGISTRATION_VALIDATION_RULES);
+      if (Object.keys(validationErrors).length > 0) {
+        setErrors(prev => ({ ...prev, ...validationErrors }));
+        setIsSubmitting(false);
+        return;
+      }
+
       const payload = { ...formData, name: formData.fullName };
       delete payload.fullName;
       delete payload.firstName;
       delete payload.lastName;
+      
       // Use FormData for file upload
       const formPayload = new FormData();
       Object.entries(payload).forEach(([key, value]) => {
@@ -81,15 +147,110 @@ const SignupClient = () => {
       if (idProofFile) {
         formPayload.append('idProof', idProofFile);
       }
-      const response = await signup(formPayload);
-      console.log('Registration response:', response);
-      alert('Signup successful! Proceeding to dashboard...');
-      navigate('/dashboard');
+      
+      await signup(formPayload); // signup will update AuthContext
+      await refreshAuth(); // ensure context is updated by verifying token
+      setSuccess(true);
     } catch (error) {
-      console.log("error in signup client", error);
-      // ... existing error handling ...
+      // Handle different types of errors
+      let errorMessage = 'Registration failed. Please try again.';
+      
+      // Check multiple possible error message locations
+      const errorMsg = error.message || 
+                      error.response?.data?.message || 
+                      error.data?.message ||
+                      error.originalError?.response?.data?.message ||
+                      error.response?.data?.error || 
+                      error.response?.data?.msg ||
+                      '';
+      
+      if (errorMsg) {
+        // Check for various duplicate email error patterns
+        if (errorMsg.toLowerCase().includes('duplicate') || 
+            errorMsg.toLowerCase().includes('already exists') ||
+            errorMsg.toLowerCase().includes('email already') ||
+            errorMsg.toLowerCase().includes('email already registered') ||
+            errorMsg.toLowerCase().includes('e11000') ||
+            errorMsg.toLowerCase().includes('unique constraint') ||
+            errorMsg.toLowerCase().includes('email is already')) {
+          errorMessage = 'An account with this email already exists. Please sign in or use a different email.';
+        } else if (errorMsg.toLowerCase().includes('validation')) {
+          errorMessage = 'Please check your information and try again.';
+        } else if (errorMsg.toLowerCase().includes('network') || errorMsg.toLowerCase().includes('connection')) {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else {
+          errorMessage = errorMsg;
+        }
+      }
+      
+      // Store error in global variable for immediate access
+      globalError = errorMessage;
+      
+      // Set ref and state for consistency
+      errorRef.current = errorMessage;
+      setGeneralError(errorMessage);
+      setForceUpdate(prev => prev + 1);
+      
+      // Create error element and append it to the form immediately
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'signup-error-main';
+      errorDiv.style.cssText = `
+        text-align: center;
+        margin-bottom: 16px;
+        padding: 12px;
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        color: #dc2626;
+        font-size: 14px;
+        font-weight: bold;
+      `;
+      errorDiv.textContent = errorMessage;
+      
+      // Find the form and insert the error at the top
+      const form = document.querySelector('.signup-form-main');
+      if (form) {
+        form.insertBefore(errorDiv, form.firstChild);
+      }
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // Add Google OAuth handler
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      // Optionally show loading state here
+      const response = await fetch('http://localhost:5001/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          token: credentialResponse.credential,
+          accountType: accountType || 'client' // fallback to client if not present
+        })
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Google authentication failed');
+      }
+      const data = await response.json();
+      // Store authentication data (if you use context, call setUserData)
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('userData', JSON.stringify(data.user));
+      // Redirect based on role
+      const role = data.user?.role;
+      if (role === 'client') {
+        navigate('/dashboard', { replace: true });
+      } else if (role === 'lawyer' || role === 'attorney') {
+        navigate('/attorney-dashboard', { replace: true });
+      } else if (role === 'employee') {
+        navigate('/employee-dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (error) {
+      alert(error.message || 'Google authentication failed. Please try again.');
     }
   };
 
@@ -97,11 +258,35 @@ const SignupClient = () => {
     <div>
       <LawIcon />
       <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>Client Registration</h2>
+      <div style={{ textAlign: 'center', marginBottom: 16 }}>
+        {/* Google OAuth Button */}
+        {/* <div style={{ marginBottom: 16 }}>
+          <GoogleLogin onSuccess={handleGoogleSuccess} />
+        </div> */}
+        <div style={{ color: '#64748b', fontSize: '14px', margin: '8px 0' }}>or continue with email</div>
+      </div>
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
         Register as a client to securely access legal services and manage your cases with confidence.
       </p>
       
       <form onSubmit={handleSubmit} className="signup-form-main">
+        {/* General Error Display */}
+        {(globalError || errorRef.current || generalError) && (
+          <div className="signup-error-main" style={{ 
+            textAlign: 'center', 
+            marginBottom: 16, 
+            padding: '12px', 
+            backgroundColor: '#fef2f2', 
+            border: '1px solid #fecaca', 
+            borderRadius: '8px',
+            color: '#dc2626',
+            fontSize: '14px',
+            fontWeight: 'bold'
+          }}>
+            {globalError || errorRef.current || generalError}
+          </div>
+        )}
+        
         <label className="signup-label-main">Full Name</label>
         <input 
           className={`signup-input-main ${errors.fullName ? 'signup-input-error' : ''}`}
@@ -113,7 +298,16 @@ const SignupClient = () => {
           required 
           placeholder="e.g. John Doe" 
         />
-        {errors.fullName && <div className="signup-error-main">{errors.fullName}</div>}
+        {errors.fullName && (
+          <div className="signup-error-main" style={{ 
+            color: '#dc2626', 
+            fontSize: '13px', 
+            marginTop: '4px',
+            fontWeight: '500'
+          }}>
+            {errors.fullName}
+          </div>
+        )}
         
         <label className="signup-label-main">Email</label>
         <input 
@@ -126,7 +320,16 @@ const SignupClient = () => {
           required 
           placeholder="you@email.com" 
         />
-        {errors.email && <div className="signup-error-main">{errors.email}</div>}
+        {errors.email && (
+          <div className="signup-error-main" style={{ 
+            color: '#dc2626', 
+            fontSize: '13px', 
+            marginTop: '4px',
+            fontWeight: '500'
+          }}>
+            {errors.email}
+          </div>
+        )}
         
         <label className="signup-label-main">Phone</label>
         <input 
@@ -139,7 +342,16 @@ const SignupClient = () => {
           required 
           placeholder="+1 555 123 4567" 
         />
-        {errors.phone && <div className="signup-error-main">{errors.phone}</div>}
+        {errors.phone && (
+          <div className="signup-error-main" style={{ 
+            color: '#dc2626', 
+            fontSize: '13px', 
+            marginTop: '4px',
+            fontWeight: '500'
+          }}>
+            {errors.phone}
+          </div>
+        )}
         
         <label className="signup-label-main">Password</label>
         <div style={{ position: 'relative' }}>
@@ -173,7 +385,16 @@ const SignupClient = () => {
             {showPassword ? 'Hide' : 'Show'}
           </button>
         </div>
-        {errors.password && <div className="signup-error-main">{errors.password}</div>}
+        {errors.password && (
+          <div className="signup-error-main" style={{ 
+            color: '#dc2626', 
+            fontSize: '13px', 
+            marginTop: '4px',
+            fontWeight: '500'
+          }}>
+            {errors.password}
+          </div>
+        )}
         
         <label className="signup-label-main">Confirm Password</label>
         <div style={{ position: 'relative' }}>
@@ -207,7 +428,16 @@ const SignupClient = () => {
             {showConfirmPassword ? 'Hide' : 'Show'}
           </button>
         </div>
-        {errors.confirmPassword && <div className="signup-error-main">{errors.confirmPassword}</div>}
+        {errors.confirmPassword && (
+          <div className="signup-error-main" style={{ 
+            color: '#dc2626', 
+            fontSize: '13px', 
+            marginTop: '4px',
+            fontWeight: '500'
+          }}>
+            {errors.confirmPassword}
+          </div>
+        )}
         
         <label className="signup-label-main">ID Proof</label>
         <input
@@ -227,8 +457,17 @@ const SignupClient = () => {
       </form>
       
       {success && (
-        <div className="signup-success-main">
-          Signup successful! Proceeding to dashboard...
+        <div className="signup-success-main" style={{
+          textAlign: 'center',
+          marginTop: 16,
+          padding: '12px',
+          backgroundColor: '#f0fdf4',
+          border: '1px solid #bbf7d0',
+          borderRadius: '8px',
+          color: '#166534',
+          fontSize: '14px'
+        }}>
+          ✅ Signup successful! Redirecting to dashboard...
         </div>
       )}
     </div>

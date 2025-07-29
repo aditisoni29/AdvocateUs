@@ -3,21 +3,24 @@ import { GoogleLogin } from '@react-oauth/google';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import PublicNavbar from '../components/navbars/PublicNavbar';
 import SignupLawFirmStep1 from './admin/SignupLawFirmStep1';
 import SignupLawFirmStep2 from './admin/SignupLawFirmStep2';
 import SignupLawFirmStep3 from './admin/SignupLawFirmStep3';
 import SignupLawyer from './attorney/SignupLawyer';
 import SignupClient from './client/SignupClient';
-import PublicNavbar from '../components/navbars/PublicNavbar';
 
 import '../styles/pages/SignupGlobal.css';
 
 const SignupPage = () => {
   const { accountType } = useParams(); // "client" | "lawyer" | "lawfirm"
-  const navigate        = useNavigate();
+  const navigate = useNavigate();
+  
+  // Add loading state for Google OAuth
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   // track steps for multi-step roles
-  const [lawyerStep, setLawyerStep]   = useState(1);
+  const [lawyerStep, setLawyerStep] = useState(1);
   const [lawFirmStep, setLawFirmStep] = useState(1);
 
   // LIFTED STATE: Always define hooks at the top level!
@@ -39,6 +42,10 @@ const SignupPage = () => {
     idProof: null,
   });
 
+  // Prefill state for Google autofill
+  const [clientGooglePrefill, setClientGooglePrefill] = useState(null);
+  const [lawyerGooglePrefill, setLawyerGooglePrefill] = useState(null);
+
   // reset step counters whenever the role changes
   useEffect(() => {
     setLawyerStep(1);
@@ -49,17 +56,54 @@ const SignupPage = () => {
     navigate('/signup');
   };
 
-  let formContent    = null;
+  // Google OAuth Success Handler for prefill only
+  const handleGoogleSuccess = (credentialResponse) => {
+    const decodeJwt = (token) => {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return {};
+      }
+    };
+    const info = decodeJwt(credentialResponse.credential);
+    switch (accountType) {
+      case 'client':
+        setClientGooglePrefill({ fullName: info.name, email: info.email });
+        break;
+      case 'lawyer':
+        setLawyerGooglePrefill({ fullName: info.name, email: info.email });
+        break;
+      case 'lawfirm':
+        setLawFirmData(prev => ({ ...prev, fullName: info.name || prev.fullName, email: info.email || prev.email }));
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleGoogleError = (error) => {
+    console.error('Google Sign In Failed:', error);
+    setIsGoogleLoading(false);
+    alert('Google Sign In Failed. Please try again.');
+  };
+
+  let formContent = null;
   let progressIndicator = null;
-  let pageTitle      = "Create Your Account";
+  let pageTitle = "Create Your Account";
 
   switch (accountType) {
     case 'client':
-      pageTitle   = "Create Your User Account";
+      pageTitle = "Create Your User Account";
       formContent = (
         <SignupClient
           role="client"
           onSuccess={() => navigate('/client/dashboard')}
+          googlePrefill={clientGooglePrefill}
         />
       );
       break;
@@ -67,7 +111,10 @@ const SignupPage = () => {
     case 'lawyer':
       pageTitle = "Create Your Attorney/Lawyer Account";
       formContent = (
-        <SignupLawyer onSuccess={() => navigate('/attorney-dashboard')} />
+        <SignupLawyer
+          onSuccess={() => navigate('/attorney-dashboard')}
+          googlePrefill={lawyerGooglePrefill}
+        />
       );
       break;
 
@@ -80,6 +127,7 @@ const SignupPage = () => {
             lawFirmData={lawFirmData}
             setLawFirmData={setLawFirmData}
             onNext={() => setLawFirmStep(2)}
+            googlePrefill={lawFirmData.fullName && lawFirmData.email ? { fullName: lawFirmData.fullName, email: lawFirmData.email } : null}
           />
         );
       } else if (lawFirmStep === 2) {
@@ -138,19 +186,32 @@ const SignupPage = () => {
               >
                 Back to Account Type
               </button>
+              
             </div>
 
             <div style={{ width: '100%', margin: '24px 0 0 0' }}>
               <GoogleLogin
-                onSuccess={credentialResponse => {
-                  console.log('Google credential:', credentialResponse);
-                  // TODO: send credentialResponse.credential + accountType to your backend
-                }}
-                onError={() => {
-                  console.log('Google Sign In Failed');
-                }}
+                onSuccess={handleGoogleSuccess}
+                onError={handleGoogleError}
                 width="100%"
+                text="signup_with"
+                disabled={isGoogleLoading}
+                // Add theme and other props if desired
+                theme="outline"
+                size="large"
               />
+              
+              {isGoogleLoading && (
+                <div style={{ 
+                  textAlign: 'center', 
+                  marginTop: '8px', 
+                  fontSize: '14px', 
+                  color: '#666' 
+                }}>
+                  Processing Google authentication...
+                </div>
+              )}
+              
               <button
                 type="button"
                 className="signup-btn-main"

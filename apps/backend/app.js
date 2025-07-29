@@ -131,7 +131,9 @@ const csrfExcludedRoutes = [
   '/api/v1/users/me',
   '/api/v1/appointments/client',
   '/api/v1/cases/my',
-  '/api/v1/attorney/requests'
+  '/api/v1/attorney/requests',
+  '/api/v1/auth/google',
+  '/api/v1/auth/google/login'
 ];
 
 app.use((req, res, next) => {

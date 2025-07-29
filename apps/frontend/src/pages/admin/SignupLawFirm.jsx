@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import SignupLawFirmStep1 from './SignupLawFirmStep1';
 import SignupLawFirmStep2 from './SignupLawFirmStep2';
@@ -27,7 +27,8 @@ const initialStep3 = {
   profilePic: null,
 };
 
-const SignupLawFirm = () => {
+const SignupLawFirm = (props) => {
+  const { accountType } = useParams();
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -76,8 +77,20 @@ const SignupLawFirm = () => {
       payload.append('yearsOfExperience', formData.years);
       payload.append('practiceAreas', JSON.stringify([formData.specialization]));
       if (formData.profilePic) payload.append('profilePic', formData.profilePic);
-      await signup(payload);
-      handleSuccess();
+      const user = await signup(payload); // get user from signup
+      // Redirect based on role
+      if (user.role === 'lawfirm' || user.role === 'firm') {
+        navigate('/lawfirm-dashboard');
+      } else if (user.role === 'lawyer' || user.role === 'attorney') {
+        navigate('/attorney-dashboard');
+      } else if (user.role === 'client') {
+        navigate('/dashboard');
+      } else if (user.role === 'employee') {
+        navigate('/employee-dashboard');
+      } else {
+        navigate('/');
+      }
+      console.log('[SignupLawFirm] Registration successful');
     } catch (err) {
       setErrors({ general: err.message });
     } finally {
@@ -85,8 +98,44 @@ const SignupLawFirm = () => {
     }
   };
 
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      const response = await fetch('http://localhost:5001/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          token: credentialResponse.credential,
+          accountType: accountType || 'lawfirm'
+        })
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Google authentication failed');
+      }
+      const data = await response.json();
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('userData', JSON.stringify(data.user));
+      const role = data.user?.role;
+      if (role === 'lawfirm' || role === 'firm') {
+        navigate('/lawfirm-dashboard', { replace: true });
+      } else if (role === 'lawyer' || role === 'attorney') {
+        navigate('/attorney-dashboard', { replace: true });
+      } else if (role === 'client') {
+        navigate('/dashboard', { replace: true });
+      } else if (role === 'employee') {
+        navigate('/employee-dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (error) {
+      alert(error.message || 'Google authentication failed. Please try again.');
+    }
+  };
+
   return (
     <div>
+      {/* Google OAuth Button */}
       {step === 1 && (
         <SignupLawFirmStep1
           onNext={() => {

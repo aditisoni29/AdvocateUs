@@ -48,6 +48,27 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
     onNext();
   };
 
+  const handleGoogleSuccess = (credentialResponse) => {
+    const decodeJwt = (token) => {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return {};
+      }
+    };
+    const info = decodeJwt(credentialResponse.credential);
+    setFormData(prev => ({
+      ...prev,
+      fullName: info.name || prev.fullName,
+      email: info.email || prev.email
+    }));
+  };
+
   return (
     <div>
       <LawIcon />
@@ -69,7 +90,16 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
             required 
             placeholder="e.g. Jane Smith" 
           />
-          {errors.fullName && <div className="signup-error-main">{errors.fullName}</div>}
+          {errors.fullName && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.fullName}
+            </div>
+          )}
         </div>
         
         <div>
@@ -84,7 +114,16 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
             required 
             placeholder="you@email.com" 
           />
-          {errors.email && <div className="signup-error-main">{errors.email}</div>}
+          {errors.email && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.email}
+            </div>
+          )}
         </div>
         
         <div>
@@ -99,7 +138,16 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
             required 
             placeholder="+1 555 123 4567" 
           />
-          {errors.phone && <div className="signup-error-main">{errors.phone}</div>}
+          {errors.phone && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.phone}
+            </div>
+          )}
         </div>
         
         <div>

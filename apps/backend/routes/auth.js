@@ -1,5 +1,5 @@
 import express from 'express';
-import { getProfile, listAllUsers, login, logout, register } from '../controllers/legal/authController.js';
+import { getProfile, googleLogin, googleSignup, listAllUsers, login, logout, register } from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import { upload } from '../middlewares/legal/multer.middleware.js';
 
@@ -20,6 +20,10 @@ router.post('/register', (req, res, next) => {
 
 // Add POST /api/v1/auth/signup for user registration
 router.post('/signup', register);
+
+// Google OAuth routes
+router.post('/google', googleSignup);
+router.post('/google/login', googleLogin);
 
 // Multer error handler
 router.use((err, req, res, next) => {

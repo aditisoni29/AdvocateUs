@@ -1,10 +1,13 @@
 // Custom error class for application errors
 export class AppError extends Error {
-  constructor(message, code, status) {
+  constructor(message, code, status, originalError = null) {
     super(message);
     this.code = code;
     this.status = status;
     this.name = 'AppError';
+    this.originalError = originalError;
+    this.response = originalError?.response;
+    this.data = originalError?.response?.data;
   }
 }
 
@@ -15,16 +18,16 @@ export const handleApiError = (error) => {
   }
   
   const status = error.response?.status;
-  const message = error.response?.data?.message || 'An unexpected error occurred';
+  const originalMessage = error.response?.data?.message || 'An unexpected error occurred';
   
   switch (status) {
-    case 400: return new AppError(message, 'VALIDATION_ERROR', 400);
-    case 401: return new AppError('Authentication required', 'UNAUTHORIZED', 401);
-    case 403: return new AppError('Access denied', 'FORBIDDEN', 403);
-    case 404: return new AppError('Resource not found', 'NOT_FOUND', 404);
-    case 409: return new AppError(message, 'CONFLICT', 409);
-    case 500: return new AppError('Internal server error', 'SERVER_ERROR', 500);
-    default: return new AppError(message, 'UNKNOWN_ERROR', status || 500);
+    case 400: return new AppError(originalMessage, 'VALIDATION_ERROR', 400, error);
+    case 401: return new AppError('Authentication required', 'UNAUTHORIZED', 401, error);
+    case 403: return new AppError('Access denied', 'FORBIDDEN', 403, error);
+    case 404: return new AppError('Resource not found', 'NOT_FOUND', 404, error);
+    case 409: return new AppError(originalMessage, 'CONFLICT', 409, error);
+    case 500: return new AppError('Internal server error', 'SERVER_ERROR', 500, error);
+    default: return new AppError(originalMessage, 'UNKNOWN_ERROR', status || 500, error);
   }
 };
 
