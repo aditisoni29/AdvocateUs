@@ -1,19 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  FaUser,
-  FaEnvelope,
-  FaPhone,
-  FaIdCard,
-  FaPen,
   FaCalendarAlt,
   FaClock,
-  FaFileAlt,
+  FaEnvelope,
+  FaIdCard,
+  FaPen,
+  FaPhone,
+  FaUser
 } from "react-icons/fa";
-import "../../../styles/pages/profile.css";
-import ClientNavbar from "../../../components/navbars/ClientNavbar";
 import { useAuth } from "../../../hooks/client/useAuth";
-import api from "../../../services/legal/axios";
 import socket, { connectWithToken } from "../../../services/client/socket";
+import api from "../../../services/legal/axios";
+import "../../../styles/pages/profile.css";
 
 const ProfilePage = () => {
   const { currentUser } = useAuth();
@@ -102,7 +100,6 @@ const ProfilePage = () => {
 
   return (
     <>
-      <ClientNavbar />
       <div className="profile-page">
         <div className="profile-header">
           <h1>My Profile</h1>

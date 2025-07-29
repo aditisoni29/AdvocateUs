@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/client/AuthContext';
 import logo from '../../assets/images/logo.png';
+import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
 const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
@@ -173,14 +173,8 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 }}>
                   {currentUser?.fullName?.charAt(0) || currentUser?.firstName?.charAt(0) || currentUser?.name?.charAt(0) || 'A'}
                 </div>
-                <span className="navbar-user-name" style={{
-                  color: '#374151',
-                  fontWeight: 500,
-                  fontSize: '0.875rem'
-                }}>
-                  {currentUser?.fullName || currentUser?.firstName || currentUser?.name || 'Attorney'}
-                </span>
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '1rem', height: '1rem' }}>
+                <span className="navbar-user-name">{(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'U')}</span>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
