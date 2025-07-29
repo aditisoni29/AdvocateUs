@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/client/AuthContext';
 import logo from '../../assets/images/logo.png';
+import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
 const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
@@ -71,7 +71,7 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   {currentUser?.fullName?.charAt(0) || 'C'}
                 </div>
                 <span className="navbar-user-name">
-                  {currentUser?.fullName || 'Client'}
+                {(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'U')}
                 </span>
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />

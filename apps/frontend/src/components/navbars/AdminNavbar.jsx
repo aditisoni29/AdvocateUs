@@ -71,7 +71,7 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 <div className={`navbar-user-avatar admin`}>
                   {currentUser?.fullName?.charAt(0) || 'A'}
                 </div>
-                <span className="navbar-user-name">{currentUser?.fullName || 'Admin'}</span>
+                <span className="navbar-user-name">{(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'U')}</span>
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
