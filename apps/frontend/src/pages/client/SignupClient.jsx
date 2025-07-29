@@ -112,6 +112,12 @@ const SignupClient = ({ googlePrefill }) => {
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setIsSubmitting(true);
+    // Fetch CSRF token directly before signup using absolute backend URL
+    try {
+      await fetch('http://localhost:5001/api/csrf-token', { credentials: 'include' });
+    } catch (err) {
+      console.error('Failed to fetch CSRF token:', err);
+    }
     
     // Clear only field-specific errors, not general errors
     setErrors(prev => {

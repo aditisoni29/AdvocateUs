@@ -13,7 +13,7 @@ class AuthService {
   async getCsrfToken() {
     if (!this.csrfToken) {
       try {
-        const response = await api.get('/api/csrf-token');
+        const response = await api.get('/csrf-token');
         this.csrfToken = response.data.csrfToken;
         return this.csrfToken;
       } catch (error) {

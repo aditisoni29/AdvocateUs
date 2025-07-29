@@ -15,7 +15,7 @@ class AuthService {
     if (!this.csrfToken) {
       try {
         // Fetch from the correct endpoint and with credentials
-        const response = await api.get('/api/csrf-token', { withCredentials: true });
+        const response = await api.get('/csrf-token', { withCredentials: true });
         // Use the correct key from the backend response
         this.csrfToken = response.data.csrfToken;
         console.log('[CSRF] Received token:', this.csrfToken);
