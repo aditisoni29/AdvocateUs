@@ -60,7 +60,7 @@ const EmployeeNavbar = () => {
                 <div className={`navbar-user-avatar employee`}>
                   {currentUser?.fullName?.charAt(0) || 'E'}
                 </div>
-                <span className="navbar-user-name">{currentUser?.fullName || 'Employee'}</span>
+                <span className="navbar-user-name">{(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'U')}</span>
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
