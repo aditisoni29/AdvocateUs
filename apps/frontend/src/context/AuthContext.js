@@ -1,25 +1,25 @@
 // src/context/AuthContext.js
-import React, { createContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import api from '../api/axios'; // Axios instance with baseURL and headers
 // import socket from "@/services/api/socket"; // Removed - not used in this context
+import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('token') || null);
   const [loading, setLoading] = useState(true);
 
-  // Check if user is authenticated (computed property)
   const isAuthenticated = !!currentUser;
 
-  // Fetch user profile if token exists
   useEffect(() => {
     if (token) {
       api.get('/auth/me')
         .then(res => setCurrentUser(res.data.user))
         .catch(() => {
-          // If token is invalid, remove it
           localStorage.removeItem('token');
           setCurrentUser(null);
         })
@@ -29,7 +29,6 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
-  // Login function
   const login = async (email, password) => {
     setLoading(true);
     setError(null);
@@ -38,7 +37,6 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', res.data.token);
       setCurrentUser(res.data.user);
 
-      // Redirect based on role
       const { role } = res.data.user;
       switch (role) {
         case 'client':
@@ -60,13 +58,12 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       const errorMessage = err.response?.data?.message || 'Login failed';
       setError(errorMessage);
-      throw new Error(errorMessage); // Re-throw so Login component can handle it
+      throw new Error(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  // Register function
   const register = async (role, data) => {
     setLoading(true);
     setError(null);
@@ -75,10 +72,6 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', res.data.token);
       setCurrentUser(res.data.user);
 
-      console.log("Token:", res.data.token);
-      console.log("User Role:", res.data.user.role);
-
-      // Redirect based on role
       const { role: userRole } = res.data.user;
       switch (userRole) {
         case 'client':
@@ -100,13 +93,12 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       const errorMessage = err.response?.data?.message || 'Registration failed';
       setError(errorMessage);
-      throw new Error(errorMessage); // Re-throw so components can handle it
+      throw new Error(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  // Logout
   const logout = async () => {
     try {
       await api.post('/auth/logout');
@@ -124,7 +116,7 @@ export const AuthProvider = ({ children }) => {
     currentUser,
     loading,
     error,
-    isAuthenticated, // Add this for easier checking
+    isAuthenticated,
     login,
     register,
     logout,
@@ -133,8 +125,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ currentUser, token, login, logout, isAuthenticated, loading }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
 };
+
+export const useAuth = () => useContext(AuthContext);

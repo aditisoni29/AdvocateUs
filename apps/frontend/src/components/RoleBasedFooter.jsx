@@ -1,9 +1,9 @@
 import React from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/client/AuthContext';
 import AdminFooter from './admin/footer';
-import EmployeeFooter from './employee/footer';
 import AttorneyFooter from './attorney/footer';
 import ClientFooter from './client/layout/Footer/Footer';
+import EmployeeFooter from './employee/footer';
 
 const RoleBasedFooter = () => {
   const { user } = useAuth() || {};

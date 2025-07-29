@@ -1,5 +1,5 @@
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -172,7 +172,7 @@ function App() {
 
   // ✅ Fetch CSRF token once on app load
   useEffect(() => {
-    fetch(`${process.env.REACT_APP_API_BASE_URL}/api/v1/csrf-token`, {
+    fetch(`${process.env.REACT_APP_API_BASE_URL}/api/csrf-token`, {
       credentials: 'include'
     })
       .then(res => res.json())

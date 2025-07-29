@@ -1,5 +1,4 @@
 import api from '../../config/api';
-import authService from './services/client/authService';
 
 // const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api'; // Removed
 
@@ -14,8 +13,8 @@ class AuthService {
   async getCsrfToken() {
     if (!this.csrfToken) {
       try {
-        const response = await api.get('/auth/csrf-token');
-        this.csrfToken = response.data.token;
+        const response = await api.get('/api/csrf-token');
+        this.csrfToken = response.data.csrfToken;
         return this.csrfToken;
       } catch (error) {
         console.error('Failed to get CSRF token:', error);

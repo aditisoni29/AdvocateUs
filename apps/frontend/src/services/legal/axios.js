@@ -36,7 +36,7 @@ api.interceptors.response.use(
 
 // CSRF fetch utility
 export const fetchCsrfToken = async () => {
-  const res = await api.get('/csrf-token');
+  const res = await api.get('/api/csrf-token');
   const csrfToken = res.data.csrfToken;
   localStorage.setItem('csrfToken', csrfToken);
   api.defaults.headers['X-CSRF-Token'] = csrfToken;
