@@ -97,6 +97,9 @@ const AttorneyNewCase = lazy(() => import("./components/attorney/new-case-compon
 // ADDED: New Case Component for Client Dashboard
 const ClientNewCase = lazy(() => import("./components/client/features/dashboard/NewCase"));
 
+// ADDED: Help & Support Page (Ensure this file is named HelpSupportPage.jsx in src/pages)
+const HelpAndSupport = lazy(() => import("./pages/HelpSupportPage")); 
+
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
   client: '/dashboard',
@@ -696,6 +699,17 @@ function App() {
                     <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/capture" element={<ProtectedRoute><DashboardLayout><CaptureFile /></DashboardLayout></ProtectedRoute>} />
+                    
+                    {/* NEW: Help & Support Route */}
+                    <Route
+                      path="/help-support"
+                      element={
+                        <ProtectedRoute requiredRole={["client", "lawyer", "attorney", "admin", "firm", "employee"]}>
+                          <DashboardLayout><HelpAndSupport /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
                     {/* Payment Public Route */}
                     <Route path="/payment/:appointmentId" element={<PaymentPage />} />
 

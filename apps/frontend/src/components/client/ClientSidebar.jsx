@@ -331,7 +331,8 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
             <FaUser />
             <span>Profile</span>
           </Link>
-          <Link to="/help" className="footer-item" tabIndex={0} aria-label="Help">
+          {/* MODIFIED THIS LINE: Pointing to the correct Help & Support page */}
+          <Link to="/help-support" className="footer-item" tabIndex={0} aria-label="Help">
             <FaQuestionCircle />
             <span>Help</span>
           </Link>
@@ -345,4 +346,4 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
   );
 };
 
-export default ClientSidebar; 
+export default ClientSidebar;
