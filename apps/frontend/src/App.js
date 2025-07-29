@@ -166,7 +166,7 @@ const Book = React.lazy(() => import("./components/client/features/dashboard/Boo
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
-  const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your-google-client-id-here';
+  const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '349310284532-trlptk68tfdldmb1hgrrr1ng706givei.apps.googleusercontent.com';
 
 
 
