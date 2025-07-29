@@ -1,13 +1,13 @@
 // src/pages/admin/SignupLawyer.jsx
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import {
-    LAWYER_REGISTRATION_VALIDATION_RULES,
-    LAWYER_STEP2_VALIDATION_RULES,
-    validateForm
+  LAWYER_REGISTRATION_VALIDATION_RULES,
+  LAWYER_STEP2_VALIDATION_RULES,
+  validateForm
 } from '../../utils/validation';
 import SignupLawyerStep1 from './SignupLawyerStep1';
 import SignupLawyerStep2 from './SignupLawyerStep2';
@@ -32,7 +32,8 @@ const initialStep2 = {
   idProof: null,
 };
 
-const SignupLawyer = ({ onSuccess, googlePrefill }) => {
+const SignupLawyer = (props) => {
+  const { accountType } = useParams();
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
@@ -47,14 +48,24 @@ const SignupLawyer = ({ onSuccess, googlePrefill }) => {
 
   // Watch for Google prefill data
   useEffect(() => {
-    if (googlePrefill) {
+    if (accountType) {
       setFormData(prev => ({
         ...prev,
-        fullName: googlePrefill.fullName || prev.fullName,
-        email: googlePrefill.email || prev.email
+        userType: accountType,
       }));
     }
-  }, [googlePrefill]);
+  }, [accountType]);
+
+  // Watch for Google prefill data from props
+  useEffect(() => {
+    if (props.googlePrefill && (props.googlePrefill.fullName || props.googlePrefill.email)) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: props.googlePrefill.fullName || prev.fullName,
+        email: props.googlePrefill.email || prev.email
+      }));
+    }
+  }, [props.googlePrefill]);
 
   const handleNext = () => {
     const validationErrors = validateForm(formData, LAWYER_REGISTRATION_VALIDATION_RULES);
@@ -66,7 +77,9 @@ const SignupLawyer = ({ onSuccess, googlePrefill }) => {
     setStep(2);
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setIsSubmitting(true);
     // Step-2 validation
     const validationErrors = validateForm(formData, LAWYER_STEP2_VALIDATION_RULES);
     if (Object.keys(validationErrors).length) {
@@ -75,7 +88,6 @@ const SignupLawyer = ({ onSuccess, googlePrefill }) => {
     }
 
     setErrors({});
-    setIsSubmitting(true);
 
     try {
       // Split fullName into firstName & lastName (fallback to firstName)
@@ -89,7 +101,7 @@ const SignupLawyer = ({ onSuccess, googlePrefill }) => {
       payload.append('lastName', lastName);
       payload.append('email', formData.email);
       payload.append('password', formData.password);
-      payload.append('userType', 'attorney');
+      payload.append('userType', formData.userType);
       payload.append('contact_phone', formData.phone); // correct field name
       payload.append('barNumber', formData.barId); // correct field name
       payload.append('yearsOfExperience', formData.years); // correct field name
@@ -98,11 +110,18 @@ const SignupLawyer = ({ onSuccess, googlePrefill }) => {
         payload.append('idProof', formData.idProof);
       }
 
-      await signup(payload);
-      if (onSuccess) {
-        onSuccess();
-      } else {
+      const user = await signup(payload); // get user from signup
+      // Redirect based on role
+      if (user.role === 'lawyer' || user.role === 'attorney') {
         navigate('/attorney-dashboard');
+      } else if (user.role === 'client') {
+        navigate('/dashboard');
+      } else if (user.role === 'employee') {
+        navigate('/employee-dashboard');
+      } else if (user.role === 'lawfirm' || user.role === 'firm') {
+        navigate('/lawfirm-dashboard');
+      } else {
+        navigate('/');
       }
       console.log('[SignupLawyer] Registration successful');
     } catch (error) {
@@ -175,8 +194,42 @@ const SignupLawyer = ({ onSuccess, googlePrefill }) => {
     }
   };
 
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      const response = await fetch('http://localhost:5001/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          token: credentialResponse.credential,
+          accountType: accountType || 'lawyer'
+        })
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Google authentication failed');
+      }
+      const data = await response.json();
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('userData', JSON.stringify(data.user));
+      const role = data.user?.role;
+      if (role === 'lawyer' || role === 'attorney') {
+        navigate('/attorney-dashboard', { replace: true });
+      } else if (role === 'client') {
+        navigate('/dashboard', { replace: true });
+      } else if (role === 'employee') {
+        navigate('/employee-dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (error) {
+      alert(error.message || 'Google authentication failed. Please try again.');
+    }
+  };
+
   return (
-    <>
+    <div>
+      {/* Remove GoogleLogin button from the form */}
       {step === 1 ? (
         <SignupLawyerStep1
           formData={formData}
@@ -218,7 +271,7 @@ const SignupLawyer = ({ onSuccess, googlePrefill }) => {
           {globalError || errorRef.current || generalError}
         </div>
       )}
-    </>
+    </div>
   );
 };
 

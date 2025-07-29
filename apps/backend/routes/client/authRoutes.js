@@ -10,11 +10,11 @@ import multer from 'multer';
 import nodemailer from 'nodemailer';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { verifyEmailToken } from '../../controllers/client/authController.js';
 import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
 import Lawyer from '../../models/user/Lawyer.js';
-import { verifyEmailToken } from '../../controllers/client/authController.js';
 
 const router = express.Router();
 
@@ -337,6 +337,7 @@ router.post('/google', async (req, res) => {
           role: 'client',
           googleId: payload.sub,
           phone: '', // Required field - will need to be updated later
+          isEmailVerified: true, // Google users are pre-verified
           createdAt: new Date()
         });
       } else if (userRole === 'lawyer') {
@@ -352,6 +353,7 @@ router.post('/google', async (req, res) => {
           barNumber: '', // Required - needs to be filled later
           yearsOfExperience: 0,
           specialties: [],
+          isEmailVerified: true, // Google users are pre-verified
           createdAt: new Date()
         });
       } else if (userRole === 'firm') {
@@ -371,6 +373,7 @@ router.post('/google', async (req, res) => {
           barNumber: '',
           yearsOfExperience: 0,
           specialties: [],
+          isEmailVerified: true, // Google users are pre-verified
           createdAt: new Date()
         });
       }
@@ -385,6 +388,8 @@ router.post('/google', async (req, res) => {
         if (payload.picture && !user.picture) {
           user.picture = payload.picture;
         }
+        // Set email as verified since Google has verified it
+        user.isEmailVerified = true;
         await user.save();
       }
     }

@@ -56,10 +56,26 @@ export const AuthProvider = ({ children }) => {
 
   // Logout helper
   const logout = () => {
+    // Clear all authentication-related localStorage items
     localStorage.removeItem('token');
+    localStorage.removeItem('authToken');
     localStorage.removeItem('userData');
+    localStorage.removeItem('rememberedEmail');
+    localStorage.removeItem('csrfToken');
+    
+    // Clear any login attempt tracking
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith('login_attempts:') || key.startsWith('login_lockout:'))) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+    
     setCurrentUser(null);
     setToken(null);
+    setError('');
   };
 
   // Verify token on initial mount
@@ -162,6 +178,26 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Refresh authentication state by verifying token
+  const refreshAuth = async () => {
+    const token = localStorage.getItem('token');
+    setToken(token);
+    if (token) {
+      try {
+        const resp = await api.get('/auth/verify');
+        const payload = resp.data.user || resp.data.data?.user || resp.data.data;
+        if (!payload) throw new Error('Invalid verify response');
+        setCurrentUser(payload);
+        localStorage.setItem('userData', JSON.stringify(payload));
+      } catch (err) {
+        logout();
+        setError('Session expired. Please log in again.');
+      }
+    } else {
+      setCurrentUser(null);
+    }
+  };
+
   // placeholders
   const requestPasswordReset = async email => {};
   const resetPassword = async (t, p) => {};
@@ -186,7 +222,8 @@ export const AuthProvider = ({ children }) => {
         api,
         token,
         setToken,
-        setUserData
+        setUserData,
+        refreshAuth // Expose refreshAuth
       }}
     >
       {!loading && children}

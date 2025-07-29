@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import { CLIENT_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
@@ -14,8 +14,9 @@ const LawIcon = () => (
 );
 
 const SignupClient = ({ googlePrefill }) => {
-  const { signup } = useAuth();
+  const { signup, isAuthenticated, currentUser, refreshAuth } = useAuth();
   const navigate = useNavigate();
+  const { accountType } = useParams(); // Get the role from the URL
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -32,6 +33,7 @@ const SignupClient = ({ googlePrefill }) => {
   const [idProofFile, setIdProofFile] = useState(null);
   const errorRef = useRef('');
   const [forceUpdate, setForceUpdate] = useState(0);
+  // Remove pendingRedirect
 
   // Watch for Google prefill data
   useEffect(() => {
@@ -43,6 +45,12 @@ const SignupClient = ({ googlePrefill }) => {
       }));
     }
   }, [googlePrefill]);
+
+  useEffect(() => {
+    if (isAuthenticated && currentUser?.role === 'client') {
+      navigate('/dashboard');
+    }
+  }, [isAuthenticated, currentUser, navigate]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -102,7 +110,7 @@ const SignupClient = ({ googlePrefill }) => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     setIsSubmitting(true);
     
     // Clear only field-specific errors, not general errors
@@ -140,11 +148,9 @@ const SignupClient = ({ googlePrefill }) => {
         formPayload.append('idProof', idProofFile);
       }
       
-      const response = await signup(formPayload);
+      await signup(formPayload); // signup will update AuthContext
+      await refreshAuth(); // ensure context is updated by verifying token
       setSuccess(true);
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 2000);
     } catch (error) {
       // Handle different types of errors
       let errorMessage = 'Registration failed. Please try again.';
@@ -211,12 +217,52 @@ const SignupClient = ({ googlePrefill }) => {
     }
   };
 
+  // Add Google OAuth handler
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      // Optionally show loading state here
+      const response = await fetch('http://localhost:5001/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          token: credentialResponse.credential,
+          accountType: accountType || 'client' // fallback to client if not present
+        })
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Google authentication failed');
+      }
+      const data = await response.json();
+      // Store authentication data (if you use context, call setUserData)
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('userData', JSON.stringify(data.user));
+      // Redirect based on role
+      const role = data.user?.role;
+      if (role === 'client') {
+        navigate('/dashboard', { replace: true });
+      } else if (role === 'lawyer' || role === 'attorney') {
+        navigate('/attorney-dashboard', { replace: true });
+      } else if (role === 'employee') {
+        navigate('/employee-dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
+    } catch (error) {
+      alert(error.message || 'Google authentication failed. Please try again.');
+    }
+  };
+
   return (
     <div>
       <LawIcon />
       <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>Client Registration</h2>
       <div style={{ textAlign: 'center', marginBottom: 16 }}>
-        {/* Removed GoogleLogin button */}
+        {/* Google OAuth Button */}
+        {/* <div style={{ marginBottom: 16 }}>
+          <GoogleLogin onSuccess={handleGoogleSuccess} />
+        </div> */}
         <div style={{ color: '#64748b', fontSize: '14px', margin: '8px 0' }}>or continue with email</div>
       </div>
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>

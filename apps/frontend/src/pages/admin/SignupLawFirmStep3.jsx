@@ -37,15 +37,11 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSuccess, onBack }) 
   // Force re-render when error states change
   useEffect(() => {
     // Error states changed - component will re-render
-    console.log('🔍 Law Firm Form Debug - useEffect triggered');
-    console.log('🔍 Form ref current:', formRef.current);
-    console.log('🔍 Form element exists:', !!formRef.current);
   }, [globalError, generalError, forceUpdate]);
 
   // Debug form ref on mount
   useEffect(() => {
-    console.log('🔍 Law Firm Form Debug - Component mounted');
-    console.log('🔍 Form ref current:', formRef.current);
+    // Component mounted
   }, []);
 
   const handleInputChange = (e) => {
@@ -202,31 +198,22 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSuccess, onBack }) 
       
       // Find the form and insert the error at the top
       const form = formRef.current;
-      console.log('🔍 Law Firm Error Debug - Form ref:', !!form);
-      console.log('🔍 Law Firm Error Debug - Form element:', form);
       if (form) {
         form.insertBefore(errorDiv, form.firstChild);
-        console.log('🔍 Law Firm Error Debug - Error div inserted');
       } else {
         // If form not found, try querySelector as fallback
         const queryForm = document.querySelector('.signup-form-main');
-        console.log('🔍 Law Firm Error Debug - QuerySelector form:', !!queryForm);
         if (queryForm) {
           queryForm.insertBefore(errorDiv, queryForm.firstChild);
-          console.log('🔍 Law Firm Error Debug - Error div inserted via querySelector');
         } else {
           // If form not found, try again after a longer delay
           setTimeout(() => {
             const retryForm = formRef.current || document.querySelector('.signup-form-main');
-            console.log('🔍 Law Firm Error Debug - Retry form ref:', !!retryForm);
             if (retryForm) {
               retryForm.insertBefore(errorDiv, retryForm.firstChild);
-              console.log('🔍 Law Firm Error Debug - Error div inserted on retry');
             } else {
-              console.log('🔍 Law Firm Error Debug - Form still not found after retry');
               // As a last resort, try to append to body
               document.body.appendChild(errorDiv);
-              console.log('🔍 Law Firm Error Debug - Error div appended to body');
             }
           }, 500); // Increased timeout
         }
