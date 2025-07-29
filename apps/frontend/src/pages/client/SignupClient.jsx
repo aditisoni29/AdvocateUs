@@ -6,6 +6,8 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import EmailSent from './EmailSent';
+
 
 
 const LawIcon = () => (
@@ -36,6 +38,8 @@ const SignupClient = () => {
   const [idProofFile, setIdProofFile] = useState(null);
   const [verificationSent, setVerificationSent] = useState(false);
   const [signupEmail, setSignupEmail] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
+
   const navigate = useNavigate();
 
   const handleInputChange = (e) => {
@@ -58,14 +62,16 @@ const SignupClient = () => {
     setIdProofFile(e.target.files[0]);
   };
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
   e.preventDefault();
   setIsSubmitting(true);
+
   try {
     const payload = { ...formData, name: formData.fullName };
     delete payload.fullName;
     delete payload.firstName;
     delete payload.lastName;
+    delete payload.confirmPassword;
 
     const formPayload = new FormData();
     Object.entries(payload).forEach(([key, value]) => {
@@ -79,21 +85,32 @@ const SignupClient = () => {
     const response = await signup(formPayload);
     console.log("Registration response:", response);
 
-    // ✅ Show toast and set verification state
-    setVerificationSent(true);
-    setSignupEmail(formData.email);
+    setEmailSent(true);
     toast.success("Verification email sent!");
 
+    navigate("/verify-email"); // ✅ this will now run if signup succeeded
+
   } catch (error) {
-    console.log("error in signup client", error);
-    toast.error("Something went wrong during registration!");
+  console.log("error in signup client", error.response?.data || error.message || error);
+  
+  toast.error("Something went wrong during registration!");
+
   } finally {
     setIsSubmitting(false);
   }
 };
 
+
+
+
+if (emailSent) {
+  return <EmailSent email={formData.email} />;
+}
+
+
   return (
     <div>
+      
       <LawIcon />
       <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>
         Client Registration

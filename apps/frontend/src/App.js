@@ -34,6 +34,10 @@ import EmailSent from "./pages/client/EmailSent";
 import EmailVerificationNotice from "./pages/client/VerificationNotice";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import VerificationPendingScreen from "./pages/client/VerificationNotice";
+
+
+
 
 
 
@@ -236,6 +240,8 @@ function App() {
 
 
 <Route path="/email-sent" element={<EmailSent />} />
+
+<Route path="/signup/client/verification" element={<VerificationPendingScreen />} />
 
 
                       <Route

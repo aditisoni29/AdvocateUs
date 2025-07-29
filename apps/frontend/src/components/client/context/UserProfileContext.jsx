@@ -1,31 +1,17 @@
-import { createContext, useContext } from "react";
+import { useNavigate } from "react-router-dom"; // ⬅️ Add this at the top
 
-const UserProfileContext = createContext();
+// Inside your AuthProvider or component:
+const navigate = useNavigate(); // ⬅️ Add this inside the component
 
-const mockProfiles = {
-  client: {
-    _id: "client123",
-    name: "Sourav Kumar",
-    email: "sourav@example.com",
-    role: "client"
-  },
-  lawyer: {
-    _id: "lawyer456",
-    name: "Jane Doe",
-    email: "jane@example.com",
-    role: "lawyer"
+const loadUserProfile = async () => {
+  try {
+    const user = await authService.getUser(); // this will now throw if not verified
+    setCurrentUser(user);
+  } catch (error) {
+    if (error.message === "EMAIL_NOT_VERIFIED") {
+      navigate("/signup/client/verification"); // ⬅️ Redirect to verification page
+    } else {
+      console.error("Failed to load user", error);
+    }
   }
 };
-
-export const UserProfileProvider = ({ children }) => {
-  const storedType = localStorage.getItem("userType") || "client"; // default fallback
-  const userProfile = mockProfiles[storedType];
-
-  return (
-    <UserProfileContext.Provider value={{ userProfile }}>
-      {children}
-    </UserProfileContext.Provider>
-  );
-};
-
-export const useUserProfile = () => useContext(UserProfileContext);

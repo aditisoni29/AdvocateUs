@@ -30,23 +30,38 @@ class AuthService {
    * @param {Object} userData - Client registration data
    * @returns {Promise} - API response
    */
-  async register(userData) {
-    try {
-      const csrf = await this.getCsrfToken();
-      const response = await api.post('/auth/register', userData, {
-        headers: {
-          'X-CSRF-Token': csrf
-        }
-      });
-      if (response.data.token) {
-        localStorage.setItem('authToken', response.data.token);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
-      }
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
+async register(userData) {
+  try {
+    const csrf = await this.getCsrfToken();
+    const headers = {
+      'X-CSRF-Token': csrf
+    };
+
+    if (userData instanceof FormData) {
+      headers['Content-Type'] = 'multipart/form-data';
     }
+
+    const response = await api.post('/auth/signup', userData, {
+      headers,
+      withCredentials: true,
+    });
+
+    if (response.status !== 200 && response.status !== 201) {
+  throw new Error('Unexpected response status: ' + response.status);
+}
+
+
+    // Log for debugging
+    console.log("✅ Signup API response:", response.data);
+
+    return response.data;
+  } catch (error) {
+    console.error("❌ Signup API error:", error.response?.data || error.message || error);
+    throw new Error(error.response?.data?.message || "Signup failed. Please try again.");
   }
+}
+
+
 
   /**
    * Track login attempts and implement lockout
