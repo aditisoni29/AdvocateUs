@@ -71,10 +71,12 @@ const DashboardLayout = ({ children }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Show loading state while auth is initializing
   if (loading) {
     return <LoadingSpinner />;
   }
 
+  // Show loading state if not authenticated
   if (!isAuthenticated || !currentUser) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
@@ -145,14 +147,26 @@ const DashboardLayout = ({ children }) => {
     );
   }
 
+  // Attorney/Lawyer layout with proper error handling
   if (currentUser.role === 'attorney' || currentUser.role === 'lawyer') {
     return (
       <>
-        <AttorneyNavbar
-          onSidebarToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
-          sidebarOpen={attorneySidebarOpen}
-        />
-        <div className="dashboard-layout attorney-layout">
+        <div style={{ 
+          position: 'sticky', 
+          top: 0, 
+          zIndex: 1000, 
+          background: 'white',
+          borderBottom: '1px solid #e5e7eb',
+          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+          width: '100%',
+          minHeight: '64px'
+        }}>
+          <AttorneyNavbar
+            onSidebarToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
+            sidebarOpen={attorneySidebarOpen}
+          />
+        </div>
+        <div className="dashboard-layout attorney-layout" style={{ paddingTop: 0 }}>
           <AttorneySidebar
             isOpen={attorneySidebarOpen}
             onToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}

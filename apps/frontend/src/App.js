@@ -7,14 +7,12 @@ import { ErrorProvider } from "./context/client/ErrorContext";
 import { ThemeProvider } from "./context/client/ThemeContext";
 import { UserProfileProvider } from "./context/client/UserProfileContext";
 
-
 import ErrorBoundary from "./components/client/shared/ErrorBoundary/ErrorBoundary";
 import LoadingSpinner from "./components/client/ui/Loader/LoadingSpinner";
 import PendingAppointments from './components/PendingAppointments';
 import AuthLayout from "./layouts/AuthLayout/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout/DashboardLayout";
 import MainLayout from "./layouts/MainLayout/MainLayout";
-
 
 import RootRedirect from "./components/client/shared/RootRedirect/RootRedirect";
 import Backtop from "./components/employee/Backtop";
@@ -23,10 +21,9 @@ import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
 import "./i18n";
-//  import api from './services/legal/axios';
+
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 import VerifyEmail from './pages/VerifyEmail.jsx';
-
 
 // Lazy-loaded components
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -97,6 +94,9 @@ const AttorneyNewCase = lazy(() => import("./components/attorney/new-case-compon
 // ADDED: New Case Component for Client Dashboard
 const ClientNewCase = lazy(() => import("./components/client/features/dashboard/NewCase"));
 
+// ADDED: Help & Support Page (Ensure this file is named HelpSupportPage.jsx in src/pages)
+const HelpAndSupport = lazy(() => import("./pages/HelpSupportPage")); 
+
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
   client: '/dashboard',
@@ -107,7 +107,9 @@ const roleToDashboardPath = {
   employee: '/employee-dashboard',
 };
 
-
+// ADDED: MyCasesPage for different user roles
+const AttorneyMyCasesPage = lazy(() => import("./pages/attorney/MyCasesPage"));
+const AdminMyCasesPage = lazy(() => import("./pages/admin/MyCasesPage"));
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
@@ -143,8 +145,6 @@ const AuthRoute = ({ children }) => {
   return children;
 };
 
-
-
 const AllPDFViewer = React.lazy(() => import("./pages/admin/DocumentView"));
 const Collaboration = React.lazy(() => import("./pages/admin/Collaboration"));
 const PdfGenerationLanding = React.lazy(() => import("./pages/admin/gen"));
@@ -159,16 +159,12 @@ const AdminNavbar = lazy(() =>
   import("./components/navbars/AdminNavbar")
 );
 
-
 const Meeting = React.lazy(() => import("./components/attorney/schedule-meeting"));
-
 const Book = React.lazy(() => import("./components/client/features/dashboard/BookAppointment.jsx"));
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
   const googleClientId = process.env.REACT_APP_GOOGLE_CLIENT_ID || '349310284532-trlptk68tfdldmb1hgrrr1ng706givei.apps.googleusercontent.com';
-
-
 
   // ✅ Fetch CSRF token once on app load
   useEffect(() => {
@@ -183,8 +179,6 @@ function App() {
         console.error('❌ Failed to fetch CSRF token:', err);
       });
   }, []);
-
-
   
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
@@ -201,7 +195,6 @@ function App() {
                     <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
 
                     <Route path="/verify-email/:token" element={<VerifyEmail />} />
-
 
                     {/* Find Lawyers Route */}
                     <Route
@@ -441,11 +434,12 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
+                    {/* FIXED: Path now uses AttorneyMyCasesPage */}
                     <Route
                       path="/attorney/cases"
                       element={
                         <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><CaseList /></DashboardLayout>
+                          <DashboardLayout><AttorneyMyCasesPage /></DashboardLayout>
                         </ProtectedRoute>
                       }
                     />
@@ -545,7 +539,15 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-
+                    {/* ADDED: New route for Admin My Cases */}
+                    <Route
+                      path="/admin/cases"
+                      element={
+                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                          <DashboardLayout><AdminMyCasesPage /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route
                       path="/admin/invite-employee"
                       element={
@@ -696,6 +698,17 @@ function App() {
                     <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
                     <Route path="/capture" element={<ProtectedRoute><DashboardLayout><CaptureFile /></DashboardLayout></ProtectedRoute>} />
+                    
+                    {/* NEW: Help & Support Route */}
+                    <Route
+                      path="/help-support"
+                      element={
+                        <ProtectedRoute requiredRole={["client", "lawyer", "attorney", "admin", "firm", "employee"]}>
+                          <DashboardLayout><HelpAndSupport /></DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
                     {/* Payment Public Route */}
                     <Route path="/payment/:appointmentId" element={<PaymentPage />} />
 
