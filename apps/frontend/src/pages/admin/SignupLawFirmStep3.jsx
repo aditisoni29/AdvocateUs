@@ -50,8 +50,27 @@ const SignupLawFirmStep3 = ({ lawFirmData, setLawFirmData, onSuccess, onBack }) 
       ...prev,
       [name]: type === 'file' ? files[0] : value
     }));
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
+    
+    // Real-time validation for Bar Council ID
+    if (name === 'barId') {
+      const fieldErrors = validateForm(
+        { [name]: value },
+        { [name]: LAW_FIRM_STEP3_VALIDATION_RULES[name] }
+      );
+      if (fieldErrors[name]) {
+        setErrors(prev => ({ ...prev, [name]: fieldErrors[name] }));
+      } else {
+        setErrors(prev => {
+          const newErrors = { ...prev };
+          delete newErrors[name];
+          return newErrors;
+        });
+      }
+    } else {
+      // Clear error for other fields when user starts typing
+      if (errors[name]) {
+        setErrors(prev => ({ ...prev, [name]: undefined }));
+      }
     }
   };
 
