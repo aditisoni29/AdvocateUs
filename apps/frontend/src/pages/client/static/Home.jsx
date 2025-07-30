@@ -82,7 +82,7 @@ const HomePage = () => {
               <Link to="/services" className="btn btn-primary btn-large">
                 Explore Services
               </Link>
-              <Link to="/contact" className="btn btn-primary btn-large">
+              <Link to="/login" className="btn btn-primary btn-large">
                 Get Started
               </Link>
             </div>
