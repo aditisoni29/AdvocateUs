@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle, X, Phone, Mail, Building, Gavel, ExternalLink, Bell } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import '../../../styles/pages/MyCasesPage.css';
 
 const MyCasesPage = () => {
@@ -9,6 +10,7 @@ const MyCasesPage = () => {
   const [filterStatus, setFilterStatus] = useState('All');
   const [selectedCase, setSelectedCase] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Simulate API call
@@ -165,6 +167,26 @@ const MyCasesPage = () => {
       month: 'short',
       day: 'numeric'
     });
+  };
+
+  const handleQuickAction = (action) => {
+    closeModal();
+    switch (action) {
+      case 'dashboard':
+        navigate('/dashboard');
+        break;
+      case 'schedule':
+        navigate('/dashboard/appointments');
+        break;
+      case 'documents':
+        navigate('/documents');
+        break;
+      case 'notifications':
+        navigate('/notifications');
+        break;
+      default:
+        break;
+    }
   };
 
   return (
@@ -476,19 +498,31 @@ const MyCasesPage = () => {
                   <div>
                     <h3 className="my-cases-section-header">Quick Actions</h3>
                     <div className="my-cases-quick-actions">
-                      <button className="my-cases-action-btn">
+                      <button 
+                        className="my-cases-action-btn"
+                        onClick={() => handleQuickAction('dashboard')}
+                      >
                         <ExternalLink className="my-cases-action-icon" />
                         Dashboard
                       </button>
-                      <button className="my-cases-action-btn">
+                      <button 
+                        className="my-cases-action-btn"
+                        onClick={() => handleQuickAction('schedule')}
+                      >
                         <Calendar className="my-cases-action-icon" />
                         Schedule
                       </button>
-                      <button className="my-cases-action-btn">
+                      <button 
+                        className="my-cases-action-btn"
+                        onClick={() => handleQuickAction('documents')}
+                      >
                         <FileText className="my-cases-action-icon" />
                         Documents
                       </button>
-                      <button className="my-cases-action-btn">
+                      <button 
+                        className="my-cases-action-btn"
+                        onClick={() => handleQuickAction('notifications')}
+                      >
                         <Bell className="my-cases-action-icon" />
                         Notifications
                       </button>
