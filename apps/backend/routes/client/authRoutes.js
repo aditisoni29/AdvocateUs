@@ -569,7 +569,7 @@ router.get('/me', async (req, res) => {
 // Update user profile (protected route)
 router.patch('/me', upload.single('profilePic'), async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id; // Changed from req.user.id to req.user._id
     const updates = { ...req.body };
 
     // If ID proof is uploaded, add its filename to updates
@@ -583,8 +583,24 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
       // We don't need to manually hash it here before updating
     }
 
-    // Find and update the user
-    const user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password'); // Return updated doc and run schema validators
+    // First, get the user to determine their role
+    const existingUser = await User.findById(userId);
+    if (!existingUser) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    // Use the appropriate model based on role for updates
+    let user;
+    if (existingUser.role === 'client') {
+      user = await Client.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else if (existingUser.role === 'lawyer') {
+      user = await Lawyer.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else if (existingUser.role === 'firm') {
+      user = await Firm.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else {
+      // For other roles, use the base User model
+      user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    }
 
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });
