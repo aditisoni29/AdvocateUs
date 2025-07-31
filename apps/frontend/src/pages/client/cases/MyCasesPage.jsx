@@ -1,12 +1,7 @@
 import React, { useState, useEffect } from 'react';
-<<<<<<< HEAD
-import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
-import { FaArrowLeft } from 'react-icons/fa';
-=======
 import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle, X, Phone, Mail, Building, Gavel, ExternalLink, Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import '../../../styles/pages/MyCasesPage.css';
->>>>>>> f0c34f06542a27e9feeab8021bd8526802b84087
 
 const MyCasesPage = () => {
   const [cases, setCases] = useState([]);
@@ -16,6 +11,33 @@ const MyCasesPage = () => {
   const [selectedCase, setSelectedCase] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
+
+  // Define the style objects
+  const statsGridStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, 1fr)',
+    gap: '1rem',
+    marginBottom: '2rem'
+  };
+
+  const statCardStyle = {
+    backgroundColor: '#fff',
+    borderRadius: '0.5rem',
+    padding: '1.5rem',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+    textAlign: 'center'
+  };
+
+  const statNumberStyle = {
+    fontSize: '2rem',
+    fontWeight: 'bold',
+    marginBottom: '0.5rem'
+  };
+
+  const statLabelStyle = {
+    fontSize: '0.875rem',
+    color: '#64748b'
+  };
 
   useEffect(() => {
     // Simulate API call
@@ -174,264 +196,6 @@ const MyCasesPage = () => {
     });
   };
 
-<<<<<<< HEAD
-  const containerStyle = {
-    minHeight: '100vh',
-    backgroundColor: '#f9fafb'
-  };
-
-  const headerStyle = {
-    borderBottom: '1px solid #e5e7eb'
-  };
-
-  const headerContentStyle = {
-    maxWidth: '1280px',
-    margin: '0 auto',
-    padding: '0 16px'
-  };
-
-  const headerTitleStyle = {
-    padding: '24px 0',
-    fontSize: '30px',
-    fontWeight: 'bold',
-    color: '#111827',
-    margin: '0 0 8px 0'
-  };
-
-  const headerSubtitleStyle = {
-    color: '#4b5563',
-    margin: 0
-  };
-
-  const mainContentStyle = {
-    maxWidth: '1280px',
-    margin: '0 auto',
-    padding: '32px 16px'
-  };
-
-  const searchBarStyle = {
-    marginBottom: '32px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between'
-  };
-
-  const searchInputContainerStyle = {
-    position: 'relative',
-    flex: '1',
-    maxWidth: '384px'
-  };
-
-  const searchIconStyle = {
-    position: 'absolute',
-    left: '12px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    color: '#9ca3af',
-    width: '20px',
-    height: '20px'
-  };
-
-  const searchInputStyle = {
-    width: '100%',
-    paddingLeft: '40px',
-    paddingRight: '16px',
-    paddingTop: '8px',
-    paddingBottom: '8px',
-    border: '1px solid #d1d5db',
-    borderRadius: '8px',
-    fontSize: '14px',
-    outline: 'none',
-    transition: 'all 0.2s'
-  };
-
-  const filterContainerStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px'
-  };
-
-  const filterIconStyle = {
-    color: '#9ca3af',
-    width: '20px',
-    height: '20px'
-  };
-
-  const selectStyle = {
-    padding: '8px 12px',
-    border: '1px solid #d1d5db',
-    borderRadius: '8px',
-    fontSize: '14px',
-    outline: 'none',
-    backgroundColor: 'white'
-  };
-
-  const gridStyle = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-    gap: '24px'
-  };
-
-  const cardStyle = {
-    backgroundColor: 'white',
-    borderRadius: '8px',
-    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
-    border: '1px solid #e5e7eb',
-    transition: 'box-shadow 0.2s'
-  };
-
-  const cardHoverStyle = {
-    ...cardStyle,
-    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-  };
-
-  const cardContentStyle = {
-    padding: '24px'
-  };
-
-  const cardHeaderStyle = {
-    marginBottom: '16px'
-  };
-
-  const cardTitleStyle = {
-    fontSize: '18px',
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: '4px'
-  };
-
-  const cardDescriptionStyle = {
-    fontSize: '14px',
-    color: '#4b5563',
-    marginBottom: '8px'
-  };
-
-  const caseIdStyle = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    fontSize: '12px',
-    fontWeight: '500',
-    color: '#4b5563',
-    backgroundColor: '#f3f4f6',
-    padding: '4px 8px',
-    borderRadius: '4px'
-  };
-
-  const badgeContainerStyle = {
-    display: 'flex',
-    gap: '8px',
-    marginBottom: '16px'
-  };
-
-  const detailsStyle = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px'
-  };
-
-  const detailItemStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    fontSize: '14px',
-    color: '#4b5563'
-  };
-
-  const detailIconStyle = {
-    width: '16px',
-    height: '16px',
-    marginRight: '8px',
-    color: '#9ca3af'
-  };
-
-  const cardFooterStyle = {
-    marginTop: '24px',
-    paddingTop: '16px',
-    borderTop: '1px solid #e5e7eb',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between'
-  };
-
-  const lastUpdatedStyle = {
-    fontSize: '12px',
-    color: '#6b7280'
-  };
-
-  const viewButtonStyle = {
-    color: '#2563eb',
-    fontSize: '14px',
-    fontWeight: '500',
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    transition: 'color 0.2s'
-  };
-
-  const loadingCardStyle = {
-    backgroundColor: 'white',
-    borderRadius: '8px',
-    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
-    border: '1px solid #e5e7eb'
-  };
-
-  const skeletonStyle = {
-    backgroundColor: '#d1d5db',
-    borderRadius: '4px',
-    animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
-  };
-
-  const emptyStateStyle = {
-    gridColumn: '1 / -1',
-    textAlign: 'center',
-    padding: '48px'
-  };
-
-  const emptyIconStyle = {
-    margin: '0 auto 16px',
-    height: '48px',
-    width: '48px',
-    color: '#9ca3af'
-  };
-
-  const emptyTitleStyle = {
-    fontSize: '18px',
-    fontWeight: '500',
-    color: '#111827',
-    marginBottom: '8px'
-  };
-
-  const emptyDescriptionStyle = {
-    color: '#6b7280'
-  };
-
-  const statsGridStyle = {
-    marginTop: '48px',
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-    gap: '24px'
-  };
-
-  const statCardStyle = {
-    backgroundColor: 'white',
-    borderRadius: '8px',
-    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
-    border: '1px solid #e5e7eb',
-    padding: '24px',
-    textAlign: 'center'
-  };
-
-  const statNumberStyle = {
-    fontSize: '30px',
-    fontWeight: 'bold',
-    marginBottom: '8px'
-  };
-
-  const statLabelStyle = {
-    fontSize: '14px',
-    color: '#4b5563'
-=======
   const handleQuickAction = (action) => {
     closeModal();
     switch (action) {
@@ -450,53 +214,21 @@ const MyCasesPage = () => {
       default:
         break;
     }
->>>>>>> f0c34f06542a27e9feeab8021bd8526802b84087
   };
 
   return (
     <div className="my-cases-container">
       {/* Header */}
-<<<<<<< HEAD
-      <div style={headerStyle}>
-        <div style={headerContentStyle}>
-          <div>
-            <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
-            <h1 style={headerTitleStyle}>My Cases</h1>
-            <p style={headerSubtitleStyle}>Manage and track all your legal cases</p>
-=======
       <div className="my-cases-header">
         <div className="my-cases-header-content">
           <div className="my-cases-header-inner">
             <h1 className="my-cases-title">My Cases</h1>
             <p className="my-cases-subtitle">Manage and track all your legal cases</p>
->>>>>>> f0c34f06542a27e9feeab8021bd8526802b84087
           </div>
         </div>
       </div>
 
       {/* Summary Stats */}
-        {!loading && cases.length > 0 && (
-          <div style={statsGridStyle}>
-            <div style={statCardStyle}>
-              <div style={{ ...statNumberStyle, color: '#2563eb' }}>
-                {cases.filter(c => c.status === 'Active').length}
-              </div>
-              <div style={statLabelStyle}>Active Cases</div>
-            </div>
-            <div style={statCardStyle}>
-              <div style={{ ...statNumberStyle, color: '#ca8a04' }}>
-                {cases.filter(c => c.status === 'Pending').length}
-              </div>
-              <div style={statLabelStyle}>Pending Cases</div>
-            </div>
-            <div style={statCardStyle}>
-              <div style={{ ...statNumberStyle, color: '#16a34a' }}>
-                {cases.filter(c => c.status === 'Closed').length}
-              </div>
-              <div style={statLabelStyle}>Closed Cases</div>
-            </div>
-          </div>
-        )}
 
       {/* Main Content */}
       <div className="my-cases-main-content">
