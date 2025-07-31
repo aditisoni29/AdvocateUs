@@ -161,7 +161,6 @@ const InviteEmployee = () => {
     setSelectedLawyer(null);
   };
 
-  console.log('=== RENDERING INVITE EMPLOYEE ===');
   
   return (
     <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #e0e7ff 0%, #f0f4ff 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 16 }}>

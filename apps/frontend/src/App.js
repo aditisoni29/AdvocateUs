@@ -554,11 +554,10 @@ function App() {
                        element={
                          <ProtectedRoute requiredRole={["admin", "firm"]}>
                            <DashboardLayout>
-                             <div>
-                               <h1>TEST: Invite Employee Route Hit</h1>
-                               <p>If you see this, the route is working!</p>
+                             
+                               
                                <InviteEmployee />
-                             </div>
+                            
                            </DashboardLayout>
                          </ProtectedRoute>
                        }
