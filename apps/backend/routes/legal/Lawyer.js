@@ -24,10 +24,10 @@ router.get('/', async (req, res) => {
     .select('-password -refreshToken')
     .lean();
 
-  // Use real online status for lawyers only
+  // Use real online status for lawyers and employees
   const withAvailability = lawyersAndFirms.map(user => ({
     ...user,
-    isOnline: user.role === 'lawyer' ? onlineLawyers.has(user._id.toString()) : undefined
+    isOnline: (user.role === 'lawyer' || user.role === 'employee') ? onlineLawyers.has(user._id.toString()) : undefined
   }));
 
   res.json(withAvailability);

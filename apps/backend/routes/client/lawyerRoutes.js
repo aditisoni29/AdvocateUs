@@ -1,31 +1,10 @@
 import express from 'express';
-import User from '../../models/user.js';
+import Employee from '../../models/user/Employee.js';
+import onlineLawyers from '../../utils/legal/onlineLawyers.js';
 const router = express.Router();
 
 // ✅ Mock lawyer data
-const mockLawyers = [
-  {
-    id: '1',
-    name: 'Sarah Johnson',
-    specialties: ['Family Law', 'Divorce'],
-    rating: 4.8,
-    reviewsCount: 120,
-    yearsOfExperience: 10,
-    consultationFee: 150,
-    profileImage: '/default-avatar.png',
-  },
-  {
-    id: '2',
-    name: 'Michael Chen',
-    specialties: ['Property Law', 'Real Estate'],
-    rating: 4.6,
-    reviewsCount: 98,
-    yearsOfExperience: 8,
-    consultationFee: 120,
-    profileImage: '/default-avatar.png',
-  },
-  // ➕ Add more mock lawyers here as needed
-];
+
 
 // GET /:id
 router.get('/:id', (req, res) => {
@@ -53,26 +32,29 @@ router.get('/:id/availability', (req, res) => {
   });
 });
 
-// GET / (return all lawyers from DB)
+// GET / (return all employees from DB)
 router.get('/', async (req, res) => {
   try {
-    const lawyers = await User.find({ role: 'lawyer' }).lean();
+    const employees = await Employee.find({}).lean();
     // Map DB fields to frontend structure
-    const mapped = lawyers.map(lawyer => ({
-      id: lawyer._id,
-      name: lawyer.name || `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim(),
-      specialties: lawyer.specialties || [],
-      rating: lawyer.rating || 4.5, // Default/fake rating if not present
-      reviewsCount: lawyer.reviewsCount || 0,
-      yearsOfExperience: lawyer.yearsOfExperience || lawyer.experience || 0,
-      consultationFee: lawyer.consultationFee || 0,
-      profileImage: lawyer.profileImage || lawyer.avatar || '/default-avatar.png',
-      email: lawyer.email,
-      phone: lawyer.phone || lawyer.contact_phone || '',
+    const mapped = employees.map(employee => ({
+      id: employee._id,
+      name: `${employee.firstName || ''} ${employee.lastName || ''}`.trim(),
+      specialties: employee.specialties || [],
+      rating: employee.rating || 4.5, // Default/fake rating if not present
+      reviewsCount: employee.reviewsCount || 0,
+      yearsOfExperience: employee.yearsOfExperience || 0,
+      consultationFee: employee.consultationFee || 0,
+      profileImage: employee.profileImage || employee.avatar || '/default-avatar.png',
+      email: employee.email,
+      phone: employee.contact_phone || '',
+      barNumber: employee.barNumber || '',
+      firmId: employee.firmId || null,
+      isOnline: onlineLawyers.has(employee._id.toString()), // Add online status
     }));
     res.json({ lawyers: mapped, total: mapped.length });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to fetch lawyers', error: err.message });
+    res.status(500).json({ message: 'Failed to fetch employees', error: err.message });
   }
 });
 

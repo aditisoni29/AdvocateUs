@@ -10,6 +10,7 @@ import multer from 'multer';
 import nodemailer from 'nodemailer';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { verifyEmailToken } from '../../controllers/client/authController.js';
 import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
@@ -337,6 +338,7 @@ router.post('/google', async (req, res) => {
           role: 'client',
           googleId: payload.sub,
           phone: '', // Required field - will need to be updated later
+          isEmailVerified: true, // Google users are pre-verified
           createdAt: new Date()
         });
       } else if (userRole === 'lawyer') {
@@ -352,6 +354,7 @@ router.post('/google', async (req, res) => {
           barNumber: '', // Required - needs to be filled later
           yearsOfExperience: 0,
           specialties: [],
+          isEmailVerified: true, // Google users are pre-verified
           createdAt: new Date()
         });
       } else if (userRole === 'firm') {
@@ -371,6 +374,7 @@ router.post('/google', async (req, res) => {
           barNumber: '',
           yearsOfExperience: 0,
           specialties: [],
+          isEmailVerified: true, // Google users are pre-verified
           createdAt: new Date()
         });
       }
@@ -385,6 +389,8 @@ router.post('/google', async (req, res) => {
         if (payload.picture && !user.picture) {
           user.picture = payload.picture;
         }
+        // Set email as verified since Google has verified it
+        user.isEmailVerified = true;
         await user.save();
       }
     }
@@ -564,7 +570,7 @@ router.get('/me', async (req, res) => {
 // Update user profile (protected route)
 router.patch('/me', upload.single('profilePic'), async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id; // Changed from req.user.id to req.user._id
     const updates = { ...req.body };
 
     // If ID proof is uploaded, add its filename to updates
@@ -578,8 +584,24 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
       // We don't need to manually hash it here before updating
     }
 
-    // Find and update the user
-    const user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password'); // Return updated doc and run schema validators
+    // First, get the user to determine their role
+    const existingUser = await User.findById(userId);
+    if (!existingUser) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    // Use the appropriate model based on role for updates
+    let user;
+    if (existingUser.role === 'client') {
+      user = await Client.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else if (existingUser.role === 'lawyer') {
+      user = await Lawyer.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else if (existingUser.role === 'firm') {
+      user = await Firm.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else {
+      // For other roles, use the base User model
+      user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    }
 
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });

@@ -12,6 +12,7 @@
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 1.5rem;
+  position: relative;
 }
 
 .navbar-content {
@@ -21,6 +22,8 @@
   padding: 0.75rem 0;
   min-height: 64px;
   gap: 2.5rem;
+  padding-left: 3rem;
+  transition: padding-left 0.3s ease;
 }
 
 /* Sidebar Toggle Button */
@@ -39,6 +42,9 @@
   min-width: 40px;
   min-height: 40px;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  position: absolute;
+  left: 0;
+  z-index: 10;
 }
 
 .navbar-sidebar-toggle:hover {
@@ -68,6 +74,7 @@
   text-decoration: none;
   color: inherit;
   margin-right: 2.5rem;
+  margin-left: 0;
 }
 
 .navbar-logo img {
@@ -81,6 +88,7 @@
   font-weight: 700;
   color: #1f2937;
   font-family: 'Cormorant Garamond', serif;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
 /* Navigation Links */
@@ -369,6 +377,14 @@
   .navbar-mobile-menu {
     display: block;
   }
+  
+  .navbar-content {
+    padding-left: 3rem;
+  }
+  
+  .navbar-logo-text {
+    display: block !important;
+  }
 }
 
 @media (min-width: 769px) {
@@ -434,9 +450,14 @@
   
   .navbar-content {
     padding: 0.5rem 0;
+    padding-left: 3rem;
   }
   
   .navbar-logo-text {
     font-size: 1.125rem;
+  }
+  
+  .navbar-sidebar-toggle {
+    left: 1rem;
   }
 } 

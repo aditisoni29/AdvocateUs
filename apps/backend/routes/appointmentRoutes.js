@@ -53,11 +53,29 @@ router.post("/lawyer",requireRoles("lawyer","admin"),setAvailability);
 // // Cancel or reschedule (client, lawyer or admin)
 // router.patch("/:appointmentId", updateAppointmentStatus);
 // =======
-router.post("/book", requireRoles('client','firm','admin'), bookAppointment);
+router.post("/book", requireRoles('client','firm','admin','employee'), bookAppointment);
 
-// Additional endpoints (if required by your stashed changes)
-//router.get("/pending", verifyJwt, getPendingAppointments);
-//router.put("/:id/accept", verifyJwt, acceptAppointment);
-//router.put("/:id/decline", verifyJwt, declineAppointment);
+// Get lawyer's availability
+router.get('/availability/:lawyerId',requireRoles('client','firm','admin','employee'), getAvailability);
+
+// Lawyers & Admins: view their appointments
+
+// Clients: view their appointments
+
+// Anyone: fetch appointment by ID
+router.get("/:appointmentId", requireRoles('client','admin','firm','attorney','employee'),getAppointmentById);
+
+// Reschedule or cancel
+router.patch("/:appointmentId",requireRoles('client'), updateAppointmentStatus);
+
+
+router.get('/pending',requireRoles('admin','lawyer') ,getPendingAppointments);
+
+
+router.put('/:id/accept', requireRoles('lawyer'),acceptAppointment);
+
+
+router.put('/:id/decline',requireRoles('lawyer'),  declineAppointment);
+// >>>>>>> main
 
 export default router;

@@ -16,15 +16,20 @@ import PublicNavbar from './PublicNavbar';
 const RoleBasedNavbar = () => {
   const { currentUser } = useAuth();
   const { pathname } = useLocation();
+  console.log('Current path:', pathname);
 
   // Do not render on dashboard routes (client, attorney, admin dashboards)
   const hideOnRoutes = [
     '/client-dashboard',
-    '/dashboard',
+    '/dashboard', // This will match /dashboard and all /dashboard/* subroutes
     '/attorney-dashboard',
-    '/admin-dashboard'
+    '/admin-dashboard',
+    '/profile',
+    '/settings'
   ];
-  if (hideOnRoutes.some(route => pathname.startsWith(route))) {
+
+  // Hide navbar on exact match or subroute
+  if (hideOnRoutes.some(route => pathname === route || pathname.startsWith(route + '/'))) {
     return null;
   }
 

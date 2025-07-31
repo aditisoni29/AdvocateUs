@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   FaBell,
   FaCalendarAlt,
@@ -18,7 +18,6 @@ import {
   FaUsers
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
-import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
@@ -831,10 +830,11 @@ const BillingCard = styled(DashboardCard)`
 `;
 
 
-const Dashboard = () => {
+const Dashboard = React.memo(() => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
+  
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
@@ -864,28 +864,37 @@ const [inviteNotifications, setInviteNotifications] = useState([]);
   const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001').replace(/\/+$/, "");
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
-  const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
+  const { currentUser, loading: authLoading } = useAuth(); // Add authLoading from useAuth
 
   // Real-time invite notification updates
   useEffect(() => {
     if (!socket || !currentUser?._id) return;
-    // Join the lawyer's room
-    socket.emit('joinLawyerRoom', currentUser._id);
-    // Listen for new invite notifications
-    const handleNewInviteNotification = (notification) => {
-      console.log('Received newInviteNotification:', notification);
-      setInviteNotifications(prev => {
-        // Avoid duplicates
-        if (prev.some(n => n._id === notification._id)) return prev;
-        return [notification, ...prev];
-      });
-    };
-    socket.on('newInviteNotification', handleNewInviteNotification);
-    // Cleanup on unmount
-    return () => {
-      socket.emit('leaveLawyerRoom', currentUser._id);
-      socket.off('newInviteNotification', handleNewInviteNotification);
-    };
+    
+    try {
+      // Join the lawyer's room
+      socket.emit('joinLawyerRoom', currentUser._id);
+      // Listen for new invite notifications
+      const handleNewInviteNotification = (notification) => {
+        console.log('Received newInviteNotification:', notification);
+        setInviteNotifications(prev => {
+          // Avoid duplicates
+          if (prev.some(n => n._id === notification._id)) return prev;
+          return [notification, ...prev];
+        });
+      };
+      socket.on('newInviteNotification', handleNewInviteNotification);
+      // Cleanup on unmount
+      return () => {
+        try {
+          socket.emit('leaveLawyerRoom', currentUser._id);
+          socket.off('newInviteNotification', handleNewInviteNotification);
+        } catch (error) {
+          console.error('Error cleaning up socket listeners:', error);
+        }
+      };
+    } catch (error) {
+      console.error('Error setting up socket listeners:', error);
+    }
   }, [socket, currentUser?._id]);
 
 
@@ -914,7 +923,11 @@ useEffect(() => {
 
     // ⬇ Emit online status
     if (socket && currentUser?._id) {
-      socket.emit('lawyerOnline', currentUser._id);
+      try {
+        socket.emit('lawyerOnline', currentUser._id);
+      } catch (error) {
+        console.error('Error emitting lawyerOnline:', error);
+      }
     }
   } else {
     const clockOutTime = now;
@@ -940,7 +953,11 @@ useEffect(() => {
 
     // ⬇ Emit offline status
     if (socket && currentUser?._id) {
-      socket.emit('lawyerOffline', currentUser._id);
+      try {
+        socket.emit('lawyerOffline', currentUser._id);
+      } catch (error) {
+        console.error('Error emitting lawyerOffline:', error);
+      }
     }
   }
 };
@@ -984,39 +1001,59 @@ const handleTaskToggle = (taskId, currentStatus) => {
     console.log('Attorney dashboard socket useEffect running. currentUser:', currentUser);
     if (!currentUser?._id || !isConnected) return;
 
-    const handleConnect = () => {
-      console.log('Socket.IO connected:', socket.id);
-      console.log('Emitting lawyerOnline', currentUser._id);
-      socket.emit('lawyerOnline', currentUser._id);
-    };
-    const handleReconnect = () => {
-      console.log('Socket.IO reconnected:', socket.id);
-      console.log('Emitting lawyerOnline (reconnect)', currentUser._id);
-      socket.emit('lawyerOnline', currentUser._id);
-    };
-    const handleConnectError = (err) => {
-      console.error('Socket.IO connect_error:', err);
-    };
+    try {
+      const handleConnect = () => {
+        console.log('Socket.IO connected:', socket.id);
+        console.log('Emitting lawyerOnline', currentUser._id);
+        try {
+          socket.emit('lawyerOnline', currentUser._id);
+        } catch (error) {
+          console.error('Error emitting lawyerOnline on connect:', error);
+        }
+      };
+      const handleReconnect = () => {
+        console.log('Socket.IO reconnected:', socket.id);
+        console.log('Emitting lawyerOnline (reconnect)', currentUser._id);
+        try {
+          socket.emit('lawyerOnline', currentUser._id);
+        } catch (error) {
+          console.error('Error emitting lawyerOnline on reconnect:', error);
+        }
+      };
+      const handleConnectError = (err) => {
+        console.error('Socket.IO connect_error:', err);
+      };
 
-    socket.on('connect', handleConnect);
-    socket.on('reconnect', handleReconnect);
-    socket.on('connect_error', handleConnectError);
+      socket.on('connect', handleConnect);
+      socket.on('reconnect', handleReconnect);
+      socket.on('connect_error', handleConnectError);
 
-    // On window/tab close, emit offline
-    const handleBeforeUnload = () => {
-      console.log('Emitting lawyerOffline', currentUser._id);
-      socket.emit('lawyerOffline', currentUser._id);
-      // Do not disconnect the socket here; let the provider manage it
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
+      // On window/tab close, emit offline
+      const handleBeforeUnload = () => {
+        console.log('Emitting lawyerOffline', currentUser._id);
+        try {
+          socket.emit('lawyerOffline', currentUser._id);
+        } catch (error) {
+          console.error('Error emitting lawyerOffline on beforeunload:', error);
+        }
+        // Do not disconnect the socket here; let the provider manage it
+      };
+      window.addEventListener('beforeunload', handleBeforeUnload);
 
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      socket.off('connect', handleConnect);
-      socket.off('reconnect', handleReconnect);
-      socket.off('connect_error', handleConnectError);
-    };
-  }, [currentUser?._id]);
+      return () => {
+        window.removeEventListener('beforeunload', handleBeforeUnload);
+        try {
+          socket.off('connect', handleConnect);
+          socket.off('reconnect', handleReconnect);
+          socket.off('connect_error', handleConnectError);
+        } catch (error) {
+          console.error('Error cleaning up socket event listeners:', error);
+        }
+      };
+    } catch (error) {
+      console.error('Error setting up socket event listeners:', error);
+    }
+  }, [currentUser?._id, isConnected, socket]);
 
 
   async function loadDocuments() {
@@ -1034,24 +1071,55 @@ const handleTaskToggle = (taskId, currentStatus) => {
     }
   }
 
+  // Initialize dashboard data when auth is ready and currentUser is available
   useEffect(() => {
-    loadDocuments();
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-    fetch('http://localhost:5001/api/auth/me', {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
-    })
-      .then(res => res.json())
-      .then(data => {
-        setUserData(data.user || data);
-        setLoading(false);
+    // Wait for auth to be initialized and currentUser to be available
+    if (authLoading || !currentUser) return;
+
+    console.log('Initializing dashboard data for user:', currentUser);
+    
+    // Add a small delay to ensure auth context is fully ready
+    const initTimer = setTimeout(() => {
+      // Load documents
+      loadDocuments();
+      
+      // Load user data with fallback to stored data
+      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      fetch('http://localhost:5001/api/auth/me', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
       })
-      .catch(err => {
-        console.error('Failed to fetch user data', err);
-        setLoading(false);
-      });
-  }, []);
+        .then(res => res.json())
+        .then(data => {
+          const userDataFromAPI = data.user || data;
+          setUserData(userDataFromAPI);
+          setLoading(false);
+        })
+        .catch(err => {
+          console.error('Failed to fetch user data from API:', err);
+          // Fallback to stored user data
+          const storedUserData = localStorage.getItem('userData');
+          if (storedUserData) {
+            try {
+              const parsedUserData = JSON.parse(storedUserData);
+              setUserData(parsedUserData);
+              console.log('Using stored user data as fallback:', parsedUserData);
+            } catch (parseError) {
+              console.error('Failed to parse stored user data:', parseError);
+              // Final fallback to currentUser
+              setUserData(currentUser);
+            }
+          } else {
+            // Final fallback to currentUser
+            setUserData(currentUser);
+          }
+          setLoading(false);
+        });
+    }, 100); // Small delay to ensure auth context is fully ready
+
+    return () => clearTimeout(initTimer);
+  }, [authLoading, currentUser]);
 
   useEffect(() => {
     if (!currentUser?._id) return;
@@ -1072,15 +1140,15 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }, [currentUser?._id]);
 
   // Mock data
-  const recentActivity = [
+  const recentActivity = useMemo(() => [
     { id: 1, type: 'case', title: 'Wilson v. State', date: '3 hours ago', action: 'Document uploaded' },
     { id: 2, type: 'meeting', title: 'Client consultation', date: 'Yesterday', action: 'Meeting notes added' },
     { id: 3, type: 'case', title: 'Hernandez Estate', date: '2 days ago', action: 'New deadline set' },
     { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
-  ];
+  ], []);
 
   // Replace docFeatures array with admin version (icons and color styles)
-  const docFeatures = [
+  const docFeatures = useMemo(() => [
     {
       title: "📄 PDF Viewing & Collaboration",
       icon: <FaFileAlt style={{ color: '#6366f1' }} />, 
@@ -1129,7 +1197,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       description: "Auto-route attachments to folders.",
       action: "Capture File",
     },
-  ];
+  ], []);
 
   // Fetch invite notifications
   useEffect(() => {
@@ -1215,6 +1283,27 @@ const handleTaskToggle = (taskId, currentStatus) => {
   };
 
 
+  // Show loading state while auth is initializing or data is loading
+  if (authLoading) {
+    return (
+      <DashboardLoading>
+        <SpinnerLarge />
+        <p>Initializing authentication...</p>
+      </DashboardLoading>
+    );
+  }
+
+  // Show loading state if currentUser is not available yet
+  if (!currentUser) {
+    return (
+      <DashboardLoading>
+        <SpinnerLarge />
+        <p>Loading user session...</p>
+      </DashboardLoading>
+    );
+  }
+
+  // Show loading state if essential data is not ready
   if (loading || loadingDocs) {
     return (
       <DashboardLoading>
@@ -1228,7 +1317,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
    <DashboardPage>
   <DashboardHeader>
     <WelcomeContainer>
-      <h1>Welcome back, {userData?.firstName} {userData?.lastName}</h1>
+      <h1>Welcome back, {currentUser?.firstName || currentUser?.name || userData?.firstName} {currentUser?.lastName || userData?.lastName}</h1>
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
     </WelcomeContainer>
  <QuickActions>
@@ -1240,81 +1329,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   </button>
 
 
-<Popup
-  trigger={
-    <button className="btn btn-secondary">
-      <FaClock /> Clock In/Out
-    </button>
-  }
-  position="bottom right"
-  closeOnDocumentClick
->
-  <div
-    style={{
-      padding: '1.25rem',
-      backgroundColor: 'white',
-      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
-      border: '1px solid #e2e8f0',
-      borderRadius: '10px',
-      minWidth: '260px',
-      fontFamily: 'inherit'
-    }}
-  >
-    <div style={{ marginBottom: '0.75rem' }}>
-      <label style={{ fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
-        Employee ID
-      </label>
-    <input
-      type="text"
-      value={employeeId}
-      onChange={(e) => setEmployeeId(e.target.value)}
-        placeholder="Enter ID"
-      style={{
-          marginTop: '0.35rem',
-          width: '100%',
-        padding: '0.5rem 0.75rem',
-          borderRadius: '8px',
-          border: '1px solid #cbd5e1',
-          fontSize: '0.95rem'
-      }}
-    />
-    </div>
 
-    <button
-      onClick={handleClockToggle}
-      style={{
-        width: '100%',
-        backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
-        color: 'white',
-        padding: '0.65rem',
-        fontWeight: 600,
-        border: 'none',
-        borderRadius: '8px',
-        fontSize: '0.95rem',
-        cursor: 'pointer',
-        marginBottom: attendanceMsg ? '0.75rem' : 0,
-        transition: 'background 0.3s ease'
-      }}
-    >
-      {isClockedIn ? 'Clock Out' : 'Clock In'}
-    </button>
-
-    {attendanceMsg && (
-      <div
-        style={{
-          backgroundColor: attendanceMsg.includes('out') ? '#dcfce7' : '#e0f2fe',
-          color: attendanceMsg.includes('out') ? '#166534' : '#075985',
-          padding: '0.5rem 0.75rem',
-          borderRadius: '6px',
-          fontSize: '0.875rem',
-          fontWeight: 500
-        }}
-      >
-        {attendanceMsg}
-      </div>
-    )}
-  </div>
-</Popup>
 
 <button className="btn btn-secondary" onClick={() => navigate('/attorney/rcs')}>
   <FaComments /> Open RCS Chat
@@ -1329,59 +1344,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
   </DashboardHeader>
 
 
-<DashboardCard style={{ gridColumn: 'span 12' }}>
-  <h3><FaClock /> Your Recent Time Records</h3>
-  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
-    <thead>
-      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-        <th>Date</th>
-        <th>Clock In</th>
-        <th>Clock Out</th>
-        <th>Total Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      {timeRecords.length === 0 && (
-        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
-      )}
-      {timeRecords.map((rec, idx) => (
-        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
-          <td>{rec.clockIn}</td>
-          <td>{rec.clockOut}</td>
-          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</DashboardCard>
-
-<DashboardCard style={{ gridColumn: 'span 12' }}>
-  <h3><FaClock /> Your Recent Time Records</h3>
-  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
-    <thead>
-      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-        <th>Date</th>
-        <th>Clock In</th>
-        <th>Clock Out</th>
-        <th>Total Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      {timeRecords.length === 0 && (
-        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
-      )}
-      {timeRecords.map((rec, idx) => (
-        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
-          <td>{rec.clockIn}</td>
-          <td>{rec.clockOut}</td>
-          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</DashboardCard>
 
 
   <DashboardGrid>
@@ -1392,39 +1354,40 @@ const handleTaskToggle = (taskId, currentStatus) => {
     <StatsCard>
   <h3><FaChartLine /> Practice Overview</h3>
   <StatsGrid>
-    <StatItem>
+    <StatItem as={Link} to="/attorney/clients">
       <StatIcon type="client">
         <FaUsers />
       </StatIcon>
       <StatInfo>
-        <h4>{userData.activeClients}</h4>
+        <h4>{userData?.activeClients || 0}</h4>
         <p>Active Clients</p>
       </StatInfo>
     </StatItem>
 
-    <StatItem>
+    <StatItem as={Link} to="/attorney/cases">
       <StatIcon type="case">
         <FaFileAlt />
       </StatIcon>
       <StatInfo>
-        <h4>{userData.pendingCases}</h4>
+        <h4>{userData?.pendingCases || 0}</h4>
         <p>Pending Cases</p>
       </StatInfo>
     </StatItem>
 
-    <MyRequests onCardClick={handleRequestsCardClick} />
-
-    <StatItem>
-      <StatIcon type="matter">
-        <FaChartLine />
+    <StatItem as={Link} to="/404">
+      <StatIcon type="request">
+        <FaEnvelopeOpenText />
       </StatIcon>
       <StatInfo>
-        <h4>{userData.activeMatters}</h4>
-        <p>Active Matters</p>
+        <h4>{userData?.pendingRequests || 0}</h4>
+        <p>My Requests</p>
       </StatInfo>
     </StatItem>
 
-    <StatItem style={{ cursor: 'pointer', position: 'relative' }} onClick={() => setNotifModalOpen(true)}>
+    <StatItem 
+      style={{ cursor: 'pointer', position: 'relative' }} 
+      onClick={() => setNotifModalOpen(true)}
+    >
       <StatIcon type="notification">
         <FaBell />
         {inviteNotifications.filter(n => n.status === 'pending').length > 0 && (
@@ -1961,7 +1924,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
       )}
     </DashboardPage>
   );
-};
+});
 
 export default Dashboard;
-

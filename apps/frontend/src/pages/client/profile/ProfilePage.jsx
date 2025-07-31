@@ -1,19 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  FaUser,
-  FaEnvelope,
-  FaPhone,
-  FaIdCard,
-  FaPen,
   FaCalendarAlt,
   FaClock,
-  FaFileAlt,
+  FaEnvelope,
+  FaIdCard,
+  FaPen,
+  FaPhone,
+  FaUser
 } from "react-icons/fa";
-import "../../../styles/pages/profile.css";
-import ClientNavbar from "../../../components/navbars/ClientNavbar";
 import { useAuth } from "../../../hooks/client/useAuth";
-import api from "../../../services/legal/axios";
 import socket, { connectWithToken } from "../../../services/client/socket";
+import api from "../../../services/legal/axios";
+import "../../../styles/pages/profile.css";
 
 const ProfilePage = () => {
   const { currentUser } = useAuth();
@@ -49,12 +47,48 @@ const ProfilePage = () => {
   const handleSave = async () => {
     try {
       setIsSaving(true);
-      const { data } = await api.put("/users/me", editedUser);
+      
+      // Fetch CSRF token first
+      let csrfToken;
+      try {
+        const csrfResponse = await api.get('/csrf-token');
+        csrfToken = csrfResponse.data.csrfToken; // Changed from 'token' to 'csrfToken'
+        console.log('CSRF token fetched:', csrfToken);
+      } catch (err) {
+        console.error('Failed to fetch CSRF token:', err);
+        setError('Failed to get security token. Please try again.');
+        return;
+      }
+      
+      // Prepare the update data - only send fields that can be updated
+      const updateData = {
+        phone: editedUser.phone || editedUser.contact_phone,
+        contact_phone: editedUser.phone || editedUser.contact_phone,
+        address: editedUser.address
+      };
+      
+      console.log('Sending update data:', updateData);
+      
+      // Use the correct endpoint and method with CSRF token
+      const { data } = await api.patch("/auth/me", updateData, {
+        headers: {
+          'X-CSRF-Token': csrfToken
+        }
+      });
+      
+      console.log('Backend response after update:', data);
+      
+      // Update both user and editedUser with the response data
       setUser(data.user);
       setEditedUser(data.user);
       setIsEditing(false);
+      setError(null); // Clear any previous errors
+      
+      // Refresh user data to ensure we have the latest information
+      await fetchUser();
     } catch (err) {
       console.error("Failed to update profile:", err);
+      setError(err.response?.data?.message || "Failed to update profile");
     } finally {
       setIsSaving(false);
     }
@@ -150,14 +184,14 @@ const ProfilePage = () => {
                   />
                 ) : (
                   <div className="profile-avatar">
-                    {user.name
+                    {(user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName))
                       ?.split(" ")
                       .map((n) => n[0])
                       .join("")}
                   </div>
                 )}
                 <h2 className="header-user-name">
-                  {user.name || "Unnamed User"}
+                  {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || "Unnamed User")}
                 </h2>
                 <div className="member-since">
                   Member since {new Date(user.createdAt).toLocaleDateString()}
@@ -181,10 +215,10 @@ const ProfilePage = () => {
                       <FaUser />
                       <strong>Name:</strong>
                       <input
-                        value={editedUser.name || ""}
-                        onChange={(e) =>
-                          setEditedUser({ ...editedUser, name: e.target.value })
-                        }
+                        value={editedUser.name || (editedUser.firstName && editedUser.lastName ? `${editedUser.firstName} ${editedUser.lastName}` : editedUser.firstName || editedUser.lastName || "")}
+                        disabled={true}
+                        style={{ backgroundColor: '#f5f5f5', color: '#666', cursor: 'not-allowed' }}
+                        title="Name cannot be edited"
                       />
                     </li>
                     <li>
@@ -192,25 +226,25 @@ const ProfilePage = () => {
                       <strong>Email:</strong>
                       <input
                         value={editedUser.email || ""}
-                        onChange={(e) =>
-                          setEditedUser({
-                            ...editedUser,
-                            email: e.target.value,
-                          })
-                        }
+                        disabled={true}
+                        style={{ backgroundColor: '#f5f5f5', color: '#666', cursor: 'not-allowed' }}
+                        title="Email cannot be edited"
                       />
                     </li>
                     <li>
                       <FaPhone />
                       <strong>Phone:</strong>
                       <input
-                        value={editedUser.phone || ""}
-                        onChange={(e) =>
+                        value={editedUser.phone || editedUser.contact_phone || ""}
+                        onChange={(e) => {
+                          const phoneValue = e.target.value;
                           setEditedUser({
                             ...editedUser,
-                            phone: e.target.value,
-                          })
-                        }
+                            // Update both fields to handle different user roles
+                            phone: phoneValue,
+                            contact_phone: phoneValue,
+                          });
+                        }}
                       />
                     </li>
                     <li>
@@ -246,13 +280,13 @@ const ProfilePage = () => {
                 ) : (
                   <>
                     <li>
-                      <FaUser /> <strong>Name:</strong> {user.name}
+                      <FaUser /> <strong>Name:</strong> {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || "N/A")}
                     </li>
                     <li>
                       <FaEnvelope /> <strong>Email:</strong> {user.email}
                     </li>
                     <li>
-                      <FaPhone /> <strong>Phone:</strong> {user.phone || "N/A"}
+                      <FaPhone /> <strong>Phone:</strong> {user.phone || user.contact_phone || "N/A"}
                     </li>
                     <li>
                       <FaIdCard /> <strong>Address:</strong>{" "}

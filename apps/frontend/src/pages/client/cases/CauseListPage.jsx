@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import '../../../styles/pages/dashboard.css';
+import { FaArrowLeft } from 'react-icons/fa'; 
 
 const CauseListPage = () => {
   const [cases, setCases] = useState([]);
@@ -33,6 +34,7 @@ const CauseListPage = () => {
 
   return (
     <div className="dashboard-page">
+      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <div className="dashboard-header">
         <h1>Cause List</h1>
       </div>

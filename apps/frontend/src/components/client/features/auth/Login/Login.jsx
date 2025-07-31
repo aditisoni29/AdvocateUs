@@ -1,6 +1,6 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
+import React, { useCallback, useEffect, useState } from 'react';
+import { FaEnvelope, FaEye, FaEyeSlash, FaLock } from 'react-icons/fa';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../../context/client/AuthContext';
 
 import { GoogleLogin } from '@react-oauth/google';
@@ -18,7 +18,7 @@ const Login = () => {
   const [loginAttempts, setLoginAttempts] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, isAuthenticated, error: authError } = useAuth();
+  const { login, isAuthenticated, error: authError, setUserData } = useAuth();
 
   // Get redirect path from location state or default to dashboard
   const from = location.state?.from?.pathname || '/dashboard';
@@ -123,7 +123,73 @@ console.log('Logged in user ID:', userData?.id);
 
  const handleGoogleSuccess = async (credentialResponse) => {
   console.log('Google login success:', credentialResponse);
-  alert('Google login worked! Token: ' + credentialResponse.credential);
+  
+  try {
+    setIsLoading(true);
+    
+    // Clear any existing errors
+    setErrors({});
+    
+    // Clear all authentication data before Google auth to prevent old data from persisting
+    localStorage.removeItem('token');
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('userData');
+    localStorage.removeItem('rememberedEmail');
+    localStorage.removeItem('csrfToken');
+    
+    // Clear any login attempt tracking
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith('login_attempts:') || key.startsWith('login_lockout:'))) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+    
+    // Make API call to backend with Google token
+    const response = await fetch('http://localhost:5001/api/auth/google', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify({
+        token: credentialResponse.credential,
+        accountType: 'client' // TODO: Dynamically set this if needed
+      })
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Google authentication failed');
+    }
+    
+    const data = await response.json();
+    
+    // Store authentication data in context and localStorage
+    setUserData(data.user, data.token);
+    
+    // Role-based redirect
+    const role = data.user?.role;
+    if (role === 'client') {
+      navigate('/dashboard', { replace: true });
+    } else if (role === 'lawyer' || role === 'attorney') {
+      navigate('/attorney-dashboard', { replace: true });
+    } else if (role === 'employee') {
+      navigate('/employee-dashboard', { replace: true });
+    } else {
+      navigate('/', { replace: true }); // fallback
+    }
+    
+  } catch (error) {
+    console.error('Google authentication error:', error);
+    setErrors({
+      general: error.message || 'Google authentication failed. Please try again.'
+    });
+  } finally {
+    setIsLoading(false);
+  }
 };
 
   const handleGoogleError = () => {

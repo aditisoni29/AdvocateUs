@@ -1,25 +1,25 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  FaHome,
-  FaUsers,
-  FaFileAlt,
-  FaCalendarAlt,
   FaBook,
-  FaGavel,
-  FaCog,
-  FaUser,
-  FaClock,
-  FaComments,
+  FaCalendarAlt,
   FaChevronDown,
   FaChevronRight,
-  FaSignOutAlt,
-  FaQuestionCircle,
+  FaClock,
+  FaCog,
+  FaComments,
+  FaCreditCard,
+  FaFileAlt,
+  FaGavel,
+  FaHome,
   FaPlus,
-  FaCreditCard
+  FaQuestionCircle,
+  FaSignOutAlt,
+  FaUser,
+  FaUsers
 } from 'react-icons/fa';
-import { useAuth } from '../../context/client/AuthContext';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logo from '../../assets/images/logo.png';
+import { useAuth } from '../../context/client/AuthContext';
 import './AttorneySidebar.css';
 
 const isMobile = () => window.innerWidth <= 768;
@@ -165,7 +165,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
           </div>
           <div className="user-info">
             <h4>{currentUser?.firstName} {currentUser?.lastName}</h4>
-            <p>Attorney</p>
+            <p>{currentUser?.role === 'employee' ? 'Employee' : 'Attorney'}</p>
             <div className="user-status">
               <span className="status-dot online"></span>
               <span>Online</span>
@@ -250,7 +250,8 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
             <FaUser />
             <span>Profile</span>
           </Link>
-          <Link to="/help" className="footer-item" tabIndex={0} aria-label="Help">
+          {/* MODIFIED THIS LINE: Pointing to the correct Help & Support page */}
+          <Link to="/help-support" className="footer-item" tabIndex={0} aria-label="Help">
             <FaQuestionCircle />
             <span>Help</span>
           </Link>
@@ -264,4 +265,4 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
   );
 };
 
-export default AttorneySidebar; 
+export default AttorneySidebar;

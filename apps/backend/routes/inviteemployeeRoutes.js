@@ -1,11 +1,12 @@
 import express from 'express';
+import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import Notification from '../models/legal/Notification.js';
 import Lawyer from '../models/user/Lawyer.js';
 
 const router = express.Router();
 
 // POST /api/v1/invite-employee
-router.post('/inviteemployee', async (req, res) => {
+router.post('/inviteemployee', verifyJwt, requireRoles(['admin', 'firm']), async (req, res) => {
   const { email, message } = req.body;
   // TODO: Replace with actual authentication middleware to get firm/admin ID
   const firmId = req.user?._id || '687c0f07fe3d0206637dc804'; // <-- Use req.user._id if available, else hardcoded for testing
@@ -39,7 +40,7 @@ router.post('/inviteemployee', async (req, res) => {
 });
 
 // GET /api/v1/pending-invites
-router.get('/pending-invites', async (req, res) => {
+router.get('/pending-invites', verifyJwt, requireRoles(['admin', 'firm']), async (req, res) => {
   try {
     const invites = await Notification.find({ type: 'invite', status: 'pending' })
       .populate('lawyerId', 'email firstName lastName name');

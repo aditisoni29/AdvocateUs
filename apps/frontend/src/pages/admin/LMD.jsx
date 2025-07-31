@@ -1003,18 +1003,24 @@ const   OurAttorneys = () => {
     api.get('/lawyers')
       .then(res => {
         let arr = Array.isArray(res.data) ? res.data : res.data.lawyers || [];
+        console.log('Fetched lawyers/employees data:', arr);
         // Normalize _id for online status tracking
         arr = arr.map(lawyer => ({
           ...lawyer,
           _id: lawyer._id || lawyer.id
         }));
+        console.log('Normalized lawyers/employees data:', arr);
         setLawyers(arr);
       })
-      .catch(err => setError(err.message))
+      .catch(err => {
+        console.error('Error fetching lawyers:', err);
+        setError(err.message);
+      })
       .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
+    console.log('LMD socket useEffect - isConnected:', isConnected, 'socket:', socket);
     if (!isConnected) return;
     const handleLawyerStatusChanged = ({ lawyerId, status }) => {
       console.log('Received lawyerStatusChanged:', lawyerId, status);
@@ -1024,9 +1030,26 @@ const   OurAttorneys = () => {
         )
       );
     };
+    
+    const handleEmployeeStatusChanged = ({ employeeId, status }) => {
+      console.log('Received employeeStatusChanged:', employeeId, status);
+      console.log('Current lawyers state before update:', lawyers);
+      setLawyers(prev => {
+        const updated = prev.map(l => {
+          console.log(`Comparing ${l._id} with ${employeeId}:`, l._id === employeeId);
+          return l._id === employeeId ? { ...l, isOnline: status === 'online' } : l;
+        });
+        console.log('Updated lawyers state:', updated);
+        return updated;
+      });
+    };
+    
     socket.on('lawyerStatusChanged', handleLawyerStatusChanged);
+    socket.on('employeeStatusChanged', handleEmployeeStatusChanged);
+    
     return () => {
       socket.off('lawyerStatusChanged', handleLawyerStatusChanged);
+      socket.off('employeeStatusChanged', handleEmployeeStatusChanged);
     };
   }, [isConnected, socket]);
 

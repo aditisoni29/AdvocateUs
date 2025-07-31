@@ -268,7 +268,7 @@ const StatsCard = styled(DashboardCard)`
 
 const StatsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
 
   @media (max-width: 1200px) {
@@ -291,6 +291,7 @@ const StatItem = styled.div`
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  cursor: pointer;
 
   &:hover {
     transform: translateY(-3px);
@@ -311,7 +312,6 @@ const StatIcon = styled.div`
   background: ${({ type }) => 
     type === 'client' ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : 
     type === 'case' ? 'linear-gradient(135deg, #ec4899, #f43f5e)' : 
-    type === 'matter' ? 'linear-gradient(135deg, #10b981, #14b8a6)' : 
     'linear-gradient(135deg, #f59e0b, #ef4444)'}; 
   box-shadow: 0 4px 6px rgba(0,0,0,0.05);
 `;
@@ -839,17 +839,18 @@ const Dashboard = () => {
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [isClockedIn, setIsClockedIn] = useState(false);
-const [clockInTime, setClockInTime] = useState(null);
-const [timeRecords, setTimeRecords] = useState(() => {
-  const saved = localStorage.getItem('timeRecords');
-  return saved ? JSON.parse(saved) : [];
-});
-
+  const [clockInTime, setClockInTime] = useState(null);
+  const [timeRecords, setTimeRecords] = useState(() => {
+    const saved = localStorage.getItem('timeRecords');
+    return saved ? JSON.parse(saved) : [];
+  });
 
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
 
+  // Add authLoading from useAuth
+  const { currentUser, loading: authLoading } = useAuth();
 
   // Dynamic, persistent tasks state
   const [tasks, setTasks] = useState(() => {
@@ -880,6 +881,22 @@ const [timeRecords, setTimeRecords] = useState(() => {
   const completedCount = tasks.filter(t => t.completed).length;
   const progress = Math.round((completedCount / tasks.length) * 100);
 
+  // Navigation handlers for stat cards
+  const handleStatNavigation = (type) => {
+    switch (type) {
+      case 'client':
+        navigate('/admin/clients');
+        break;
+      case 'case':
+        navigate('/admin/cases');
+        break;
+      case 'notification':
+        navigate('/notifications');
+        break;
+      default:
+        break;
+    }
+  };
 
 const handleClockToggle = () => {
   const now = new Date();
@@ -991,35 +1008,60 @@ const handleClockToggle = () => {
       setLoadingDocs(false);
     }
   }
-useEffect(() => {
-  // Load persisted clock state
-  const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
-  const savedClockInTime = localStorage.getItem('clockInTime');
+  // Initialize dashboard data when auth is ready and currentUser is available
+  useEffect(() => {
+    if (authLoading || !currentUser) return;
 
-  if (savedIsClockedIn && savedClockInTime) {
-    setIsClockedIn(true);
-    setClockInTime(new Date(savedClockInTime));
-    setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
-  }
+    console.log('Initializing admin dashboard data for user:', currentUser);
+    
+    // Add a small delay to ensure auth context is fully ready
+    const initTimer = setTimeout(() => {
+      // Load persisted clock state
+      const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
+      const savedClockInTime = localStorage.getItem('clockInTime');
 
-  // Load documents and user data
-  loadDocuments();
-  const token = localStorage.getItem('authToken');
-  fetch('http://localhost:5001/api/auth/me', {
-    headers: {
-      'Authorization': `Bearer ${token}`,
-    },
-  })
-    .then(res => res.json())
-    .then(data => {
-      setUserData(data.user || data);
-      setLoading(false);
-    })
-    .catch(err => {
-      console.error('Failed to fetch user data', err);
-      setLoading(false);
-    });
-}, []);
+      if (savedIsClockedIn && savedClockInTime) {
+        setIsClockedIn(true);
+        setClockInTime(new Date(savedClockInTime));
+        setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
+      }
+
+      // Load documents and user data
+      loadDocuments();
+      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      fetch('http://localhost:5001/api/auth/me', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      })
+        .then(res => res.json())
+        .then(data => {
+          const userDataFromAPI = data.user || data;
+          setUserData(userDataFromAPI);
+          setLoading(false);
+        })
+        .catch(err => {
+          console.error('Failed to fetch user data from API:', err);
+          // Fallback to stored user data
+          const storedUserData = localStorage.getItem('userData');
+          if (storedUserData) {
+            try {
+              const parsedUserData = JSON.parse(storedUserData);
+              setUserData(parsedUserData);
+              console.log('Using stored user data as fallback:', parsedUserData);
+            } catch (parseError) {
+              console.error('Failed to parse stored user data:', parseError);
+              setUserData(currentUser); // Final fallback
+            }
+          } else {
+            setUserData(currentUser); // Final fallback
+          }
+          setLoading(false);
+        });
+    }, 100); // Small delay to ensure auth context is fully ready
+
+    return () => clearTimeout(initTimer);
+  }, [authLoading, currentUser]);
 
 
   // Mock data
@@ -1081,6 +1123,27 @@ useEffect(() => {
     },
   ];
 
+  // Show loading state while auth is initializing
+  if (authLoading) {
+    return (
+      <DashboardLoading>
+        <SpinnerLarge />
+        <p>Initializing authentication...</p>
+      </DashboardLoading>
+    );
+  }
+
+  // Show loading state if currentUser is not available yet
+  if (!currentUser) {
+    return (
+      <DashboardLoading>
+        <SpinnerLarge />
+        <p>Loading user session...</p>
+      </DashboardLoading>
+    );
+  }
+
+  // Show loading state if essential data is not ready
   if (loading || loadingDocs) {
     return (
       <DashboardLoading>
@@ -1101,6 +1164,9 @@ useEffect(() => {
  <QuickActions>
   <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
     <FaPlus /> New Case
+  </button>
+  <button className="btn btn-secondary" onClick={() => navigate('/admin/clients')}>
+    <FaUsers /> Client Management
   </button>
   <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
     <FaCalendarAlt /> Schedule
@@ -1242,7 +1308,7 @@ useEffect(() => {
     <StatsCard>
       <h3><FaChartLine /> Practice Overview</h3>
       <StatsGrid>
-        <StatItem>
+        <StatItem onClick={() => handleStatNavigation('client')}>
           <StatIcon type="client">
             <FaUsers />
           </StatIcon>
@@ -1251,7 +1317,7 @@ useEffect(() => {
             <p>Active Clients</p>
           </StatInfo>
         </StatItem>
-        <StatItem>
+        <StatItem onClick={() => handleStatNavigation('case')}>
           <StatIcon type="case">
             <FaFileAlt />
           </StatIcon>
@@ -1260,16 +1326,7 @@ useEffect(() => {
             <p>Pending Cases</p>
           </StatInfo>
         </StatItem>
-        <StatItem>
-          <StatIcon type="matter">
-            <FaChartLine />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData?.activeMatters ?? 0}</h4>
-            <p>Active Matters</p>
-          </StatInfo>
-        </StatItem>
-        <StatItem>
+        <StatItem onClick={() => handleStatNavigation('notification')}>
           <StatIcon type="notification">
             <FaBell />
           </StatIcon>
@@ -1280,6 +1337,53 @@ useEffect(() => {
         </StatItem>
       </StatsGrid>
     </StatsCard>
+
+    {/* Client Management Quick Access Card */}
+    <DashboardCard style={{ gridColumn: 'span 4', animationDelay: '0.1s' }}>
+      <CardHeader>
+        <h3><FaUsers /> Client Management</h3>
+        <ViewAll to="/admin/clients">
+          View All <FaChevronRight />
+        </ViewAll>
+      </CardHeader>
+      <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+        <div style={{ 
+          width: '80px', 
+          height: '80px', 
+          borderRadius: '50%', 
+          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          margin: '0 auto 1rem',
+          color: 'white',
+          fontSize: '2rem'
+        }}>
+          <FaUsers />
+        </div>
+        <h4 style={{ margin: '0 0 0.5rem', color: '#1e293b', fontSize: '1.1rem' }}>
+          Manage Clients
+        </h4>
+        <p style={{ margin: '0 0 1.5rem', color: '#64748b', fontSize: '0.9rem' }}>
+          Add, edit, and manage client information
+        </p>
+        <button 
+          onClick={() => navigate('/admin/clients')}
+          style={{
+            backgroundColor: 'var(--primary)',
+            color: 'white',
+            border: 'none',
+            padding: '0.75rem 1.5rem',
+            borderRadius: '8px',
+            fontWeight: '600',
+            cursor: 'pointer',
+            transition: 'all 0.2s ease'
+          }}
+        >
+          Open Client Management
+        </button>
+      </div>
+    </DashboardCard>
 
         <ActivityCard>
           <CardHeader>

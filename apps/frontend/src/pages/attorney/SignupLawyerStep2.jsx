@@ -1,6 +1,7 @@
 import React from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { LAWYER_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
+import CityStateDropdown from '../../components/common/CityStateDropdown';
 
 const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
@@ -15,17 +16,39 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
       [name]: type === 'file' ? files[0] : value
     }));
     
-    // Clear error for this field when user starts typing
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
+    // Real-time validation for Bar Council ID
+    if (name === 'barId') {
+      const fieldErrors = validateForm({ [name]: value }, { [name]: LAWYER_STEP2_VALIDATION_RULES[name] });
+      if (fieldErrors[name]) {
+        setErrors(prev => ({
+          ...prev,
+          [name]: fieldErrors[name]
+        }));
+      } else {
+        setErrors(prev => ({
+          ...prev,
+          [name]: ''
+        }));
+      }
+    } else {
+      // Clear error for other fields when user starts typing
+      if (errors[name]) {
+        setErrors(prev => ({
+          ...prev,
+          [name]: ''
+        }));
+      }
     }
   };
 
   const handleBlur = (e) => {
     const { name } = e.target;
+    
+    // Safety check: ensure validation rules exist for this field
+    if (!LAWYER_STEP2_VALIDATION_RULES[name]) {
+      return;
+    }
+    
     const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: LAWYER_STEP2_VALIDATION_RULES[name] });
     
     if (fieldErrors[name]) {
@@ -100,15 +123,11 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
           
           <div>
             <label className="signup-label-main">City / State <span style={{color:'red'}}>*</span></label>
-            <input 
-              className={`signup-input-main ${errors.cityState ? 'signup-input-error' : ''}`}
-              type="text" 
-              name="cityState"
-              value={formData.cityState} 
+            <CityStateDropdown
+              value={formData.cityState}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
-              placeholder="e.g. New York, NY"
+              error={errors.cityState}
             />
             {errors.cityState && <div className="signup-error-main">{errors.cityState}</div>}
           </div>

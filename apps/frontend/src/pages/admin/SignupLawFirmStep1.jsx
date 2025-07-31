@@ -1,9 +1,20 @@
 // src/components/client/features/auth/SignupLawFirmStep1.jsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 
-const SignupLawFirmStep1 = ({ onNext, setLawFirmData }) => {
+const LawFirmIcon = () => (
+  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
+    <rect x="6" y="18" width="32" height="18" rx="3" fill="#2563eb"/>
+    <rect x="12" y="10" width="20" height="8" rx="2" fill="#3b82f6"/>
+    <rect x="18" y="6" width="8" height="4" rx="1.5" fill="#60a5fa"/>
+    <rect x="14" y="24" width="4" height="8" rx="1.5" fill="#fff"/>
+    <rect x="26" y="24" width="4" height="8" rx="1.5" fill="#fff"/>
+  </svg>
+);
+
+const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill }) => {
+  
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -17,7 +28,18 @@ const SignupLawFirmStep1 = ({ onNext, setLawFirmData }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const handleChange = (e) => {
+  // Watch for Google prefill data
+  useEffect(() => {
+    if (googlePrefill) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: googlePrefill.fullName || prev.fullName,
+        email: googlePrefill.email || prev.email
+      }));
+    }
+  }, [googlePrefill]);
+
+  const handleInputChange = e => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: '' }));
@@ -49,6 +71,27 @@ const SignupLawFirmStep1 = ({ onNext, setLawFirmData }) => {
     onNext();
   };
 
+  const handleGoogleSuccess = (credentialResponse) => {
+    const decodeJwt = (token) => {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return {};
+      }
+    };
+    const info = decodeJwt(credentialResponse.credential);
+    setFormData(fd => ({
+      ...fd,
+      fullName: info.name || fd.fullName,
+      email: info.email || fd.email
+    }));
+  };
+
   return (
     <div>
       <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>
@@ -70,7 +113,16 @@ const SignupLawFirmStep1 = ({ onNext, setLawFirmData }) => {
             onChange={handleChange}
             placeholder="e.g. John Doe"
           />
-          {errors.fullName && <div className="signup-error-main">{errors.fullName}</div>}
+          {errors.fullName && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.fullName}
+            </div>
+          )}
         </div>
 
         {/* Email */}
@@ -84,7 +136,16 @@ const SignupLawFirmStep1 = ({ onNext, setLawFirmData }) => {
             onChange={handleChange}
             placeholder="you@example.com"
           />
-          {errors.email && <div className="signup-error-main">{errors.email}</div>}
+          {errors.email && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.email}
+            </div>
+          )}
         </div>
 
         {/* Phone */}
@@ -98,7 +159,16 @@ const SignupLawFirmStep1 = ({ onNext, setLawFirmData }) => {
             onChange={handleChange}
             placeholder="+91 98765 43210"
           />
-          {errors.phone && <div className="signup-error-main">{errors.phone}</div>}
+          {errors.phone && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.phone}
+            </div>
+          )}
         </div>
 
         {/* Password */}
