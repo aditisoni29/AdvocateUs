@@ -21,7 +21,7 @@ import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
   const [upcomingAppointments, setUpcomingAppointments] = useState([
     {
       id: 1,
@@ -159,6 +159,26 @@ const Dashboard = () => {
   };
 
   const unreadCount = notifications.filter(n => !n.read).length;
+
+  // Show loading state while auth is initializing
+  if (authLoading) {
+    return (
+      <div className="dashboard-loading">
+        <div className="spinner-large"></div>
+        <p>Initializing authentication...</p>
+      </div>
+    );
+  }
+
+  // Show loading state if currentUser is not available yet
+  if (!currentUser) {
+    return (
+      <div className="dashboard-loading">
+        <div className="spinner-large"></div>
+        <p>Loading user session...</p>
+      </div>
+    );
+  }
 
   return (
     <>

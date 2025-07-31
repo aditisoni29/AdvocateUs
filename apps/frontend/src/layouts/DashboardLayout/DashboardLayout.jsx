@@ -98,11 +98,22 @@ const DashboardLayout = ({ children }) => {
   if (currentUser.role === 'admin') {
     return (
       <>
-        <AdminNavbar
-          onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
-          sidebarOpen={adminSidebarOpen}
-        />
-        <div className="dashboard-layout admin-layout">
+        <div style={{ 
+          position: 'sticky', 
+          top: 0, 
+          zIndex: 1000, 
+          background: 'white',
+          borderBottom: '1px solid #e5e7eb',
+          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+          width: '100%',
+          minHeight: '64px'
+        }}>
+          <AdminNavbar
+            onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
+            sidebarOpen={adminSidebarOpen}
+          />
+        </div>
+        <div className="dashboard-layout admin-layout" style={{ paddingTop: 0 }}>
           <AdminSidebar
             isOpen={adminSidebarOpen}
             onToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
@@ -124,11 +135,22 @@ const DashboardLayout = ({ children }) => {
   if (currentUser.role === 'firm') {
     return (
       <>
-        <FirmNavbar
-          onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
-          sidebarOpen={adminSidebarOpen}
-        />
-        <div className="dashboard-layout admin-layout">
+        <div style={{ 
+          position: 'sticky', 
+          top: 0, 
+          zIndex: 1000, 
+          background: 'white',
+          borderBottom: '1px solid #e5e7eb',
+          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+          width: '100%',
+          minHeight: '64px'
+        }}>
+          <FirmNavbar
+            onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
+            sidebarOpen={adminSidebarOpen}
+          />
+        </div>
+        <div className="dashboard-layout admin-layout" style={{ paddingTop: 0 }}>
           <AdminSidebar
             isOpen={adminSidebarOpen}
             onToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
@@ -196,11 +218,22 @@ const DashboardLayout = ({ children }) => {
     <ErrorBoundary>
       <Suspense fallback={<LoadingSpinner />}>
         <>
-          <ClientNavbar 
-            onSidebarToggle={toggleSidebar}
-            sidebarOpen={sidebarOpen}
-          />
-          <div className="dashboard-layout client-layout">
+          <div style={{ 
+            position: 'sticky', 
+            top: 0, 
+            zIndex: 1000, 
+            background: 'white',
+            borderBottom: '1px solid #e5e7eb',
+            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+            width: '100%',
+            minHeight: '64px'
+          }}>
+            <ClientNavbar 
+              onSidebarToggle={toggleSidebar}
+              sidebarOpen={sidebarOpen}
+            />
+          </div>
+          <div className="dashboard-layout client-layout" style={{ paddingTop: 0 }}>
             <ClientSidebar
               isOpen={sidebarOpen}
               onToggle={toggleSidebar}
