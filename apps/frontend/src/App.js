@@ -615,7 +615,7 @@ function App() {
                     <Route
                       path="/new-case-component"
                       element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <ProtectedRoute requiredRole={["admin", "firm","employee"]}>
                           <DashboardLayout><NewCase /></DashboardLayout>
                         </ProtectedRoute>
                       }
