@@ -1226,7 +1226,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       <h1>Welcome back,{userData?.firstName} {userData?.lastName}</h1>
       {firmName && (
         <div style={{ fontWeight: 500, color: '#64748b', fontSize: '1.1rem', marginBottom: 4 }}>
-          {firmName}
+          <h2>Firm:{firmName}</h2>
         </div>
       )}
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
