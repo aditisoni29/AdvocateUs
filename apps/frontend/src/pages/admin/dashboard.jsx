@@ -839,17 +839,18 @@ const Dashboard = () => {
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [isClockedIn, setIsClockedIn] = useState(false);
-const [clockInTime, setClockInTime] = useState(null);
-const [timeRecords, setTimeRecords] = useState(() => {
-  const saved = localStorage.getItem('timeRecords');
-  return saved ? JSON.parse(saved) : [];
-});
-
+  const [clockInTime, setClockInTime] = useState(null);
+  const [timeRecords, setTimeRecords] = useState(() => {
+    const saved = localStorage.getItem('timeRecords');
+    return saved ? JSON.parse(saved) : [];
+  });
 
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
 
+  // Add authLoading from useAuth
+  const { currentUser, loading: authLoading } = useAuth();
 
   // Dynamic, persistent tasks state
   const [tasks, setTasks] = useState(() => {
@@ -991,35 +992,60 @@ const handleClockToggle = () => {
       setLoadingDocs(false);
     }
   }
-useEffect(() => {
-  // Load persisted clock state
-  const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
-  const savedClockInTime = localStorage.getItem('clockInTime');
+  // Initialize dashboard data when auth is ready and currentUser is available
+  useEffect(() => {
+    if (authLoading || !currentUser) return;
 
-  if (savedIsClockedIn && savedClockInTime) {
-    setIsClockedIn(true);
-    setClockInTime(new Date(savedClockInTime));
-    setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
-  }
+    console.log('Initializing admin dashboard data for user:', currentUser);
+    
+    // Add a small delay to ensure auth context is fully ready
+    const initTimer = setTimeout(() => {
+      // Load persisted clock state
+      const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
+      const savedClockInTime = localStorage.getItem('clockInTime');
 
-  // Load documents and user data
-  loadDocuments();
-  const token = localStorage.getItem('authToken');
-  fetch('http://localhost:5001/api/auth/me', {
-    headers: {
-      'Authorization': `Bearer ${token}`,
-    },
-  })
-    .then(res => res.json())
-    .then(data => {
-      setUserData(data.user || data);
-      setLoading(false);
-    })
-    .catch(err => {
-      console.error('Failed to fetch user data', err);
-      setLoading(false);
-    });
-}, []);
+      if (savedIsClockedIn && savedClockInTime) {
+        setIsClockedIn(true);
+        setClockInTime(new Date(savedClockInTime));
+        setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
+      }
+
+      // Load documents and user data
+      loadDocuments();
+      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      fetch('http://localhost:5001/api/auth/me', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      })
+        .then(res => res.json())
+        .then(data => {
+          const userDataFromAPI = data.user || data;
+          setUserData(userDataFromAPI);
+          setLoading(false);
+        })
+        .catch(err => {
+          console.error('Failed to fetch user data from API:', err);
+          // Fallback to stored user data
+          const storedUserData = localStorage.getItem('userData');
+          if (storedUserData) {
+            try {
+              const parsedUserData = JSON.parse(storedUserData);
+              setUserData(parsedUserData);
+              console.log('Using stored user data as fallback:', parsedUserData);
+            } catch (parseError) {
+              console.error('Failed to parse stored user data:', parseError);
+              setUserData(currentUser); // Final fallback
+            }
+          } else {
+            setUserData(currentUser); // Final fallback
+          }
+          setLoading(false);
+        });
+    }, 100); // Small delay to ensure auth context is fully ready
+
+    return () => clearTimeout(initTimer);
+  }, [authLoading, currentUser]);
 
 
   // Mock data
@@ -1081,6 +1107,27 @@ useEffect(() => {
     },
   ];
 
+  // Show loading state while auth is initializing
+  if (authLoading) {
+    return (
+      <DashboardLoading>
+        <SpinnerLarge />
+        <p>Initializing authentication...</p>
+      </DashboardLoading>
+    );
+  }
+
+  // Show loading state if currentUser is not available yet
+  if (!currentUser) {
+    return (
+      <DashboardLoading>
+        <SpinnerLarge />
+        <p>Loading user session...</p>
+      </DashboardLoading>
+    );
+  }
+
+  // Show loading state if essential data is not ready
   if (loading || loadingDocs) {
     return (
       <DashboardLoading>
