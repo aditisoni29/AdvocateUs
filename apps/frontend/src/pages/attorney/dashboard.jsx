@@ -1354,7 +1354,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
     <StatsCard>
   <h3><FaChartLine /> Practice Overview</h3>
   <StatsGrid>
-    <StatItem>
+    <StatItem as={Link} to="/attorney/clients">
       <StatIcon type="client">
         <FaUsers />
       </StatIcon>
@@ -1364,7 +1364,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    <StatItem>
+    <StatItem as={Link} to="/attorney/cases">
       <StatIcon type="case">
         <FaFileAlt />
       </StatIcon>
@@ -1374,19 +1374,20 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    <MyRequests onCardClick={handleRequestsCardClick} />
-
-    <StatItem>
-      <StatIcon type="matter">
-        <FaChartLine />
+    <StatItem as={Link} to="/404">
+      <StatIcon type="request">
+        <FaEnvelopeOpenText />
       </StatIcon>
       <StatInfo>
-        <h4>{userData?.activeMatters || 0}</h4>
-        <p>Active Matters</p>
+        <h4>{userData?.pendingRequests || 0}</h4>
+        <p>My Requests</p>
       </StatInfo>
     </StatItem>
 
-    <StatItem style={{ cursor: 'pointer', position: 'relative' }} onClick={() => setNotifModalOpen(true)}>
+    <StatItem 
+      style={{ cursor: 'pointer', position: 'relative' }} 
+      onClick={() => setNotifModalOpen(true)}
+    >
       <StatIcon type="notification">
         <FaBell />
         {inviteNotifications.filter(n => n.status === 'pending').length > 0 && (

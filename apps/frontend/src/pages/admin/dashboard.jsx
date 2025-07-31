@@ -268,7 +268,7 @@ const StatsCard = styled(DashboardCard)`
 
 const StatsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
 
   @media (max-width: 1200px) {
@@ -291,6 +291,7 @@ const StatItem = styled.div`
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
   box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  cursor: pointer;
 
   &:hover {
     transform: translateY(-3px);
@@ -311,7 +312,6 @@ const StatIcon = styled.div`
   background: ${({ type }) => 
     type === 'client' ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : 
     type === 'case' ? 'linear-gradient(135deg, #ec4899, #f43f5e)' : 
-    type === 'matter' ? 'linear-gradient(135deg, #10b981, #14b8a6)' : 
     'linear-gradient(135deg, #f59e0b, #ef4444)'}; 
   box-shadow: 0 4px 6px rgba(0,0,0,0.05);
 `;
@@ -881,6 +881,22 @@ const Dashboard = () => {
   const completedCount = tasks.filter(t => t.completed).length;
   const progress = Math.round((completedCount / tasks.length) * 100);
 
+  // Navigation handlers for stat cards
+  const handleStatNavigation = (type) => {
+    switch (type) {
+      case 'client':
+        navigate('/admin/clients');
+        break;
+      case 'case':
+        navigate('/admin/cases');
+        break;
+      case 'notification':
+        navigate('/notifications');
+        break;
+      default:
+        break;
+    }
+  };
 
 const handleClockToggle = () => {
   const now = new Date();
@@ -1292,7 +1308,7 @@ const handleClockToggle = () => {
     <StatsCard>
       <h3><FaChartLine /> Practice Overview</h3>
       <StatsGrid>
-        <StatItem>
+        <StatItem onClick={() => handleStatNavigation('client')}>
           <StatIcon type="client">
             <FaUsers />
           </StatIcon>
@@ -1301,7 +1317,7 @@ const handleClockToggle = () => {
             <p>Active Clients</p>
           </StatInfo>
         </StatItem>
-        <StatItem>
+        <StatItem onClick={() => handleStatNavigation('case')}>
           <StatIcon type="case">
             <FaFileAlt />
           </StatIcon>
@@ -1310,16 +1326,7 @@ const handleClockToggle = () => {
             <p>Pending Cases</p>
           </StatInfo>
         </StatItem>
-        <StatItem>
-          <StatIcon type="matter">
-            <FaChartLine />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData?.activeMatters ?? 0}</h4>
-            <p>Active Matters</p>
-          </StatInfo>
-        </StatItem>
-        <StatItem>
+        <StatItem onClick={() => handleStatNavigation('notification')}>
           <StatIcon type="notification">
             <FaBell />
           </StatIcon>
