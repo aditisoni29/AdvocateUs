@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FaCalendarAlt, FaChevronDown } from 'react-icons/fa';
+import { FaCalendarAlt, FaChevronDown, FaArrowLeft} from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { useAuth } from '../../../../context/client/AuthContext';
@@ -270,8 +270,8 @@ const BookAppointment = () => {
 
   return (
     <BookingContainer>
+      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <Header>Book a New Appointment</Header>
-
       <form onSubmit={handleSubmit}>
         <FormGroup>
           <Label htmlFor="specialty">Select a Specialty</Label>

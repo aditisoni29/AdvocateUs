@@ -12,6 +12,33 @@ const MyCasesPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const navigate = useNavigate();
 
+  // Define the style objects
+  const statsGridStyle = {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, 1fr)',
+    gap: '1rem',
+    marginBottom: '2rem'
+  };
+
+  const statCardStyle = {
+    backgroundColor: '#fff',
+    borderRadius: '0.5rem',
+    padding: '1.5rem',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+    textAlign: 'center'
+  };
+
+  const statNumberStyle = {
+    fontSize: '2rem',
+    fontWeight: 'bold',
+    marginBottom: '0.5rem'
+  };
+
+  const statLabelStyle = {
+    fontSize: '0.875rem',
+    color: '#64748b'
+  };
+
   useEffect(() => {
     // Simulate API call
     setTimeout(() => {
@@ -200,6 +227,8 @@ const MyCasesPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Summary Stats */}
 
       {/* Main Content */}
       <div className="my-cases-main-content">

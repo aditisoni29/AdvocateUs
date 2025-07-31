@@ -15,7 +15,7 @@ import {
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
 import { Link } from 'react-router-dom';
-
+import { FaArrowLeft } from 'react-icons/fa';
 import { useAuth } from '../../../context/client/AuthContext';
 import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
@@ -67,6 +67,9 @@ const Dashboard = () => {
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [lawyerId, setLawyerId] = useState(null);
+
+  // Add loading state for UI consistency
+  const [isInitializing, setIsInitializing] = useState(true);
 
   // Fetch notifications
   const fetchNotifications = async () => {
@@ -120,10 +123,22 @@ const Dashboard = () => {
     }
   };
 
-  // Find lawyer when component mounts
+  // Find lawyer when component mounts and handle initialization
   useEffect(() => {
-    findLawyerId();
-  }, [currentUser]);
+    const initializeDashboard = async () => {
+      if (currentUser) {
+        await findLawyerId();
+      }
+      // Add small delay to prevent flash of loading state on refresh
+      setTimeout(() => {
+        setIsInitializing(false);
+      }, 100);
+    };
+
+    if (!authLoading) {
+      initializeDashboard();
+    }
+  }, [currentUser, authLoading]);
 
   const markNotificationAsRead = async (id) => {
     try {
@@ -160,12 +175,30 @@ const Dashboard = () => {
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
-  // Show loading state while auth is initializing
-  if (authLoading) {
+  // Get full name properly
+  const getFullName = () => {
+    if (!currentUser) return 'Client';
+    
+    const firstName = currentUser.firstName || '';
+    const lastName = currentUser.lastName || '';
+    
+    if (firstName && lastName) {
+      return `${firstName} ${lastName}`;
+    } else if (firstName) {
+      return firstName;
+    } else if (lastName) {
+      return lastName;
+    } else {
+      return 'Client';
+    }
+  };
+
+  // Show consistent loading state while initializing
+  if (authLoading || isInitializing) {
     return (
       <div className="dashboard-loading">
         <div className="spinner-large"></div>
-        <p>Initializing authentication...</p>
+        <p>Loading dashboard...</p>
       </div>
     );
   }
@@ -182,12 +215,14 @@ const Dashboard = () => {
 
   return (
     <>
+      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <div className="dashboard-container">
-        {/* Dashboard Header - Simplified for sidebar layout */}
+        {/* Dashboard Header - Fixed spacing and layout */}
         <div className="dashboard-header">
+          
           <div className="header-content">
             <div className="welcome-section">
-              <h1>Welcome back, {currentUser?.firstName || 'Client'}!</h1>
+              <h1>Welcome back, {getFullName()}!</h1>
               <p>Here's what's happening with your legal matters today.</p>
             </div>
             

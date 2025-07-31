@@ -1,5 +1,6 @@
 import './InvoiceBillingSystem.css';
 import React, { useState, useEffect } from 'react';
+import { FaArrowLeft } from 'react-icons/fa';
 import {
   Plus, Search, Filter, Download, Mail, Edit, Trash2,
   Check, Clock, AlertCircle, CreditCard, Save, X
@@ -254,6 +255,7 @@ AdvocateUs`.trim();
       <header className="invoice-header">
         <div className="invoice-header-content">
           <div className="invoice-logo-section">
+            <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
             <h1 className="invoice-logo-title">AdvocateUs</h1>
             <span className="invoice-separator">|</span>
             <span className="invoice-subtitle">Invoice Billing</span>

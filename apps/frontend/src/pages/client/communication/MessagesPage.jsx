@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import {FaArrowLeft} from 'react-icons/fa';
 import '../../../styles/pages/dashboard.css';
 
 const mockContacts = [
@@ -55,6 +56,7 @@ const MessagesPage = () => {
 
   return (
     <div className="dashboard-page">
+      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <div className="dashboard-header">
         <h1>Messages</h1>
       </div>

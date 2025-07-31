@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/invoiceApi';
 import generatePDF from '../../utils/client/generatePDF';
+import { FaArrowLeft } from 'react-icons/fa';
 import ClientNavbar from '../../components/navbars/ClientNavbar';
 
 const InvoiceBillingSystem = () => {
@@ -245,11 +246,12 @@ AdvocateUs`.trim();
 
   {/* Billing system layout */}
   <div className="invoice-billing-system">
-    {/* Header */}
+    {/* Header */}    
+    <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
     <header className="invoice-header">
       <div className="invoice-header-content">
         <div className="invoice-logo-section">
-          <h1 className="invoice-logo-title">AdvocateUs</h1>
+          <span className="invoice-logo-title">AdvocateUs</span>
           <span className="invoice-separator">|</span>
           <span className="invoice-subtitle">Invoice Billing</span>
         </div>

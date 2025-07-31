@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { FaArrowLeft } from 'react-icons/fa';
 import { loadRazorpay } from '../../../utils/client/razorpay';
 import { createOrder, verifyPayment,fetchAppointment } from '../../../services/client/payment';
 
@@ -96,8 +97,8 @@ const PaymentPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-100 to-blue-50 flex justify-center items-center p-6">
       <div className="bg-white shadow-2xl rounded-xl w-full max-w-3xl p-8 border border-blue-200">
-
         <div className="mb-8 border-b pb-6">
+          <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
           <h2 className="text-3xl font-bold text-blue-700 text-center">Appointment Invoice</h2>
           <p className="text-center text-gray-600 mt-2">
             Please review your payment details carefully before proceeding.

@@ -2575,7 +2575,6 @@ body {
 
 .invoice-billing-system {
   min-height: 100vh;
-  background-color: var(--gray-light);
   font-family: 'Inter', sans-serif;
 }
 
@@ -2584,10 +2583,11 @@ body {
   background-color: var(--light);
   box-shadow: var(--shadow-sm);
   border-bottom: 1px solid var(--gray-medium);
+  margin-top: 1.2rem;
 }
 
 .invoice-header-content {
-  max-width: 1280px;
+  max-width: 1000px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 1rem;
