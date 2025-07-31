@@ -36,6 +36,7 @@ export const signup = async (req, res) => {
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
         specialties: [req.body.specialization],
+        avatar: req.file?.filename || '',
         idProof: req.file ? req.file.filename : undefined
       });
     } else if (userType === 'firm') {
@@ -66,7 +67,12 @@ export const signup = async (req, res) => {
       return res.status(400).json({ message: 'Invalid user type.' });
     }
 
-    await user.save();
+   if (req.file?.filename) {
+  const avatarPath = `/uploads/idproofs/${req.file.filename}`;
+  user.avatar = avatarPath;
+}
+await user.save();
+ 
 
     // ✅ Send verification email
     await sendVerificationEmail(user);

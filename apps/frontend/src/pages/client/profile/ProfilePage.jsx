@@ -23,7 +23,6 @@ const ProfilePage = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
 
-
   const fetchUser = async () => {
     try {
       const { data } = await api.get("/v1/users/me");
@@ -47,44 +46,37 @@ const ProfilePage = () => {
   const handleSave = async () => {
     try {
       setIsSaving(true);
-      
-      // Fetch CSRF token first
       let csrfToken;
       try {
         const csrfResponse = await api.get('/csrf-token');
-        csrfToken = csrfResponse.data.csrfToken; // Changed from 'token' to 'csrfToken'
+        csrfToken = csrfResponse.data.csrfToken;
         console.log('CSRF token fetched:', csrfToken);
       } catch (err) {
         console.error('Failed to fetch CSRF token:', err);
         setError('Failed to get security token. Please try again.');
         return;
       }
-      
-      // Prepare the update data - only send fields that can be updated
+
       const updateData = {
         phone: editedUser.phone || editedUser.contact_phone,
         contact_phone: editedUser.phone || editedUser.contact_phone,
         address: editedUser.address
       };
-      
+
       console.log('Sending update data:', updateData);
-      
-      // Use the correct endpoint and method with CSRF token
+
       const { data } = await api.patch("/auth/me", updateData, {
         headers: {
           'X-CSRF-Token': csrfToken
         }
       });
-      
+
       console.log('Backend response after update:', data);
-      
-      // Update both user and editedUser with the response data
+
       setUser(data.user);
       setEditedUser(data.user);
       setIsEditing(false);
-      setError(null); // Clear any previous errors
-      
-      // Refresh user data to ensure we have the latest information
+      setError(null);
       await fetchUser();
     } catch (err) {
       console.error("Failed to update profile:", err);
@@ -112,7 +104,6 @@ const ProfilePage = () => {
       </div>
     );
 
-  // Error state
   if (error && !user) {
     return (
       <div className="profile-error">
@@ -123,7 +114,6 @@ const ProfilePage = () => {
     );
   }
 
-  // No user data state
   if (!user) {
     return (
       <div className="profile-error">
@@ -133,6 +123,24 @@ const ProfilePage = () => {
       </div>
     );
   }
+
+
+const fallbackName = user?.name || user?.firstName || "User";
+
+const avatar = user?.avatar?.trim();
+const idProof = user?.idProof?.trim();
+
+let profileImageUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName)}&background=random`;
+
+if (avatar) {
+  profileImageUrl = `${process.env.REACT_APP_API_URL}/uploads/idproofs/${avatar}`;
+} else if (idProof) {
+  profileImageUrl = `${process.env.REACT_APP_API_URL}/uploads/idproofs/${idProof}`;
+}
+
+console.log("🖼️ Final profile image URL:", profileImageUrl);
+
+
 
   return (
     <>
@@ -153,22 +161,40 @@ const ProfilePage = () => {
           <div className="upper-box">
             <div className="profile-sidebar" id="upper-box">
               <div className="profile-card-header">
-                {user.image ? (
-                  <img
-                    src={user.image}
-                    alt="Avatar"
-                    className="profile-avatar-image"
-                  />
+               {profileImageUrl ? (
+
+
+                
+<img
+  src={
+    currentUser?.avatar
+      ? `${process.env.REACT_APP_API_URL}/${currentUser.avatar}`
+      : currentUser?.idProof
+      ? `${process.env.REACT_APP_API_URL}/uploads/idproofs/${currentUser.idProof}`
+      : '/default-avatar.png' // fallback avatar image
+  }
+  alt="Profile"
+  className="profile-avatar"
+/>
+
+
+
                 ) : (
                   <div className="profile-avatar">
-                    {(user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName))
+                    {(user.name ||
+                      (user.firstName && user.lastName
+                        ? `${user.firstName} ${user.lastName}`
+                        : user.firstName || user.lastName))
                       ?.split(" ")
                       .map((n) => n[0])
                       .join("")}
                   </div>
                 )}
                 <h2 className="header-user-name">
-                  {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || "Unnamed User")}
+                  {user.name ||
+                    (user.firstName && user.lastName
+                      ? `${user.firstName} ${user.lastName}`
+                      : user.firstName || user.lastName || "Unnamed User")}
                 </h2>
                 <div className="member-since">
                   Member since {new Date(user.createdAt).toLocaleDateString()}
@@ -192,9 +218,18 @@ const ProfilePage = () => {
                       <FaUser />
                       <strong>Name:</strong>
                       <input
-                        value={editedUser.name || (editedUser.firstName && editedUser.lastName ? `${editedUser.firstName} ${editedUser.lastName}` : editedUser.firstName || editedUser.lastName || "")}
+                        value={
+                          editedUser.name ||
+                          (editedUser.firstName && editedUser.lastName
+                            ? `${editedUser.firstName} ${editedUser.lastName}`
+                            : editedUser.firstName || editedUser.lastName || "")
+                        }
                         disabled={true}
-                        style={{ backgroundColor: '#f5f5f5', color: '#666', cursor: 'not-allowed' }}
+                        style={{
+                          backgroundColor: "#f5f5f5",
+                          color: "#666",
+                          cursor: "not-allowed"
+                        }}
                         title="Name cannot be edited"
                       />
                     </li>
@@ -204,7 +239,11 @@ const ProfilePage = () => {
                       <input
                         value={editedUser.email || ""}
                         disabled={true}
-                        style={{ backgroundColor: '#f5f5f5', color: '#666', cursor: 'not-allowed' }}
+                        style={{
+                          backgroundColor: "#f5f5f5",
+                          color: "#666",
+                          cursor: "not-allowed"
+                        }}
                         title="Email cannot be edited"
                       />
                     </li>
@@ -217,9 +256,8 @@ const ProfilePage = () => {
                           const phoneValue = e.target.value;
                           setEditedUser({
                             ...editedUser,
-                            // Update both fields to handle different user roles
                             phone: phoneValue,
-                            contact_phone: phoneValue,
+                            contact_phone: phoneValue
                           });
                         }}
                       />
@@ -232,7 +270,7 @@ const ProfilePage = () => {
                         onChange={(e) =>
                           setEditedUser({
                             ...editedUser,
-                            address: e.target.value,
+                            address: e.target.value
                           })
                         }
                       />
@@ -257,13 +295,18 @@ const ProfilePage = () => {
                 ) : (
                   <>
                     <li>
-                      <FaUser /> <strong>Name:</strong> {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || "N/A")}
+                      <FaUser /> <strong>Name:</strong>{" "}
+                      {user.name ||
+                        (user.firstName && user.lastName
+                          ? `${user.firstName} ${user.lastName}`
+                          : user.firstName || user.lastName || "N/A")}
                     </li>
                     <li>
                       <FaEnvelope /> <strong>Email:</strong> {user.email}
                     </li>
                     <li>
-                      <FaPhone /> <strong>Phone:</strong> {user.phone || user.contact_phone || "N/A"}
+                      <FaPhone /> <strong>Phone:</strong>{" "}
+                      {user.phone || user.contact_phone || "N/A"}
                     </li>
                     <li>
                       <FaIdCard /> <strong>Address:</strong>{" "}
@@ -303,7 +346,7 @@ const ProfilePage = () => {
                                   {
                                     day: "numeric",
                                     month: "short",
-                                    year: "numeric",
+                                    year: "numeric"
                                   }
                                 )
                               : "Date Unavailable"}
@@ -313,7 +356,6 @@ const ProfilePage = () => {
                           </p>
                         </div>
                       </div>
-
                       <div
                         className={`appointment-status ${appt.status.toLowerCase()}`}
                       >

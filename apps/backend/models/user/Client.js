@@ -11,7 +11,8 @@ const clientSchema = new mongoose.Schema({
     }
   },
   address: { type: String, trim: true },
-  profileImage: String
+  profileImage: String,
+  avatar: { type: String, default: '' }
 });
 
 const Client = User.discriminator('client', clientSchema);

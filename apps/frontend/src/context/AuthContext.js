@@ -29,40 +29,25 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
-  const login = async (email, password) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.post('/auth/login', { email, password });
-      localStorage.setItem('token', res.data.token);
-      setCurrentUser(res.data.user);
+const login = async (email, password) => {
+  setLoading(true);
+  setError(null);
+  try {
+    const res = await api.post('/auth/login', { email, password });
 
-      const { role } = res.data.user;
-      switch (role) {
-        case 'client':
-          navigate('/client/dashboard');
-          break;
-        case 'attorney':
-        case 'lawyer':
-          navigate('/attorney/dashboard');
-          break;
-        case 'employee':
-          navigate('/employee/dashboard');
-          break;
-        case 'admin':
-          navigate('/admin/dashboard');
-          break;
-        default:
-          navigate('/');
-      }
-    } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Login failed';
-      setError(errorMessage);
-      throw new Error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
+    localStorage.setItem('token', res.data.token);
+    setCurrentUser(res.data.user);
+
+    return res.data.user; // ✅ let LoginPage handle redirect
+  } catch (err) {
+    const errorMessage = err.response?.data?.message || 'Login failed';
+    setError(errorMessage);
+    throw new Error(errorMessage); // ✅ this is caught in LoginPage
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const register = async (role, data) => {
     setLoading(true);

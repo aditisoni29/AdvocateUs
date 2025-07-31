@@ -99,11 +99,42 @@ export const updateAccountDetails = async (req, res) => {
 // UPDATE AVATAR
 export const updateUserAvatar = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id);
-    user.avatar = req.file.path;
-    await user.save();
-    res.json({ avatar: user.avatar });
+    console.log('[DEBUG] User:', req.user);
+    console.log('[DEBUG] Uploaded File:', req.file);
+
+    if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
+
+    const avatarUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
+    
+    const ModelMap = {
+      client: (await import('../../models/user/Client.js')).default,
+      lawyer: (await import('../../models/user/Lawyer.js')).default,
+      firm: (await import('../../models/user/Firm.js')).default,
+      employee: (await import('../../models/user/Employee.js')).default,
+    };
+
+    const Model = ModelMap[req.user?.role];
+
+    if (!Model) {
+      console.error('[ERROR] Invalid user role:', req.user?.role);
+      return res.status(400).json({ message: 'Invalid user role' });
+    }
+
+    const updatedUser = await Model.findByIdAndUpdate(
+      req.user._id,
+      { avatar: avatarUrl },
+      { new: true }
+    );
+
+    if (!updatedUser) {
+      console.error('[ERROR] User not found:', req.user._id);
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    res.status(200).json({ success: true, avatar: updatedUser.avatar });
   } catch (err) {
-    res.status(500).json({ error: "Failed to update avatar" });
+    console.error('[ERROR] updateUserAvatar:', err);
+    res.status(500).json({ message: 'Internal server error' });
   }
 };
+

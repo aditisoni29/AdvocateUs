@@ -50,6 +50,8 @@ import versionRoutes from './routes/legal/version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
+import profileUploadRouter from './routes/legal/profileUpload.js';
+import avatarUploadRouter from './routes/avatarUpload.js';
 
 
 
@@ -254,6 +256,10 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/messages', messageRoutes);
 app.use('/api/v1', inviteemployeeRoutes);
 app.use('/api/v1/attorney', attorneyRequestsRouter);
+app.use('/api/v1/profile', profileUploadRouter);
+app.use('/api/v1/profile', avatarUploadRouter);
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+
 
 // Client routes
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));

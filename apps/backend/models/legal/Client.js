@@ -30,7 +30,8 @@ const ClientSchema = new mongoose.Schema({
   notes: String,
   created_by: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   created_at: { type: Date, default: Date.now },
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" } // <-- link to User
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" } ,
+  avatar: { type: String, default: '' }// <-- link to User
 });
 
 export default mongoose.model("Client", ClientSchema);
