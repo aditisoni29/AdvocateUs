@@ -20,7 +20,7 @@ router.use(verifyJwt);
 // GET /api/v1/lawyers
 router.get('/', async (req, res) => {
   const lawyersAndFirms = await User
-    .find({ role: { $in: ['lawyer', 'firm'] } })
+    .find({ role: { $in: ['lawyer'] } })
     .select('-password -refreshToken')
     .lean();
 
