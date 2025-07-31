@@ -17,7 +17,7 @@ router.use(verifyJwt);
  */
 router.get(
   "/:lawyerId",
-  requireRoles("client","lawyer","admin"),
+  requireRoles("client","lawyer","admin","employee"),
   getAvailability
 );
 
@@ -27,7 +27,7 @@ router.get(
  */
 router.post(
   "/lawyer",
-  requireRoles("lawyer","admin"),
+  requireRoles("lawyer","admin","employee"),
   setAvailability
 );
 

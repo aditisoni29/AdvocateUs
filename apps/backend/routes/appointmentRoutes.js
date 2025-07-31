@@ -48,17 +48,17 @@ router.post("/lawyer",requireRoles("lawyer","admin"),setAvailability);
 // // Cancel or reschedule (client, lawyer or admin)
 // router.patch("/:appointmentId", updateAppointmentStatus);
 // =======
-router.post("/book", requireRoles('client','firm','admin'), bookAppointment);
+router.post("/book", requireRoles('client','firm','admin','employee'), bookAppointment);
 
 // Get lawyer's availability
-router.get('/availability/:lawyerId',requireRoles('client','firm','admin'), getAvailability);
+router.get('/availability/:lawyerId',requireRoles('client','firm','admin','employee'), getAvailability);
 
 // Lawyers & Admins: view their appointments
 
 // Clients: view their appointments
 
 // Anyone: fetch appointment by ID
-router.get("/:appointmentId", requireRoles('client','admin','firm','attorney'),getAppointmentById);
+router.get("/:appointmentId", requireRoles('client','admin','firm','attorney','employee'),getAppointmentById);
 
 // Reschedule or cancel
 router.patch("/:appointmentId",requireRoles('client'), updateAppointmentStatus);

@@ -429,7 +429,7 @@ function App() {
                         <Route
                       path="/schedule-meeting"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney","employee"]}>
                           <DashboardLayout><Meeting/></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -488,7 +488,7 @@ function App() {
                     <Route
                       path="/attorney/rcs"
                       element={
-                        <ProtectedRoute requiredRole={["attorney", "lawyer"]}>
+                        <ProtectedRoute requiredRole={["attorney", "lawyer","employee"]}>
                           <RcsChatRoom />
                         </ProtectedRoute>
                       }
@@ -496,7 +496,7 @@ function App() {
                     <Route 
                       path="/attorney/chat/:clientId" 
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "firm"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "firm","employee"]}>
                           <AttorneyChatPage />
                         </ProtectedRoute>
                       }
@@ -505,7 +505,7 @@ function App() {
                                         <Route
                       path="/attorney/appointments"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney","employee"]}>
                           <DashboardLayout><PendingAppointments /></DashboardLayout>
                         </ProtectedRoute>
                       }

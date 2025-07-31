@@ -18,7 +18,6 @@ import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
-import PendingAppointments from '../../components/PendingAppointments';
 import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
@@ -1380,7 +1379,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
     </StatItem>
 
     {/* ⬇️ Your Pending Appointments component here */}
-    <PendingAppointments />
+  
 
     <StatItem>
       <StatIcon type="matter">
