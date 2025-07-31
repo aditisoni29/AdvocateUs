@@ -13,6 +13,7 @@ const initialStep1 = {
   confirmPassword: '',
   userType: 'firm',
 };
+
 const initialStep2 = {
   firmName: '',
   firmAddress: '',
@@ -20,6 +21,7 @@ const initialStep2 = {
   cityState: '',
   website: '',
 };
+
 const initialStep3 = {
   barId: '',
   years: '',
@@ -30,6 +32,7 @@ const initialStep3 = {
 const SignupLawFirm = () => {
   const { signup } = useAuth();
   const navigate = useNavigate();
+
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     ...initialStep1,
@@ -40,44 +43,39 @@ const SignupLawFirm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Step navigation
-  const handleNext = () => setStep((s) => s + 1);
-  const handleBack = () => setStep((s) => s - 1);
+  const handleNext = () => setStep(s => s + 1);
+  const handleBack = () => setStep(s => s - 1);
 
-  // Step 3 success handler
-  const handleSuccess = () => {
-    navigate('/login');
-  };
-
-  // Step 3 submit handler
+  // Final submit
   const handleFinalSubmit = async () => {
     setIsSubmitting(true);
     setErrors({});
     try {
-      // Split fullName into firstName & lastName (fallback to firstName)
       const parts = formData.fullName.trim().split(/\s+/);
       const firstName = parts[0];
       const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+
       const payload = new FormData();
-      // Step 1
       payload.append('firstName', firstName);
       payload.append('lastName', lastName);
       payload.append('email', formData.email);
       payload.append('password', formData.password);
       payload.append('userType', 'firm');
       payload.append('contact_phone', formData.phone);
-      // Step 2
+
       payload.append('firmName', formData.firmName);
       payload.append('firmAddress', formData.firmAddress);
       payload.append('regNumber', formData.regNumber);
       payload.append('cityState', formData.cityState);
       if (formData.website) payload.append('website', formData.website);
-      // Step 3
+
       payload.append('barNumber', formData.barId);
       payload.append('yearsOfExperience', formData.years);
       payload.append('practiceAreas', JSON.stringify([formData.specialization]));
       if (formData.profilePic) payload.append('profilePic', formData.profilePic);
+
       await signup(payload);
-      handleSuccess();
+      navigate('/login');
     } catch (err) {
       setErrors({ general: err.message });
     } finally {
@@ -89,22 +87,21 @@ const SignupLawFirm = () => {
     <div>
       {step === 1 && (
         <SignupLawFirmStep1
-          onNext={() => {
-            handleNext();
-          }}
+          onNext={handleNext}
           formData={formData}
           setFormData={setFormData}
           errors={errors}
           setErrors={setErrors}
           isSubmitting={isSubmitting}
+          setIsSubmitting={setIsSubmitting}
         />
       )}
       {step === 2 && (
         <SignupLawFirmStep2
           onNext={handleNext}
           onBack={handleBack}
-          formData={formData}
-          setFormData={setFormData}
+          lawFirmData={formData}
+          setLawFirmData={setFormData}
           errors={errors}
           setErrors={setErrors}
           isSubmitting={isSubmitting}
@@ -113,13 +110,12 @@ const SignupLawFirm = () => {
       {step === 3 && (
         <SignupLawFirmStep3
           onBack={handleBack}
-          onSuccess={handleSuccess}
+          onSubmit={handleFinalSubmit}
           lawFirmData={formData}
           setLawFirmData={setFormData}
           errors={errors}
           setErrors={setErrors}
           isSubmitting={isSubmitting}
-          onSubmit={handleFinalSubmit}
         />
       )}
       {errors.general && (
@@ -131,4 +127,4 @@ const SignupLawFirm = () => {
   );
 };
 
-export default SignupLawFirm; 
+export default SignupLawFirm;

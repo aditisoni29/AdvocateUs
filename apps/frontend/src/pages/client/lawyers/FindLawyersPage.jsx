@@ -7,6 +7,28 @@ import '../../../styles/pages/findlawyer.css';
 // Use the existing axios instance from config/api.js which has proper CSRF handling
 import api from '../../../config/api.js';
 
+
+const indianCities = [
+  "Delhi", "Mumbai", "Bengaluru", "Hyderabad", "Chennai",
+  "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Lucknow",
+  "Kanpur", "Nagpur", "Indore", "Bhopal", "Patna",
+  "Vadodara", "Surat", "Noida", "Gurgaon", "Chandigarh",
+  "Coimbatore", "Visakhapatnam", "Thiruvananthapuram", "Kochi", "Mysuru",
+  "Varanasi", "Prayagraj", "Ranchi", "Raipur", "Jodhpur",
+  "Udaipur", "Amritsar", "Ludhiana", "Faridabad", "Ghaziabad",
+  "Meerut", "Agra", "Mathura", "Aligarh", "Dehradun",
+  "Shimla", "Manali", "Srinagar", "Jammu", "Guwahati",
+  "Shillong", "Bhubaneswar", "Cuttack", "Jabalpur", "Gwalior",
+  "Panaji", "Mangalore", "Madurai", "Trichy", "Tirunelveli",
+  "Nashik", "Aurangabad", "Solapur", "Kolhapur", "Thane",
+  "Rajkot", "Jamnagar", "Bhavnagar", "Junagadh", "Anand",
+  "Durgapur", "Asansol", "Siliguri", "Howrah", "Dhanbad",
+  "Haldwani", "Bareilly", "Moradabad", "Roorkee", "Haridwar",
+  "Bilaspur", "Korba", "Satna", "Rewa", "Kota",
+  "Ajmer", "Bikaner", "Alwar", "Tonk", "Barmer"
+];
+
+
 const FindLawyers = () => {
   const navigate = useNavigate();
   const [lawyers, setLawyers] = useState([]);
@@ -27,6 +49,8 @@ const FindLawyers = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
+
 
   // Fetch all lawyers on mount
   useEffect(() => {
@@ -137,20 +161,23 @@ const FindLawyers = () => {
     }
   }, [filteredLawyers.length, currentPage, limit]);
 
-//booking button  handler
+  //booking button  handler
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setCurrentPage(1);
-    if (name === 'searchTerm') {
-      setSearchTerm(value);
-    } else {
-      setFilters((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
+    setFilters(prev => ({ ...prev, [name]: value }));
+
+    if (name === "location") {
+      const matches = indianCities.filter(city =>
+        city.toLowerCase().startsWith(value.toLowerCase())
+      );
+      setSuggestions(matches.slice(0, 5)); // show top 5 matches
     }
   };
 
+  const selectCity = (city) => {
+    setFilters(prev => ({ ...prev, location: city }));
+    setSuggestions([]); // hide dropdown
+  };
   const resetFilters = () => {
     setSearchTerm('');
     setFilters({
@@ -167,7 +194,7 @@ const FindLawyers = () => {
       setBookingLoading(true);
       console.log('Booking appointment for lawyer ID:', lawyerId);
       console.log('Request payload:', { lawyer: lawyerId });
-      
+
       // The api instance from config/api.js automatically handles CSRF tokens and authentication
       await api.post('/v1/attorney/requests', { lawyer: lawyerId });
       setAppliedLawyers(prev => [...prev, lawyerId]);
@@ -256,18 +283,28 @@ const FindLawyers = () => {
                   ))}
                 </select>
               </div>
-              <div className="filter-group">
+              
+              <div className="filter-group" style={{ position: "relative" }}>
                 <label>Location</label>
-                <select name="location" value={filters.location} onChange={handleInputChange}>
-                  <option value="">All Locations</option>
-                  <option value="New York">New York</option>
-                  <option value="Chicago">Chicago</option>
-                  <option value="Los Angeles">Los Angeles</option>
-                  <option value="San Francisco">San Francisco</option>
-                  <option value="Miami">Miami</option>
-                  <option value="Houston">Houston</option>
-                </select>
+                <input
+                  type="text"
+                  name="location"
+                  value={filters.location}
+                  onChange={handleInputChange}
+                  placeholder="Type a city name"
+                />
+                {suggestions.length > 0 && (
+                  <ul className="suggestions-dropdown">
+                    {suggestions.map((city, index) => (
+                      <li key={index} onClick={() => selectCity(city)}>
+                        {city}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
+
+
               <div className="filter-group">
                 <label>Experience (Years)</label>
                 <select name="experience" value={filters.experience} onChange={handleInputChange}>
@@ -329,8 +366,8 @@ const FindLawyers = () => {
                   {lawyer.firmName
                     ? lawyer.firmName
                     : (lawyer.firstName || lawyer.lastName
-                        ? `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim()
-                        : 'N/A')}
+                      ? `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim()
+                      : 'N/A')}
                 </h3>
                 <div className="lawyer-specialization">
                   <FaGavel className="info-icon" />
@@ -484,8 +521,8 @@ const FindLawyers = () => {
             </div>
 
             {/* Lawyer Name */}
-            <h2 style={{ 
-              textAlign: 'center', 
+            <h2 style={{
+              textAlign: 'center',
               marginBottom: '8px',
               fontSize: '28px',
               fontWeight: 'bold',
@@ -494,8 +531,8 @@ const FindLawyers = () => {
               {selectedLawyer.firmName
                 ? selectedLawyer.firmName
                 : (selectedLawyer.firstName || selectedLawyer.lastName
-                    ? `${selectedLawyer.firstName || ''} ${selectedLawyer.lastName || ''}`.trim()
-                    : 'N/A')}
+                  ? `${selectedLawyer.firstName || ''} ${selectedLawyer.lastName || ''}`.trim()
+                  : 'N/A')}
             </h2>
 
             {/* Specialization */}
@@ -576,9 +613,9 @@ const FindLawyers = () => {
                   {selectedLawyer.website && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ fontWeight: '500', color: '#333' }}>Website:</span>
-                      <a 
-                        href={selectedLawyer.website} 
-                        target="_blank" 
+                      <a
+                        href={selectedLawyer.website}
+                        target="_blank"
                         rel="noopener noreferrer"
                         style={{ color: '#1976d2', textDecoration: 'none' }}
                       >
