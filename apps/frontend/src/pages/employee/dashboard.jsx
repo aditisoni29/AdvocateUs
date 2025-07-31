@@ -1068,56 +1068,38 @@ const handleTaskToggle = (taskId, currentStatus) => {
   // Function to fetch firm data
   const fetchFirmData = async (firmId) => {
     try {
-      console.log('🔄 fetchFirmData called with firmId:', firmId);
       const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-      const url = `http://localhost:5001/api/v1/lawfirms/firms/${firmId}`;
-      console.log('🔄 Fetching firm data from URL:', url);
-      
-      const response = await fetch(url, {
+      const response = await fetch(`http://localhost:5001/api/v1/firms/${firmId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
-      
-      console.log('🔄 Firm data response status:', response.status);
-      
       if (response.ok) {
         const firmData = await response.json();
-        console.log('🔄 Firm data received:', firmData);
         if (firmData.firmName) {
-          console.log('✅ Setting firmName from API:', firmData.firmName);
           setFirmName(firmData.firmName);
-        } else {
-          console.log('❌ No firmName in firmData:', firmData);
         }
-      } else {
-        console.log('❌ Firm data response not ok:', response.status, response.statusText);
       }
     } catch (err) {
-      console.error('❌ Failed to fetch firm data:', err);
+      console.error('Failed to fetch firm data:', err);
     }
   };
 
   useEffect(() => {
-    console.log('=== FIRM NAME DEBUG ===');
     console.log('Firm name useEffect triggered. userData:', userData);
     console.log('userData?.firmId:', userData?.firmId);
-    console.log('userData?.firmId type:', typeof userData?.firmId);
-    console.log('userData?.firmId.firmName:', userData?.firmId?.firmName);
     
     if (userData?.firmId && userData.firmId.firmName) {
-      console.log('✅ Setting firmName from populated data:', userData.firmId.firmName);
+      console.log('Setting firmName from populated data:', userData.firmId.firmName);
       setFirmName(userData.firmId.firmName);
     } else if (userData?.firmId && typeof userData.firmId === 'string') {
       // If firmId is still a string (not populated), fetch firm data separately
-      console.log('🔄 firmId is a string, fetching firm data for ID:', userData.firmId);
+      console.log('firmId is a string, fetching firm data');
       fetchFirmData(userData.firmId);
     } else {
-      console.log('❌ No firmName available in populated userData');
-      console.log('userData?.firmId:', userData?.firmId);
+      console.log('No firmName available in populated userData');
       setFirmName('');
     }
-    console.log('=== END FIRM NAME DEBUG ===');
   }, [userData]);
 
   // Mock data
