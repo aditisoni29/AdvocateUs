@@ -15,7 +15,7 @@ import {
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
 import { Link } from 'react-router-dom';
-
+import { FaArrowLeft } from 'react-icons/fa';
 import { useAuth } from '../../../context/client/AuthContext';
 import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
@@ -162,9 +162,11 @@ const Dashboard = () => {
 
   return (
     <>
+      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <div className="dashboard-container">
         {/* Dashboard Header - Simplified for sidebar layout */}
         <div className="dashboard-header">
+          
           <div className="header-content">
             <div className="welcome-section">
               <h1>Welcome back, {currentUser?.firstName || 'Client'}!</h1>

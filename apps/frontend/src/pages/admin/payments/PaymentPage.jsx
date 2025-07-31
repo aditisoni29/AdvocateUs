@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { loadRazorpay } from '../../utils/razorpay';
+import { FaArrowLeft } from 'react-icons/fa';
 import { createOrder, verifyPayment, fetchAppointment } from '../../services/payment';
 
 const PaymentPage = () => {
@@ -89,7 +90,7 @@ const PaymentPage = () => {
   }
 
   if (error) return <div className="p-10 text-center text-red-500 text-lg">{error}</div>;
-  if (!appointment) return <div className="p-10 text-center text-gray-500 text-lg">Appointment not found.</div>;
+  if (!appointment) return ( <><FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} /><div className="p-10 text-center text-gray-500 text-lg">Appointment not found.</div></>)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-100 to-blue-50 flex justify-center items-center p-6">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { FaArrowLeft } from 'react-icons/fa';
 
 const MyCasesPage = () => {
   const [cases, setCases] = useState([]);
@@ -140,8 +141,6 @@ const MyCasesPage = () => {
   };
 
   const headerStyle = {
-    backgroundColor: 'white',
-    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
     borderBottom: '1px solid #e5e7eb'
   };
 
@@ -400,11 +399,36 @@ const MyCasesPage = () => {
       <div style={headerStyle}>
         <div style={headerContentStyle}>
           <div>
+            <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
             <h1 style={headerTitleStyle}>My Cases</h1>
             <p style={headerSubtitleStyle}>Manage and track all your legal cases</p>
           </div>
         </div>
       </div>
+
+      {/* Summary Stats */}
+        {!loading && cases.length > 0 && (
+          <div style={statsGridStyle}>
+            <div style={statCardStyle}>
+              <div style={{ ...statNumberStyle, color: '#2563eb' }}>
+                {cases.filter(c => c.status === 'Active').length}
+              </div>
+              <div style={statLabelStyle}>Active Cases</div>
+            </div>
+            <div style={statCardStyle}>
+              <div style={{ ...statNumberStyle, color: '#ca8a04' }}>
+                {cases.filter(c => c.status === 'Pending').length}
+              </div>
+              <div style={statLabelStyle}>Pending Cases</div>
+            </div>
+            <div style={statCardStyle}>
+              <div style={{ ...statNumberStyle, color: '#16a34a' }}>
+                {cases.filter(c => c.status === 'Closed').length}
+              </div>
+              <div style={statLabelStyle}>Closed Cases</div>
+            </div>
+          </div>
+        )}
 
       {/* Main Content */}
       <div style={mainContentStyle}>
@@ -547,30 +571,6 @@ const MyCasesPage = () => {
             ))
           )}
         </div>
-
-        {/* Summary Stats */}
-        {!loading && cases.length > 0 && (
-          <div style={statsGridStyle}>
-            <div style={statCardStyle}>
-              <div style={{ ...statNumberStyle, color: '#2563eb' }}>
-                {cases.filter(c => c.status === 'Active').length}
-              </div>
-              <div style={statLabelStyle}>Active Cases</div>
-            </div>
-            <div style={statCardStyle}>
-              <div style={{ ...statNumberStyle, color: '#ca8a04' }}>
-                {cases.filter(c => c.status === 'Pending').length}
-              </div>
-              <div style={statLabelStyle}>Pending Cases</div>
-            </div>
-            <div style={statCardStyle}>
-              <div style={{ ...statNumberStyle, color: '#16a34a' }}>
-                {cases.filter(c => c.status === 'Closed').length}
-              </div>
-              <div style={statLabelStyle}>Closed Cases</div>
-            </div>
-          </div>
-        )}
       </div>
 
       <style jsx>{`

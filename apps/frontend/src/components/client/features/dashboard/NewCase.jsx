@@ -11,6 +11,7 @@ import {
   FiUsers,
   FiX
 } from 'react-icons/fi';
+import { FaArrowLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled, { createGlobalStyle, keyframes } from 'styled-components';
 const BACKEND_URL = process.env.REACT_APP_API_URL;
@@ -601,10 +602,8 @@ const NewCase = () => {
       <GlobalStyles />
       <div className="page">
         <FormWrapper>
+          <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
           <FormHeader>
-            <BackButton onClick={handleGoBack}>
-              <FiArrowLeft size={18}/> Back
-            </BackButton>
             <FormTitle>Create New Case</FormTitle>
             <FormSubtitle>Enter the details for your new legal case</FormSubtitle>
           </FormHeader>

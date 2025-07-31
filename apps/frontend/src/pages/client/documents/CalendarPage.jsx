@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   FaCalendarAlt,
   FaChevronLeft,
+  FaArrowLeft,
   FaChevronRight,
   FaClock,
   FaMapMarkerAlt,
@@ -722,6 +723,7 @@ const CalendarPage = () => {
 
   return (
     <div className="calendar-page" ref={calendarPageRef}>
+      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <div className="calendar-header immersive-header">
         <div className="calendar-header-content">
           <h2>Legal Calendar</h2>
