@@ -23,7 +23,7 @@ const InviteEmployee = () => {
   useEffect(() => {
     const fetchLawyers = async () => {
       try {
-        const res = await api.get('/lawyers');
+        const res = await api.get('/v1/lawyers');
         if (Array.isArray(res.data)) {
           setLawyers(res.data);
         } else if (Array.isArray(res.data.lawyers)) {

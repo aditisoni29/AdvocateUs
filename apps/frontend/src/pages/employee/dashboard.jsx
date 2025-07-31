@@ -1022,14 +1022,23 @@ const handleTaskToggle = (taskId, currentStatus) => {
   useEffect(() => {
     loadDocuments();
     const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    console.log('Fetching user data with token:', !!token);
+    
     fetch('http://localhost:5001/api/auth/me', {
       headers: {
         'Authorization': `Bearer ${token}`,
       },
     })
-      .then(res => res.json())
+      .then(res => {
+        console.log('User data API response status:', res.status);
+        return res.json();
+      })
       .then(data => {
-        setUserData(data.user || data);
+        console.log('User data API response:', data);
+        const userDataToSet = data.user || data;
+        console.log('Setting userData to:', userDataToSet);
+        console.log('userData.firmId:', userDataToSet.firmId);
+        setUserData(userDataToSet);
         setLoading(false);
       })
       .catch(err => {
@@ -1057,16 +1066,17 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }, [currentUser?._id]);
 
   useEffect(() => {
-    if (userData?.firmId) {
-      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-      fetch(`http://localhost:5001/api/v1/lawfirms/firms/${userData.firmId}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      })
-        .then(res => res.json())
-        .then(data => setFirmName(data.firmName || data.name || ''))
-        .catch(() => setFirmName(''));
+    console.log('Firm name useEffect triggered. userData:', userData);
+    console.log('userData?.firmId:', userData?.firmId);
+    
+    if (userData?.firmId && userData.firmId.firmName) {
+      console.log('Setting firmName from populated data:', userData.firmId.firmName);
+      setFirmName(userData.firmId.firmName);
+    } else {
+      console.log('No firmName available in populated userData');
+      setFirmName('');
     }
-  }, [userData?.firmId]);
+  }, [userData]);
 
   // Mock data
   const recentActivity = [
@@ -1189,10 +1199,10 @@ const handleTaskToggle = (taskId, currentStatus) => {
     <DashboardPage>
   <DashboardHeader>
     <WelcomeContainer>
-      <h1>Welcome back, {userData?.firstName} {userData?.lastName}</h1>
+      <h1>Welcome back,{userData?.firstName} {userData?.lastName}</h1>
       {firmName && (
         <div style={{ fontWeight: 500, color: '#64748b', fontSize: '1.1rem', marginBottom: 4 }}>
-          FirmName:{firmName}
+          {firmName}
         </div>
       )}
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
@@ -1295,32 +1305,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   </DashboardHeader>
 
 
-<DashboardCard style={{ gridColumn: 'span 12' }}>
-  <h3><FaClock /> Your Recent Time Records</h3>
-  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
-    <thead>
-      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-        <th>Date</th>
-        <th>Clock In</th>
-        <th>Clock Out</th>
-        <th>Total Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      {timeRecords.length === 0 && (
-        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
-      )}
-      {timeRecords.map((rec, idx) => (
-        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
-          <td>{rec.clockIn}</td>
-          <td>{rec.clockOut}</td>
-          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</DashboardCard>
+
 
   <DashboardCard style={{ gridColumn: 'span 12' }}>
   <h3><FaClock /> Your Recent Time Records</h3>
