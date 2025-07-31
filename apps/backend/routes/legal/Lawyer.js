@@ -20,14 +20,14 @@ router.use(verifyJwt);
 // GET /api/v1/lawyers
 router.get('/', async (req, res) => {
   const lawyersAndFirms = await User
-    .find({ role: { $in: ['lawyer', 'firm'] } })
+    .find({ role: { $in: ['employee', 'firm'] } })
     .select('-password -refreshToken')
     .lean();
 
-  // Use real online status for lawyers only
+  // Use real online status for lawyers and employees
   const withAvailability = lawyersAndFirms.map(user => ({
     ...user,
-    isOnline: user.role === 'lawyer' ? onlineLawyers.has(user._id.toString()) : undefined
+    isOnline: (user.role === 'lawyer' || user.role === 'employee') ? onlineLawyers.has(user._id.toString()) : undefined
   }));
 
   res.json(withAvailability);

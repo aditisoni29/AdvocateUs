@@ -54,6 +54,7 @@ const firmSchema = new mongoose.Schema({
       return this.profileComplete !== false;
     }
   }],
+  address: { type: String, trim: true },
   profileComplete: { type: Boolean, default: true }, // For Google OAuth users who need to complete profile
   profileImage: String
 });

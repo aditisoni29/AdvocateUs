@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
+import CityStateDropdown from '../../components/common/CityStateDropdown';
 
 const SignupLawFirmStep2 = ({ lawFirmData, setLawFirmData, onNext, onBack }) => {
   const [formData, setFormData] = useState({
@@ -31,6 +32,12 @@ const SignupLawFirmStep2 = ({ lawFirmData, setLawFirmData, onNext, onBack }) => 
 
   const handleBlur = (e) => {
     const { name } = e.target;
+    
+    // Safety check: ensure validation rules exist for this field
+    if (!LAW_FIRM_STEP2_VALIDATION_RULES[name]) {
+      return;
+    }
+    
     const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: LAW_FIRM_STEP2_VALIDATION_RULES[name] });
     
     if (fieldErrors[name]) {
@@ -121,15 +128,11 @@ const SignupLawFirmStep2 = ({ lawFirmData, setLawFirmData, onNext, onBack }) => 
         
         <div>
           <label className="signup-label-main">City / State <span style={{color:'red'}}>*</span></label>
-          <input 
-            className={`signup-input-main ${errors.cityState ? 'signup-input-error' : ''}`}
-            type="text" 
-            name="cityState"
-            value={formData.cityState} 
+          <CityStateDropdown
+            value={formData.cityState}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
-            placeholder="e.g. New York, NY"
+            error={errors.cityState}
           />
           {errors.cityState && <div className="signup-error-main">{errors.cityState}</div>}
         </div>

@@ -10,6 +10,7 @@ const clientSchema = new mongoose.Schema({
       return !this.googleId;
     }
   },
+  address: { type: String, trim: true },
   profileImage: String
 });
 
