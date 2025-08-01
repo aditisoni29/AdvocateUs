@@ -156,174 +156,172 @@ const DocumentsPage = () => {
   };
 
   return (
-    <>
-      <ClientNavbar />
-      <div className="documents-page">
-        <div className="documents-header">
-          <h1>Document Management</h1>
-          <div className="documents-actions">
-            <div className="search-bar">
-              <FaSearch />
-              <input
-                type="text"
-                placeholder="Search documents..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <button
-              className="btn btn-primary"
-              onClick={() => document.getElementById('file-upload').click()}
-            >
-              <FaUpload /> Upload
-              <input
-                id="file-upload"
-                type="file"
-                style={{ display: 'none' }}
-                onChange={handleUpload}
-              />
-            </button>
-            <button className="btn btn-secondary" onClick={() => setShowNewFolderModal(true)}>
-              <FaFolderOpen /> New Folder
-            </button>
+    // Removed <ClientNavbar /> to prevent double navbar
+    <div className="documents-page">
+      <div className="documents-header">
+        <h1>Document Management</h1>
+        <div className="documents-actions">
+          <div className="search-bar">
+            <FaSearch />
+            <input
+              type="text"
+              placeholder="Search documents..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+            />
           </div>
+          <button
+            className="btn btn-primary"
+            onClick={() => document.getElementById('file-upload').click()}
+          >
+            <FaUpload /> Upload
+            <input
+              id="file-upload"
+              type="file"
+              style={{ display: 'none' }}
+              onChange={handleUpload}
+            />
+          </button>
+          <button className="btn btn-secondary" onClick={() => setShowNewFolderModal(true)}>
+            <FaFolderOpen /> New Folder
+          </button>
+        </div>
+      </div>
+
+      {isUploading && (
+        <div className="upload-progress">
+          <div className="progress-bar">
+            <div className="progress" style={{ width: `${uploadProgress}%` }}></div>
+          </div>
+          <span>{uploadProgress}% Uploaded</span>
+        </div>
+      )}
+
+      <div className="documents-container">
+        <div className="folders-sidebar">
+          <h3>Folders</h3>
+          <ul className="folders-list">
+            <li
+              className={currentFolder === null ? 'active' : ''}
+              onClick={() => setCurrentFolder(null)}
+            >
+              <FaFolderOpen /> All Documents
+              <span className="folder-count">{documents.length}</span>
+            </li>
+            {folders.map(folder => (
+              <li
+                key={folder.id}
+                className={currentFolder === folder.id ? 'active' : ''}
+                onClick={() => setCurrentFolder(folder.id)}
+              >
+                <FaFolderOpen /> {folder.name}
+                <span className="folder-count">{folder.count}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {isUploading && (
-          <div className="upload-progress">
-            <div className="progress-bar">
-              <div className="progress" style={{ width: `${uploadProgress}%` }}></div>
+        <div className="documents-list-container">
+          <div className="documents-list-header">
+            <div className="list-column name-column" onClick={() => toggleSort('name')}>
+              Name {sortBy === 'name' && (sortOrder === 'asc' ? '↑' : '↓')}
             </div>
-            <span>{uploadProgress}% Uploaded</span>
-          </div>
-        )}
-
-        <div className="documents-container">
-          <div className="folders-sidebar">
-            <h3>Folders</h3>
-            <ul className="folders-list">
-              <li
-                className={currentFolder === null ? 'active' : ''}
-                onClick={() => setCurrentFolder(null)}
-              >
-                <FaFolderOpen /> All Documents
-                <span className="folder-count">{documents.length}</span>
-              </li>
-              {folders.map(folder => (
-                <li
-                  key={folder.id}
-                  className={currentFolder === folder.id ? 'active' : ''}
-                  onClick={() => setCurrentFolder(folder.id)}
-                >
-                  <FaFolderOpen /> {folder.name}
-                  <span className="folder-count">{folder.count}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="list-column date-column" onClick={() => toggleSort('date')}>
+              Date Added {sortBy === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
+            </div>
+            <div className="list-column size-column" onClick={() => toggleSort('size')}>
+              Size {sortBy === 'size' && (sortOrder === 'asc' ? '↑' : '↓')}
+            </div>
+            <div className="list-column shared-column">Shared With</div>
+            <div className="list-column actions-column">Actions</div>
           </div>
 
-          <div className="documents-list-container">
-            <div className="documents-list-header">
-              <div className="list-column name-column" onClick={() => toggleSort('name')}>
-                Name {sortBy === 'name' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </div>
-              <div className="list-column date-column" onClick={() => toggleSort('date')}>
-                Date Added {sortBy === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </div>
-              <div className="list-column size-column" onClick={() => toggleSort('size')}>
-                Size {sortBy === 'size' && (sortOrder === 'asc' ? '↑' : '↓')}
-              </div>
-              <div className="list-column shared-column">Shared With</div>
-              <div className="list-column actions-column">Actions</div>
-            </div>
-
-            <div className="documents-list">
-              {sortedDocuments.length > 0 ? (
-                sortedDocuments.map(doc => (
-                  <div key={doc.id} className="document-item">
-                    <div className="list-column name-column">
-                      <div className="document-icon">
-                        {doc.type === 'pdf' ? <FaFilePdf className="pdf-icon" /> : <FaFileAlt />}
-                      </div>
-                      <div className="document-name">
-                        <span>{doc.name}</span>
-                        <span className="document-type">{doc.type.toUpperCase()}</span>
-                      </div>
+          <div className="documents-list">
+            {sortedDocuments.length > 0 ? (
+              sortedDocuments.map(doc => (
+                <div key={doc.id} className="document-item">
+                  <div className="list-column name-column">
+                    <div className="document-icon">
+                      {doc.type === 'pdf' ? <FaFilePdf className="pdf-icon" /> : <FaFileAlt />}
                     </div>
-                    <div className="list-column date-column">
-                      {new Date(doc.uploadedDate).toLocaleDateString()}
-                    </div>
-                    <div className="list-column size-column">{doc.size}</div>
-                    <div className="list-column shared-column">
-                      <div className="shared-users">
-                        {doc.sharedWith.length > 0 ? (
-                          doc.sharedWith.slice(0, 2).map((user, index) => (
-                            <span key={index} className="shared-user-badge">
-                              {user
-                                .split(' ')
-                                .map(name => name[0])
-                                .join('')}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="not-shared">Not shared</span>
-                        )}
-                        {doc.sharedWith.length > 2 && (
-                          <span className="shared-user-badge more">
-                            +{doc.sharedWith.length - 2}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="list-column actions-column">
-                      <button className="action-btn download" title="Download">
-                        <FaDownload />
-                      </button>
-                      <button
-                        className="action-btn delete"
-                        title="Delete"
-                        onClick={() => handleDeleteDocument(doc.id)}
-                      >
-                        <FaTrashAlt />
-                      </button>
+                    <div className="document-name">
+                      <span>{doc.name}</span>
+                      <span className="document-type">{doc.type.toUpperCase()}</span>
                     </div>
                   </div>
-                ))
-              ) : (
-                <div className="no-documents">
-                  <FaFileAlt size={48} opacity={0.3} />
-                  <h3>No documents found</h3>
-                  <p>Upload documents or refine your search</p>
+                  <div className="list-column date-column">
+                    {new Date(doc.uploadedDate).toLocaleDateString()}
+                  </div>
+                  <div className="list-column size-column">{doc.size}</div>
+                  <div className="list-column shared-column">
+                    <div className="shared-users">
+                      {doc.sharedWith.length > 0 ? (
+                        doc.sharedWith.slice(0, 2).map((user, index) => (
+                          <span key={index} className="shared-user-badge">
+                            {user
+                              .split(' ')
+                              .map(name => name[0])
+                              .join('')}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="not-shared">Not shared</span>
+                      )}
+                      {doc.sharedWith.length > 2 && (
+                        <span className="shared-user-badge more">
+                          +{doc.sharedWith.length - 2}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="list-column actions-column">
+                    <button className="action-btn download" title="Download">
+                      <FaDownload />
+                    </button>
+                    <button
+                      className="action-btn delete"
+                      title="Delete"
+                      onClick={() => handleDeleteDocument(doc.id)}
+                    >
+                      <FaTrashAlt />
+                    </button>
+                  </div>
                 </div>
-              )}
+              ))
+            ) : (
+              <div className="no-documents">
+                <FaFileAlt size={48} opacity={0.3} />
+                <h3>No documents found</h3>
+                <p>Upload documents or refine your search</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {showNewFolderModal && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h3>Create New Folder</h3>
+            <input
+              type="text"
+              placeholder="Folder name"
+              value={newFolderName}
+              onChange={e => setNewFolderName(e.target.value)}
+              autoFocus
+            />
+            <div className="modal-actions">
+              <button className="btn btn-secondary" onClick={() => setShowNewFolderModal(false)}>
+                Cancel
+              </button>
+              <button className="btn btn-primary" onClick={handleCreateFolder}>
+                Create
+              </button>
             </div>
           </div>
         </div>
-
-        {showNewFolderModal && (
-          <div className="modal-overlay">
-            <div className="modal">
-              <h3>Create New Folder</h3>
-              <input
-                type="text"
-                placeholder="Folder name"
-                value={newFolderName}
-                onChange={e => setNewFolderName(e.target.value)}
-                autoFocus
-              />
-              <div className="modal-actions">
-                <button className="btn btn-secondary" onClick={() => setShowNewFolderModal(false)}>
-                  Cancel
-                </button>
-                <button className="btn btn-primary" onClick={handleCreateFolder}>
-                  Create
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </>
+      )}
+    </div>
   );
 };
 
