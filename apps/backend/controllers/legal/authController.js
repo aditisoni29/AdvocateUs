@@ -243,6 +243,16 @@ export const googleLogin = async (req, res) => {
 // Register new user
 export const register = async (req, res) => {
   try {
+    console.log('=== REGISTER FUNCTION CALLED ===');
+    console.log('Request body:', req.body);
+    console.log('Request file:', req.file);
+    console.log('File details:', req.file ? {
+      filename: req.file.filename,
+      originalname: req.file.originalname,
+      mimetype: req.file.mimetype,
+      size: req.file.size
+    } : 'No file uploaded');
+    
     const { userType } = req.body;
     let user;
 

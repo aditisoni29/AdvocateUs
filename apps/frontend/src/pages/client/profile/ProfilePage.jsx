@@ -127,18 +127,24 @@ const ProfilePage = () => {
 
 const fallbackName = user?.name || user?.firstName || "User";
 
-const avatar = user?.avatar?.trim();
-const idProof = user?.idProof?.trim();
+// Determine the profile image source
+let profileImageUrl = null;
+console.log("🖼️ User data:", user);
+console.log("🖼️ User idProof:", user?.idProof);
+console.log("🖼️ User avatar:", user?.avatar);
 
-let profileImageUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(fallbackName)}&background=random`;
-
-if (avatar) {
-  profileImageUrl = `${process.env.REACT_APP_API_URL}/uploads/idproofs/${avatar}`;
-} else if (idProof) {
-  profileImageUrl = `${process.env.REACT_APP_API_URL}/uploads/idproofs/${idProof}`;
+if (user?.idProof) {
+  profileImageUrl = `http://localhost:5001/uploads/${user.idProof}`;
+  console.log("🖼️ Using idProof image:", user.idProof);
+  console.log("🖼️ Full idProof URL:", profileImageUrl);
+} else if (user?.avatar) {
+  profileImageUrl = `http://localhost:5001/uploads/${user.avatar}`;
+  console.log("🖼️ Using avatar image:", user.avatar);
+  console.log("🖼️ Full avatar URL:", profileImageUrl);
 }
 
 console.log("🖼️ Final profile image URL:", profileImageUrl);
+console.log("🖼️ REACT_APP_API_URL:", process.env.REACT_APP_API_URL);
 
 
 
@@ -161,25 +167,25 @@ console.log("🖼️ Final profile image URL:", profileImageUrl);
           <div className="upper-box">
             <div className="profile-sidebar" id="upper-box">
               <div className="profile-card-header">
-               {profileImageUrl ? (
-
-
-                
-<img
-  src={
-    currentUser?.avatar
-      ? `${process.env.REACT_APP_API_URL}/${currentUser.avatar}`
-      : currentUser?.idProof
-      ? `${process.env.REACT_APP_API_URL}/uploads/idproofs/${currentUser.idProof}`
-      : '/default-avatar.png' // fallback avatar image
-  }
-  alt="Profile"
-  className="profile-avatar"
-/>
-
-
-
-                ) : (
+                                 {profileImageUrl ? (
+                   <img
+                     src={profileImageUrl}
+                     alt="Profile"
+                     className="profile-avatar-image"
+                     style={{ 
+                       width: '120px', 
+                       height: '120px', 
+                       borderRadius: '50%', 
+                       objectFit: 'cover',
+                       border: '3px solid #e5e7eb'
+                     }}
+                     onError={(e) => {
+                       console.error('❌ Failed to load profile image:', profileImageUrl);
+                       e.target.style.display = 'none';
+                       e.target.nextSibling.style.display = 'flex';
+                     }}
+                   />
+                 ) : (
                   <div className="profile-avatar">
                     {(user.name ||
                       (user.firstName && user.lastName

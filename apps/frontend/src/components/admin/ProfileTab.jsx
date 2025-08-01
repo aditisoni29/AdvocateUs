@@ -110,11 +110,17 @@ export default function ProfileTab({ lawyer }) {
     <div style={cardStyle}>
       {/* Avatar, Name, Role, Bar Number, Experience */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-        <img
-          src={lawyer.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(lawyer.firstName + ' ' + lawyer.lastName) + '&background=1a365d&color=fff&size=128'}
-          alt="Avatar"
-          style={avatarStyle}
-        />
+                 <img
+           src={
+             lawyer.idProof 
+               ? `http://localhost:5001/uploads/${lawyer.idProof}`
+               : lawyer.avatar 
+               ? `http://localhost:5001/uploads/${lawyer.avatar}`
+               : 'https://ui-avatars.com/api/?name=' + encodeURIComponent(lawyer.firstName + ' ' + lawyer.lastName) + '&background=1a365d&color=fff&size=128'
+           }
+           alt="Avatar"
+           style={avatarStyle}
+         />
         <h2 style={nameStyle}>{lawyer.firstName} {lawyer.lastName}</h2>
         <span style={roleStyle}>{lawyer.role}</span>
         <div style={infoBlockStyle}>

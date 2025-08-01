@@ -19,7 +19,7 @@ router.post('/register', (req, res, next) => {
 }, register);
 
 // Add POST /api/v1/auth/signup for user registration
-router.post('/signup', register);
+router.post('/signup', upload.single('idProof'), register);
 
 // Google OAuth routes
 router.post('/google', googleSignup);

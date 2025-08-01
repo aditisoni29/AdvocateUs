@@ -69,6 +69,18 @@ body, .profile-page {
   margin: auto;
 }
 
+.profile-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.profile-avatar-image {
+  display: block;
+  margin: 0 auto;
+}
+
 .header-user-name {
   text-align: center;
   font-weight: 600;

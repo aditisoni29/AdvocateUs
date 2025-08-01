@@ -140,7 +140,7 @@ const SignupClient = ({ googlePrefill }) => {
         return;
       }
 
-      const payload = { ...formData, name: formData.fullName };
+      const payload = { ...formData, name: formData.fullName, userType: 'client' };
       delete payload.fullName;
       delete payload.firstName;
       delete payload.lastName;
@@ -152,6 +152,15 @@ const SignupClient = ({ googlePrefill }) => {
       });
       if (idProofFile) {
         formPayload.append('idProof', idProofFile);
+      }
+      
+      // Debug: Log what we're sending
+      console.log('=== FRONTEND DEBUG ===');
+      console.log('Payload:', payload);
+      console.log('idProofFile:', idProofFile);
+      console.log('FormData entries:');
+      for (let [key, value] of formPayload.entries()) {
+        console.log(`${key}:`, value);
       }
       
       await signup(formPayload); // signup will update AuthContext

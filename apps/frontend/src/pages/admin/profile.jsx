@@ -1,21 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  FaUser,
   FaEnvelope,
-  FaPhone,
   FaIdCard,
   FaPen,
-  FaCalendarAlt,
-  FaFileAlt,
+  FaPhone,
+  FaUser
 } from "react-icons/fa";
 // import "styles/pages/profile.css";
 // import AdminNavbar from "components/navbars/AdminNavbar";
 // import { useAuth } from "hooks/client/useAuth";
 
-import "../../styles/pages/profile.css";
-import AdminNavbar from "../../components/navbars/AdminNavbar";
 import { useAuth } from "../../hooks/client/useAuth";
 import api from "../../services/legal/axios";
+import "../../styles/pages/profile.css";
 
 
 const FirmProfilePage = () => {
@@ -74,7 +71,25 @@ const FirmProfilePage = () => {
           <div className="upper-box">
             <div className="profile-sidebar" id="upper-box">
               <div className="profile-card-header">
-                {user.image ? (
+                                 {user.idProof ? (
+                   <img
+                     src={`http://localhost:5001/uploads/${user.idProof}`}
+                     alt="ID Proof"
+                     className="profile-avatar-image"
+                     style={{ 
+                       width: '120px', 
+                       height: '120px', 
+                       borderRadius: '50%', 
+                       objectFit: 'cover',
+                       border: '3px solid #e5e7eb'
+                     }}
+                     onError={(e) => {
+                       console.error('❌ Failed to load idProof image:', user.idProof);
+                       e.target.style.display = 'none';
+                       e.target.nextSibling.style.display = 'flex';
+                     }}
+                   />
+                 ) : user.image ? (
                   <img
                     src={user.image}
                     alt="Avatar"

@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken';
 import User from '../../models/user.js';
 import Client from '../../models/user/Client.js';
-import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import Lawyer from '../../models/user/Lawyer.js';
 import { sendVerificationEmail } from '../../utils/sendVerificationEmail.js'; // ✅ add this
 
 export const signup = async (req, res) => {
@@ -36,7 +36,6 @@ export const signup = async (req, res) => {
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
         specialties: [req.body.specialization],
-        avatar: req.file?.filename || '',
         idProof: req.file ? req.file.filename : undefined
       });
     } else if (userType === 'firm') {
@@ -68,8 +67,8 @@ export const signup = async (req, res) => {
     }
 
    if (req.file?.filename) {
-  const avatarPath = `/uploads/idproofs/${req.file.filename}`;
-  user.avatar = avatarPath;
+  // Store just the filename, not the full path
+  user.idProof = req.file.filename;
 }
 await user.save();
  

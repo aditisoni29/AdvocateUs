@@ -16,12 +16,17 @@ for (const dir of [UPLOADS_DIR, TEMP_DIR]) {
 
 // 2) File filter (images, videos, pdfs—adjust as needed)
 const fileFilter = (req, file, cb) => {
+  console.log('=== MULTER FILE FILTER ===');
+  console.log('File mimetype:', file.mimetype);
+  console.log('File originalname:', file.originalname);
   const allowed = [
     'image/jpeg','image/png',
     'video/mp4','video/quicktime',
     'application/pdf'
   ];
-  cb(null, allowed.includes(file.mimetype));
+  const isAllowed = allowed.includes(file.mimetype);
+  console.log('File allowed:', isAllowed);
+  cb(null, isAllowed);
 };
 
 // 3) Disk storage engines
@@ -29,13 +34,20 @@ const fileFilter = (req, file, cb) => {
 // — for your “idProof” or “profilePic” uploads
 const imageStorage = multer.diskStorage({
   destination: (req, file, cb) => {
+    console.log('=== MULTER DESTINATION ===');
+    console.log('Uploads directory:', UPLOADS_DIR);
+    console.log('Directory exists:', fs.existsSync(UPLOADS_DIR));
     cb(null, UPLOADS_DIR);
   },
   filename: (req, file, cb) => {
+    console.log('=== MULTER FILENAME ===');
+    console.log('Original filename:', file.originalname);
     const ext      = path.extname(file.originalname);
     const basename = path.basename(file.originalname, ext)
                           .replace(/\s+/g, '_');
-    cb(null, `${Date.now()}-${basename}${ext}`);
+    const finalFilename = `${Date.now()}-${basename}${ext}`;
+    console.log('Final filename:', finalFilename);
+    cb(null, finalFilename);
   }
 });
 

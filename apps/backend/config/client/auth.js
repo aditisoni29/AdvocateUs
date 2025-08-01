@@ -2,56 +2,20 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
-import fs from 'fs';
 import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
-import multer from 'multer';
 import nodemailer from 'nodemailer';
-import path from 'path';
+import { upload } from '../../middlewares/legal/multer.middleware.js';
 import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
-import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import Lawyer from '../../models/user/Lawyer.js';
 
 const router = express.Router();
 
-const UPLOADS_DIR = path.join(path.dirname(new URL(import.meta.url).pathname), '../uploads');
 const JWT_SECRET = process.env.JWT_SECRET;
 
 const googleClient = new OAuth2Client('993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com');
-
-// Ensure uploads directory exists
-if (!fs.existsSync(UPLOADS_DIR)) {
-  fs.mkdirSync(UPLOADS_DIR);
-}
-
-// Multer setup for file uploads
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, UPLOADS_DIR);
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, uniqueSuffix + '-' + file.originalname);
-  }
-});
-
-const fileFilter = (req, file, cb) => {
-  const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
-  if (allowedTypes.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(new Error('Invalid file type. Only JPEG, PNG and PDF files are allowed.'), false);
-  }
-};
-
-const upload = multer({ 
-  storage,
-  fileFilter,
-  limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB limit
-  }
-});
 
 // Middleware to verify JWT token
 const verifyToken = (req, res, next) => {
