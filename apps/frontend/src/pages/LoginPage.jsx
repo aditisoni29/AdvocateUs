@@ -10,7 +10,7 @@ import '../styles/pages/SignupGlobal.css';
 import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
 
 const LoginPage = () => {
-  const { login, setUserData, isAuthenticated, currentUser } = useAuth();
+  const { login, setUserData, isAuthenticated, currentUser, loading } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({

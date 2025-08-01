@@ -37,6 +37,21 @@ const userSchema = new mongoose.Schema({
   // Password reset fields
   passwordResetToken: String,
   passwordResetExpires: Date,
+  // OTP fields for password reset verification
+  passwordResetOTP: String,
+  passwordResetOTPExpires: Date,
+  // OTP lockout fields only
+  failedOTPAttempts: { type: Number, default: 0 },
+  otpLockedUntil: Date,
+  // Audit logging for password resets
+  passwordResetAuditLog: [{
+    action: { type: String, enum: ['otp_requested', 'otp_verified', 'password_reset', 'otp_failed', 'reset_failed'] },
+    timestamp: { type: Date, default: Date.now },
+    ipAddress: String,
+    userAgent: String,
+    success: { type: Boolean, default: false },
+    details: String
+  }],
   // Refresh token for JWT
   refreshToken: String,
   createdAt: { type: Date, default: Date.now },

@@ -1,6 +1,6 @@
-import Invoice from '../models/invoiceModel.js';
+import sgMail from "@sendgrid/mail";
 import PDFDocument from 'pdfkit';
-import nodemailer from 'nodemailer';
+import Invoice from '../models/invoiceModel.js';
 
 // ✅ Create Invoice
 const createInvoice = async (req, res) => {
@@ -155,22 +155,32 @@ const sendInvoiceEmail = async (req, res) => {
     const invoice = await Invoice.findById(req.params.id);
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
 
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-      }
-    });
+    // Initialize SendGrid
+    sgMail.setApiKey(process.env.SENDGRID_KEY);
 
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
+    const msg = {
       to: invoice.clientEmail,
+      from: process.env.MAIL_FROM,
       subject: `Invoice ${invoice.invoiceNumber}`,
-      text: `Dear ${invoice.clientName},\n\nPlease find your invoice of amount ₹${invoice.totalAmount}.\nStatus: ${invoice.status}\n\nThank you!`
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #333;">Invoice ${invoice.invoiceNumber}</h2>
+          <p>Dear ${invoice.clientName},</p>
+          <p>Please find your invoice details below:</p>
+          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 5px; margin: 20px 0;">
+            <p><strong>Invoice Number:</strong> ${invoice.invoiceNumber}</p>
+            <p><strong>Date Issued:</strong> ${invoice.dateIssued.toISOString().split('T')[0]}</p>
+            <p><strong>Status:</strong> <span style="color: ${invoice.status === 'Paid' ? '#28a745' : '#ffc107'}; font-weight: bold;">${invoice.status}</span></p>
+            <p><strong>Total Amount:</strong> ₹${invoice.totalAmount}</p>
+          </div>
+          <p>Thank you for your business!</p>
+          <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+          <p style="color: #999; font-size: 12px;">This is an automated message from AdvocateUs.</p>
+        </div>
+      `
     };
 
-    await transporter.sendMail(mailOptions);
+    await sgMail.send(msg);
     res.json({ message: 'Email sent successfully' });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -178,12 +188,6 @@ const sendInvoiceEmail = async (req, res) => {
 };
 
 export {
-  createInvoice,
-  getInvoices,
-  getInvoiceById,
-  updateInvoice,
-  deleteInvoice,
-  getInvoiceSummary,
-  generateInvoicePDF,
-  sendInvoiceEmail
+  createInvoice, deleteInvoice, generateInvoicePDF, getInvoiceById, getInvoices, getInvoiceSummary, sendInvoiceEmail, updateInvoice
 };
+
