@@ -17,11 +17,11 @@ let csrfToken = null;
 const getCsrfToken = async () => {
   if (!csrfToken) {
     try {
-      const response = await axios.get('/auth/csrf-token', {
+      const response = await axios.get('/api/csrf-token', {
         baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5001/api',
         withCredentials: true
       });
-      csrfToken = response.data.token;
+      csrfToken = response.data.csrfToken;
     } catch (error) {
       console.error('Failed to get CSRF token:', error);
       throw error;

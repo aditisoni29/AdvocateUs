@@ -4,39 +4,85 @@ import api from '../../api/axios';
 import '../../styles/pages/InviteEmployee.css';
 
 const InviteEmployee = () => {
+  console.log('=== INVITE EMPLOYEE COMPONENT LOADED ===');
+  
+  // Add error boundary
+  try {
+    console.log('InviteEmployee component is rendering...');
+  } catch (error) {
+    console.error('Error in InviteEmployee:', error);
+  }
+  
+  // Add more detailed logging
+  console.log('About to declare state variables...');
+  
   const [selectedLawyer, setSelectedLawyer] = useState(null);
+  console.log('selectedLawyer state declared');
+  
   const [lawyers, setLawyers] = useState([]);
+  console.log('lawyers state declared');
+  
   const [showDropdown, setShowDropdown] = useState(false);
+  console.log('showDropdown state declared');
+  
   const [dropdownFocused, setDropdownFocused] = useState(false);
+  console.log('dropdownFocused state declared');
+  
   const dropdownRef = useRef(null);
-
+  console.log('dropdownRef declared');
+  
   const [message, setMessage] = useState('');
+  console.log('message state declared');
+  
   const [success, setSuccess] = useState('');
+  console.log('success state declared');
+  
   const [error, setError] = useState('');
+  console.log('error state declared');
+  
   const [loading, setLoading] = useState(false);
-
+  console.log('loading state declared');
+  
   const [pendingInvites, setPendingInvites] = useState([]);
+  console.log('pendingInvites state declared');
+  
   const [fetchingInvites, setFetchingInvites] = useState(false);
+  console.log('fetchingInvites state declared');
+  
   const [searchTerm, setSearchTerm] = useState('');
+  console.log('searchTerm state declared');
+  
+  console.log('All state variables declared successfully');
 
   // Fetch all lawyers from the database on mount
   useEffect(() => {
-    const fetchLawyers = async () => {
-      try {
-        const res = await api.get('/lawyers');
-        if (Array.isArray(res.data)) {
-          setLawyers(res.data);
-        } else if (Array.isArray(res.data.lawyers)) {
-          setLawyers(res.data.lawyers);
-        } else {
+    console.log('=== FETCHING LAWYERS USEFFECT ===');
+    try {
+      const fetchLawyers = async () => {
+        try {
+          console.log('Making API call to /v1/lawyers...');
+          const res = await api.get('/v1/lawyers');
+          console.log('Lawyers API response:', res.data);
+          if (Array.isArray(res.data)) {
+            setLawyers(res.data);
+            console.log('Set lawyers array:', res.data.length, 'lawyers');
+          } else if (Array.isArray(res.data.lawyers)) {
+            setLawyers(res.data.lawyers);
+            console.log('Set lawyers from nested property:', res.data.lawyers.length, 'lawyers');
+          } else {
+            setLawyers([]);
+            console.log('No lawyers found, set empty array');
+          }
+        } catch (err) {
+          console.error('Error fetching lawyers:', err);
           setLawyers([]);
+          setError('Failed to fetch lawyers.');
         }
-      } catch (err) {
-        setLawyers([]);
-        setError('Failed to fetch lawyers.');
-      }
-    };
-    fetchLawyers();
+      };
+      fetchLawyers();
+    } catch (error) {
+      console.error('Error in useEffect:', error);
+    }
   }, []);
 
   // Fetch pending invites
@@ -115,6 +161,7 @@ const InviteEmployee = () => {
     setSelectedLawyer(null);
   };
 
+  
   return (
     <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #e0e7ff 0%, #f0f4ff 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ width: '100%', maxWidth: 650, background: 'white', borderRadius: 40, boxShadow: '0 12px 48px rgba(30,64,175,0.18)', padding: 48, marginTop: 32, border: '2.5px solid #bfdbfe' }}>
@@ -164,17 +211,17 @@ const InviteEmployee = () => {
               {/* Selected lawyer chip */}
               {selectedLawyer && (
                 <span style={{ display: 'flex', alignItems: 'center', background: '#dbeafe', color: '#1e40af', borderRadius: 999, padding: '6px 16px', marginLeft: 8, fontSize: 15, fontWeight: 500, boxShadow: '0 1px 4px rgba(30,64,175,0.07)', animation: 'fadeIn 0.5s' }}>
-                  <FaCheck style={{ marginRight: 6, color: '#22c55e' }} />
-                  {(selectedLawyer.firstName || selectedLawyer.name) + (selectedLawyer.lastName ? ' ' + selectedLawyer.lastName : '')}
-                  <button
-                    type="button"
-                    style={{ marginLeft: 10, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
-                    onClick={handleRemoveSelected}
-                    aria-label="Remove selected lawyer"
-                  >
-                    <FaTimes />
-                  </button>
-                </span>
+                    <FaCheck style={{ marginRight: 6, color: '#22c55e' }} />
+                    {(selectedLawyer.firstName || selectedLawyer.name) + (selectedLawyer.lastName ? ' ' + selectedLawyer.lastName : '')}
+                    <button
+                      type="button"
+                      style={{ marginLeft: 10, color: '#2563eb', background: 'none', border: 'none', cursor: 'pointer' }}
+                      onClick={handleRemoveSelected}
+                      aria-label="Remove selected lawyer"
+                    >
+                      <FaTimes />
+                    </button>
+                  </span>
               )}
               {/* Dropdown menu: only show if searchTerm.length > 0 and showDropdown is true */}
               {showDropdown && searchTerm.length > 0 && (

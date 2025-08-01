@@ -90,7 +90,7 @@ function TasksTab({ lawyerId }) {
     if (!lawyerId) return
     setLoading(true)
     api
-      .get(`/lawyers/${lawyerId}/tasks`)
+      .get(`/v1/lawyers/${lawyerId}/tasks`)
       .then(res => setTasks(res.data))
       .catch(err => toast.error('Failed to load tasks: ' + err.message))
       .finally(() => setLoading(false))
@@ -101,12 +101,12 @@ function TasksTab({ lawyerId }) {
     e.preventDefault();
     if (!title.trim() || !description.trim() || !dueDate) return;
     try {
-      await api.post(`/lawyers/${lawyerId}/tasks`, { title, description, dueDate });
+      await api.post(`/v1/lawyers/${lawyerId}/tasks`, { title, description, dueDate });
       toast.success(`Task “${title}” assigned!`);
       setTitle('');
       setDescription('');
       setDueDate('');
-      const { data } = await api.get(`/lawyers/${lawyerId}/tasks`);
+      const { data } = await api.get(`/v1/lawyers/${lawyerId}/tasks`);
       setTasks(data);
     } catch (err) {
       toast.error('Failed to assign task: ' + (err.response?.data?.error || err.message));

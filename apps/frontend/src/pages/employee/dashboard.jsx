@@ -18,7 +18,6 @@ import styled, { keyframes } from 'styled-components';
 import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
 import DocumentUploader from "../../components/attorney/DocumentUploader";
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
-import PendingAppointments from '../../components/PendingAppointments';
 import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
@@ -849,12 +848,18 @@ const [notifError, setNotifError] = useState('');
 
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
+  const [firmName, setFirmName] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
   const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
-  const [firmName, setFirmName] = useState('');
+
+  // Add debugging for token and socket status
+  console.log('Employee dashboard - currentUser:', currentUser);
+  console.log('Employee dashboard - socket connected:', socket?.connected);
+  console.log('Employee dashboard - isConnected:', isConnected);
+  console.log('Employee dashboard - token available:', !!localStorage.getItem('token'));
 
   useEffect(() => {
   const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
@@ -870,8 +875,11 @@ const [notifError, setNotifError] = useState('');
 
 const handleClockToggle = () => {
   const now = new Date();
+  console.log('handleClockToggle called, isClockedIn:', isClockedIn);
+  console.log('socket:', socket, 'currentUser:', currentUser);
 
   if (!isClockedIn) {
+    console.log('Clock in process started');
     setClockInTime(now);
     setIsClockedIn(true);
     setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
@@ -879,9 +887,12 @@ const handleClockToggle = () => {
     localStorage.setItem('isClockedIn', 'true');
     localStorage.setItem('clockInTime', now.toISOString());
 
-    // ⬇ Emit online status
+    // ⬇ Emit online status for employee
     if (socket && currentUser?._id) {
-      socket.emit('lawyerOnline', currentUser._id);
+      console.log('Emitting employeeOnline event with ID:', currentUser._id);
+      socket.emit('employeeOnline', currentUser._id);
+    } else {
+      console.log('Cannot emit employeeOnline - socket:', socket, 'currentUser._id:', currentUser?._id);
     }
   } else {
     const clockOutTime = now;
@@ -905,9 +916,12 @@ const handleClockToggle = () => {
     localStorage.removeItem('isClockedIn');
     localStorage.removeItem('clockInTime');
 
-    // ⬇ Emit offline status
+    // ⬇ Emit offline status for employee
     if (socket && currentUser?._id) {
-      socket.emit('lawyerOffline', currentUser._id);
+      console.log('Emitting employeeOffline event with ID:', currentUser._id);
+      socket.emit('employeeOffline', currentUser._id);
+    } else {
+      console.log('Cannot emit employeeOffline - socket:', socket, 'currentUser._id:', currentUser?._id);
     }
   }
 };
@@ -948,18 +962,22 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }, []);
 
   useEffect(() => {
-    console.log('Attorney dashboard socket useEffect running. currentUser:', currentUser);
-    if (!currentUser?._id || !isConnected) return;
+    console.log('Employee dashboard socket useEffect running. currentUser:', currentUser);
+    console.log('isConnected:', isConnected, 'socket:', socket);
+    if (!currentUser?._id || !isConnected) {
+      console.log('Early return - currentUser._id:', currentUser?._id, 'isConnected:', isConnected);
+      return;
+    }
 
     const handleConnect = () => {
       console.log('Socket.IO connected:', socket.id);
-      console.log('Emitting lawyerOnline', currentUser._id);
-      socket.emit('lawyerOnline', currentUser._id);
+      console.log('Emitting employeeOnline', currentUser._id);
+      socket.emit('employeeOnline', currentUser._id);
     };
     const handleReconnect = () => {
       console.log('Socket.IO reconnected:', socket.id);
-      console.log('Emitting lawyerOnline (reconnect)', currentUser._id);
-      socket.emit('lawyerOnline', currentUser._id);
+      console.log('Emitting employeeOnline (reconnect)', currentUser._id);
+      socket.emit('employeeOnline', currentUser._id);
     };
     const handleConnectError = (err) => {
       console.error('Socket.IO connect_error:', err);
@@ -971,8 +989,8 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
     // On window/tab close, emit offline
     const handleBeforeUnload = () => {
-      console.log('Emitting lawyerOffline', currentUser._id);
-      socket.emit('lawyerOffline', currentUser._id);
+      console.log('Emitting employeeOffline', currentUser._id);
+      socket.emit('employeeOffline', currentUser._id);
       // Do not disconnect the socket here; let the provider manage it
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
@@ -1004,14 +1022,23 @@ const handleTaskToggle = (taskId, currentStatus) => {
   useEffect(() => {
     loadDocuments();
     const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    console.log('Fetching user data with token:', !!token);
+    
     fetch('http://localhost:5001/api/auth/me', {
       headers: {
         'Authorization': `Bearer ${token}`,
       },
     })
-      .then(res => res.json())
+      .then(res => {
+        console.log('User data API response status:', res.status);
+        return res.json();
+      })
       .then(data => {
-        setUserData(data.user || data);
+        console.log('User data API response:', data);
+        const userDataToSet = data.user || data;
+        console.log('Setting userData to:', userDataToSet);
+        console.log('userData.firmId:', userDataToSet.firmId);
+        setUserData(userDataToSet);
         setLoading(false);
       })
       .catch(err => {
@@ -1038,17 +1065,42 @@ const handleTaskToggle = (taskId, currentStatus) => {
       .finally(() => setTasksLoading(false));
   }, [currentUser?._id]);
 
-  useEffect(() => {
-    if (userData?.firmId) {
+  // Function to fetch firm data
+  const fetchFirmData = async (firmId) => {
+    try {
       const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-      fetch(`http://localhost:5001/api/v1/lawfirms/firms/${userData.firmId}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      })
-        .then(res => res.json())
-        .then(data => setFirmName(data.firmName || data.name || ''))
-        .catch(() => setFirmName(''));
+      const response = await fetch(`http://localhost:5001/api/v1/firms/${firmId}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      if (response.ok) {
+        const firmData = await response.json();
+        if (firmData.firmName) {
+          setFirmName(firmData.firmName);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch firm data:', err);
     }
-  }, [userData?.firmId]);
+  };
+
+  useEffect(() => {
+    console.log('Firm name useEffect triggered. userData:', userData);
+    console.log('userData?.firmId:', userData?.firmId);
+    
+    if (userData?.firmId && userData.firmId.firmName) {
+      console.log('Setting firmName from populated data:', userData.firmId.firmName);
+      setFirmName(userData.firmId.firmName);
+    } else if (userData?.firmId && typeof userData.firmId === 'string') {
+      // If firmId is still a string (not populated), fetch firm data separately
+      console.log('firmId is a string, fetching firm data');
+      fetchFirmData(userData.firmId);
+    } else {
+      console.log('No firmName available in populated userData');
+      setFirmName('');
+    }
+  }, [userData]);
 
   // Mock data
   const recentActivity = [
@@ -1171,10 +1223,10 @@ const handleTaskToggle = (taskId, currentStatus) => {
     <DashboardPage>
   <DashboardHeader>
     <WelcomeContainer>
-      <h1>Welcome back, {userData?.firstName} {userData?.lastName}</h1>
+      <h1>Welcome back,{userData?.firstName} {userData?.lastName}</h1>
       {firmName && (
         <div style={{ fontWeight: 500, color: '#64748b', fontSize: '1.1rem', marginBottom: 4 }}>
-          FirmName:{firmName}
+          <h2>Firm:{firmName}</h2>
         </div>
       )}
       <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
@@ -1277,32 +1329,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
   </DashboardHeader>
 
 
-<DashboardCard style={{ gridColumn: 'span 12' }}>
-  <h3><FaClock /> Your Recent Time Records</h3>
-  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
-    <thead>
-      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-        <th>Date</th>
-        <th>Clock In</th>
-        <th>Clock Out</th>
-        <th>Total Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      {timeRecords.length === 0 && (
-        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
-      )}
-      {timeRecords.map((rec, idx) => (
-        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
-          <td>{rec.clockIn}</td>
-          <td>{rec.clockOut}</td>
-          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</DashboardCard>
+
 
   <DashboardCard style={{ gridColumn: 'span 12' }}>
   <h3><FaClock /> Your Recent Time Records</h3>
@@ -1361,7 +1388,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
     </StatItem>
 
     {/* ⬇️ Your Pending Appointments component here */}
-    <PendingAppointments />
+  
 
     <StatItem>
       <StatIcon type="matter">

@@ -7,9 +7,16 @@ import { asyncHandler } from "../../utils/legal/asyncHandler.js";
 
 // Middleware: Verify JWT from cookie or Authorization header
 export const verifyJwt = asyncHandler(async (req, res, next) => {
+  console.log('=== AUTH MIDDLEWARE DEBUG ===');
+  console.log('Request path:', req.path);
+  console.log('Authorization header:', req.header("Authorization"));
+  console.log('Cookies:', req.cookies);
+  
   const token =
     req.cookies?.accessToken ||
     req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
+
+  console.log('Extracted token:', token ? 'Token exists' : 'No token');
 
   if (!token) {
     throw new ApiError(401, "Unauthorized: No token provided");
@@ -22,13 +29,18 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
   let payload;
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);
+    console.log('Token payload:', payload);
   } catch (err) {
+    console.error('Token verification failed:', err.message);
     throw new ApiError(401, "Invalid or expired token");
   }
 
   const user = await User.findById(payload._id)
     .select("-password -refreshToken")
     .lean();
+
+  console.log('Found user:', user ? { _id: user._id, email: user.email, role: user.role } : 'No user found');
+  console.log('Full user object:', user);
 
   if (!user) {
     throw new ApiError(401, "User not found");
@@ -48,14 +60,27 @@ export const requireAuth = (req, res, next) => {
 
 // Middleware: Require specific roles
 export const requireRoles = (...roles) => (req, res, next) => {
+  console.log('=== REQUIRE ROLES MIDDLEWARE ===');
+  console.log('User:', req.user);
+  console.log('User role:', req.user?.role);
+  console.log('Required roles:', roles);
+  
+  // Flatten the roles array in case it's nested
+  const flattenedRoles = roles.flat();
+  console.log('Flattened roles:', flattenedRoles);
+  console.log('User role included in required roles:', flattenedRoles.includes(req.user?.role));
+  
   if (!req.user) {
+    console.log('No user found');
     throw new ApiError(401, "Not authenticated");
   }
 
-  if (!roles.includes(req.user.role)) {
+  if (!flattenedRoles.includes(req.user.role)) {
+    console.log('User role not in required roles');
     throw new ApiError(403, "Forbidden: insufficient permissions");
   }
 
+  console.log('Role check passed');
   next();
 };
 

@@ -1,25 +1,27 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
 import {
-    FaBell,
-    FaCalendarCheck,
-    FaClock,
-    FaComments,
-    FaFileContract,
-    FaGavel,
-    FaMoneyBillWave,
-    FaUserCircle,
+  FaBell,
+  FaCalendarCheck,
+  FaClock,
+  FaComments,
+  FaFileContract,
+  FaGavel,
+  FaMoneyBillWave,
+  FaUserCircle,
+  FaPlus,
+  FaSearch,
+  FaBook,
+  FaCog
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
-import ClientNavbar from '../../../components/navbars/ClientNavbar';
+import { Link } from 'react-router-dom';
+import { FaArrowLeft } from 'react-icons/fa';
 import { useAuth } from '../../../context/client/AuthContext';
-import { useSocket } from '../../../context/SocketContext';
 import api from '../../../services/legal/axios';
-import ChatRoomPage from '../communication/ChatRoomPage.jsx';
 import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
   const [upcomingAppointments, setUpcomingAppointments] = useState([
     {
       id: 1,
@@ -58,29 +60,36 @@ const Dashboard = () => {
     },
   ]);
 
-  const [notifications, setNotifications] = useState([
-    {
-      id: 201,
-      message: 'Your appointment with John Doe has been confirmed.',
-      time: '2 hours ago',
-      read: false,
-    },
-    {
-      id: 202,
-      message: 'New document uploaded in your case FL-2025-04789.',
-      time: '1 day ago',
-      read: true,
-    },
-    {
-      id: 203,
-      message: 'Your payment for Legal Consultation has been processed.',
-      time: '2 days ago',
-      read: true,
-    },
-  ]);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [notificationsError, setNotificationsError] = useState(null);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [lawyerId, setLawyerId] = useState(null);
+
+  // Add loading state for UI consistency
+  const [isInitializing, setIsInitializing] = useState(true);
+
+  // Fetch notifications
+  const fetchNotifications = async () => {
+    try {
+      setNotificationsLoading(true);
+      setNotificationsError(null);
+      const response = await api.get('/notifications');
+      setNotifications(response.data);
+    } catch (err) {
+      console.error('Error fetching notifications:', err);
+      setNotificationsError('Failed to load notifications');
+    } finally {
+      setNotificationsLoading(false);
+    }
+  };
+
+  // Fetch notifications on component mount
+  useEffect(() => {
+    fetchNotifications();
+  }, []);
 
   // Function to find the lawyer ID for this client
   const findLawyerId = async () => {
@@ -114,17 +123,45 @@ const Dashboard = () => {
     }
   };
 
-  // Find lawyer when component mounts
+  // Find lawyer when component mounts and handle initialization
   useEffect(() => {
-    findLawyerId();
-  }, [currentUser]);
+    const initializeDashboard = async () => {
+      if (currentUser) {
+        await findLawyerId();
+      }
+      // Add small delay to prevent flash of loading state on refresh
+      setTimeout(() => {
+        setIsInitializing(false);
+      }, 100);
+    };
 
-  const markNotificationAsRead = id => {
-    setNotifications(
-      notifications.map(notification =>
-        notification.id === id ? { ...notification, read: true } : notification
-      )
-    );
+    if (!authLoading) {
+      initializeDashboard();
+    }
+  }, [currentUser, authLoading]);
+
+  const markNotificationAsRead = async (id) => {
+    try {
+      await api.patch(`/notifications/${id}/read`);
+      setNotifications(prev =>
+        prev.map(notification =>
+          notification._id === id ? { ...notification, read: true } : notification
+        )
+      );
+    } catch (err) {
+      console.error('Error marking notification as read:', err);
+    }
+  };
+
+  const markAllNotificationsAsRead = async () => {
+    try {
+      await api.patch('/notifications/mark-all-read');
+      setNotifications(prev =>
+        prev.map(notification => ({ ...notification, read: true }))
+      );
+    } catch (err) {
+      console.error('Error marking all notifications as read:', err);
+    }
   };
 
   const handleChatClick = () => {
@@ -136,61 +173,176 @@ const Dashboard = () => {
     }
   };
 
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  // Get full name properly
+  const getFullName = () => {
+    if (!currentUser) return 'Client';
+    
+    const firstName = currentUser.firstName || '';
+    const lastName = currentUser.lastName || '';
+    
+    if (firstName && lastName) {
+      return `${firstName} ${lastName}`;
+    } else if (firstName) {
+      return firstName;
+    } else if (lastName) {
+      return lastName;
+    } else {
+      return 'Client';
+    }
+  };
+
+  // Show consistent loading state while initializing
+  if (authLoading || isInitializing) {
+    return (
+      <div className="dashboard-loading">
+        <div className="spinner-large"></div>
+        <p>Loading dashboard...</p>
+      </div>
+    );
+  }
+
+  // Show loading state if currentUser is not available yet
+  if (!currentUser) {
+    return (
+      <div className="dashboard-loading">
+        <div className="spinner-large"></div>
+        <p>Loading user session...</p>
+      </div>
+    );
+  }
+
   return (
     <>
-      <ClientNavbar />
-      <div className="dashboard-page">
+      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
+      <div className="dashboard-container">
+        {/* Dashboard Header - Fixed spacing and layout */}
         <div className="dashboard-header">
-          <h1>Client Dashboard</h1>
-          <div className="dashboard-actions">
-            <Link to="/book-appointment" className="btn btn-primary">
-              <FaCalendarCheck /> Book New Appointment
-            </Link>
-            <button className="btn btn-secondary" onClick={handleChatClick}>
-              <FaComments /> Chat
-            </button>
-            <div className="notification-dropdown">
-              <button className="notification-btn">
-                <FaBell />
-                {notifications.filter(n => !n.read).length > 0 && (
-                  <span className="notification-badge">
-                    {notifications.filter(n => !n.read).length}
-                  </span>
+          
+          <div className="header-content">
+            <div className="welcome-section">
+              <h1>Welcome back, {getFullName()}!</h1>
+              <p>Here's what's happening with your legal matters today.</p>
+            </div>
+            
+            <div className="header-actions">
+              <div className="notification-dropdown">
+                <button 
+                  className="notification-btn"
+                  onClick={() => setShowNotifications(!showNotifications)}
+                >
+                  <FaBell />
+                  {unreadCount > 0 && (
+                    <span className="notification-badge">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+                {showNotifications && (
+                  <div className="notification-menu">
+                    <div className="notification-header">
+                      <h4>Notifications</h4>
+                      {unreadCount > 0 && (
+                        <button 
+                          className="mark-all-read"
+                          onClick={markAllNotificationsAsRead}
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+                    <div className="notification-list">
+                      {notificationsLoading ? (
+                        <p className="loading-message">Loading notifications...</p>
+                      ) : notificationsError ? (
+                        <p className="error-message">{notificationsError}</p>
+                      ) : notifications.length > 0 ? (
+                        notifications.slice(0, 5).map(notification => (
+                          <div
+                            key={notification._id}
+                            className={`notification-item ${!notification.read ? 'unread' : ''}`}
+                            onClick={() => markNotificationAsRead(notification._id)}
+                          >
+                            <div className="notification-content">
+                              <h5>{notification.title}</h5>
+                              <p>{notification.message}</p>
+                              <span className="notification-time">
+                                {new Date(notification.createdAt).toLocaleString()}
+                              </span>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="empty-message">No notifications</p>
+                      )}
+                    </div>
+                    <div className="notification-footer">
+                      <Link to="/notifications">View All Notifications</Link>
+                    </div>
+                  </div>
                 )}
-              </button>
-              <div className="notification-menu">
-                <h4>Notifications</h4>
-                {notifications.length > 0 ? (
-                  <ul className="notification-list">
-                    {notifications.map(notification => (
-                      <li
-                        key={notification.id}
-                        className={`notification-item ${!notification.read ? 'unread' : ''}`}
-                        onClick={() => markNotificationAsRead(notification.id)}
-                      >
-                        <p>{notification.message}</p>
-                        <span className="notification-time">{notification.time}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="empty-message">No notifications</p>
-                )}
-                <div className="notification-footer">
-                  <Link to="/notifications">View All</Link>
-                </div>
               </div>
+              
+              <button className="chat-btn" onClick={handleChatClick}>
+                <FaComments />
+                <span>Chat</span>
+              </button>
             </div>
           </div>
         </div>
 
+        {/* Quick Stats Section */}
+        <div className="quick-stats">
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FaCalendarCheck />
+            </div>
+            <div className="stat-content">
+              <h3>{upcomingAppointments.length}</h3>
+              <p>Upcoming Appointments</p>
+            </div>
+          </div>
+          
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FaGavel />
+            </div>
+            <div className="stat-content">
+              <h3>{activeCases.length}</h3>
+              <p>Active Cases</p>
+            </div>
+          </div>
+          
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FaBell />
+            </div>
+            <div className="stat-content">
+              <h3>{unreadCount}</h3>
+              <p>Unread Notifications</p>
+            </div>
+          </div>
+          
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FaMoneyBillWave />
+            </div>
+            <div className="stat-content">
+              <h3>$1,750</h3>
+              <p>Total Payments</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Dashboard Grid */}
         <div className="dashboard-grid">
           <div className="dashboard-card">
             <div className="card-header">
               <h3>
                 <FaCalendarCheck /> Upcoming Events
               </h3>
-              <Link to="/calendar" className="view-all">
+              <Link to="/dashboard/appointments" className="view-all">
                 View All
               </Link>
             </div>
@@ -218,13 +370,14 @@ const Dashboard = () => {
                   ))}
                 </ul>
               ) : (
-                <p className="empty-message">No upcoming events</p>
+                <div className="empty-state">
+                  <FaCalendarCheck className="empty-icon" />
+                  <p>No upcoming appointments</p>
+                  <Link to="/book-appointment" className="btn btn-primary">
+                    <FaPlus /> Book Appointment
+                  </Link>
+                </div>
               )}
-            </div>
-            <div className="card-footer">
-              <Link to="/find-lawyers" className="btn btn-secondary">
-                Find a Lawyer
-              </Link>
             </div>
           </div>
 
@@ -261,13 +414,14 @@ const Dashboard = () => {
                   ))}
                 </ul>
               ) : (
-                <p className="empty-message">No active cases</p>
+                <div className="empty-state">
+                  <FaGavel className="empty-icon" />
+                  <p>No active cases</p>
+                  <Link to="/dashboard/new-case" className="btn btn-primary">
+                    <FaPlus /> New Case
+                  </Link>
+                </div>
               )}
-            </div>
-            <div className="card-footer">
-              <Link to="/book-appointment" className="btn btn-secondary">
-                New Case Consultation
-              </Link>
             </div>
           </div>
 
@@ -330,7 +484,7 @@ const Dashboard = () => {
               <div className="quick-links-grid">
                 <Link to="/find-lawyers" className="quick-link">
                   <div className="quick-link-icon">
-                    <FaUserCircle />
+                    <FaSearch />
                   </div>
                   <span>Find Lawyers</span>
                 </Link>
@@ -352,11 +506,24 @@ const Dashboard = () => {
                   </div>
                   <span>Make Payment</span>
                 </Link>
+                <Link to="/book-appointment" className="quick-link">
+                  <div className="quick-link-icon">
+                    <FaCalendarCheck />
+                  </div>
+                  <span>Book Appointment</span>
+                </Link>
+                <Link to="/settings" className="quick-link">
+                  <div className="quick-link-icon">
+                    <FaCog />
+                  </div>
+                  <span>Settings</span>
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </div>
+      
       <ReactModal
         isOpen={isChatOpen}
         onRequestClose={() => setIsChatOpen(false)}

@@ -25,7 +25,7 @@ export default function NotificationsTab({ lawyerId }) {
       setLoading(true)
       setError(null)
       try {
-        const { data } = await axios.get(`/lawyers/${lawyerId}/notifications`)
+        const { data } = await axios.get(`/v1/lawyers/${lawyerId}/notifications`)
         setNotifications(data)
       } catch (err) {
         setError(
@@ -45,7 +45,7 @@ export default function NotificationsTab({ lawyerId }) {
     e.preventDefault()
     if (!form.title || !form.message) return
     try {
-      await axios.post(`/lawyers/${lawyerId}/notifications`, form)
+      await axios.post(`/v1/lawyers/${lawyerId}/notifications`, form)
       toast.success(`Notification “${form.title}” sent!`)
       setForm({ title: '', message: '', isUrgent: false })
       const { data } = await axios.get(`/lawyers/${lawyerId}/notifications`)

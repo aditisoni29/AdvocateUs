@@ -1,6 +1,6 @@
 // src/components/client/features/auth/SignupLawFirmStep1.jsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
@@ -14,7 +14,7 @@ const LawFirmIcon = () => (
   </svg>
 );
 
-const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
+const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill }) => {
   
   const [formData, setFormData] = useState({
     fullName: lawFirmData.fullName || '',
@@ -28,6 +28,17 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Watch for Google prefill data
+  useEffect(() => {
+    if (googlePrefill) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: googlePrefill.fullName || prev.fullName,
+        email: googlePrefill.email || prev.email
+      }));
+    }
+  }, [googlePrefill]);
 
   const handleInputChange = e => {
     const { name, value } = e.target;
@@ -77,6 +88,27 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
     setIsSubmitting(false);
   };
 
+  const handleGoogleSuccess = (credentialResponse) => {
+    const decodeJwt = (token) => {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return {};
+      }
+    };
+    const info = decodeJwt(credentialResponse.credential);
+    setFormData(fd => ({
+      ...fd,
+      fullName: info.name || fd.fullName,
+      email: info.email || fd.email
+    }));
+  };
+
   return (
     <div>
       <LawFirmIcon />
@@ -101,7 +133,16 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
             placeholder="e.g. Jane Doe"
             required
           />
-          {errors.fullName && <div className="signup-error-main">{errors.fullName}</div>}
+          {errors.fullName && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.fullName}
+            </div>
+          )}
         </div>
 
         {/* Email */}
@@ -117,7 +158,16 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
             placeholder="firm@email.com"
             required
           />
-          {errors.email && <div className="signup-error-main">{errors.email}</div>}
+          {errors.email && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.email}
+            </div>
+          )}
         </div>
 
         {/* Phone */}
@@ -133,7 +183,16 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext }) => {
             placeholder="+1 555 123 4567"
             required
           />
-          {errors.phone && <div className="signup-error-main">{errors.phone}</div>}
+          {errors.phone && (
+            <div className="signup-error-main" style={{ 
+              color: '#dc2626', 
+              fontSize: '13px', 
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {errors.phone}
+            </div>
+          )}
         </div>
 
         {/* Password */}

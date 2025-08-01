@@ -1,5 +1,4 @@
 import api from '../../config/api';
-import authService from './authService';
 
 // const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api'; // Removed
 
@@ -222,8 +221,16 @@ class AuthService {
    */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
-    return new Error(errorMessage);
+    console.error('API Error Response:', error.response);
+    console.error('API Error Data:', error.response?.data);
+    
+    // Preserve the original error structure
+    const enhancedError = new Error(error.response?.data?.message || 'An unexpected error occurred');
+    enhancedError.response = error.response;
+    enhancedError.status = error.response?.status;
+    enhancedError.data = error.response?.data;
+    
+    return enhancedError;
   }
 
   // Add endpoints from src/services/api.js authAPI

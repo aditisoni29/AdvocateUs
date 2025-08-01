@@ -625,3 +625,107 @@
       max-height: calc(100vh - 180px);
     }
   }
+
+/* Attorney Sidebar Layout Styles */
+.attorney-layout {
+  padding-left: 0;
+  position: relative;
+}
+
+.attorney-layout .attorney-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+}
+
+.dashboard-main.with-sidebar {
+  margin-left: 280px;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dashboard-main.without-sidebar {
+  margin-left: 0;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 768px) {
+  .dashboard-main.with-sidebar,
+  .dashboard-main.without-sidebar {
+    margin-left: 0;
+    width: 100%;
+  }
+  
+  .attorney-layout .dashboard-main {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* Client Layout Styles */
+.client-layout {
+  position: relative;
+}
+
+.client-layout .dashboard-main {
+  margin-left: 280px;
+  width: calc(100% - 280px);
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.client-layout .dashboard-main.without-sidebar {
+  margin-left: 0;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .client-layout .dashboard-main,
+  .client-layout .dashboard-main.without-sidebar {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* Admin Layout Styles */
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8fafc;
+}
+
+.admin-layout .admin-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1000;
+}
+
+.admin-layout .dashboard-main {
+  flex: 1;
+  margin-left: 280px;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+.admin-layout .dashboard-main.without-sidebar {
+  margin-left: 0;
+}
+
+.admin-layout .dashboard-content {
+  padding: 2rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .admin-layout .dashboard-main,
+  .admin-layout .dashboard-main.without-sidebar {
+    margin-left: 0;
+  }
+  
+  .admin-layout .dashboard-content {
+    padding: 1rem;
+  }
+}

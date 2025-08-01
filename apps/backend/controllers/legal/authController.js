@@ -1,10 +1,13 @@
 // controllers/authController.js
 
+import { OAuth2Client } from 'google-auth-library';
 import User from '../../models/user.js';
 import Client from '../../models/user/Client.js';
-import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import Lawyer from '../../models/user/Lawyer.js';
 
+// Google OAuth client
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // Input validation helper
 const validateInput = (data, requiredFields) => {
@@ -14,6 +17,288 @@ const validateInput = (data, requiredFields) => {
     }
   }
   return { isValid: true };
+};
+
+// Bar Council ID validation function
+const validateBarCouncilId = (barId) => {
+  if (!barId || typeof barId !== 'string' || barId.trim() === '') {
+    return { isValid: false, error: 'Bar Council ID is required' };
+  }
+  
+  const trimmedBarId = barId.trim();
+  
+  // Basic length validation
+  if (trimmedBarId.length < 3) {
+    return { isValid: false, error: 'Bar Council ID must be at least 3 characters' };
+  }
+  if (trimmedBarId.length > 25) {
+    return { isValid: false, error: 'Bar Council ID cannot exceed 25 characters' };
+  }
+  
+  // Check for valid characters (letters, numbers, hyphens, underscores, periods, forward slashes)
+  if (!/^[A-Za-z0-9\-_\.\/]+$/.test(trimmedBarId)) {
+    return { isValid: false, error: 'Bar Council ID can only contain letters, numbers, hyphens, underscores, periods, and forward slashes' };
+  }
+  
+  // Check for consecutive special characters
+  if (/[\-_\.\/]{2,}/.test(trimmedBarId)) {
+    return { isValid: false, error: 'Bar Council ID cannot contain consecutive special characters' };
+  }
+  
+  // Check for special characters at the beginning or end
+  if (/^[\-_\.\/]/.test(trimmedBarId) || /[\-_\.\/]$/.test(trimmedBarId)) {
+    return { isValid: false, error: 'Bar Council ID cannot start or end with special characters' };
+  }
+  
+  // More flexible validation - allow common patterns
+  // Pattern 1: State/Region prefix (2-3 letters) + numbers (e.g., NY12345, CA2023-001)
+  const statePattern = /^[A-Z]{2,3}[0-9]{3,8}(?:[\-_]?[0-9]{1,4})?$/;
+  
+  // Pattern 2: Year prefix + numbers (e.g., 2023-001, 2024/12345)
+  const yearPattern = /^[0-9]{4}[\-_\/]?[0-9]{1,6}$/;
+  
+  // Pattern 3: Letters + numbers + optional suffix (e.g., BAR2023-001, LAW2024/123)
+  const mixedPattern = /^[A-Za-z]{2,6}[0-9]{2,6}(?:[\-_\/]?[0-9]{1,4})?$/;
+  
+  // Pattern 4: Simple alphanumeric with length 6-15 (e.g., ABC123, LAW2024)
+  const simplePattern = /^[A-Za-z0-9]{6,15}$/;
+  
+  // Pattern 5: More flexible pattern for various jurisdictions
+  const flexiblePattern = /^[A-Za-z0-9][A-Za-z0-9\-_\.\/]*[A-Za-z0-9]$/;
+  
+  // If none of the common patterns match, use flexible pattern
+  const isValidFormat = statePattern.test(trimmedBarId) || 
+                       yearPattern.test(trimmedBarId) || 
+                       mixedPattern.test(trimmedBarId) || 
+                       simplePattern.test(trimmedBarId) ||
+                       flexiblePattern.test(trimmedBarId);
+  
+  if (!isValidFormat) {
+    return { isValid: false, error: 'Bar Council ID format appears invalid. Please check your Bar Council ID format.' };
+  }
+  
+  return { isValid: true };
+};
+
+// Verify Google token
+const verifyGoogleToken = async (credential) => {
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+    return ticket.getPayload();
+  } catch (error) {
+    console.error('Google token verification failed:', error);
+    throw new Error('Invalid Google token');
+  }
+};
+
+// Google OAuth signup
+export const googleSignup = async (req, res) => {
+  try {
+    const { credential, role } = req.body;
+
+    if (!credential || !role) {
+      return res.status(400).json({ message: 'Credential and role are required' });
+    }
+
+    // Verify Google token
+    const payload = await verifyGoogleToken(credential);
+    
+    const { email, name, picture, given_name, family_name } = payload;
+
+    // Check if user already exists
+    let existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ message: 'User with this email already exists' });
+    }
+
+    let user;
+    let googleData = { name, email, picture };
+
+    if (role === 'client') {
+      // Create client user with Google data
+      // Note: phone will be null for Google OAuth clients - they'll need to provide it later
+      user = new Client({
+        email: email,
+        role: 'client',
+        name: name,
+        profileImage: picture,
+        phone: null, // Will be set when they complete their profile
+        // No password for Google OAuth users
+        googleId: payload.sub // Store Google ID for future reference
+      });
+    } else if (role === 'lawyer') {
+      // For lawyers, we need to create a temporary user and redirect to Step 2
+      user = new Lawyer({
+        email: email,
+        role: 'lawyer',
+        firstName: given_name || name.split(' ')[0] || '',
+        lastName: family_name || name.split(' ').slice(1).join(' ') || '',
+        profileImage: picture,
+        googleId: payload.sub,
+        // Mark as incomplete - will be completed in Step 2
+        profileComplete: false,
+        // Make required fields optional for Google OAuth users
+        contact_phone: null,
+        barNumber: null,
+        yearsOfExperience: null,
+        specialties: []
+      });
+    } else if (role === 'lawfirm') {
+      // For firms, we need to create a temporary user and redirect to Step 2
+      user = new Firm({
+        email: email,
+        role: 'firm',
+        firstName: given_name || name.split(' ')[0] || '',
+        lastName: family_name || name.split(' ').slice(1).join(' ') || '',
+        profileImage: picture,
+        googleId: payload.sub,
+        // Mark as incomplete - will be completed in Step 2
+        profileComplete: false,
+        // Make required fields optional for Google OAuth users
+        contact_phone: null,
+        firmName: null,
+        firmAddress: null,
+        regNumber: null,
+        cityState: null,
+        barNumber: null,
+        yearsOfExperience: null,
+        specialties: []
+      });
+    } else {
+      return res.status(400).json({ message: 'Invalid role' });
+    }
+
+    await user.save();
+
+    // Generate tokens
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+
+    // Save refresh token to user
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false });
+
+    // Build response object
+    const userResponse = {
+      _id: user._id,
+      email: user.email,
+      role: user.role,
+      name: user.name || `${user.firstName} ${user.lastName}`.trim(),
+      profileImage: user.profileImage,
+      createdAt: user.createdAt
+    };
+
+    // Set cookies
+    res.cookie('accessToken', accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 15 * 60 * 1000 // 15 minutes
+    });
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    });
+
+    if (role === 'client') {
+      // Client: Return user data for immediate login
+      res.status(201).json({
+        message: 'Client registered successfully with Google',
+        user: userResponse,
+        accessToken,
+        refreshToken
+      });
+    } else {
+      // Lawyer/Firm: Return data for Step 2 completion
+      res.status(201).json({
+        message: 'Google signup successful. Complete your profile.',
+        userId: user._id,
+        googleData,
+        profileComplete: false
+      });
+    }
+
+  } catch (error) {
+    console.error('Google signup error:', error);
+    res.status(500).json({ message: 'Internal server error during Google signup' });
+  }
+};
+
+// Google OAuth login
+export const googleLogin = async (req, res) => {
+  try {
+    const { credential } = req.body;
+
+    if (!credential) {
+      return res.status(400).json({ message: 'Credential is required' });
+    }
+
+    // Verify Google token
+    const payload = await verifyGoogleToken(credential);
+    const { email, sub: googleId } = payload;
+
+    // Find user by email or Google ID
+    let user = await User.findOne({ 
+      $or: [
+        { email: email },
+        { googleId: googleId }
+      ]
+    });
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found. Please sign up first.' });
+    }
+
+    // Generate tokens
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+
+    // Save refresh token to user
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false });
+
+    // Build response object
+    const userResponse = {
+      _id: user._id,
+      email: user.email,
+      role: user.role,
+      name: user.name || `${user.firstName} ${user.lastName}`.trim(),
+      profileImage: user.profileImage,
+      createdAt: user.createdAt
+    };
+
+    // Set cookies
+    res.cookie('accessToken', accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 15 * 60 * 1000 // 15 minutes
+    });
+
+    res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    });
+
+    res.status(200).json({
+      message: 'Login successful',
+      user: userResponse,
+      accessToken,
+      refreshToken
+    });
+
+  } catch (error) {
+    console.error('Google login error:', error);
+    res.status(500).json({ message: 'Internal server error during Google login' });
+  }
 };
 
 // Register new user
@@ -38,6 +323,13 @@ export const register = async (req, res) => {
       if (!req.body.firstName || !req.body.lastName || !req.body.phone || !req.body.email || !req.body.password || !req.body.barId || !req.body.years || !req.body.specialization) {
         return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
       }
+      
+      // Validate Bar Council ID
+      const barIdValidation = validateBarCouncilId(req.body.barId);
+      if (!barIdValidation.isValid) {
+        return res.status(400).json({ message: barIdValidation.error });
+      }
+      
       user = new Lawyer({
         email: req.body.email,
         password: req.body.password,
@@ -54,6 +346,13 @@ export const register = async (req, res) => {
       if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
         return res.status(400).json({ message: 'All required fields are missing for law firm.' });
       }
+      
+      // Validate Bar Council ID
+      const barIdValidation = validateBarCouncilId(req.body.barId);
+      if (!barIdValidation.isValid) {
+        return res.status(400).json({ message: barIdValidation.error });
+      }
+      
       // Split fullName into firstName and lastName for contact person
       const nameParts = (req.body.fullName || '').trim().split(' ');
       const firstName = nameParts[0] || '';
@@ -116,94 +415,78 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validate input
-    const validation = validateInput({ email, password }, ['email', 'password']);
-    if (!validation.isValid) {
-      console.log('[Login] Input validation failed:', validation.error);
-      return res.status(400).json({ error: validation.error });
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email and password are required.' });
     }
 
-    // Find user by email and include password for comparison
+    // Find user by email
     const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+
     if (!user) {
-      console.log('[Login] User not found for email:', email);
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
     // Check if user is active and not deleted
     if (!user.isActive || user.isDeleted) {
-      console.log('[Login] Account deactivated or deleted for user:', user.email);
-      return res.status(401).json({ error: 'Account is deactivated or deleted' });
+      return res.status(401).json({ message: 'Account is deactivated or deleted' });
     }
 
-    // Compare password
-    const isMatch = await user.comparePassword(password.trim());
-    if (!isMatch) {
-      console.log('[Login] Password mismatch for user:', user.email);
-      return res.status(401).json({ error: 'Invalid credentials' });
+    // Check if user is a Google OAuth user (has googleId but no password)
+    if (user.googleId && !user.password) {
+      return res.status(400).json({ 
+        message: 'This account was created with Google OAuth. Please use "Sign in with Google" instead of email/password.',
+        isGoogleUser: true
+      });
+    }
+
+    // Check if password is correct
+    const isPasswordValid = await user.comparePassword(password.trim());
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
     console.log('[Login] User authenticated successfully:', user.email);
 
     // Generate tokens
-    const accessToken  = user.generateAccessToken();
+    const accessToken = user.generateAccessToken();
     const refreshToken = user.generateRefreshToken();
 
     // Save refresh token to user
     user.refreshToken = refreshToken;
     await user.save({ validateBeforeSave: false });
 
-    // Build response including employeeId
+    // Build response object
     const userResponse = {
-      _id:           user._id,
-      employeeId:    user.employeeId,
-      firstName:     user.firstName,
-      lastName:      user.lastName,
-      fullName:      user.fullName,
-      displayName:   user.displayName,
-      email:         user.email,
-      userType:      user.userType,
-      role:          user.role,
+      _id: user._id,
+      email: user.email,
+      role: user.role,
+      name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+      profileImage: user.profileImage,
       contact_phone: user.contact_phone,
-      avatar:        user.avatar,
-      bio:           user.bio,
-      createdAt:     user.createdAt
+      createdAt: user.createdAt
     };
 
     // Add type-specific fields to response
-    if (user.userType === 'attorney') {
-      userResponse.barNumber         = user.barNumber;
+    if (user.role === 'lawyer') {
+      userResponse.barNumber = user.barNumber;
       userResponse.yearsOfExperience = user.yearsOfExperience;
-      userResponse.practiceAreas     = user.practiceAreas;
-      userResponse.specialties       = user.specialties;
-    } else if (user.userType === 'firm') {
-      userResponse.firmName           = user.firmName;
-      userResponse.firmSize           = user.firmSize;
-      userResponse.firmStructure      = user.firmStructure;
-      userResponse.foundedYear        = user.foundedYear;
-      userResponse.jurisdictions      = user.jurisdictions;
-      userResponse.mainOfficeLocation = user.mainOfficeLocation;
-      userResponse.firmDescription    = user.firmDescription;
-      userResponse.billingInfo        = user.billingInfo;
-      userResponse.specialties        = user.specialties;
-    } else if (user.userType === 'admin') {
-      userResponse.adminBarNumber = user.adminBarNumber;
-      userResponse.adminPosition  = user.adminPosition;
-      userResponse.adminEmail     = user.adminEmail;
-      userResponse.firmName       = user.firmName;
-      userResponse.firmSize       = user.firmSize;
-      userResponse.specialties    = user.specialties;
+      userResponse.specialties = user.specialties;
+    } else if (user.role === 'firm') {
+      userResponse.firmName = user.firmName;
+      userResponse.firmAddress = user.firmAddress;
+      userResponse.specialties = user.specialties;
     }
 
     res.status(200).json({
-      message:      'Login successful',
-      user:         userResponse,
-      accessToken:  accessToken,
+      message: 'Login successful',
+      user: userResponse,
+      accessToken,
       refreshToken
     });
-  } catch (err) {
-    console.error('[Login] Unexpected error:', err);
-    res.status(500).json({ error: 'Login failed', details: err.message });
+
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ message: 'Internal server error during login' });
   }
 };
 

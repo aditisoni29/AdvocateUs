@@ -13,9 +13,17 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true,
+    required: function() {
+      // Password is required only if googleId is not provided
+      return !this.googleId;
+    },
     minlength: 8,
     select: false
+  },
+  googleId: {
+    type: String,
+    unique: true,
+    sparse: true // Allows multiple null values
   },
   role: {
     type: String,
@@ -41,10 +49,7 @@ const userSchema = new mongoose.Schema({
 });
 
 userSchema.pre('save', async function(next) {
-  if (this.isModified('password')) {
-    console.log('[UserModel] Password modified, checking if needs hashing');
-    console.log('[UserModel] Password starts with bcrypt:', this.password.startsWith('$2b$') || this.password.startsWith('$2a$'));
-    
+  if (this.isModified('password') && this.password) {
     // If password is already a bcrypt hash, skip re-hashing
     if (!this.password.startsWith('$2b$') && !this.password.startsWith('$2a$')) {
       console.log('[UserModel] Hashing password for user:', this.email);

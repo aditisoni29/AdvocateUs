@@ -1,14 +1,16 @@
 // src/pages/LoginPage.jsx
+import { GoogleLogin } from '@react-oauth/google';
 import { motion } from 'framer-motion';
-import React, { useState, useEffect } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import PublicNavbar from '../components/navbars/PublicNavbar';
+import api from '../config/api';
 import { useAuth } from '../context/client/AuthContext';
 import '../styles/pages/SignupGlobal.css';
 import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
-import PublicNavbar from '../components/navbars/PublicNavbar';
 
 const LoginPage = () => {
-  const { login, isAuthenticated, currentUser, loading } = useAuth();
+  const { login, setUserData, isAuthenticated, currentUser } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -19,6 +21,7 @@ const LoginPage = () => {
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   // Handle redirect after successful login
   useEffect(() => {
@@ -96,6 +99,62 @@ const LoginPage = () => {
     }
   };
 
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setIsGoogleLoading(true);
+    try {
+      console.log('🔍 Google OAuth login success:', credentialResponse.credential);
+      console.log('🔍 Making request to:', '/v1/auth/google/login');
+      console.log('🔍 Request payload:', { credential: credentialResponse.credential });
+
+      // Use the configured api instance instead of direct fetch
+      const response = await api.post('/v1/auth/google/login', {
+        credential: credentialResponse.credential
+      });
+
+      console.log('🔍 Response received:', response);
+      const data = response.data;
+
+      if (response.status === 200) {
+        console.log('🔍 Login successful, user data:', data.user);
+        
+        // Use setUserData instead of login to avoid API calls
+        const token = data.accessToken || data.token;
+        const user = data.user;
+        
+        if (token && user) {
+          setUserData(user, token);
+        }
+        
+        // Role-based redirect
+        const roleToDashboardPath = {
+          client: '/dashboard',
+          lawyer: '/attorney-dashboard',
+          firm: '/admin-dashboard',
+          admin: '/admin-dashboard',
+          employee: '/employee-dashboard',
+        };
+        const dashboardPath = roleToDashboardPath[user.role] || '/dashboard';
+        console.log('🔍 Redirecting to:', dashboardPath);
+        navigate(dashboardPath);
+      } else {
+        console.log('🔍 Login failed:', data.message);
+        setErrors({ general: data.message || 'Google login failed. Please try again.' });
+      }
+    } catch (error) {
+      console.error('🔍 Google login error:', error);
+      console.error('🔍 Error response:', error.response);
+      console.error('🔍 Error config:', error.config);
+      setErrors({ general: error.response?.data?.message || 'Google login failed. Please try again.' });
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    setErrors({ general: 'Google login failed. Please try again.' });
+    setIsGoogleLoading(false);
+  };
+
   return (
     <>
       <PublicNavbar />
@@ -115,6 +174,23 @@ const LoginPage = () => {
               <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#6b7280', fontWeight: 500, fontSize: 16 }}>
                 Welcome back! Please log in to your account.
               </p>
+
+              {errors.general && <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 16 }}>{errors.general}</div>}
+
+              {/* Google OAuth Button */}
+              <div style={{ marginBottom: 24 }}>
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  disabled={isGoogleLoading}
+                  size="large"
+                  width="100%"
+                />
+              </div>
+
+              <div style={{ textAlign: 'center', marginBottom: 24 }}>
+                <span style={{ color: '#64748b', fontSize: '14px' }}>OR</span>
+              </div>
 
               <label className="signup-label-main">Email</label>
               <input
@@ -179,14 +255,12 @@ const LoginPage = () => {
                 </Link>
               </div>
 
-              {errors.general && <div className="signup-error-main" style={{ textAlign: 'center' }}>{errors.general}</div>}
-
               {/* now just a normal button, so never do a full form submit */}
               <motion.button
                 type="button"
                 onClick={handleSubmit}
                 className="btn btn-primary btn-large"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isGoogleLoading}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
               >

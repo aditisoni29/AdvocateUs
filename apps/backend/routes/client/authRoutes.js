@@ -1,4 +1,3 @@
-import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import csrf from 'csurf';
 import express from 'express';
@@ -10,6 +9,7 @@ import multer from 'multer';
 import nodemailer from 'nodemailer';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { verifyEmailToken } from '../../controllers/client/authController.js';
 import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
@@ -58,9 +58,13 @@ const upload = multer({
 
 // Middleware to verify JWT token
 const verifyToken = (req, res, next) => {
+  console.log('=== VERIFY TOKEN MIDDLEWARE ===');
+  console.log('Authorization header:', req.headers.authorization ? 'exists' : 'missing');
   const token = req.headers.authorization?.split(' ')[1];
+  console.log('Extracted token:', token ? 'exists' : 'missing');
   
   if (!token) {
+    console.log('No token provided');
     return res.status(401).json({ message: 'No token provided.' });
   }
 
@@ -70,33 +74,35 @@ const verifyToken = (req, res, next) => {
   }
 
   try {
+    console.log('Verifying JWT token...');
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log('[VerifyToken] Decoded token:', decoded);
+    console.log('Token decoded successfully:', decoded);
     req.user = decoded;
     next();
   } catch (err) {
-    console.error('[VerifyToken] Token verification failed:', err.message);
+    console.error('JWT verification failed:', err.message);
     return res.status(401).json({ message: 'Invalid or expired token.' });
   }
 };
 
 // Verify token route (using MongoDB)
 router.get('/verify', verifyToken, async (req, res) => {
+  console.log('=== BACKEND VERIFY ROUTE HIT ===');
+  console.log('req.user:', req.user);
   try {
     console.log('[Verify] Token payload:', req.user);
     
     // Find user by ID in MongoDB
-    const userId = req.user._id;
-    console.log('[Verify] Looking for user with ID:', userId);
-    
-    const user = await User.findById(userId).select('-password'); // Exclude password
+    console.log('Looking for user with ID:', req.user._id);
+    const user = await User.findById(req.user._id).select('-password'); // Exclude password
+    console.log('Found user:', user ? 'yes' : 'no');
     
     if (!user) {
-      console.error('[Verify] User not found for ID:', userId);
+      console.log('User not found in database');
       return res.status(404).json({ message: 'User not found.' });
     }
 
-    console.log('[Verify] User found:', { id: user._id, email: user.email, role: user.role });
+    console.log('Sending user data back to frontend');
     res.json({ user });
   } catch (err) {
     console.error('Token verification error:', err);
@@ -471,61 +477,127 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// Google OAuth endpoint (using MongoDB)
+// Google OAuth endpoint (using MongoDB)// Replace your existing Google OAuth route in authRoutes.js with this:
+
 router.post('/google', async (req, res) => {
-  const { token } = req.body;
+  console.log('=== GOOGLE OAUTH REQUEST ===');
+  console.log('Request body:', req.body);
+  
+  const { token, accountType } = req.body;
+  
   try {
+    if (!token) {
+      return res.status(400).json({ message: 'Google token is required' });
+    }
+
     const ticket = await googleClient.verifyIdToken({
       idToken: token,
       audience: '993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com',
     });
+    
     const payload = ticket.getPayload();
+    console.log('Google payload received for:', payload.email);
     
     // Find user by googleId or email
     let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email: payload.email }] });
     
     if (!user) {
-      // Create new user if doesn't exist
-      user = new User({
-        name: payload.name,
-        email: payload.email,
-        picture: payload.picture,
-        role: 'client', // Default to client for Google signups
-        googleId: payload.sub,
-        createdAt: new Date()
-      });
+      console.log('Creating new user from Google OAuth...');
+      
+      // FIXED: Create specific user type based on accountType
+      const userRole = accountType === 'lawyer' || accountType === 'attorney' ? 'lawyer' 
+                     : accountType === 'lawfirm' || accountType === 'firm' ? 'firm' 
+                     : 'client';
+      
+      if (userRole === 'client') {
+        user = new Client({
+          name: payload.name,
+          email: payload.email,
+          picture: payload.picture,
+          role: 'client',
+          googleId: payload.sub,
+          phone: '', // Required field - will need to be updated later
+          isEmailVerified: true, // Google users are pre-verified
+          createdAt: new Date()
+        });
+      } else if (userRole === 'lawyer') {
+        const nameParts = (payload.name || '').split(' ');
+        user = new Lawyer({
+          firstName: nameParts[0] || '',
+          lastName: nameParts.slice(1).join(' ') || '',
+          email: payload.email,
+          picture: payload.picture,
+          role: 'lawyer',
+          googleId: payload.sub,
+          contact_phone: '', // Required - needs to be filled later
+          barNumber: '', // Required - needs to be filled later
+          yearsOfExperience: 0,
+          specialties: [],
+          isEmailVerified: true, // Google users are pre-verified
+          createdAt: new Date()
+        });
+      } else if (userRole === 'firm') {
+        const nameParts = (payload.name || '').split(' ');
+        user = new Firm({
+          firstName: nameParts[0] || '',
+          lastName: nameParts.slice(1).join(' ') || '',
+          email: payload.email,
+          picture: payload.picture,
+          role: 'firm',
+          googleId: payload.sub,
+          contact_phone: '',
+          firmName: '',
+          firmAddress: '',
+          regNumber: '',
+          cityState: '',
+          barNumber: '',
+          yearsOfExperience: 0,
+          specialties: [],
+          isEmailVerified: true, // Google users are pre-verified
+          createdAt: new Date()
+        });
+      }
+      
       await user.save();
+      console.log('New user created with role:', userRole);
+      
     } else {
       // Update existing user with Google ID if they signed up via email previously
       if (!user.googleId) {
         user.googleId = payload.sub;
+        if (payload.picture && !user.picture) {
+          user.picture = payload.picture;
+        }
+        // Set email as verified since Google has verified it
+        user.isEmailVerified = true;
         await user.save();
       }
     }
 
-    // Validate JWT secret for Google OAuth
-    if (!process.env.JWT_SECRET) {
-      console.error('❌ JWT_SECRET is not set in environment variables');
-      return res.status(500).json({ message: 'Server configuration error. Please contact administrator.' });
-    }
-
-    // Generate JWT token
+    // FIXED: Use consistent JWT payload structure (_id instead of id)
     const authToken = jwt.sign(
-      { _id: user._id, email: user.email, role: user.role }, // Use MongoDB _id
+      { _id: user._id, email: user.email, role: user.role }, // Use _id consistently
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
+    console.log('Google OAuth successful for user:', user.email, 'Role:', user.role);
+
     res.json({
       token: authToken,
-      user: { ...user.toJSON(), password: undefined } // Return user object without password
+      user: { ...user.toJSON(), password: undefined }
     });
+    
   } catch (error) {
     console.error('Google auth error:', error);
-    res.status(401).json({ message: 'Invalid Google token' });
+    
+    if (error.message?.includes('Token used too late')) {
+      return res.status(401).json({ message: 'Google token expired. Please try again.' });
+    }
+    
+    res.status(500).json({ message: 'Google authentication failed. Please try again.' });
   }
 });
-
 // Rate limiting middleware
 const passwordResetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -642,17 +714,65 @@ router.use(verifyToken);
 // Get current user profile (protected route)
 router.get('/me', async (req, res) => {
   try {
+    console.log('=== /me ENDPOINT DEBUG ===');
+    console.log('User ID from token:', req.user._id);
+    
     // User is available on req.user from verifyToken middleware
     // Fetch fresh user data from DB if needed, excluding password
-    const user = await User.findById(req.user._id).select('-password');
+    let user = await User.findById(req.user._id).select('-password');
 
     if (!user) {
+      console.log('❌ User not found');
       return res.status(404).json({ message: 'User not found.' });
     }
 
+    console.log('✅ User found:', {
+      _id: user._id,
+      role: user.role,
+      firmId: user.firmId,
+      firstName: user.firstName,
+      lastName: user.lastName
+    });
+
+    // If user is an employee and has a firmId, populate the firm information
+    if (user.role === 'employee' && user.firmId) {
+      console.log('🔄 User is employee with firmId, fetching firm data for:', user.firmId);
+      const firm = await Firm.findById(user.firmId).select('firmName firstName lastName');
+      
+      if (firm) {
+        console.log('✅ Firm found:', {
+          _id: firm._id,
+          firmName: firm.firmName,
+          firstName: firm.firstName,
+          lastName: firm.lastName
+        });
+        user = user.toObject(); // Convert Mongoose document to plain JavaScript object
+        user.firmId = {
+          _id: firm._id,
+          firmName: firm.firmName,
+          firstName: firm.firstName,
+          lastName: firm.lastName
+        };
+        console.log('✅ Updated user.firmId with firm data:', user.firmId);
+      } else {
+        console.log('❌ Firm not found for ID:', user.firmId);
+      }
+    } else {
+      console.log('ℹ️ User is not employee or has no firmId. Role:', user.role, 'firmId:', user.firmId);
+    }
+
+    console.log('📤 Sending user data:', {
+      _id: user._id,
+      role: user.role,
+      firmId: user.firmId,
+      firstName: user.firstName,
+      lastName: user.lastName
+    });
+    console.log('=== END /me DEBUG ===');
+    
     res.json({ user });
   } catch (err) {
-    console.error('Get user profile error:', err);
+    console.error('❌ Get user profile error:', err);
     res.status(500).json({ message: 'Server error fetching user profile.' });
   }
 });
@@ -660,7 +780,7 @@ router.get('/me', async (req, res) => {
 // Update user profile (protected route)
 router.patch('/me', upload.single('profilePic'), async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user._id; // Changed from req.user.id to req.user._id
     const updates = { ...req.body };
 
     // If ID proof is uploaded, add its filename to updates
@@ -674,8 +794,24 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
       // We don't need to manually hash it here before updating
     }
 
-    // Find and update the user
-    const user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password'); // Return updated doc and run schema validators
+    // First, get the user to determine their role
+    const existingUser = await User.findById(userId);
+    if (!existingUser) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    // Use the appropriate model based on role for updates
+    let user;
+    if (existingUser.role === 'client') {
+      user = await Client.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else if (existingUser.role === 'lawyer') {
+      user = await Lawyer.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else if (existingUser.role === 'firm') {
+      user = await Firm.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    } else {
+      // For other roles, use the base User model
+      user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    }
 
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });
@@ -697,29 +833,7 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
   }
 });
 
-// Test password reset token endpoint
-router.get('/test-reset-token/:token', async (req, res) => {
-  try {
-    const { token } = req.params;
-    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
-    
-    const user = await User.findOne({
-      passwordResetToken: hashedToken,
-      passwordResetExpires: { $gt: Date.now() }
-    });
-    
-    res.json({
-      token: token.substring(0, 10) + '...',
-      hashedToken: hashedToken.substring(0, 10) + '...',
-      userFound: !!user,
-      user: user ? { id: user._id, email: user.email } : null,
-      expiresAt: user ? new Date(user.passwordResetExpires) : null,
-      isExpired: user ? user.passwordResetExpires < Date.now() : null
-    });
-  } catch (err) {
-    console.error('[TestResetToken] Error:', err);
-    res.status(500).json({ error: err.message });
-  }
-});
+router.get('/verify-email/:token', verifyEmailToken); // NEW route
+
 
 export default router; 

@@ -1,8 +1,8 @@
 // src/contexts/client/AuthContext.jsx
 import axios from 'axios';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { handleApiError } from '../../utils/client/errorHandler';
 import clientAuthService from '../../services/client/authService';
+import { handleApiError } from '../../utils/client/errorHandler';
 
 // Create Authentication Context
 export const AuthContext = createContext();
@@ -66,59 +66,71 @@ export const AuthProvider = ({ children }) => {
 
   // Logout helper
   const logout = () => {
+    // Clear all authentication-related localStorage items
     localStorage.removeItem('token');
+    localStorage.removeItem('authToken');
     localStorage.removeItem('userData');
+    localStorage.removeItem('rememberedEmail');
+    localStorage.removeItem('csrfToken');
+    
+    // Clear any login attempt tracking
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith('login_attempts:') || key.startsWith('login_lockout:'))) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+    
     setCurrentUser(null);
     setToken(null);
+    setError('');
   };
 
   // Verify token on initial mount
   useEffect(() => {
     const initializeAuth = async () => {
+      console.log('=== AUTH INITIALIZATION ===');
       setLoading(true);
       const token = localStorage.getItem('token');
+      console.log('Token from localStorage:', token ? 'exists' : 'missing');
       setToken(token);
       
       if (token) {
         try {
-          console.log('[Init] Testing token first...');
-          // First test if token is valid
-          const testResp = await api.get('/auth/test-token');
-          console.log('[Init] Token test response:', testResp.data);
-          
-          if (!testResp.data.valid) {
-            throw new Error('Token is invalid: ' + testResp.data.error);
-          }
-          
-          console.log('[Init] Token is valid, verifying user...');
+          console.log('Making /auth/verify API call...');
           const resp = await api.get('/auth/verify');
-          console.log('[Init] Verify response:', resp.data);
-          
-          // resp.data contains { user }
-          const payload = resp.data.user;
+          console.log('Verify response:', resp.data);
+          // resp.data may contain { user } or nested data
+          const payload = resp.data.user || resp.data.data?.user || resp.data.data;
+          console.log('Extracted payload:', payload);
           if (!payload) {
-            console.error('[Init] No user data in verify response:', resp.data);
-            throw new Error('Invalid verify response - no user data');
+            throw new Error('Invalid verify response');
           }
-          
-          console.log('[Init] Setting current user:', payload);
-          setCurrentUser(payload);
-          localStorage.setItem('userData', JSON.stringify(payload));
-        } catch (err) {
-          console.error('[Init] Token verification failed:', err);
-          // Don't call logout() here as it might cause issues
-          localStorage.removeItem('token');
-          localStorage.removeItem('userData');
-          setCurrentUser(null);
-          setToken(null);
-          setError('Session expired. Please log in again.');
-        }
-      } else {
-        console.log('[Init] No token found, user not authenticated');
-      }
-      
-      setLoading(false);
-      setInitialized(true);
+                 console.log('Setting currentUser:', payload);
+       setCurrentUser(payload);
+       localStorage.setItem('userData', JSON.stringify(payload));
+       console.log('✅ User data saved to localStorage');
+     } catch (err) {
+       console.error('Auth verification failed:', err);
+       logout();
+       setError('Session expired. Please log in again.');
+     }
+   } else {
+     console.log('No token found, setting currentUser to null');
+     setCurrentUser(null);
+   }
+   
+   try {
+     console.log('Setting loading to false...');
+     setLoading(false);
+     console.log('Setting initialized to true...');
+     setInitialized(true);
+     console.log('=== AUTH INITIALIZATION COMPLETE ===');
+   } catch (error) {
+     console.error('Error in final auth setup:', error);
+   }
     };
     initializeAuth();
   }, []);
@@ -128,7 +140,6 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
-      console.log('[Signup] Calling clientAuthService.signup with FormData:', formData);
       const resp = await clientAuthService.signup(formData);
       const token = resp.token;
       const user = resp.user;
@@ -147,7 +158,15 @@ export const AuthProvider = ({ children }) => {
         else msg = err.response.data.message || msg;
       }
       setError(msg);
-      throw new Error(msg);
+      
+      // Preserve the original error structure
+      const enhancedError = new Error(err.response?.data?.message || 'An unexpected error occurred');
+      enhancedError.response = err.response;
+      enhancedError.status = err.response?.status;
+      enhancedError.data = err.response?.data;
+      enhancedError.originalError = err;
+      
+      throw enhancedError;
     } finally {
       setLoading(false);
     }
@@ -189,6 +208,45 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Set user data directly (for Google OAuth login)
+  const setUserData = (user, token) => {
+    if (token && user) {
+      localStorage.setItem('token', token);
+      localStorage.setItem('userData', JSON.stringify(user));
+      setCurrentUser(user);
+      setToken(token);
+      setError('');
+    }
+  };
+
+  // Refresh authentication state by verifying token
+  const refreshAuth = async () => {
+    console.log('=== REFRESH AUTH CALLED ===');
+    const token = localStorage.getItem('token');
+    console.log('Token for refresh:', token ? 'exists' : 'missing');
+    setToken(token);
+    if (token) {
+      try {
+        console.log('Making refresh /auth/verify API call...');
+        const resp = await api.get('/auth/verify');
+        console.log('Refresh verify response:', resp.data);
+        const payload = resp.data.user || resp.data.data?.user || resp.data.data;
+        console.log('Refresh extracted payload:', payload);
+        if (!payload) throw new Error('Invalid verify response');
+        console.log('Setting currentUser in refresh:', payload);
+        setCurrentUser(payload);
+        localStorage.setItem('userData', JSON.stringify(payload));
+      } catch (err) {
+        console.error('Refresh auth verification failed:', err);
+        logout();
+        setError('Session expired. Please log in again.');
+      }
+    } else {
+      console.log('No token for refresh, setting currentUser to null');
+      setCurrentUser(null);
+    }
+  };
+
   // placeholders
   const requestPasswordReset = async email => {};
   const resetPassword = async (t, p) => {};
@@ -212,7 +270,9 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: !!currentUser,
         api,
         token,
-        setToken
+        setToken,
+        setUserData,
+        refreshAuth // Expose refreshAuth
       }}
     >
       {!loading && children}
