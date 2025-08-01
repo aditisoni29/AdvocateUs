@@ -906,7 +906,7 @@ router.post('/verify-otp', passwordResetLimiter, async (req, res) => {
             <a href="${resetUrl}" style="background-color: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a>
           </div>
           <p><strong>Reset Link:</strong> <a href="${resetUrl}">${resetUrl}</a></p>
-          <p style="color: #666; font-size: 14px;">This link will expire in 1 hour.</p>
+          <p style="color: #666; font-size: 14px;">This link will expire in 24 hours.</p>
           <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
           <p style="color: #999; font-size: 12px;">This is an automated message from AdvocateUs.</p>
         </div>
