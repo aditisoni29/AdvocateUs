@@ -226,7 +226,7 @@ const CardHeader = styled.div`
   margin-bottom: 1.5rem;
 `;
 
-const ViewAll = styled.a`
+const ViewAll = styled(Link)`
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -1475,9 +1475,10 @@ const handleTaskToggle = (taskId, currentStatus) => {
         <TasksCard>
           <CardHeader>
             <h3><FaCheck /> Priority Tasks</h3>
-            <ViewAll to="/task-section">
-              View All <FaChevronRight />
-            </ViewAll>
+            <ViewAll to="/attorney/tasks">
+  View All <FaChevronRight />
+</ViewAll>
+
           </CardHeader>
           <TasksContent>
             <TaskProgress>
