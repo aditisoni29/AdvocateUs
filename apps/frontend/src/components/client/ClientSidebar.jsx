@@ -161,12 +161,7 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
         { label: 'Payments', icon: <FaMoneyBillWave />, path: '/dashboard/payments' }
       ]
     },
-    {
-  title: 'Tools',
-  items: [
-    { label: 'Cause List', icon: <FaGavel />, path: '/causelist' }
-  ]
-}
+
 
   ];
 
