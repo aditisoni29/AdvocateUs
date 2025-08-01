@@ -36,6 +36,7 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
     .lean();
 
   console.log('Found user:', user ? { _id: user._id, email: user.email, role: user.role } : 'No user found');
+  console.log('Full user object:', user);
 
   if (!user) {
     throw new ApiError(401, "User not found");
@@ -55,14 +56,27 @@ export const requireAuth = (req, res, next) => {
 
 // Middleware: Require specific roles
 export const requireRoles = (...roles) => (req, res, next) => {
+  console.log('=== REQUIRE ROLES MIDDLEWARE ===');
+  console.log('User:', req.user);
+  console.log('User role:', req.user?.role);
+  console.log('Required roles:', roles);
+  
+  // Flatten the roles array in case it's nested
+  const flattenedRoles = roles.flat();
+  console.log('Flattened roles:', flattenedRoles);
+  console.log('User role included in required roles:', flattenedRoles.includes(req.user?.role));
+  
   if (!req.user) {
+    console.log('No user found');
     throw new ApiError(401, "Not authenticated");
   }
 
-  if (!roles.includes(req.user.role)) {
+  if (!flattenedRoles.includes(req.user.role)) {
+    console.log('User role not in required roles');
     throw new ApiError(403, "Forbidden: insufficient permissions");
   }
 
+  console.log('Role check passed');
   next();
 };
 

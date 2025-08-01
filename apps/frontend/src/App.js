@@ -115,12 +115,13 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
 
   // Debug log to see current user role
-  console.log('ProtectedRoute Debug:', {
-    isAuthenticated,
-    currentUserRole: currentUser?.role,
-    requiredRole,
-    pathname: window.location.pathname
-  });
+  console.log('=== PROTECTED ROUTE DEBUG ===');
+  console.log('isAuthenticated:', isAuthenticated);
+  console.log('currentUser:', currentUser);
+  console.log('currentUserRole:', currentUser?.role);
+  console.log('requiredRole:', requiredRole);
+  console.log('pathname:', window.location.pathname);
+  console.log('=== END PROTECTED ROUTE DEBUG ===');
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (requiredRole) {
@@ -429,7 +430,7 @@ function App() {
                         <Route
                       path="/schedule-meeting"
                       element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney","employee"]}>
+                        <ProtectedRoute requiredRole={["lawyer", "attorney","employee","firm"]}>
                           <DashboardLayout><Meeting/></DashboardLayout>
                         </ProtectedRoute>
                       }
@@ -548,14 +549,19 @@ function App() {
                         </ProtectedRoute>
                       }
                     />
-                    <Route
-                      path="/admin/invite-employee"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><InviteEmployee /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                                         <Route
+                       path="/admin/invite-employee"
+                       element={
+                         <ProtectedRoute requiredRole={["admin", "firm"]}>
+                           <DashboardLayout>
+                             
+                               
+                               <InviteEmployee />
+                            
+                           </DashboardLayout>
+                         </ProtectedRoute>
+                       }
+                     />
                     <Route
                       path="/admin/elibrary"
                       element={

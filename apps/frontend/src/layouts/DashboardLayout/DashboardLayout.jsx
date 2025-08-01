@@ -1,15 +1,14 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import AdminSidebar from '../../components/admin/AdminSidebar';
+import AttorneySidebar from '../../components/attorney/AttorneySidebar';
+import ClientSidebar from '../../components/client/ClientSidebar';
 import LoadingSpinner from '../../components/client/LoadingSpinner';
 import ErrorBoundary from '../../components/client/shared/ErrorBoundary/ErrorBoundary';
-import AdminNavbar from '../../components/navbars/AdminNavbar';
+import { default as AdminNavbar, default as FirmNavbar } from '../../components/navbars/AdminNavbar';
 import AttorneyNavbar from '../../components/navbars/AttorneyNavbar';
-import EmployeeNavbar from '../../components/navbars/EmployeeNavbar';
 import ClientNavbar from '../../components/navbars/ClientNavbar';
-import FirmNavbar from '../../components/navbars/AdminNavbar'; // ✅ Add this line
-import AttorneySidebar from '../../components/attorney/AttorneySidebar';
-import AdminSidebar from '../../components/admin/AdminSidebar';
-import ClientSidebar from '../../components/client/ClientSidebar';
+import EmployeeNavbar from '../../components/navbars/EmployeeNavbar';
 import { useAuth } from '../../context/client/AuthContext';
 import './dashboardlayout.css';
 
@@ -208,7 +207,40 @@ const DashboardLayout = ({ children }) => {
   }
   
   if (currentUser.role === 'employee') {
-    return simpleLayout(EmployeeNavbar);
+    return (
+      <>
+        <div style={{ 
+          position: 'sticky', 
+          top: 0, 
+          zIndex: 1000, 
+          background: 'white',
+          borderBottom: '1px solid #e5e7eb',
+          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+          width: '100%',
+          minHeight: '64px'
+        }}>
+          <EmployeeNavbar
+            onSidebarToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
+            sidebarOpen={attorneySidebarOpen}
+          />
+        </div>
+        <div className="dashboard-layout attorney-layout" style={{ paddingTop: 0 }}>
+          <AttorneySidebar
+            isOpen={attorneySidebarOpen}
+            onToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
+          />
+          <div className={`dashboard-main ${attorneySidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+            <main className="dashboard-content">
+              <ErrorBoundary>
+                <Suspense fallback={<LoadingSpinner />}>
+                  {children}
+                </Suspense>
+              </ErrorBoundary>
+            </main>
+          </div>
+        </div>
+      </>
+    );
   }
 
   // ✅ Default layout for client
