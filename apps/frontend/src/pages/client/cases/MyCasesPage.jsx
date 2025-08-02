@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle, X, Phone, Mail, Building, Gavel, ExternalLink, Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import '../../../styles/pages/MyCasesPage.css';
-<<<<<<< HEAD
 import { FaArrowLeft } from 'react-icons/fa';
-=======
->>>>>>> a327aee115160071aeac8433db621f0886e177f0
+import '../../../styles/pages/MyCasesPage.css';
 
 const MyCasesPage = () => {
   const [cases, setCases] = useState([]);

@@ -62,7 +62,7 @@ const NotificationPage = () => {
 
   return (
     <>
-      <ClientNavbar />
+      
       <div className="notifications-container">
         <div className="notifications-header">
           <h1>Notifications</h1>
