@@ -254,9 +254,7 @@ AdvocateUs`.trim();
       <header className="invoice-header">
         <div className="invoice-header-content">
           <div className="invoice-logo-section">
-            <h1 className="invoice-logo-title">AdvocateUs</h1>
-            <span className="invoice-separator">|</span>
-            <span className="invoice-subtitle">Invoice Billing</span>
+            <span className="invoice-subtitle"><h1>Invoice Billing</h1></span>
           </div>
           <button
             onClick={() => setShowCreateForm(true)}
