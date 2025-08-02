@@ -47,12 +47,29 @@ const Footer = () => {
             <div className="footer-links-column">
               <h4>Company</h4>
               <ul>
-                <li><Link to="/about">About Us</Link></li>
-                <li><Link to="/team">Our Team</Link></li>
-                <li><Link to="/careers">Careers</Link></li>
-                <li><Link to="/contact">Contact Us</Link></li>
+                <li>
+                  <a href="https://www.apporigotechnologies.co.in/about" target="_blank" rel="noopener noreferrer">
+                    About Us
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.apporigotechnologies.co.in/about" target="_blank" rel="noopener noreferrer">
+                    Our Team
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.apporigotechnologies.co.in/career" target="_blank" rel="noopener noreferrer">
+                    Careers
+                  </a>
+                </li>
+                <li>
+                  <a href="https://www.apporigotechnologies.co.in/contact" target="_blank" rel="noopener noreferrer">
+                    Contact Us
+                  </a>
+                </li>
               </ul>
             </div>
+
             <div className="footer-links-column">
               <h4>Services</h4>
               <ul>
