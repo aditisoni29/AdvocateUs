@@ -14,6 +14,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
   const navLinks = [
     { to: '/employee-dashboard', label: 'Dashboard' },
+    { to: '/employee/my-firm', label: 'My Firm' },
     { to: '/attorney/clients', label: 'My Clients' },
     { to: '/attorney/cases', label: 'Cases' },
     { to: '/attorney/elibrary', label: 'E-Library' },

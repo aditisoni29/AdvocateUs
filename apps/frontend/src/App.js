@@ -21,6 +21,7 @@ import Scrolltop from "./components/employee/Scrolltotop";
 import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
+import "./index.css";
 import "./i18n";
 
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
@@ -69,9 +70,9 @@ const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
 
 const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
-
 //legal specific routes
 const EmployeeDashboard = lazy(() => import("./pages/employee/dashboard"));
+const MyFirm = lazy(() => import("./pages/employee/MyFirm"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -243,6 +244,14 @@ function App() {
 
                   />
                   <Route
+                    path="/employee/my-firm"
+                    element={
+                      <ProtectedRoute requiredRole="employee">
+                        <DashboardLayout><MyFirm /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
                     path="/book-appointment"
                     element={
                       <ProtectedRoute requiredRole="client">
@@ -405,7 +414,7 @@ function App() {
                   <Route
                     path="/calendar"
                     element={
-                      <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "employee", "firm"]}>
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "firm", "employee"]}>
                         <DashboardLayout><CalendarPage /></DashboardLayout>
                       </ProtectedRoute>
                     }
