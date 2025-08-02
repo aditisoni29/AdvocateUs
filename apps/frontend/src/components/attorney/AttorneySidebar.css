@@ -333,7 +333,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  position: relative;
 }
+
+/* Removed the white line under section headers */
 
 .attorney-sidebar .section-header:hover {
   background: #f9fafb;

@@ -32,44 +32,42 @@ const AppointmentsPage = () => {
   }, []);
 
   return (
-    <>
-      <ClientNavbar />
-      <div className="dashboard-page">
-        <div className="dashboard-header">
-          <h1>Appointments</h1>
-        </div>
-        <div className="dashboard-grid">
-          {loading ? (
-            <div className="empty-message">Loading appointments...</div>
-          ) : appointments.length === 0 ? (
-            <div className="empty-message">No appointments found.</div>
-          ) : (
-            appointments.map(appt => (
-              <div className="dashboard-card" key={appt.id}>
-                <div className="card-header">
-                  <h3>{appt.lawyer}</h3>
-                  <span className={`appointment-status ${appt.status}`}>{appt.status}</span>
-                </div>
-                <div className="card-content">
-                  <p>
-                    <strong>Specialty:</strong> {appt.specialty}
-                  </p>
-                  <p>
-                    <strong>Date:</strong> {appt.date}
-                  </p>
-                  <p>
-                    <strong>Time:</strong> {appt.time}
-                  </p>
-                  <p>
-                    <strong>Appointment ID:</strong> {appt.id}
-                  </p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+    // Removed <ClientNavbar /> to prevent double navbar
+    <div className="dashboard-page">
+      <div className="dashboard-header">
+        <h1>Appointments</h1>
       </div>
-    </>
+      <div className="dashboard-grid">
+        {loading ? (
+          <div className="empty-message">Loading appointments...</div>
+        ) : appointments.length === 0 ? (
+          <div className="empty-message">No appointments found.</div>
+        ) : (
+          appointments.map(appt => (
+            <div className="dashboard-card" key={appt.id}>
+              <div className="card-header">
+                <h3>{appt.lawyer}</h3>
+                <span className={`appointment-status ${appt.status}`}>{appt.status}</span>
+              </div>
+              <div className="card-content">
+                <p>
+                  <strong>Specialty:</strong> {appt.specialty}
+                </p>
+                <p>
+                  <strong>Date:</strong> {appt.date}
+                </p>
+                <p>
+                  <strong>Time:</strong> {appt.time}
+                </p>
+                <p>
+                  <strong>Appointment ID:</strong> {appt.id}
+                </p>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
   );
 };
 

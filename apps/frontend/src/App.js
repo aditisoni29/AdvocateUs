@@ -35,8 +35,9 @@ const ResetPassword = lazy(() => import("./components/client/features/auth/Reset
 const Dashboard = lazy(() => import("./pages/client/dashboard/Dashboard"));
 const Profile = lazy(() => import("./components/client/features/profile/Profile"));
 const NotFound = lazy(() => import("./components/client/shared/NotFound/NotFound"));
-const DocumentView =lazy(()=>import("./pages/admin/DocumentView"))
-const Generate =lazy(()=>import("./pages/admin/gen"))
+const DocumentView = lazy(() => import("./pages/admin/DocumentView"));
+const Generate = lazy(() => import("./pages/admin/gen"));
+const ToDoList = lazy(() => import("./pages/attorney/ToDoList"));
 
 const Home = lazy(() => import("./pages/client/static/Home"));
 const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
@@ -48,7 +49,7 @@ const SettingsPrivacyPage = lazy(() => import("./pages/client/profile/SettingsPr
 
 const FindLawyersPage = lazy(() => import("./pages/client/lawyers/FindLawyersPage"));
 const LawyerDetailPage = lazy(() => import("./pages/client/lawyers/LawyerDetailPage"));
-const Version = lazy(()=> import("./pages/admin/Version"))
+const Version = lazy(() => import("./pages/admin/Version"));
 
 const BookAppointmentPage = lazy(() => import("./pages/client/appointments/BookAppointmentPage"));
 const AppointmentsPage = lazy(() => import("./pages/client/appointments/AppointmentsPage"));
@@ -70,7 +71,7 @@ const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 
 //legal specific routes
-const EmployeeDashboard= lazy(()=>import("./pages/employee/dashboard"));
+const EmployeeDashboard = lazy(() => import("./pages/employee/dashboard"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -96,7 +97,7 @@ const AttorneyNewCase = lazy(() => import("./components/attorney/new-case-compon
 const ClientNewCase = lazy(() => import("./components/client/features/dashboard/NewCase"));
 
 // ADDED: Help & Support Page (Ensure this file is named HelpSupportPage.jsx in src/pages)
-const HelpAndSupport = lazy(() => import("./pages/HelpSupportPage")); 
+const HelpAndSupport = lazy(() => import("./pages/HelpSupportPage"));
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {
@@ -116,12 +117,13 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   const { isAuthenticated, currentUser } = useAuth();
 
   // Debug log to see current user role
-  console.log('ProtectedRoute Debug:', {
-    isAuthenticated,
-    currentUserRole: currentUser?.role,
-    requiredRole,
-    pathname: window.location.pathname
-  });
+  console.log('=== PROTECTED ROUTE DEBUG ===');
+  console.log('isAuthenticated:', isAuthenticated);
+  console.log('currentUser:', currentUser);
+  console.log('currentUserRole:', currentUser?.role);
+  console.log('requiredRole:', requiredRole);
+  console.log('pathname:', window.location.pathname);
+  console.log('=== END PROTECTED ROUTE DEBUG ===');
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (requiredRole) {
@@ -154,7 +156,9 @@ const ConvertPDF = React.lazy(() => import("./pages/admin/ConvertPDF"));
 const ManagePDFs = React.lazy(() => import("./pages/admin/managePDFs"));
 const CaptureFile = React.lazy(() => import("./pages/admin/CaptureFile"));
 const RcsChatPage = React.lazy(() => import('./pages/admin/RcsChatPage'));
-const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
+//  ✅  OLD: const RcsChatRoom = React.lazy(() => import('./components/attorney/shared/RcsChatRoom'));
+//  ✅  NEW: Import the page-level component, which will include the DashboardLayout
+const AttorneyRcsChatPage = React.lazy(() => import('./pages/attorney/RcsChatPage'));
 const AttorneyChatPage = React.lazy(() => import("./pages/attorney/ChatPage"));
 const AdminNavbar = lazy(() =>
   import("./components/navbars/AdminNavbar")
@@ -180,553 +184,565 @@ function App() {
         console.error('❌ Failed to fetch CSRF token:', err);
       });
   }, []);
-  
+
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
       <Toaster position="top-center" reverseOrder={false} />
       <ErrorProvider>
         <ErrorBoundary>
-            <ThemeProvider>
-              <UserProfileProvider>
+          <ThemeProvider>
+            <UserProfileProvider>
 
-                <Suspense fallback={<LoadingSpinner />}>
-                  <Routes>
-                    <Route path="/" element={<RootRedirect />} />
-                    <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
-                    <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
+              <Suspense fallback={<LoadingSpinner />}>
+                <Routes>
+                  <Route path="/" element={<RootRedirect />} />
+                  <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
+                  <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
 
-                    <Route path="/verify-email/:token" element={<VerifyEmail />} />
+                  <Route path="/verify-email/:token" element={<VerifyEmail />} />
 
-                    {/* Find Lawyers Route */}
-                    <Route
-                      path="/find-lawyers"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout>
-                            <FindLawyersPage />
-                          </DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  {/* Find Lawyers Route */}
+                  <Route
+                    path="/find-lawyers"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout>
+                          <FindLawyersPage />
+                        </DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    {/* Auth Routes */}
-                    <Route element={<AuthLayout />}>
-                      <Route path="/login" element={<LoginPage />} />
-                      <Route path="/loginPage" element={<LoginPage />} />
-                      <Route path="/signup" element={<SignupUserType />} />
-                      <Route path="/signup/:accountType" element={<SignupPage />} />
-                      <Route path="/auth/signup-type" element={<SignupUserType />} />
-                      <Route path="/forgot-password" element={<ForgotPassword />} />
-                      <Route path="/reset-password" element={<ResetPassword />} />
-                    </Route>
+                  {/* Auth Routes */}
+                  <Route element={<AuthLayout />}>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/loginPage" element={<LoginPage />} />
+                    <Route path="/signup" element={<SignupUserType />} />
+                    <Route path="/signup/:accountType" element={<SignupPage />} />
+                    <Route path="/auth/signup-type" element={<SignupUserType />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+                  </Route>
 
-                    {/* Protected Routes - Client Dashboard */}
-                    <Route
-                      path="/dashboard"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><Dashboard /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                      />
-                      <Route
-                      path="/employee-dashboard"
-                      element={
-                        <ProtectedRoute requiredRole="employee">
-                          <DashboardLayout><EmployeeDashboard /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
+                  {/* Protected Routes - Client Dashboard */}
+                  <Route
+                    path="/dashboard"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><Dashboard /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/employee-dashboard"
+                    element={
+                      <ProtectedRoute requiredRole="employee">
+                        <DashboardLayout><EmployeeDashboard /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
 
-                    />
-                    <Route
-                      path="/book-appointment"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><Book/></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/dashboard/appointments"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><AppointmentsPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/dashboard/cases"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><MyCasesPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/dashboard/new-case"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><ClientNewCase /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/dashboard/messages"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><MessagesPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/dashboard/settings"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><SettingsPrivacyPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/dashboard/payments"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><PaymentPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/dashboard/calendar"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><CalendarPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/dashboard/billing"
-                      element={
-                        <ProtectedRoute requiredRole="client">
-                          <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/profile"
-                      element={
-                        <ProtectedRoute requiredRole={['client']}>
-                          <DashboardLayout>
-                            <ProfilePage />
-                          </DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  />
+                  <Route
+                    path="/book-appointment"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><Book /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/appointments"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><AppointmentsPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/cases"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><MyCasesPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/new-case"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><ClientNewCase /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/messages"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><MessagesPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/settings"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><SettingsPrivacyPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/payments"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><PaymentPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/calendar"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><CalendarPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/billing"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/profile"
+                    element={
+                      <ProtectedRoute requiredRole={['client']}>
+                        <DashboardLayout>
+                          <ProfilePage />
+                        </DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    <Route
-                      path="/settings"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><SettingsPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/notifications"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><NotificationsPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/causelist"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><CauseListPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/lawyers/:id"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><LawyerDetailPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  <Route
+                    path="/settings"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><SettingsPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/notifications"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><NotificationsPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/causelist"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><CauseListPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/lawyers/:id"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><LawyerDetailPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    {/* General book appointment route */}
-                    <Route
-                      path="/book-appointment"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><BookAppointmentPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  {/* General book appointment route */}
+                  <Route
+                    path="/book-appointment"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><BookAppointmentPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    {/* Specific lawyer book appointment route */}
-                    <Route
-                      path="/book-appointment/:lawyerId"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><BookAppointmentPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  {/* Specific lawyer book appointment route */}
+                  <Route
+                    path="/book-appointment/:lawyerId"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><BookAppointmentPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    <Route
-                      path="/chat/:lawyerId"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><ChatRoomPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/video-call/:lawyerId"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><VideoCallPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/documents"
-                      element={
-                        <ProtectedRoute>
-                          <DashboardLayout><DocumentsPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/calendar"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "employee", "firm"]}>
-                          <DashboardLayout><CalendarPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  <Route
+                    path="/chat/:lawyerId"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><ChatRoomPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/video-call/:lawyerId"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><VideoCallPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/documents"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout><DocumentsPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/calendar"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "employee", "firm"]}>
+                        <DashboardLayout><CalendarPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    {/* Attorney Routes */}
-                    <Route
-                      path="/attorney-dashboard"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><AttorneyDashboard /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  {/* Attorney Routes */}
+                  <Route
+                    path="/attorney-dashboard"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><AttorneyDashboard /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    {/* ADDED: Attorney-specific routes */}
-                    <Route
-                      path="/attorney/clients"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><ClientManagement /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  {/* ToDoList Route */}
+                  <Route
+                    path="/attorney/tasks"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><ToDoList /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                        <Route
-                      path="/schedule-meeting"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney","employee"]}>
-                          <DashboardLayout><Meeting/></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    {/* FIXED: Path now uses AttorneyMyCasesPage */}
-                    <Route
-                      path="/attorney/cases"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><AttorneyMyCasesPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/attorney/causelist"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><AttorneyCauseList /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/attorney/elibrary"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><ELibrary /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    
-                    {/* ADDED: Attorney profile/settings routes */}                
-                    <Route
-                      path="/attorney/profile"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><ProfilePage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/attorney/settings"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><AttorneySettings /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/attorney/availability"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><AttorneyAvailability /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/attorney/rcs"
-                      element={
-                        <ProtectedRoute requiredRole={["attorney", "lawyer","employee"]}>
-                          <RcsChatRoom />
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route 
-                      path="/attorney/chat/:clientId" 
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "firm","employee"]}>
-                          <AttorneyChatPage />
-                        </ProtectedRoute>
-                      }
-                    />
+                  {/* ADDED: Attorney-specific routes */}
+                  <Route
+                    path="/attorney/clients"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><ClientManagement /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                                        <Route
-                      path="/attorney/appointments"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney","employee"]}>
-                          <DashboardLayout><PendingAppointments /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  <Route
+                    path="/schedule-meeting"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee", "firm"]}>
+                        <DashboardLayout><Meeting /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  {/* FIXED: Path now uses AttorneyMyCasesPage */}
+                  <Route
+                    path="/attorney/cases"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><AttorneyMyCasesPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/attorney/causelist"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><AttorneyCauseList /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/attorney/elibrary"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><ELibrary /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* ADDED: Attorney profile/settings routes */}
+                  <Route
+                    path="/attorney/profile"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><ProfilePage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/attorney/settings"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><AttorneySettings /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/attorney/availability"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><AttorneyAvailability /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/attorney/rcs"
+                    element={
+                      <ProtectedRoute requiredRole={["attorney", "lawyer", "employee"]}>
+                        {/* ✅ Corrected route to use DashboardLayout and the page-level component */}
+                        <DashboardLayout><AttorneyRcsChatPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/attorney/chat/:clientId"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "admin", "firm", "employee"]}>
+                        <AttorneyChatPage />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  <Route
+                    path="/attorney/appointments"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><PendingAppointments /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
 
-                    <Route
-                      path="/attorney/billing"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  <Route
+                    path="/attorney/billing"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
 
-                    {/* Admin/Firm Routes */}
-                    <Route
-                      path="/admin-dashboard"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><AdminDashboard /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/clients"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><AdminClientManagement /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    {/* ADDED: New route for Admin My Cases */}
-                    <Route
-                      path="/admin/cases"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><AdminMyCasesPage /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/invite-employee"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><InviteEmployee /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/elibrary"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><ELibrary /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/lmd"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm", "employee"]}>
-                          <DashboardLayout><LMD /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/invoice-billing"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/profile"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><AdminProfile /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/settings"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><AdminSettings /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/firm-settings"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><FirmSettings /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/reports"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><Reports /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/new-case-component"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm","employee"]}>
-                          <DashboardLayout><NewCase /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/attorney/new-case-component"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                          <DashboardLayout><AttorneyNewCase /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/view-document/:id"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm"]}>
-                          <DashboardLayout><DocumentView /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                   
-                    
+                  {/* Admin/Firm Routes */}
+                  <Route
+                    path="/admin-dashboard"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><AdminDashboard /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/clients"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><AdminClientManagement /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  {/* ADDED: New route for Admin My Cases */}
+                  <Route
+                    path="/admin/cases"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><AdminMyCasesPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/invite-employee"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout>
+                          <InviteEmployee />
+                        </DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/elibrary"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><ELibrary /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/lmd"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm", "employee"]}>
+                        <DashboardLayout><LMD /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/invoice-billing"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><InvoiceBillingSystem /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/profile"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><AdminProfile /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/settings"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><AdminSettings /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/firm-settings"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><FirmSettings /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/reports"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><Reports /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/new-case-component"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm", "employee"]}>
+                        <DashboardLayout><NewCase /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/attorney/new-case-component"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                        <DashboardLayout><AttorneyNewCase /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/view-document/:id"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm"]}>
+                        <DashboardLayout><DocumentView /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    {/* Document Management System Feature Routes */}
-                    <Route
-                      path="/view-all/:docId"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "client", "admin","firm"]}>
-                          <DashboardLayout><DocumentView /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/collaborate"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer","firm"]}>
-                          <DashboardLayout><Collaboration /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/sign"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer", "client"]}>
-                          <DashboardLayout><SignPDF /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/generate"
-                      element={
-                        <ProtectedRoute requiredRole={["lawyer","admin","firm"]}>
-                          <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/versions/:docId"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
-                          <DashboardLayout>
-                            <Version />
-                          </DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
-                    <Route
-                      path="/admin/rcs-chat"
-                      element={
-                        <ProtectedRoute requiredRole={["admin", "firm","client"]}>
-                          <DashboardLayout>
-                            <RcsChatPage />
-                          </DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
 
-                    {/* DMS  Routes */}
-                    <Route path="/convert" element={<ProtectedRoute><DashboardLayout><ConvertPDF /></DashboardLayout></ProtectedRoute>} />
-                    <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
-                    <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
-                    <Route path="/capture" element={<ProtectedRoute><DashboardLayout><CaptureFile /></DashboardLayout></ProtectedRoute>} />
-                    
-                    {/* NEW: Help & Support Route */}
-                    <Route
-                      path="/help-support"
-                      element={
-                        <ProtectedRoute requiredRole={["client", "lawyer", "attorney", "admin", "firm", "employee"]}>
-                          <DashboardLayout><HelpAndSupport /></DashboardLayout>
-                        </ProtectedRoute>
-                      }
-                    />
+                  {/* Document Management System Feature Routes */}
+                  <Route
+                    path="/view-all/:docId"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "client", "admin", "firm"]}>
+                        <DashboardLayout><DocumentView /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/collaborate"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "firm"]}>
+                        <DashboardLayout><Collaboration /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/sign"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "client"]}>
+                        <DashboardLayout><SignPDF /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/generate"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "admin", "firm"]}>
+                        <DashboardLayout><PdfGenerationLanding /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/versions/:docId"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm", "client"]}>
+                        <DashboardLayout>
+                          <Version />
+                        </DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/rcs-chat"
+                    element={
+                      <ProtectedRoute requiredRole={["admin", "firm", "client"]}>
+                        <DashboardLayout>
+                          <RcsChatPage />
+                        </DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    {/* Payment Public Route */}
-                    <Route path="/payment/:appointmentId" element={<PaymentPage />} />
+                  {/* DMS  Routes */}
+                  <Route path="/convert" element={<ProtectedRoute><DashboardLayout><ConvertPDF /></DashboardLayout></ProtectedRoute>} />
+                  <Route path="/merge-split" element={<ProtectedRoute><DashboardLayout><ManagePDFs /></DashboardLayout></ProtectedRoute>} />
+                  <Route path="/sign" element={<ProtectedRoute><DashboardLayout><SignPDF /></DashboardLayout></ProtectedRoute>} />
+                  <Route path="/capture" element={<ProtectedRoute><DashboardLayout><CaptureFile /></DashboardLayout></ProtectedRoute>} />
 
-                    <Route path="/unauthorized" element={
-                      <MainLayout>
-                        <div className="error-page"><h1>Unauthorized</h1></div>
-                      </MainLayout>
-                    } />
+                  {/* NEW: Help & Support Route */}
+                  <Route
+                    path="/help-support"
+                    element={
+                      <ProtectedRoute requiredRole={["client", "lawyer", "attorney", "admin", "firm", "employee"]}>
+                        <DashboardLayout><HelpAndSupport /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
 
-                    {/* 404 Route */}
-                    <Route path="*" element={<MainLayout><NotFoundPage /></MainLayout>} />
-                  </Routes>
-                </Suspense>
-                <Scrolltop />
-                <Backtop />
-              </UserProfileProvider>
-            </ThemeProvider>
+                  {/* Payment Public Route */}
+                  <Route path="/payment/:appointmentId" element={<PaymentPage />} />
+
+                  <Route path="/unauthorized" element={
+                    <MainLayout>
+                      <div className="error-page"><h1>Unauthorized</h1></div>
+                    </MainLayout>
+                  } />
+
+                  {/* 404 Route */}
+                  <Route path="*" element={<MainLayout><NotFoundPage /></MainLayout>} />
+                </Routes>
+              </Suspense>
+              <Scrolltop />
+              <Backtop />
+            </UserProfileProvider>
+          </ThemeProvider>
         </ErrorBoundary>
       </ErrorProvider>
     </GoogleOAuthProvider>

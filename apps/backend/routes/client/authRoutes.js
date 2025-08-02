@@ -59,31 +59,44 @@ const upload = multer({
 
 // Middleware to verify JWT token
 const verifyToken = (req, res, next) => {
+  console.log('=== VERIFY TOKEN MIDDLEWARE ===');
+  console.log('Authorization header:', req.headers.authorization ? 'exists' : 'missing');
   const token = req.headers.authorization?.split(' ')[1];
+  console.log('Extracted token:', token ? 'exists' : 'missing');
   
   if (!token) {
+    console.log('No token provided');
     return res.status(401).json({ message: 'No token provided.' });
   }
 
   try {
+    console.log('Verifying JWT token...');
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log('Token decoded successfully:', decoded);
     req.user = decoded;
     next();
   } catch (err) {
+    console.error('JWT verification failed:', err.message);
     return res.status(401).json({ message: 'Invalid or expired token.' });
   }
 };
 
 // Verify token route (using MongoDB)
 router.get('/verify', verifyToken, async (req, res) => {
+  console.log('=== BACKEND VERIFY ROUTE HIT ===');
+  console.log('req.user:', req.user);
   try {
     // Find user by ID in MongoDB
+    console.log('Looking for user with ID:', req.user._id);
     const user = await User.findById(req.user._id).select('-password'); // Exclude password
+    console.log('Found user:', user ? 'yes' : 'no');
     
     if (!user) {
+      console.log('User not found in database');
       return res.status(404).json({ message: 'User not found.' });
     }
 
+    console.log('Sending user data back to frontend');
     res.json({ user });
   } catch (err) {
     console.error('Token verification error:', err);
@@ -551,17 +564,65 @@ router.use(verifyToken);
 // Get current user profile (protected route)
 router.get('/me', async (req, res) => {
   try {
+    console.log('=== /me ENDPOINT DEBUG ===');
+    console.log('User ID from token:', req.user._id);
+    
     // User is available on req.user from verifyToken middleware
     // Fetch fresh user data from DB if needed, excluding password
-    const user = await User.findById(req.user._id).select('-password');
+    let user = await User.findById(req.user._id).select('-password');
 
     if (!user) {
+      console.log('❌ User not found');
       return res.status(404).json({ message: 'User not found.' });
     }
 
+    console.log('✅ User found:', {
+      _id: user._id,
+      role: user.role,
+      firmId: user.firmId,
+      firstName: user.firstName,
+      lastName: user.lastName
+    });
+
+    // If user is an employee and has a firmId, populate the firm information
+    if (user.role === 'employee' && user.firmId) {
+      console.log('🔄 User is employee with firmId, fetching firm data for:', user.firmId);
+      const firm = await Firm.findById(user.firmId).select('firmName firstName lastName');
+      
+      if (firm) {
+        console.log('✅ Firm found:', {
+          _id: firm._id,
+          firmName: firm.firmName,
+          firstName: firm.firstName,
+          lastName: firm.lastName
+        });
+        user = user.toObject(); // Convert Mongoose document to plain JavaScript object
+        user.firmId = {
+          _id: firm._id,
+          firmName: firm.firmName,
+          firstName: firm.firstName,
+          lastName: firm.lastName
+        };
+        console.log('✅ Updated user.firmId with firm data:', user.firmId);
+      } else {
+        console.log('❌ Firm not found for ID:', user.firmId);
+      }
+    } else {
+      console.log('ℹ️ User is not employee or has no firmId. Role:', user.role, 'firmId:', user.firmId);
+    }
+
+    console.log('📤 Sending user data:', {
+      _id: user._id,
+      role: user.role,
+      firmId: user.firmId,
+      firstName: user.firstName,
+      lastName: user.lastName
+    });
+    console.log('=== END /me DEBUG ===');
+    
     res.json({ user });
   } catch (err) {
-    console.error('Get user profile error:', err);
+    console.error('❌ Get user profile error:', err);
     res.status(500).json({ message: 'Server error fetching user profile.' });
   }
 });
