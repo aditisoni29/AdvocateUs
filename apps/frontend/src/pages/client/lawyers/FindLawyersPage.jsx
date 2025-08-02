@@ -38,7 +38,9 @@ const FindLawyers = () => {
     location: '',
     experience: '',
     rating: '',
+    sort: ''
   });
+
   const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -145,19 +147,43 @@ const FindLawyers = () => {
 
   const filteredLawyers = getFilteredLawyers();
 
-  // Calculate pagination for filtered lawyers
+  // Apply sorting to filtered lawyers
+  let sortedLawyers = [...filteredLawyers];
+  if (filters.sort === "rating-desc") {
+    sortedLawyers.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  } else if (filters.sort === "rating-asc") {
+    sortedLawyers.sort((a, b) => (a.rating || 0) - (b.rating || 0));
+  } else if (filters.sort === "experience-desc") {
+    sortedLawyers.sort((a, b) => (b.yearsOfExperience || b.experience || 0) - (a.yearsOfExperience || a.experience || 0));
+  } else if (filters.sort === "experience-asc") {
+    sortedLawyers.sort((a, b) => (a.yearsOfExperience || a.experience || 0) - (b.yearsOfExperience || b.experience || 0));
+  } else if (filters.sort === "name-asc") {
+    sortedLawyers.sort((a, b) => {
+      const nameA = a.firmName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || '';
+      const nameB = b.firmName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || '';
+      return nameA.localeCompare(nameB);
+    });
+  } else if (filters.sort === "name-desc") {
+    sortedLawyers.sort((a, b) => {
+      const nameA = a.firmName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || '';
+      const nameB = b.firmName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || '';
+      return nameB.localeCompare(nameA);
+    });
+  }
+
+  // Calculate pagination for sorted lawyers
   const startIdx = (currentPage - 1) * limit;
   const endIdx = startIdx + limit;
-  const paginatedLawyers = filteredLawyers.slice(startIdx, endIdx);
+  const paginatedLawyers = sortedLawyers.slice(startIdx, endIdx);
 
-  // Update total pages when filtered results change
+  // Update total pages when sorted results change
   useEffect(() => {
-    setTotalPages(Math.ceil(filteredLawyers.length / limit));
+    setTotalPages(Math.ceil(sortedLawyers.length / limit));
     // Reset to page 1 if current page is beyond the new total
-    if (currentPage > Math.ceil(filteredLawyers.length / limit)) {
+    if (currentPage > Math.ceil(sortedLawyers.length / limit)) {
       setCurrentPage(1);
     }
-  }, [filteredLawyers.length, currentPage, limit]);
+  }, [sortedLawyers.length, currentPage, limit]);
 
   //booking button  handler
   const handleInputChange = (e) => {
@@ -183,6 +209,7 @@ const FindLawyers = () => {
       location: '',
       experience: '',
       rating: '',
+      sort: ''
     });
     setCurrentPage(1);
   };
@@ -281,7 +308,7 @@ const FindLawyers = () => {
                   ))}
                 </select>
               </div>
-              
+
               <div className="filter-group" style={{ position: "relative" }}>
                 <label>Location</label>
                 <input
@@ -323,6 +350,19 @@ const FindLawyers = () => {
                 </select>
               </div>
             </div>
+            <div className="filter-group">
+              <label>Sort By</label>
+              <select name="sort" value={filters.sort} onChange={handleInputChange}>
+                <option value="">Default</option>
+                <option value="rating-desc">Rating: High to Low</option>
+                <option value="rating-asc">Rating: Low to High</option>
+                <option value="experience-desc">Experience: Most to Least</option>
+                <option value="experience-asc">Experience: Least to Most</option>
+                <option value="name-asc">Name: A to Z</option>
+                <option value="name-desc">Name: Z to A</option>
+              </select>
+            </div>
+
             <div className="filter-buttons">
               <button className="btn clear-filters" onClick={resetFilters}>
                 Clear Filters
@@ -337,12 +377,12 @@ const FindLawyers = () => {
           <div className="loading-spinner"></div>
           <div>Loading lawyers...</div>
         </div>
-      ) : filteredLawyers.length === 0 && error ? (
+      ) : sortedLawyers.length === 0 && error ? (
         <div className="no-results">
           <h3 style={{ color: '#d32f2f' }}>Error: {error}</h3>
           <p>Unable to fetch lawyers. Please try again later.</p>
         </div>
-      ) : filteredLawyers.length === 0 ? (
+      ) : sortedLawyers.length === 0 ? (
         <div className="no-results">
           <h3>No lawyers match your search criteria</h3>
           <p>Try adjusting your filters or search term</p>

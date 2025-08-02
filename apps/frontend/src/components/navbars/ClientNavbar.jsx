@@ -18,7 +18,7 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
     { to: '/services', label: 'Services' },
     { to: '/find-lawyers', label: 'Find Lawyers' },
     { to: '/dashboard', label: 'Dashboard' },
-    { to: '/dashboard/billing', label: 'Invoices' }, // Billing tab stays as one top-level link
+    //{ to: '/dashboard/billing', label: 'Invoices' }, // Billing tab stays as one top-level link
   ];
 
   const billingLinks = [

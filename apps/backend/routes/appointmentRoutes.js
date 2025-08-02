@@ -69,7 +69,7 @@ router.get("/:appointmentId", requireRoles('client','admin','firm','attorney','e
 router.patch("/:appointmentId",requireRoles('client'), updateAppointmentStatus);
 
 
-router.get('/pending',requireRoles('admin','lawyer') ,getPendingAppointments);
+//router.get('/pending',requireRoles('admin','lawyer') ,getPendingAppointments);
 
 
 router.put('/:id/accept', requireRoles('lawyer'),acceptAppointment);

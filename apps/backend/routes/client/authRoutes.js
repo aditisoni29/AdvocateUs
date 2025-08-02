@@ -15,7 +15,6 @@ import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
 import Lawyer from '../../models/user/Lawyer.js';
-import { verifyEmailToken } from '../../controllers/client/authController.js';
 
 const router = express.Router();
 
