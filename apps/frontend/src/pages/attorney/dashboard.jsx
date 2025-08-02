@@ -30,7 +30,6 @@ import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
-import MyRequests from './MyRequests';
 
 
 // Animations
@@ -1141,10 +1140,8 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
   // Mock data
   const recentActivity = useMemo(() => [
-    { id: 1, type: 'case', title: 'Wilson v. State', date: '3 hours ago', action: 'Document uploaded' },
-    { id: 2, type: 'meeting', title: 'Client consultation', date: 'Yesterday', action: 'Meeting notes added' },
-    { id: 3, type: 'case', title: 'Hernandez Estate', date: '2 days ago', action: 'New deadline set' },
-    { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
+    { id: 1, type: 'case', title: 'Wilson v. State', date: '3 hours ago', action: 'Document uploaded' }
+    
   ], []);
 
   // Replace docFeatures array with admin version (icons and color styles)
