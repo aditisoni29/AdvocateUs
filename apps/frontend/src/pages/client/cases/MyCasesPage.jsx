@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle, X, Phone, Mail, Building, Gavel, ExternalLink, Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { FaArrowLeft } from 'react-icons/fa';
 import '../../../styles/pages/MyCasesPage.css';
 
 const MyCasesPage = () => {
@@ -222,6 +223,7 @@ const MyCasesPage = () => {
       <div className="my-cases-header">
         <div className="my-cases-header-content">
           <div className="my-cases-header-inner">
+            <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px', marginBottom : '15px'}} onClick={() => window.history.back()} />
             <h1 className="my-cases-title">My Cases</h1>
             <p className="my-cases-subtitle">Manage and track all your legal cases</p>
           </div>

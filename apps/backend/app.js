@@ -70,7 +70,8 @@ import shareableLinks from './routes/client/shareableLinks.js';
 import invoiceRoutes from './routes/invoice.js';
 // import path from 'path';
 
-
+// Require the route at the top with other requires
+import phoneVerificationRoutes from './routes/phoneVerificationRoutes.js';
 
 
 const app = express();
@@ -295,6 +296,7 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/messages', messageRoutes);
 app.use('/api/v1', inviteemployeeRoutes);
 app.use('/api/v1/attorney', attorneyRequestsRouter);
+app.use('/api/phone', phoneVerificationRoutes);
 
 // Client routes
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));

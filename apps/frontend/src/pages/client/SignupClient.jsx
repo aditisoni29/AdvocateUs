@@ -3,6 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import { CLIENT_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
+import axios from 'axios';
 
 // Global variable to store error message
 let globalError = '';
@@ -33,6 +36,85 @@ const SignupClient = ({ googlePrefill }) => {
   const [idProofFile, setIdProofFile] = useState(null);
   const errorRef = useRef('');
   const [forceUpdate, setForceUpdate] = useState(0);
+ 
+  // Phone Number Verification
+  const [verificationStep, setVerificationStep] = useState('input'); // 'input', 'verify', 'verified'
+  const [verificationCode, setVerificationCode] = useState('');
+  const [isSendingCode, setIsSendingCode] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [verificationError, setVerificationError] = useState('');
+
+   const handlePhoneChange = (value) => {
+    setFormData(prev => ({
+      ...prev,
+      phone: value
+    }));
+    setErrors(prev => ({
+      ...prev,
+      phone: ''
+    }));
+  };
+
+  const sendVerificationCode = async () => {
+    if (!formData.phone) {
+      setErrors(prev => ({ ...prev, phone: 'Phone number is required' }));
+      return;
+    }
+
+    setIsSendingCode(true);
+    setVerificationError('');
+
+    try {
+      await axios.post('/api/phone/send-verification-code', { 
+        phoneNumber: formData.phone 
+      });
+      setVerificationStep('verify');
+    } catch (error) {
+      setVerificationError(error.response?.data?.error || 'Failed to send verification code');
+    } finally {
+      setIsSendingCode(false);
+    }
+  };
+
+  const verifyPhoneNumber = async () => {
+    if (!verificationCode) {
+      setVerificationError('Verification code is required');
+      return;
+    }
+
+    setIsVerifying(true);
+    setVerificationError('');
+
+    try {
+      await axios.post('/api/phone/verify-code', {
+        phoneNumber: formData.phone,
+        code: verificationCode
+      });
+      setVerificationStep('verified');
+    } catch (error) {
+      setVerificationError(error.response?.data?.error || 'Invalid verification code');
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  const resendVerificationCode = async () => {
+    setIsSendingCode(true);
+    setVerificationError('');
+
+    try {
+      await axios.post('/api/phone/send-verification-code', { 
+        phoneNumber: formData.phone 
+      });
+      setVerificationError('New code sent successfully');
+    } catch (error) {
+      setVerificationError(error.response?.data?.error || 'Failed to resend verification code');
+    } finally {
+      setIsSendingCode(false);
+    }
+  };
+
+
   // Remove pendingRedirect
 
   // Watch for Google prefill data
@@ -338,27 +420,127 @@ const SignupClient = ({ googlePrefill }) => {
         )}
         
         <label className="signup-label-main">Phone</label>
-        <input 
-          className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
-          type="tel" 
-          name="phone"
-          value={formData.phone} 
-          onChange={handleInputChange}
-          onBlur={handleBlur}
-          required 
-          placeholder="+1 555 123 4567" 
-        />
-        {errors.phone && (
+        {verificationStep === 'input' && (
+          <>
+            <PhoneInput
+              international
+              defaultCountry="US"
+              placeholder="+1 555 123 4567"
+              value={formData.phone}
+              onChange={handlePhoneChange}
+              className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
+              onBlur={() => {
+                if (!formData.phone) {
+                  setErrors(prev => ({ ...prev, phone: 'Phone number is required' }));
+                }
+              }}
+            />
+            {errors.phone && (
+              <div className="signup-error-main" style={{ 
+                color: '#dc2626', 
+                fontSize: '13px', 
+                marginTop: '4px',
+                fontWeight: '500'
+              }}>
+                {errors.phone}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={sendVerificationCode}
+              disabled={!formData.phone || isSendingCode}
+              className="verification-button"
+              style={{
+                marginTop: '10px',
+                padding: '8px 16px',
+                backgroundColor: '#4f46e5',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer'
+              }}
+            >
+              {isSendingCode ? 'Sending...' : 'Send Verification Code'}
+            </button>
+          </>
+        )}
+
+        {verificationStep === 'verify' && (
+          <>
+            <div style={{ marginBottom: '10px' }}>
+              Verification code sent to {formData.phone}
+            </div>
+            <input
+              type="text"
+              placeholder="Enter verification code"
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value)}
+              className="signup-input-main"
+              style={{ marginBottom: '10px' }}
+            />
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={verifyPhoneNumber}
+                disabled={!verificationCode || isVerifying}
+                className="verification-button"
+                style={{
+                  padding: '8px 16px',
+                  backgroundColor: '#4f46e5',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                {isVerifying ? 'Verifying...' : 'Verify Code'}
+              </button>
+              <button
+                type="button"
+                onClick={resendVerificationCode}
+                disabled={isSendingCode}
+                className="verification-button"
+                style={{
+                  padding: '8px 16px',
+                  backgroundColor: '#6366f1',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer'
+                }}
+              >
+                Resend Code
+              </button>
+            </div>
+          </>
+        )}
+
+        {verificationStep === 'verified' && (
+          <div style={{ 
+            color: '#10b981',
+            marginTop: '10px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z" fill="currentColor"/>
+            </svg>
+            Phone number verified
+          </div>
+        )}
+
+        {verificationError && (
           <div className="signup-error-main" style={{ 
             color: '#dc2626', 
             fontSize: '13px', 
             marginTop: '4px',
             fontWeight: '500'
           }}>
-            {errors.phone}
+            {verificationError}
           </div>
         )}
-        
+
         <label className="signup-label-main">Password</label>
         <div style={{ position: 'relative' }}>
           <input 

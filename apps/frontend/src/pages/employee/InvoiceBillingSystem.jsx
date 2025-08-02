@@ -250,11 +250,11 @@ AdvocateUs`.trim();
     <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
     <header className="invoice-header">
       <div className="invoice-header-content">
-        <div className="invoice-logo-section">
-          <span className="invoice-logo-title">AdvocateUs</span>
-          <span className="invoice-separator">|</span>
-          <span className="invoice-subtitle">Invoice Billing</span>
-        </div>
+        
+       <div className="invoice-logo-section">
+  
+  <span className="invoice-subtitle"><h1>Invoice Billing</h1></span>
+</div>
         <button
           onClick={() => setShowCreateForm(true)}
           className="invoice-create-btn"

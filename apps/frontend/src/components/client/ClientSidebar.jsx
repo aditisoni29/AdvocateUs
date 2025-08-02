@@ -161,13 +161,8 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
         { label: 'Payments', icon: <FaMoneyBillWave />, path: '/dashboard/payments' }
       ]
     },
-    {
-      title: 'Tools',
-      items: [
-        { label: 'Find Lawyers', icon: <FaSearch />, path: '/find-lawyers' },
-        { label: 'Cause List', icon: <FaGavel />, path: '/causelist' }
-      ]
-    }
+
+
   ];
 
   // Avatar fallback: initials
@@ -252,7 +247,7 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
           </div>
         </div>
 
-        {/* Quick Actions - Fixed below user profile */}
+       /* {/* Quick Actions - Fixed below user profile */}
         <div className="sidebar-quick-actions">
           <button 
             className="quick-action-btn primary"
@@ -262,15 +257,8 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
             <FaCalendarAlt />
             <span>Book Appointment</span>
           </button>
-          <button 
-            className="quick-action-btn secondary"
-            onClick={() => navigate('/find-lawyers')}
-            aria-label="Find lawyers"
-          >
-            <FaSearch />
-            <span>Find Lawyers</span>
-          </button>
-        </div>
+        
+        </div>*/
 
         {/* Navigation Menu - Scrollable middle section */}
         <div className="sidebar-nav-container">

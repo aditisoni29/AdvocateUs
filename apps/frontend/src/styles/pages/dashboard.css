@@ -47,7 +47,12 @@ body {
 /* Dashboard Header - Fixed spacing */
 .dashboard-header {
   background: white;
-  border-radius: 16px;
+  border-radius: 16px; 
+  padding: 2rem;
+  margin-bottom: 2rem;
+  margin-top: 1.5rem;
+  padding: 2.5rem 2rem; /* Increased top/bottom padding */
+  margin-bottom: 2.5rem; /* Increased margin */
   padding: 4.5rem 4rem; /* Increased top/bottom padding */
   margin-bottom: 4.5rem; /* Increased margin */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
