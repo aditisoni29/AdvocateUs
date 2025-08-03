@@ -222,15 +222,9 @@ const SignupClient = ({ googlePrefill }) => {
         return;
       }
 
-      // Split fullName into firstName and lastName
-      const parts = formData.fullName.trim().split(/\s+/);
-      const firstName = parts[0];
-      const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
-      
       const payload = { ...formData };
       delete payload.fullName;
-      payload.firstName = firstName;
-      payload.lastName = lastName;
+      payload.name = formData.fullName.trim();
       
       // Use FormData for file upload
       const formPayload = new FormData();

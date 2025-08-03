@@ -82,17 +82,11 @@ const Register = () => {
         return;
       }
 
-          // Split name into firstName and lastName
-    const parts = formData.name.trim().split(/\s+/);
-    const firstName = parts[0];
-    const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
-
-    const data = new FormData();
-    data.append('firstName', firstName);
-    data.append('lastName', lastName);
-    data.append('email', formData.email.trim());
-    data.append('phone', formData.phone.trim());
-    data.append('password', formData.password);
+      const data = new FormData();
+      data.append('name', formData.name.trim());
+      data.append('email', formData.email.trim());
+      data.append('phone', formData.phone.trim());
+      data.append('password', formData.password);
       data.append('idProof', formData.idProof);
       data.append('agreeTerms', formData.agreeTerms.toString());
 

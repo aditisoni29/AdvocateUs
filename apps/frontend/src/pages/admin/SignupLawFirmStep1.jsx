@@ -28,6 +28,9 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+
+ 
+
   // Watch for Google prefill data
   useEffect(() => {
     if (googlePrefill) {
@@ -110,7 +113,7 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
             type="text"
             name="fullName"
             value={formData.fullName}
-            onChange={handleChange}
+            onChange={handleInputChange}
             placeholder="e.g. John Doe"
           />
           {errors.fullName && (
@@ -133,7 +136,7 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
             type="email"
             name="email"
             value={formData.email}
-            onChange={handleChange}
+            onChange={handleInputChange}
             placeholder="you@example.com"
           />
           {errors.email && (
@@ -156,7 +159,7 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
             type="tel"
             name="phone"
             value={formData.phone}
-            onChange={handleChange}
+            onChange={handleInputChange}
             placeholder="+91 98765 43210"
           />
           {errors.phone && (
@@ -180,7 +183,7 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
               type={showPassword ? 'text' : 'password'}
               name="password"
               value={formData.password}
-              onChange={handleChange}
+              onChange={handleInputChange}
               placeholder="Enter password"
               style={{ paddingRight: 80 }}
             />
@@ -214,7 +217,7 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
               type={showConfirmPassword ? 'text' : 'password'}
               name="confirmPassword"
               value={formData.confirmPassword}
-              onChange={handleChange}
+              onChange={handleInputChange}
               placeholder="Confirm password"
               style={{ paddingRight: 80 }}
             />

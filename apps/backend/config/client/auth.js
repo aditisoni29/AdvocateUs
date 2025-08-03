@@ -105,15 +105,22 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
     let user;
 
     if (userType === 'client') {
-      if (!req.body.firstName || !req.body.lastName || !req.body.email || !req.body.phone || !req.body.password) {
+      if (!(req.body.fullName || req.body.name) || !req.body.email || !req.body.phone || !req.body.password) {
         return res.status(400).json({ message: 'All required fields are missing for client.' });
       }
+      
+      // Split name into firstName and lastName
+      const fullName = req.body.fullName || req.body.name;
+      const nameParts = fullName.trim().split(/\s+/);
+      const firstName = nameParts[0];
+      const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
+      
       user = new Client({
         email: req.body.email,
         password: req.body.password,
         role: 'client',
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
+        firstName: firstName,
+        lastName: lastName,
         phone: req.body.phone,
         idProof: req.file ? req.file.filename : undefined
       });

@@ -152,18 +152,12 @@ const SignUp = () => {
     }
 
     try {
-          // Split name into firstName and lastName
-    const parts = formData.name.trim().split(/\s+/);
-    const firstName = parts[0];
-    const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
-
-    // Prepare FormData for file upload
-    const data = new FormData();
-    data.append('firstName', firstName);
-    data.append('lastName', lastName);
-    data.append('email', formData.email.trim());
-    data.append('phone', formData.phone.trim());
-    data.append('password', formData.password);
+      // Prepare FormData for file upload
+      const data = new FormData();
+      data.append('name', formData.name.trim());
+      data.append('email', formData.email.trim());
+      data.append('phone', formData.phone.trim());
+      data.append('password', formData.password);
       data.append('idProof', formData.idProof);
       data.append('agreeTerms', formData.agreeTerms ? 'true' : 'false');
       await signup(data);
