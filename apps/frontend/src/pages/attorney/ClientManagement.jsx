@@ -195,15 +195,15 @@ const ClientManagement = () => {
   };
 
   const refreshClients = async () => {
-  const refreshed = await api.get();
-  const list = Array.isArray(refreshed.data)
-    ? refreshed.data
-    : Array.isArray(refreshed.data.clients)
-      ? refreshed.data.clients
-      : [];
-  setClients(list);
-  setFilteredClients(list);
-};
+    const refreshed = await api.get();
+    const list = Array.isArray(refreshed.data)
+      ? refreshed.data
+      : Array.isArray(refreshed.data.clients)
+        ? refreshed.data.clients
+        : [];
+    setClients(list);
+    setFilteredClients(list);
+  };
 
 
   const handleViewClient = (client) => {
@@ -218,13 +218,25 @@ const ClientManagement = () => {
     <div className="main-content-area">
       <div className="list-header">
         <h1 className="page-title">Client Management</h1>
-        <button
-          onClick={() => setShowSearch(true)}
-          className="add-client-button"
-        >
-          Search Client
-        </button>
+        <div style={{ display: "flex", gap: "10px" }}>
+          <button
+            onClick={() => {
+              resetForm();
+              setCurrentView('create');
+            }}
+            className="add-client-button"
+          >
+            Add New Client
+          </button>
+          <button
+            onClick={() => setShowSearch(true)}
+            className="add-client-button"
+          >
+            Search Client
+          </button>
+        </div>
       </div>
+
 
       {/* Debug log for each client in the list */}
       {filteredClients.map(c => console.log('ATTORNEY CLIENT LIST:', c._id, c.name, c.email))}
@@ -240,23 +252,23 @@ const ClientManagement = () => {
             autoFocus
           />
           {userSearchLoading && <div>Searching...</div>}
-          {userSearchError && <div style={{color:'red'}}>{userSearchError}</div>}
+          {userSearchError && <div style={{ color: 'red' }}>{userSearchError}</div>}
           <ul className="search-results-list">
             {userSearchResults.map(user => (
               <li
                 key={user._id}
                 className="search-result-item"
                 onClick={() => handleUserSelect(user)}
-                style={{cursor:'pointer',padding:'6px 12px'}}
+                style={{ cursor: 'pointer', padding: '6px 12px' }}
               >
-                {(user.name || [user.firstName, user.lastName].filter(Boolean).join(' '))} <span style={{color:'#888'}}>{user.email}</span>
+                {(user.name || [user.firstName, user.lastName].filter(Boolean).join(' '))} <span style={{ color: '#888' }}>{user.email}</span>
               </li>
             ))}
             {userSearchResults.length === 0 && userSearchTerm && !userSearchLoading && (
-              <li style={{color:'#888',padding:'6px 12px'}}>No clients found.</li>
+              <li style={{ color: '#888', padding: '6px 12px' }}>No clients found.</li>
             )}
           </ul>
-          <button onClick={() => setShowSearch(false)} style={{marginTop:'8px'}}>Cancel</button>
+          <button onClick={() => setShowSearch(false)} style={{ marginTop: '8px' }}>Cancel</button>
         </div>
       )}
 
@@ -323,19 +335,19 @@ const ClientManagement = () => {
           availableTags={availableTags}
         />
       )}
-{currentView === 'view' && selectedClient && (
-  <ClientDetails
-    client={selectedClient}
-    onBack={() => setCurrentView('list')}
-    onEdit={() => prepareEditForm(selectedClient)}
-    tags={tags}
-    setTags={setTags}
-    documents={documents}
-    setDocuments={setDocuments}
-    availableTags={availableTags}
-    refreshClients={refreshClients} // ✅ here
-  />
-)}
+      {currentView === 'view' && selectedClient && (
+        <ClientDetails
+          client={selectedClient}
+          onBack={() => setCurrentView('list')}
+          onEdit={() => prepareEditForm(selectedClient)}
+          tags={tags}
+          setTags={setTags}
+          documents={documents}
+          setDocuments={setDocuments}
+          availableTags={availableTags}
+          refreshClients={refreshClients} // ✅ here
+        />
+      )}
 
 
     </div>
