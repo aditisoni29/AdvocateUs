@@ -10,8 +10,8 @@ import nodemailer from 'nodemailer';
 import path from 'path';
 import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
-import Lawyer from '../../models/user/Lawyer.js';
 import Firm from '../../models/user/Firm.js';
+import Lawyer from '../../models/user/Lawyer.js';
 
 const router = express.Router();
 
@@ -105,14 +105,15 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
     let user;
 
     if (userType === 'client') {
-      if (!(req.body.fullName || req.body.name) || !req.body.email || !req.body.phone || !req.body.password) {
+      if (!req.body.firstName || !req.body.lastName || !req.body.email || !req.body.phone || !req.body.password) {
         return res.status(400).json({ message: 'All required fields are missing for client.' });
       }
       user = new Client({
         email: req.body.email,
         password: req.body.password,
         role: 'client',
-        name: req.body.fullName || req.body.name,
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
         phone: req.body.phone,
         idProof: req.file ? req.file.filename : undefined
       });

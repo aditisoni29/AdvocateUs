@@ -1,64 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import {
+  FaArrowLeft,
   FaBell,
   FaCalendarCheck,
   FaClock,
+  FaCog,
   FaComments,
   FaFileContract,
   FaGavel,
   FaMoneyBillWave,
-  FaUserCircle,
   FaPlus,
-  FaSearch,
-  FaBook,
-  FaCog
+  FaSearch
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
 import { Link } from 'react-router-dom';
-import { FaArrowLeft } from 'react-icons/fa';
 import { useAuth } from '../../../context/client/AuthContext';
 import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
-  const [upcomingAppointments, setUpcomingAppointments] = useState([
-    {
-      id: 1,
-      lawyer: 'John Doe',
-      specialty: 'Family Law',
-      date: '2025-05-10',
-      time: '10:00 AM',
-      status: 'confirmed',
-    },
-    {
-      id: 2,
-      lawyer: 'Jane Smith',
-      specialty: 'Corporate Law',
-      date: '2025-05-15',
-      time: '2:30 PM',
-      status: 'pending',
-    },
-  ]);
+  const [upcomingAppointments, setUpcomingAppointments] = useState([]);
 
-  const [activeCases, setActiveCases] = useState([
-    {
-      id: 101,
-      title: 'Divorce Settlement',
-      lawyer: 'John Doe',
-      caseNumber: 'FL-2025-04789',
-      nextHearing: '2025-05-20',
-      status: 'In Progress',
-    },
-    {
-      id: 102,
-      title: 'Contract Dispute',
-      lawyer: 'Jane Smith',
-      caseNumber: 'CD-2025-03125',
-      nextHearing: '2025-06-05',
-      status: 'Document Collection',
-    },
-  ]);
+  const [activeCases, setActiveCases] = useState([]);
 
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(true);
@@ -329,7 +293,7 @@ const Dashboard = () => {
               <FaMoneyBillWave />
             </div>
             <div className="stat-content">
-              <h3>$1,750</h3>
+              <h3>0</h3>                  
               <p>Total Payments</p>
             </div>
           </div>
@@ -372,10 +336,8 @@ const Dashboard = () => {
               ) : (
                 <div className="empty-state">
                   <FaCalendarCheck className="empty-icon" />
-                  <p>No upcoming appointments</p>
-                  <Link to="/book-appointment" className="btn btn-primary">
-                    <FaPlus /> Book Appointment
-                  </Link>
+                  <p>No upcoming Events</p>
+                  
                 </div>
               )}
             </div>
@@ -446,30 +408,9 @@ const Dashboard = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td>Legal Consultation</td>
-                      <td>05/01/2025</td>
-                      <td>$150.00</td>
-                      <td>
-                        <span className="status completed">Completed</span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Document Review</td>
-                      <td>04/25/2025</td>
-                      <td>$250.00</td>
-                      <td>
-                        <span className="status completed">Completed</span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Case Retainer</td>
-                      <td>04/15/2025</td>
-                      <td>$1,500.00</td>
-                      <td>
-                        <span className="status pending">Pending</span>
-                      </td>
-                    </tr>
+                    
+                    
+                    
                   </tbody>
                 </table>
               </div>

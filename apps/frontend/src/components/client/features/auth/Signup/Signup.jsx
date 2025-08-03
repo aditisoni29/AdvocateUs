@@ -1,10 +1,9 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
+import { FaEnvelope, FaIdCard, FaLock, FaPhone, FaUser } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaUser, FaEnvelope, FaLock, FaPhone, FaIdCard } from 'react-icons/fa';
-import './signup.css';
-import { useAuth } from '../../../../context/AuthContext';
 import AU_Logo from '../../../../assets/images/AU-Logo.png';
-import { useForm } from '../../../../hooks/useForm';
+import { useAuth } from '../../../../context/AuthContext';
+import './signup.css';
 
 
 const SignUp = () => {
@@ -153,12 +152,18 @@ const SignUp = () => {
     }
 
     try {
-      // Prepare FormData for file upload
-      const data = new FormData();
-      data.append('name', formData.name.trim());
-      data.append('email', formData.email.trim());
-      data.append('phone', formData.phone.trim());
-      data.append('password', formData.password);
+          // Split name into firstName and lastName
+    const parts = formData.name.trim().split(/\s+/);
+    const firstName = parts[0];
+    const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+
+    // Prepare FormData for file upload
+    const data = new FormData();
+    data.append('firstName', firstName);
+    data.append('lastName', lastName);
+    data.append('email', formData.email.trim());
+    data.append('phone', formData.phone.trim());
+    data.append('password', formData.password);
       data.append('idProof', formData.idProof);
       data.append('agreeTerms', formData.agreeTerms ? 'true' : 'false');
       await signup(data);

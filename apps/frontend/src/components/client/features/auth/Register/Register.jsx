@@ -1,14 +1,14 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import useForm from '../../../../../hooks/client/useForm';
 
 
 
 import { useAuth } from '../../../../../context/client/AuthContext';
 
-import { useNavigate, Link } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaUser } from 'react-icons/fa';
-import '../Auth.css';
+import { Link, useNavigate } from 'react-router-dom';
 import AU_Logo from '../../../../../assets/client assets/images/AU-Logo.png';
+import '../Auth.css';
 
 import * as yup from 'yup';
 
@@ -75,17 +75,24 @@ const Register = () => {
         idProof: formData.idProof ? formData.idProof.name : null
       });
 
+
       if (!formData.idProof) {
         setGeneralError('Please upload your ID proof.');
         setIsLoading(false);
         return;
       }
 
-      const data = new FormData();
-      data.append('name', formData.name.trim());
-      data.append('email', formData.email.trim());
-      data.append('phone', formData.phone.trim());
-      data.append('password', formData.password);
+          // Split name into firstName and lastName
+    const parts = formData.name.trim().split(/\s+/);
+    const firstName = parts[0];
+    const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+
+    const data = new FormData();
+    data.append('firstName', firstName);
+    data.append('lastName', lastName);
+    data.append('email', formData.email.trim());
+    data.append('phone', formData.phone.trim());
+    data.append('password', formData.password);
       data.append('idProof', formData.idProof);
       data.append('agreeTerms', formData.agreeTerms.toString());
 

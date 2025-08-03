@@ -137,7 +137,8 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
     if (userType === 'client') {
       // Debug: Log what we're receiving
       console.log('Client signup request body:', {
-        name: req.body.name,
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
         email: req.body.email,
         phone: req.body.phone,
         password: req.body.password ? '[HIDDEN]' : 'MISSING',
@@ -145,9 +146,10 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       });
       
       // Validate required fields
-      if (!req.body.name || !req.body.email || !req.body.phone || !req.body.password) {
+      if (!req.body.firstName || !req.body.lastName || !req.body.email || !req.body.phone || !req.body.password) {
         console.log('Validation failed - missing fields:', {
-          name: !req.body.name,
+          firstName: !req.body.firstName,
+          lastName: !req.body.lastName,
           email: !req.body.email,
           phone: !req.body.phone,
           password: !req.body.password
@@ -159,18 +161,19 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       const cleanPhone = req.body.phone.replace(/\D/g, '');
       
       // Validate phone number format
-      if (cleanPhone.length !== 10) {
-        return res.status(400).json({ message: 'Phone number must be exactly 10 digits.' });
-      }
-      
-      user = new Client({
-        email: req.body.email,
-        password: req.body.password,
-        role: 'client',
-        name: req.body.name,
-        phone: cleanPhone,
-        idProof: req.file ? req.file.filename : undefined
-      });
+        if (cleanPhone.length !== 10) {
+    return res.status(400).json({ message: 'Phone number must be exactly 10 digits.' });
+  }
+
+  user = new Client({
+    email: req.body.email,
+    password: req.body.password,
+    role: 'client',
+    firstName: req.body.firstName,
+    lastName: req.body.lastName,
+    phone: cleanPhone,
+    idProof: req.file ? req.file.filename : undefined
+  });
     } else if (userType === 'lawyer' || userType === 'attorney') {
       console.log('Lawyer signup validation - checking fields:', {
         firstName: !!req.body.firstName,
