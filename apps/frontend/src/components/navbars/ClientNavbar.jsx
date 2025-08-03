@@ -11,13 +11,21 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const { currentUser, logout } = useAuth();
 
   const isActive = (path) => location.pathname === path;
+  const isBillingPage = location.pathname.startsWith('/dashboard/billing');
 
   const navLinks = [
     { to: '/home', label: 'Home' },
     { to: '/services', label: 'Services' },
     { to: '/find-lawyers', label: 'Find Lawyers' },
     { to: '/dashboard', label: 'Dashboard' },
-    { to: '/dashboard/billing', label: 'Invoices' }, // Billing tab stays as one top-level link
+    //{ to: '/dashboard/billing', label: 'Invoices' }, // Billing tab stays as one top-level link
+  ];
+
+  const billingLinks = [
+    { to: '/dashboard/billing', label: 'Overview' },
+    { to: '/dashboard/billing/invoices', label: 'Invoices' },
+    { to: '/dashboard/billing/payments', label: 'Payments' },
+    { to: '/dashboard/billing/history', label: 'History' },
   ];
 
   const handleLogout = () => {

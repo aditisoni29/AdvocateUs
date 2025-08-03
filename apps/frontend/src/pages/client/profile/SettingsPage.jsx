@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import '../../../styles/pages/settings.css';
-import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { 
   Users, 
   Bell, 
@@ -155,7 +154,7 @@ const SettingsPage = () => {
 
   return (
     <>
-      <ClientNavbar />
+      
       <div className="settings-page">
         <div className="settings-header">
           <h1>Account Settings</h1>

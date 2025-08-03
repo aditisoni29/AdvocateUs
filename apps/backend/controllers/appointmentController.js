@@ -10,7 +10,6 @@ import { sendEmail } from "../services/emailService.js";
 import { sendWhatsAppMessage } from "../services/twilioService.js";
 import { asyncHandler } from '../utils/legal/asyncHandler.js';
 
-
 // extend dayjs for timezone handling
 dayjs.extend(utc);
 dayjs.extend(tz);

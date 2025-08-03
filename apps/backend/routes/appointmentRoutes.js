@@ -6,11 +6,16 @@ import {
   getAppointmentById,
   getAppointmentsForClient,
   getAppointmentsForLawyer,
-  getPendingAppointments,
-  updateAppointmentStatus
+  updateAppointmentStatus,
 } from "../controllers/appointmentController.js";
-import { getAvailability, setAvailability } from "../controllers/legal/AvailabilityController.js"; // <- case fixed
+import { getAvailability, setAvailability } from "../controllers/legal/AvailabilityController.js"; // ✅ Consistent casing
 import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
+// import {
+//   getPendingAppointments,
+//   acceptAppointment,
+//   declineAppointment,
+// } from "../controllers/legal/appointmentStatusController.js";
+ // ✅ You may need this if you were using it in `stashed`
 
 
 const router = express.Router();
@@ -64,7 +69,7 @@ router.get("/:appointmentId", requireRoles('client','admin','firm','attorney','e
 router.patch("/:appointmentId",requireRoles('client'), updateAppointmentStatus);
 
 
-router.get('/pending',requireRoles('admin','lawyer') ,getPendingAppointments);
+//router.get('/pending',requireRoles('admin','lawyer') ,getPendingAppointments);
 
 
 router.put('/:id/accept', requireRoles('lawyer'),acceptAppointment);

@@ -5,7 +5,27 @@ import lawyerService from '../../../api/client/lawyerService';
 import '../../../styles/pages/findlawyer.css';
 import api from '../../../config/api.js';
 
-// DO NOT import or render ClientNavbar or ClientSidebar here!
+
+const indianCities = [
+  "Delhi", "Mumbai", "Bengaluru", "Hyderabad", "Chennai",
+  "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Lucknow",
+  "Kanpur", "Nagpur", "Indore", "Bhopal", "Patna",
+  "Vadodara", "Surat", "Noida", "Gurgaon", "Chandigarh",
+  "Coimbatore", "Visakhapatnam", "Thiruvananthapuram", "Kochi", "Mysuru",
+  "Varanasi", "Prayagraj", "Ranchi", "Raipur", "Jodhpur",
+  "Udaipur", "Amritsar", "Ludhiana", "Faridabad", "Ghaziabad",
+  "Meerut", "Agra", "Mathura", "Aligarh", "Dehradun",
+  "Shimla", "Manali", "Srinagar", "Jammu", "Guwahati",
+  "Shillong", "Bhubaneswar", "Cuttack", "Jabalpur", "Gwalior",
+  "Panaji", "Mangalore", "Madurai", "Trichy", "Tirunelveli",
+  "Nashik", "Aurangabad", "Solapur", "Kolhapur", "Thane",
+  "Rajkot", "Jamnagar", "Bhavnagar", "Junagadh", "Anand",
+  "Durgapur", "Asansol", "Siliguri", "Howrah", "Dhanbad",
+  "Haldwani", "Bareilly", "Moradabad", "Roorkee", "Haridwar",
+  "Bilaspur", "Korba", "Satna", "Rewa", "Kota",
+  "Ajmer", "Bikaner", "Alwar", "Tonk", "Barmer"
+];
+
 
 const FindLawyers = () => {
   const navigate = useNavigate();
@@ -18,7 +38,9 @@ const FindLawyers = () => {
     location: '',
     experience: '',
     rating: '',
+    sort: ''
   });
+
   const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -27,6 +49,8 @@ const FindLawyers = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedLawyer, setSelectedLawyer] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
+
 
   // Fetch all lawyers on mount
   useEffect(() => {
@@ -123,34 +147,61 @@ const FindLawyers = () => {
 
   const filteredLawyers = getFilteredLawyers();
 
-  // Calculate pagination for filtered lawyers
+  // Apply sorting to filtered lawyers
+  let sortedLawyers = [...filteredLawyers];
+  if (filters.sort === "rating-desc") {
+    sortedLawyers.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  } else if (filters.sort === "rating-asc") {
+    sortedLawyers.sort((a, b) => (a.rating || 0) - (b.rating || 0));
+  } else if (filters.sort === "experience-desc") {
+    sortedLawyers.sort((a, b) => (b.yearsOfExperience || b.experience || 0) - (a.yearsOfExperience || a.experience || 0));
+  } else if (filters.sort === "experience-asc") {
+    sortedLawyers.sort((a, b) => (a.yearsOfExperience || a.experience || 0) - (b.yearsOfExperience || b.experience || 0));
+  } else if (filters.sort === "name-asc") {
+    sortedLawyers.sort((a, b) => {
+      const nameA = a.firmName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || '';
+      const nameB = b.firmName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || '';
+      return nameA.localeCompare(nameB);
+    });
+  } else if (filters.sort === "name-desc") {
+    sortedLawyers.sort((a, b) => {
+      const nameA = a.firmName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || '';
+      const nameB = b.firmName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || '';
+      return nameB.localeCompare(nameA);
+    });
+  }
+
+  // Calculate pagination for sorted lawyers
   const startIdx = (currentPage - 1) * limit;
   const endIdx = startIdx + limit;
-  const paginatedLawyers = filteredLawyers.slice(startIdx, endIdx);
+  const paginatedLawyers = sortedLawyers.slice(startIdx, endIdx);
 
-  // Update total pages when filtered results change
+  // Update total pages when sorted results change
   useEffect(() => {
-    setTotalPages(Math.ceil(filteredLawyers.length / limit));
+    setTotalPages(Math.ceil(sortedLawyers.length / limit));
     // Reset to page 1 if current page is beyond the new total
-    if (currentPage > Math.ceil(filteredLawyers.length / limit)) {
+    if (currentPage > Math.ceil(sortedLawyers.length / limit)) {
       setCurrentPage(1);
     }
-  }, [filteredLawyers.length, currentPage, limit]);
+  }, [sortedLawyers.length, currentPage, limit]);
 
-//booking button  handler
+  //booking button  handler
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setCurrentPage(1);
-    if (name === 'searchTerm') {
-      setSearchTerm(value);
-    } else {
-      setFilters((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
+    setFilters(prev => ({ ...prev, [name]: value }));
+
+    if (name === "location") {
+      const matches = indianCities.filter(city =>
+        city.toLowerCase().startsWith(value.toLowerCase())
+      );
+      setSuggestions(matches.slice(0, 5)); // show top 5 matches
     }
   };
 
+  const selectCity = (city) => {
+    setFilters(prev => ({ ...prev, location: city }));
+    setSuggestions([]); // hide dropdown
+  };
   const resetFilters = () => {
     setSearchTerm('');
     setFilters({
@@ -158,6 +209,7 @@ const FindLawyers = () => {
       location: '',
       experience: '',
       rating: '',
+      sort: ''
     });
     setCurrentPage(1);
   };
@@ -167,7 +219,7 @@ const FindLawyers = () => {
       setBookingLoading(true);
       console.log('Booking appointment for lawyer ID:', lawyerId);
       console.log('Request payload:', { lawyer: lawyerId });
-      
+
       // The api instance from config/api.js automatically handles CSRF tokens and authentication
       await api.post('/v1/attorney/requests', { lawyer: lawyerId });
       setAppliedLawyers(prev => [...prev, lawyerId]);
@@ -256,18 +308,28 @@ const FindLawyers = () => {
                   ))}
                 </select>
               </div>
-              <div className="filter-group">
+
+              <div className="filter-group" style={{ position: "relative" }}>
                 <label>Location</label>
-                <select name="location" value={filters.location} onChange={handleInputChange}>
-                  <option value="">All Locations</option>
-                  <option value="New York">New York</option>
-                  <option value="Chicago">Chicago</option>
-                  <option value="Los Angeles">Los Angeles</option>
-                  <option value="San Francisco">San Francisco</option>
-                  <option value="Miami">Miami</option>
-                  <option value="Houston">Houston</option>
-                </select>
+                <input
+                  type="text"
+                  name="location"
+                  value={filters.location}
+                  onChange={handleInputChange}
+                  placeholder="Type a city name"
+                />
+                {suggestions.length > 0 && (
+                  <ul className="suggestions-dropdown">
+                    {suggestions.map((city, index) => (
+                      <li key={index} onClick={() => selectCity(city)}>
+                        {city}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
+
+
               <div className="filter-group">
                 <label>Experience (Years)</label>
                 <select name="experience" value={filters.experience} onChange={handleInputChange}>
@@ -288,6 +350,19 @@ const FindLawyers = () => {
                 </select>
               </div>
             </div>
+            <div className="filter-group">
+              <label>Sort By</label>
+              <select name="sort" value={filters.sort} onChange={handleInputChange}>
+                <option value="">Default</option>
+                <option value="rating-desc">Rating: High to Low</option>
+                <option value="rating-asc">Rating: Low to High</option>
+                <option value="experience-desc">Experience: Most to Least</option>
+                <option value="experience-asc">Experience: Least to Most</option>
+                <option value="name-asc">Name: A to Z</option>
+                <option value="name-desc">Name: Z to A</option>
+              </select>
+            </div>
+
             <div className="filter-buttons">
               <button className="btn clear-filters" onClick={resetFilters}>
                 Clear Filters
@@ -302,12 +377,12 @@ const FindLawyers = () => {
           <div className="loading-spinner"></div>
           <div>Loading lawyers...</div>
         </div>
-      ) : filteredLawyers.length === 0 && error ? (
+      ) : sortedLawyers.length === 0 && error ? (
         <div className="no-results">
           <h3 style={{ color: '#d32f2f' }}>Error: {error}</h3>
           <p>Unable to fetch lawyers. Please try again later.</p>
         </div>
-      ) : filteredLawyers.length === 0 ? (
+      ) : sortedLawyers.length === 0 ? (
         <div className="no-results">
           <h3>No lawyers match your search criteria</h3>
           <p>Try adjusting your filters or search term</p>
@@ -329,8 +404,8 @@ const FindLawyers = () => {
                   {lawyer.firmName
                     ? lawyer.firmName
                     : (lawyer.firstName || lawyer.lastName
-                        ? `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim()
-                        : 'N/A')}
+                      ? `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim()
+                      : 'N/A')}
                 </h3>
                 <div className="lawyer-specialization">
                   <FaGavel className="info-icon" />
@@ -484,8 +559,8 @@ const FindLawyers = () => {
             </div>
 
             {/* Lawyer Name */}
-            <h2 style={{ 
-              textAlign: 'center', 
+            <h2 style={{
+              textAlign: 'center',
               marginBottom: '8px',
               fontSize: '28px',
               fontWeight: 'bold',
@@ -494,8 +569,8 @@ const FindLawyers = () => {
               {selectedLawyer.firmName
                 ? selectedLawyer.firmName
                 : (selectedLawyer.firstName || selectedLawyer.lastName
-                    ? `${selectedLawyer.firstName || ''} ${selectedLawyer.lastName || ''}`.trim()
-                    : 'N/A')}
+                  ? `${selectedLawyer.firstName || ''} ${selectedLawyer.lastName || ''}`.trim()
+                  : 'N/A')}
             </h2>
 
             {/* Specialization */}
@@ -576,9 +651,9 @@ const FindLawyers = () => {
                   {selectedLawyer.website && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ fontWeight: '500', color: '#333' }}>Website:</span>
-                      <a 
-                        href={selectedLawyer.website} 
-                        target="_blank" 
+                      <a
+                        href={selectedLawyer.website}
+                        target="_blank"
                         rel="noopener noreferrer"
                         style={{ color: '#1976d2', textDecoration: 'none' }}
                       >

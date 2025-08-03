@@ -55,6 +55,7 @@ import whatsappRoutes from './routes/whatsappRoutes.js';
 import inviteemployeeRoutes from './routes/inviteemployeeRoutes.js';
 import chatRoutes from './routes/legal/chat.routes.js';
 import messageRoutes from './routes/legal/messageRoutes.js';
+import taskRoutes from './routes/taskRoutes.js';
 
 // Client routes
 import appointments from './routes/appointmentRoutes.js';
@@ -294,6 +295,7 @@ app.use('/api/v1/lawfirms', lawFirmRoutes);
 app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/messages', messageRoutes);
+app.use('/api/v1/tasks', taskRoutes);
 app.use('/api/v1', inviteemployeeRoutes);
 app.use('/api/v1/attorney', attorneyRequestsRouter);
 app.use('/api/phone', phoneVerificationRoutes);
