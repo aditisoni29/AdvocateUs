@@ -94,4 +94,5 @@ taskSchema.index({ dueDate: 1 });
 taskSchema.index({ priority: 1 });
 taskSchema.index({ createdBy: 1 });
 
-export default mongoose.model('Task', taskSchema); 
+const Task = mongoose.models.Task || mongoose.model('Task', taskSchema);
+export default Task;
