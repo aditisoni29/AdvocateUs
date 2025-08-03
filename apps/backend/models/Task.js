@@ -89,10 +89,11 @@ taskSchema.virtual('daysUntilDue').get(function() {
 });
 
 // Index for better query performance
+// Indexes...
 taskSchema.index({ assignedTo: 1, status: 1 });
 taskSchema.index({ dueDate: 1 });
 taskSchema.index({ priority: 1 });
 taskSchema.index({ createdBy: 1 });
 
-const Task = mongoose.models.Task || mongoose.model('Task', taskSchema);
-export default Task;
+// ✅ Avoid OverwriteModelError
+export default mongoose.models.Task || mongoose.model('Task', taskSchema);
