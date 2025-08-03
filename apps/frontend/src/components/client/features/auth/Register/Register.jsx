@@ -1,14 +1,14 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import useForm from '../../../../../hooks/client/useForm';
 
 
 
 import { useAuth } from '../../../../../context/client/AuthContext';
 
-import { useNavigate, Link } from 'react-router-dom';
 import { FaEnvelope, FaLock, FaUser } from 'react-icons/fa';
-import '../Auth.css';
+import { Link, useNavigate } from 'react-router-dom';
 import AU_Logo from '../../../../../assets/client assets/images/AU-Logo.png';
+import '../Auth.css';
 
 import * as yup from 'yup';
 
@@ -74,6 +74,7 @@ const Register = () => {
         ...formData,
         idProof: formData.idProof ? formData.idProof.name : null
       });
+
 
       if (!formData.idProof) {
         setGeneralError('Please upload your ID proof.');

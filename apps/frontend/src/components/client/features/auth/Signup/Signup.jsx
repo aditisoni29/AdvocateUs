@@ -1,10 +1,9 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
+import { FaEnvelope, FaIdCard, FaLock, FaPhone, FaUser } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaUser, FaEnvelope, FaLock, FaPhone, FaIdCard } from 'react-icons/fa';
-import './signup.css';
-import { useAuth } from '../../../../context/AuthContext';
 import AU_Logo from '../../../../assets/images/AU-Logo.png';
-import { useForm } from '../../../../hooks/useForm';
+import { useAuth } from '../../../../context/AuthContext';
+import './signup.css';
 
 
 const SignUp = () => {

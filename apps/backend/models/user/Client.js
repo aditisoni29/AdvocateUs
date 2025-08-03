@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 import User from '../user.js';
 
 const clientSchema = new mongoose.Schema({
-  name: { type: String, required: true, trim: true },
+  firstName: { type: String, required: true, trim: true },
+  lastName: { type: String, required: true, trim: true },  
   phone: { 
     type: String, 
     required: function() {

@@ -1,11 +1,11 @@
+import axios from 'axios';
 import React, { useEffect, useRef, useState } from 'react';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import { CLIENT_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
-import PhoneInput from 'react-phone-number-input';
-import 'react-phone-number-input/style.css';
-import axios from 'axios';
 
 // Global variable to store error message
 let globalError = '';
@@ -222,10 +222,9 @@ const SignupClient = ({ googlePrefill }) => {
         return;
       }
 
-      const payload = { ...formData, name: formData.fullName };
+      const payload = { ...formData };
       delete payload.fullName;
-      delete payload.firstName;
-      delete payload.lastName;
+      payload.name = formData.fullName.trim();
       
       // Use FormData for file upload
       const formPayload = new FormData();

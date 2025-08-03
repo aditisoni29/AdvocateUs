@@ -163,11 +163,17 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         return res.status(400).json({ message: 'Phone number must be exactly 10 digits.' });
       }
       
+      // Split name into firstName and lastName
+      const nameParts = req.body.name.trim().split(/\s+/);
+      const firstName = nameParts[0];
+      const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
+      
       user = new Client({
         email: req.body.email,
         password: req.body.password,
         role: 'client',
-        name: req.body.name,
+        firstName: firstName,
+        lastName: lastName,
         phone: cleanPhone,
         idProof: req.file ? req.file.filename : undefined
       });

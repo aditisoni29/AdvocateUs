@@ -19,7 +19,6 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
     { to: '/attorney/cases', label: 'Cases' },
     { to: '/attorney/elibrary', label: 'E-Library' },
     { to: '/attorney/causelist', label: 'Cause List' },
-    { to: '/admin/lmd', label: 'Lawyer Management System' },
   ];
 
   const handleLogout = () => {
