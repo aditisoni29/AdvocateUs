@@ -1480,10 +1480,10 @@ const handleTaskToggle = (taskId, currentStatus) => {
           <TasksContent>
             <TaskProgress>
               <ProgressInfo>
-                <span>Overall Progress</span>
+                <span>Priority Tasks Progress</span>
                 <span>
                   {tasks.length
-                    ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                    ? `${Math.round((tasks.filter(t => (t.priority === 'high' || t.status !== 'completed') && t.status === 'completed').length / tasks.filter(t => t.priority === 'high' || t.status !== 'completed').length) * 100)}%`
                     : '0%'}
                 </span>
               </ProgressInfo>
@@ -1491,7 +1491,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
                 <ProgressFill
                   style={{
                     width: tasks.length
-                      ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                      ? `${Math.round((tasks.filter(t => (t.priority === 'high' || t.status !== 'completed') && t.status === 'completed').length / tasks.filter(t => t.priority === 'high' || t.status !== 'completed').length) * 100)}%`
                       : '0%',
                   }}
                 />
@@ -1501,23 +1501,124 @@ const handleTaskToggle = (taskId, currentStatus) => {
               {tasksLoading ? (
                 <div>Loading tasks…</div>
               ) : tasks.length === 0 ? (
-                <div>No tasks assigned.</div>
+                // Show filtered sample tasks when no real tasks are available
+                <>
+                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '0.5rem', fontStyle: 'italic' }}>
+                    High priority & incomplete tasks (click "View All" to manage real tasks)
+                  </div>
+                  {/* Filter sample tasks to show only high priority or incomplete ones */}
+                  {[
+                    {
+                      id: 'sample-task-2',
+                      title: 'Review Wilson v. State case files',
+                      description: 'Complete review of all evidence and prepare preliminary analysis',
+                      dueDate: '8/5/2025',
+                      estimatedTime: '4h',
+                      assigned: 'John Doe',
+                      status: 'pending',
+                      priority: 'high',
+                      checked: false
+                    },
+                    {
+                      id: 'sample-task-4',
+                      title: 'Court filing deadline - Smith case',
+                      description: 'Submit motion for summary judgment in Smith v. Corporation',
+                      dueDate: '8/10/2025',
+                      estimatedTime: '2h',
+                      assigned: 'John Doe',
+                      status: 'pending',
+                      priority: 'high',
+                      checked: false
+                    },
+                    {
+                      id: 'sample-task-5',
+                      title: 'Client meeting preparation',
+                      description: 'Prepare presentation and gather documents for Johnson case meeting',
+                      dueDate: '8/12/2025',
+                      estimatedTime: '1.5h',
+                      assigned: 'John Doe',
+                      status: 'pending',
+                      priority: 'medium',
+                      checked: false
+                    }
+                  ].map(task => (
+                    <TaskItem key={task.id}>
+                      <TaskCheckbox
+                        id={task.id}
+                        checked={task.checked}
+                        disabled
+                      />
+                      <TaskLabel htmlFor={task.id}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                          <TaskTitle className="task-title">
+                            {task.title}
+                            {task.priority === 'high' && (
+                              <span style={{ 
+                                backgroundColor: '#ef4444', 
+                                color: 'white', 
+                                fontSize: '0.6rem', 
+                                padding: '0.1rem 0.3rem', 
+                                borderRadius: '0.2rem', 
+                                marginLeft: '0.5rem' 
+                              }}>
+                                HIGH
+                              </span>
+                            )}
+                          </TaskTitle>
+                          <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                            {task.description}
+                          </div>
+                          <div style={{ fontSize: '0.75rem', color: '#64748b', display: 'flex', gap: '1rem' }}>
+                            <span>Due: {task.dueDate}</span>
+                            <span>{task.estimatedTime} estimated</span>
+                            <span>Assigned: {task.assigned}</span>
+                          </div>
+                        </div>
+                        <TaskDue>Due {task.dueDate}</TaskDue>
+                      </TaskLabel>
+                    </TaskItem>
+                  ))}
+                </>
               ) : (
-                tasks.map(task => (
-                  <TaskItem key={task._id}>
-                    <TaskCheckbox
-                      id={`task${task._id}`}
-                      checked={task.status === 'completed'}
-                      onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
-                    />
-                    <TaskLabel htmlFor={`task${task._id}`}>
-                      <TaskTitle className="task-title">{task.title}</TaskTitle>
-                      <TaskDue>
-                        {task.status === 'completed' ? 'Completed' : `Due ${task.dueDate}`}
-                      </TaskDue>
-                    </TaskLabel>
-                  </TaskItem>
-                ))
+                // Filter real tasks to show only high priority or incomplete ones
+                tasks
+                  .filter(task => task.priority === 'high' || task.status !== 'completed')
+                  .map(task => (
+                    <TaskItem key={task._id}>
+                      <TaskCheckbox
+                        id={`task${task._id}`}
+                        checked={task.status === 'completed'}
+                        onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
+                      />
+                      <TaskLabel htmlFor={`task${task._id}`}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                          <TaskTitle className="task-title">
+                            {task.title}
+                            {task.priority === 'high' && (
+                              <span style={{ 
+                                backgroundColor: '#ef4444', 
+                                color: 'white', 
+                                fontSize: '0.6rem', 
+                                padding: '0.1rem 0.3rem', 
+                                borderRadius: '0.2rem', 
+                                marginLeft: '0.5rem' 
+                              }}>
+                                HIGH
+                              </span>
+                            )}
+                          </TaskTitle>
+                          {task.description && (
+                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                              {task.description}
+                            </div>
+                          )}
+                        </div>
+                        <TaskDue>
+                          {task.status === 'completed' ? 'Completed' : `Due ${task.dueDate}`}
+                        </TaskDue>
+                      </TaskLabel>
+                    </TaskItem>
+                  ))
               )}
             </TaskList>
           </TasksContent>

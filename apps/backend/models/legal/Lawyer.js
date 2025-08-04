@@ -1,5 +1,5 @@
 // models/Lawyer.js
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const lawyerSchema = new mongoose.Schema({
   firmId: { type: mongoose.Schema.Types.ObjectId, ref: 'Firm', required: true },
