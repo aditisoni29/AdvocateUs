@@ -116,10 +116,13 @@ router.get('/csrf-token', csrfProtection, (req, res) => {
 });
 
 // Signup route (using MongoDB)
-router.post('/signup', upload.single('idProof'), async (req, res) => {
+router.post('/signup', upload.fields([
+  { name: 'idProof', maxCount: 1 },
+  { name: 'barCouncilFile', maxCount: 1 }
+]), async (req, res) => {
   console.log('=== SIGNUP ROUTE HIT ===');
   console.log('Request body:', req.body);
-  console.log('Request file:', req.file);
+  console.log('Request files:', req.files);
   
   try {
     // Default to client if userType is not provided (for Signup.jsx component)
@@ -169,7 +172,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         role: 'client',
         name: req.body.name,
         phone: cleanPhone,
-        idProof: req.file ? req.file.filename : undefined
+        idProof: req.files?.idProof ? req.files.idProof[0].filename : undefined
       });
     } else if (userType === 'lawyer' || userType === 'attorney') {
       console.log('Lawyer signup validation - checking fields:', {
@@ -180,12 +183,13 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         password: !!req.body.password,
         barNumber: !!req.body.barNumber,
         yearsOfExperience: !!req.body.yearsOfExperience,
-        specialties: !!req.body.specialties
+        specialties: !!req.body.specialties,
+        barCouncilFile: !!req.files?.barCouncilFile
       });
       
-      if (!req.body.firstName || !req.body.lastName || !req.body.contact_phone || !req.body.email || !req.body.password || !req.body.barNumber || !req.body.yearsOfExperience || !req.body.specialties) {
+      if (!req.body.firstName || !req.body.lastName || !req.body.contact_phone || !req.body.email || !req.body.password || !req.body.barNumber || !req.body.yearsOfExperience || !req.body.specialties || !req.files?.barCouncilFile) {
         console.log('Lawyer validation failed - missing fields');
-        return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
+        return res.status(400).json({ message: 'All required fields are missing for lawyer. Please ensure you have uploaded your Bar Council ID card.' });
       }
       user = new Lawyer({
         email: req.body.email,
@@ -197,7 +201,8 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         barNumber: req.body.barNumber,
         yearsOfExperience: req.body.yearsOfExperience,
         specialties: JSON.parse(req.body.specialties),
-        idProof: req.file ? req.file.filename : undefined
+        barCouncilFile: req.files?.barCouncilFile ? req.files.barCouncilFile[0].filename : undefined,
+        idProof: req.files?.idProof ? req.files.idProof[0].filename : undefined
       });
       console.log('Lawyer user object created successfully');
     } else if (userType === 'firm') {
@@ -223,7 +228,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
         specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined
+        idProof: req.files?.idProof ? req.files.idProof[0].filename : undefined
       });
     } else {
       return res.status(400).json({ message: 'Invalid user type.' });
