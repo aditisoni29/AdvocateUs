@@ -61,8 +61,8 @@ api.interceptors.response.use(
         return api(config);
       } catch (refreshError) {
         console.error('Failed to refresh CSRF token:', refreshError);
-        window.location.reload();
-        return Promise.reject(new Error('CSRF token expired. Refreshing page...'));
+        // Don't reload the page, just reject with an error
+        return Promise.reject(new Error('CSRF token expired. Please try again.'));
       }
     }
 

@@ -936,7 +936,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify({ status: !currentStatus }),
+    body: JSON.stringify({ completed: !currentStatus }),
   })
     .then(res => res.json())
     .then(() => {

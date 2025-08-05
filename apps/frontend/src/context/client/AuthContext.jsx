@@ -167,20 +167,28 @@ export const AuthProvider = ({ children }) => {
     setError('');
     try {
       const resp = await api.post('/auth/login', { email, password });
+      
       const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
+      
       if (!token || !user) {
         throw new Error('Invalid login response');
       }
-      localStorage.setItem('token', token); // Standardized
+      localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
       return user;
     } catch (err) {
-      const msg = err.response?.data?.message || 'Invalid email or password';
+      const msg = err.response?.data?.message || err.message || 'Invalid email or password';
       setError(msg);
-      throw new Error(msg);
+      
+      // Create a proper error object that preserves the original error
+      const loginError = new Error(msg);
+      loginError.response = err.response;
+      loginError.status = err.response?.status;
+      loginError.data = err.response?.data;
+      throw loginError;
     } finally {
       setLoading(false);
     }
@@ -240,6 +248,7 @@ export const AuthProvider = ({ children }) => {
         currentUser,
         loading,
         error,
+        setError,
         signup,
         login,
         logout,

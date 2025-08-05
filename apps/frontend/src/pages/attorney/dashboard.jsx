@@ -1,21 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  FaBell,
-  FaCalendarAlt,
-  FaChartLine,
-  FaCheck,
-  FaChevronRight,
-  FaClock,
-  FaComments,
-  FaEnvelopeOpenText,
-  FaFileAlt,
-  FaFilePdf,
-  FaHistory,
-  FaMagic,
-  FaPenNib,
-  FaPlus,
-  FaPuzzlePiece,
-  FaUsers
+    FaBell,
+    FaCalendarAlt,
+    FaChartLine,
+    FaCheck,
+    FaChevronRight,
+    FaClock,
+    FaComments,
+    FaEnvelopeOpenText,
+    FaFileAlt,
+    FaFilePdf,
+    FaHistory,
+    FaMagic,
+    FaPenNib,
+    FaPlus,
+    FaPuzzlePiece,
+    FaUsers
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import 'reactjs-popup/dist/index.css';
@@ -971,7 +971,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify({ status: !currentStatus }),
+    body: JSON.stringify({ completed: !currentStatus }),
   })
     .then(res => res.json())
     .then(() => {

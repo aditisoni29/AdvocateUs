@@ -10,7 +10,7 @@ import '../styles/pages/SignupGlobal.css';
 import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
 
 const LoginPage = () => {
-  const { login, setUserData, isAuthenticated, currentUser } = useAuth();
+  const { login, setUserData, isAuthenticated, currentUser, error: authError, setError } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -60,8 +60,10 @@ const LoginPage = () => {
     }
   };
 
-  const handleSubmit = async e => {
+    const handleSubmit = async e => {
     e?.preventDefault();
+    e?.stopPropagation();
+    
     setIsSubmitting(true);
 
     const validationErrors = validateForm(formData, LOGIN_VALIDATION_RULES);
@@ -70,13 +72,9 @@ const LoginPage = () => {
       setIsSubmitting(false);
       return;
     }
-    setErrors({});
 
     try {
       const user = await login(formData.email, formData.password);
-
-      console.log('🔍 Login successful, user data:', user);
-      console.log('🔍 User role:', user.role);
 
       // Role-based redirect
       const roleToDashboardPath = {
@@ -87,10 +85,9 @@ const LoginPage = () => {
         employee: '/employee-dashboard',
       };
       const dashboardPath = roleToDashboardPath[user.role] || '/home';
-      console.log('🔍 Redirecting to:', dashboardPath);
       navigate(dashboardPath);
     } catch (apiError) {
-      setErrors({ general: apiError.message || 'An unexpected error occurred. Please try again.' });
+      // AuthContext already handles error display
     } finally {
       setIsSubmitting(false);
     }
@@ -98,23 +95,16 @@ const LoginPage = () => {
 
   const handleGoogleSuccess = async (credentialResponse) => {
     setIsGoogleLoading(true);
+    setErrors({});
+    
     try {
-      console.log('🔍 Google OAuth login success:', credentialResponse.credential);
-      console.log('🔍 Making request to:', '/v1/auth/google/login');
-      console.log('🔍 Request payload:', { credential: credentialResponse.credential });
-
-      // Use the configured api instance instead of direct fetch
       const response = await api.post('/v1/auth/google/login', {
         credential: credentialResponse.credential
       });
 
-      console.log('🔍 Response received:', response);
       const data = response.data;
 
       if (response.status === 200) {
-        console.log('🔍 Login successful, user data:', data.user);
-        
-        // Use setUserData instead of login to avoid API calls
         const token = data.accessToken || data.token;
         const user = data.user;
         
@@ -131,16 +121,11 @@ const LoginPage = () => {
           employee: '/employee-dashboard',
         };
         const dashboardPath = roleToDashboardPath[user.role] || '/dashboard';
-        console.log('🔍 Redirecting to:', dashboardPath);
         navigate(dashboardPath);
       } else {
-        console.log('🔍 Login failed:', data.message);
         setErrors({ general: data.message || 'Google login failed. Please try again.' });
       }
     } catch (error) {
-      console.error('🔍 Google login error:', error);
-      console.error('🔍 Error response:', error.response);
-      console.error('🔍 Error config:', error.config);
       setErrors({ general: error.response?.data?.message || 'Google login failed. Please try again.' });
     } finally {
       setIsGoogleLoading(false);
@@ -163,8 +148,8 @@ const LoginPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            {/* Force form not to navigate away */}
-            <form action="#" onSubmit={handleSubmit} className="signup-form-main">
+            {/* Remove form action and prevent default form submission */}
+            <div className="signup-form-main">
               <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 8 }}>
                 Sign In
               </h2>
@@ -172,7 +157,11 @@ const LoginPage = () => {
                 Welcome back! Please log in to your account.
               </p>
 
-              {errors.general && <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 16 }}>{errors.general}</div>}
+                             {(errors.general || authError) && (
+                 <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 16, color: '#dc2626', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' }}>
+                   {authError || errors.general}
+                 </div>
+               )}
 
               {/* Google OAuth Button */}
               <div style={{ marginBottom: 24 }}>
@@ -252,22 +241,22 @@ const LoginPage = () => {
                 </Link>
               </div>
 
-              {/* now just a normal button, so never do a full form submit */}
-              <motion.button
-                type="button"
-                onClick={handleSubmit}
-                className="btn btn-primary btn-large"
-                disabled={isSubmitting || isGoogleLoading}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                {isSubmitting ? 'Signing In...' : 'Login'}
-              </motion.button>
+                             {/* Login button */}
+               <motion.button
+                 type="button"
+                 onClick={handleSubmit}
+                 className="btn btn-primary btn-large"
+                 disabled={isSubmitting || isGoogleLoading}
+                 whileHover={{ scale: 1.03 }}
+                 whileTap={{ scale: 0.98 }}
+               >
+                 {isSubmitting ? 'Signing In...' : 'Login'}
+               </motion.button>
 
               <div className="signup-login-link">
                 Don&apos;t have an account? <Link to="/auth/signup-type">Sign up</Link>
               </div>
-            </form>
+            </div>
           </motion.div>
         </div>
 
