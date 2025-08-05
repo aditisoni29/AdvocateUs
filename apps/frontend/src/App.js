@@ -67,6 +67,7 @@ const CalendarPage = lazy(() => import("./pages/client/documents/CalendarPage"))
 const NotificationsPage = lazy(() => import("./pages/client/notifications/NotificationsPage"));
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
+const ClientEvents = lazy(() => import("./pages/client/cases/Event"));
 
 const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
@@ -264,6 +265,22 @@ function App() {
                     element={
                       <ProtectedRoute requiredRole="client">
                         <DashboardLayout><AppointmentsPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/events"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><ClientEvents /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/documents"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><DocumentsPage /></DashboardLayout>
                       </ProtectedRoute>
                     }
                   />
