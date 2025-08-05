@@ -1,8 +1,10 @@
 import './models/user/Employee.js';
 
 import dotenv from 'dotenv';
+import jwt from 'jsonwebtoken';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import User from './models/user.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -167,12 +169,68 @@ const io = new SocketServer(server, {
   path: '/socket.io'
 });
 
-// Socket authentication temporarily disabled for debugging
+// Socket authentication
 io.use(async (socket, next) => {
   console.log('🔍 Socket connection attempt - socket.id:', socket.id);
-  console.log('🔍 Socket handshake query:', socket.handshake.query);
-  // Allow all connections without authentication for debugging
-  next();
+  console.log('🔍 Socket handshake auth:', socket.handshake.auth);
+  console.log('🔍 JWT_SECRET exists:', !!process.env.JWT_SECRET);
+  console.log('🔍 JWT_SECRET length:', process.env.JWT_SECRET ? process.env.JWT_SECRET.length : 0);
+  console.log('🔍 JWT_SECRET first 10 chars:', process.env.JWT_SECRET ? process.env.JWT_SECRET.substring(0, 10) + '...' : 'undefined');
+  console.log('🔍 JWT object type:', typeof jwt);
+  console.log('🔍 JWT object keys:', Object.keys(jwt || {}));
+  console.log('🔍 JWT verify function exists:', typeof jwt?.verify);
+  
+  try {
+    const token = socket.handshake.auth.token;
+    if (!token) {
+      console.log('❌ No token provided');
+      return next(new Error('Authentication token required'));
+    }
+
+    console.log('🔍 Token received:', token.substring(0, 20) + '...');
+    console.log('🔍 Token length:', token.length);
+    console.log('🔍 Token structure check - contains dots:', token.split('.').length === 3);
+
+    // Verify JWT token
+    console.log('🔍 Attempting JWT verification...');
+    console.log('🔍 Using JWT_SECRET:', process.env.JWT_SECRET ? 'Secret is set' : 'Secret is NOT set');
+    
+    let payload;
+    try {
+      if (typeof jwt.verify !== 'function') {
+        console.error('❌ jwt.verify is not a function. jwt object:', jwt);
+        return next(new Error('JWT library not properly loaded'));
+      }
+      
+      payload = jwt.verify(token, process.env.JWT_SECRET);
+      console.log('🔍 JWT verification successful, payload:', payload);
+    } catch (jwtError) {
+      console.error('❌ JWT verification failed:', jwtError.message);
+      console.error('❌ JWT error name:', jwtError.name);
+      console.error('❌ JWT error stack:', jwtError.stack);
+      return next(new Error('JWT verification failed: ' + jwtError.message));
+    }
+    
+    // Get user from database
+    console.log('🔍 Looking for user with _id:', payload._id);
+    const user = await User.findById(payload._id).select('-password -refreshToken').lean();
+    
+    if (!user) {
+      console.log('❌ User not found in database');
+      return next(new Error('User not found'));
+    }
+
+    console.log('🔍 User found:', { _id: user._id, email: user.email, role: user.role });
+
+    // Attach user to socket
+    socket.user = user;
+    console.log('✅ Socket authenticated for user:', user._id, 'role:', user.role);
+    next();
+  } catch (error) {
+    console.error('❌ Socket authentication failed:', error.message);
+    console.error('❌ Error stack:', error.stack);
+    return next(new Error('Authentication failed'));
+  }
 });
 
 app.use((req, res, next) => { req.io = io; next(); });

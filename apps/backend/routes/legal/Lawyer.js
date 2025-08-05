@@ -5,7 +5,7 @@ import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.
 import Appointment from '../../models/Appointment.js';
 import Notification from '../../models/legal/Notification.js';
 import Payments from '../../models/legal/Payment.js';
-import Task from '../../models/legal/Task.js';
+import LawyerTask from '../../models/legal/Task.js';
 import User from '../../models/user.js';
 import Employee from '../../models/user/Employee.js'; // Ensure this import is at the top
 import Lawyer from '../../models/user/Lawyer.js'; // <-- Add this import
@@ -46,14 +46,14 @@ router.get('/:id', async (req, res) => {
 // — Tasks —
 // POST create a task for a lawyer (admin only)
 router.post('/:id/tasks', requireRoles('admin','firm'), async (req, res) => {
-  const task = new Task({ lawyerId: req.params.id, ...req.body });
+  const task = new LawyerTask({ lawyerId: req.params.id, ...req.body });
   await task.save();
   res.status(201).json(task);
 });
 
 // GET tasks for a lawyer (lawyer, employee, admin)
 router.get('/:id/tasks', async (req, res) => {
-  const tasks = await Task.find({ lawyerId: req.params.id });
+  const tasks = await LawyerTask.find({ lawyerId: req.params.id });
   res.json(tasks);
 });
 
@@ -62,7 +62,7 @@ router.patch('/:lawyerId/tasks/:taskId', async (req, res) => {
   const { lawyerId, taskId } = req.params;
   const { completed } = req.body;
   const status = completed ? 'completed' : 'pending';
-  const task = await Task.findOneAndUpdate(
+  const task = await LawyerTask.findOneAndUpdate(
     { _id: taskId, lawyerId },
     { status },
     { new: true }

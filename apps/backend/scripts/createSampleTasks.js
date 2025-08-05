@@ -1,7 +1,7 @@
-import mongoose from 'mongoose';
-import Task from '../models/legal/Task.js';
-import Lawyer from '../models/legal/Lawyer.js';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import Lawyer from '../models/legal/Lawyer.js';
+import LawyerTask from '../models/legal/Task.js';
 
 dotenv.config();
 
@@ -67,11 +67,11 @@ const createSampleTasks = async () => {
     ];
 
     // Clear existing tasks for this lawyer
-    await Task.deleteMany({ lawyerId: lawyer._id });
+    await LawyerTask.deleteMany({ lawyerId: lawyer._id });
     console.log('✅ Cleared existing tasks');
 
     // Create new tasks
-    const createdTasks = await Task.insertMany(sampleTasks);
+    const createdTasks = await LawyerTask.insertMany(sampleTasks);
     console.log(`✅ Created ${createdTasks.length} sample tasks:`);
 
     createdTasks.forEach((task, index) => {
