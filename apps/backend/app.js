@@ -1,9 +1,9 @@
 import './models/user/Employee.js';
 
 import dotenv from 'dotenv';
-import jwt from 'jsonwebtoken';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import jwt from 'jsonwebtoken';
 import User from './models/user.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -176,9 +176,6 @@ io.use(async (socket, next) => {
   console.log('🔍 JWT_SECRET exists:', !!process.env.JWT_SECRET);
   console.log('🔍 JWT_SECRET length:', process.env.JWT_SECRET ? process.env.JWT_SECRET.length : 0);
   console.log('🔍 JWT_SECRET first 10 chars:', process.env.JWT_SECRET ? process.env.JWT_SECRET.substring(0, 10) + '...' : 'undefined');
-  console.log('🔍 JWT object type:', typeof jwt);
-  console.log('🔍 JWT object keys:', Object.keys(jwt || {}));
-  console.log('🔍 JWT verify function exists:', typeof jwt?.verify);
   
   try {
     const token = socket.handshake.auth.token;
@@ -197,11 +194,6 @@ io.use(async (socket, next) => {
     
     let payload;
     try {
-      if (typeof jwt.verify !== 'function') {
-        console.error('❌ jwt.verify is not a function. jwt object:', jwt);
-        return next(new Error('JWT library not properly loaded'));
-      }
-      
       payload = jwt.verify(token, process.env.JWT_SECRET);
       console.log('🔍 JWT verification successful, payload:', payload);
     } catch (jwtError) {

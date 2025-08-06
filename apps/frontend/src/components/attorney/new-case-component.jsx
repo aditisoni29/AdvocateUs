@@ -1,6 +1,6 @@
 // src/pages/NewCase.jsx
 import axios from 'axios';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FiArrowLeft,
   FiAward,
@@ -222,6 +222,29 @@ const FormTitle = styled.h2`
 
   @media (min-width: 768px) {
     font-size: 1.75rem;
+  }
+`;
+
+// Add this after the Spinner styled component (around line 350)
+
+const FormActions = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--gray-light);
+  gap: 1rem;
+
+  @media (max-width: 768px) {
+    flex-direction: column-reverse;
+    gap: 1rem;
+    
+    > div {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
   }
 `;
 
@@ -460,20 +483,6 @@ const ErrorMessage = styled.div`
   border-left: 3px solid var(--error);
 `;
 
-const FormActions = styled.div`
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--gray-medium);
-
-  @media (min-width: 576px) {
-    flex-direction: row;
-    justify-content: space-between;
-  }
-`;
-
 const Spinner = styled.span`
   display: inline-block;
   width: 1rem;
@@ -488,6 +497,43 @@ const Spinner = styled.span`
     to { transform: rotate(360deg); }
   }
 `;
+
+const useDebounce = (value, delay) => {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+};
+
+function debounce(func, wait, immediate) {
+  let timeout;
+  const debounced = function executedFunction(...args) {
+    const later = () => {
+      timeout = null;
+      if (!immediate) func(...args);
+    };
+    const callNow = immediate && !timeout;
+    clearTimeout(timeout);
+    timeout = setTimeout(later, wait);
+    if (callNow) func(...args);
+  };
+  
+  debounced.cancel = function() {
+    clearTimeout(timeout);
+    timeout = null;
+  };
+  
+  return debounced;
+}
 
 const NewCase = () => {
   const navigate = useNavigate();
@@ -507,6 +553,15 @@ const NewCase = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError]           = useState('');
   const [currentStep, setCurrentStep] = useState(1);
+  const [locationQuery, setLocationQuery] = useState('');
+  const [locationSuggestions, setLocationSuggestions] = useState([]);
+  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(false);
+  const locationDropdownRef = useRef(null);
+  const locationControllerRef = useRef(null);
+
+  // Debounce the location query
+  const debouncedLocationQuery = useDebounce(locationQuery, 400);
 
   const generateCaseNumber = useCallback(() => {
     const prefix = formData.caseType
@@ -622,6 +677,100 @@ navigate('/attorney/cases', {
       setIsSubmitting(false);
     }
   }, [formData, generateCaseNumber, navigate, validateStep]);
+
+  // Simpler, more reliable implementation
+  const fetchLocationSuggestions = useCallback(async (query) => {
+    // Don't search if too short
+    if (!query || query.length < 2) {
+      setLocationSuggestions([]);
+      setShowLocationDropdown(false);
+      setIsLoadingLocations(false);
+      return;
+    }
+
+    // Cancel previous request
+    if (locationControllerRef.current) {
+      locationControllerRef.current.abort();
+    }
+
+    // Create new controller
+    const controller = new AbortController();
+    locationControllerRef.current = controller;
+    setIsLoadingLocations(true);
+
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`,
+        {
+          signal: controller.signal,
+          headers: {
+            'User-Agent': 'AdvocateUs/1.0'
+          }
+        }
+      );
+
+      if (!response.ok) throw new Error('Network response was not ok');
+
+      const data = await response.json();
+
+      if (data && data.length > 0) {
+        const suggestions = data.map(item => ({
+          display_name: item.display_name || '',
+          name: item.name || item.display_name?.split(',')[0] || 'Unknown',
+          id: item.place_id || Math.random().toString()
+        }));
+        setLocationSuggestions(suggestions);
+        setShowLocationDropdown(true);
+      } else {
+        setLocationSuggestions([]);
+        setShowLocationDropdown(false);
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error('Error fetching locations:', error);
+      }
+    } finally {
+      if (locationControllerRef.current === controller || !locationControllerRef.current) {
+        setIsLoadingLocations(false);
+      }
+    }
+  }, []);
+
+  const handleLocationChange = useCallback((e) => {
+    const value = e.target.value;
+    handleChange(e);
+    setLocationQuery(value);
+    // Loading state is handled in fetchLocationSuggestions
+  }, [handleChange]);
+
+  // Handle location selection
+  const handleLocationSelect = useCallback((suggestion) => {
+    setFormData(prev => ({ ...prev, courtName: suggestion.display_name }));
+    setShowLocationDropdown(false);
+    setLocationSuggestions([]);
+    setIsLoadingLocations(false);
+  }, []);
+
+  // Outside click handler
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (locationDropdownRef.current && !locationDropdownRef.current.contains(event.target)) {
+        setShowLocationDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Fetch location suggestions when debounced query changes
+  useEffect(() => {
+    fetchLocationSuggestions(debouncedLocationQuery);
+    // Cleanup function to cancel pending requests
+    return () => {
+      fetchLocationSuggestions.cancel?.();
+    };
+  }, [debouncedLocationQuery, fetchLocationSuggestions]);
 
   return (
     <>
@@ -778,13 +927,73 @@ navigate('/attorney/cases', {
                 <FormRow>
                   <FormGroup>
                     <Label htmlFor="courtName">Court Location</Label>
-                    <Input
-                      id="courtName"
-                      name="courtName"
-                      value={formData.courtName}
-                      onChange={handleChange}
-                      placeholder="Enter court location"
-                    />
+                    <div style={{ position: 'relative' }} ref={locationDropdownRef}>
+                      <Input
+                        id="courtName"
+                        name="courtName"
+                        value={formData.courtName}
+                        onChange={handleLocationChange}
+                        placeholder="Enter court location (e.g., Supreme Court)"
+                        autoComplete="off"
+                      />
+                      {isLoadingLocations && (
+                        <div style={{
+                          position: 'absolute',
+                          right: '12px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          zIndex: 10,
+                          pointerEvents: 'none'
+                        }}>
+                          <Spinner />
+                        </div>
+                      )}
+                      {showLocationDropdown && locationSuggestions.length > 0 && (
+                        <div style={{
+                          position: 'absolute',
+                          top: '100%',
+                          left: 0,
+                          right: 0,
+                          backgroundColor: 'white',
+                          border: '2px solid #007bff',
+                          borderRadius: '8px',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                          zIndex: 1000,
+                          maxHeight: '300px',
+                          overflowY: 'auto'
+                        }}>
+                          {locationSuggestions.map((suggestion, index) => (
+                            <div
+                              key={suggestion.id}
+                              style={{
+                                padding: '12px 16px',
+                                cursor: 'pointer',
+                                borderBottom: index < locationSuggestions.length - 1 ? '1px solid #eee' : 'none',
+                                fontSize: '0.875rem',
+                                backgroundColor: 'white'
+                              }}
+                              className="location-suggestion"
+                              onClick={() => handleLocationSelect(suggestion)}
+                            >
+                              <div style={{ 
+                                fontWeight: '500', 
+                                color: '#333',
+                                marginBottom: '2px'
+                              }}>
+                                {suggestion.name}
+                              </div>
+                              <div style={{ 
+                                fontSize: '0.75rem', 
+                                color: '#666',
+                                lineHeight: '1.3'
+                              }}>
+                                {suggestion.display_name}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </FormGroup>
                   <FormGroup>
                     <Label htmlFor="judge">Presiding Judge</Label>
@@ -795,7 +1004,7 @@ navigate('/attorney/cases', {
                         name="judge"
                         value={formData.judge}
                         onChange={handleChange}
-                        placeholder="Judge’s name"
+                        placeholder="Judge's name"
                         $hasIcon
                       />
                     </div>
@@ -864,3 +1073,16 @@ navigate('/attorney/cases', {
 };
 
 export default NewCase;
+
+
+
+
+
+
+
+
+
+
+
+
+

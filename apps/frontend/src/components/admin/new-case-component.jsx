@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useRef, useEffect } from 'react';
 import {
   FiArrowLeft,
   FiAward,
@@ -493,7 +493,7 @@ const NewCase = () => {
   const [formData, setFormData] = useState({
     title:       '',
     caseNumber:  '',
-    client:      '',    // ← renamed from petitioner
+    client:      '',
     caseType:    '',
     description: '',
     filingDate:  '',
@@ -506,6 +506,119 @@ const NewCase = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError]           = useState('');
   const [currentStep, setCurrentStep] = useState(1);
+  // Location dropdown states
+  const [locationQuery, setLocationQuery] = useState('');
+  const [locationSuggestions, setLocationSuggestions] = useState([]);
+  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(false);
+  const locationDropdownRef = useRef(null);
+  const locationControllerRef = useRef(null);
+
+  // Move handleChange above all hooks that use it
+  const handleChange = useCallback((e) => {
+    const { name, value } = e.target;
+    setFormData(f => ({ ...f, [name]: value }));
+  }, []);
+
+  // Debounce the location query
+  const useDebounce = (value, delay) => {
+    const [debouncedValue, setDebouncedValue] = useState(value);
+    useEffect(() => {
+      const handler = setTimeout(() => {
+        setDebouncedValue(value);
+      }, delay);
+      return () => {
+        clearTimeout(handler);
+      };
+    }, [value, delay]);
+    return debouncedValue;
+  };
+  const debouncedLocationQuery = useDebounce(locationQuery, 400);
+
+  // Fetch location suggestions
+  const fetchLocationSuggestions = useCallback(async (query) => {
+    if (!query || query.length < 2) {
+      setLocationSuggestions([]);
+      setShowLocationDropdown(false);
+      setIsLoadingLocations(false);
+      return;
+    }
+    if (locationControllerRef.current) {
+      locationControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    locationControllerRef.current = controller;
+    setIsLoadingLocations(true);
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`,
+        {
+          signal: controller.signal,
+          headers: {
+            'User-Agent': 'AdvocateUs/1.0'
+          }
+        }
+      );
+      if (!response.ok) throw new Error('Network response was not ok');
+      const data = await response.json();
+      if (data && data.length > 0) {
+        const suggestions = data.map(item => ({
+          display_name: item.display_name || '',
+          name: item.name || item.display_name?.split(',')[0] || 'Unknown',
+          id: item.place_id || Math.random().toString()
+        }));
+        setLocationSuggestions(suggestions);
+        setShowLocationDropdown(true);
+      } else {
+        setLocationSuggestions([]);
+        setShowLocationDropdown(false);
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error('Error fetching locations:', error);
+      }
+    } finally {
+      if (locationControllerRef.current === controller || !locationControllerRef.current) {
+        setIsLoadingLocations(false);
+      }
+    }
+  }, []);
+
+  // Location input change handler
+  const handleLocationChange = useCallback((e) => {
+    const value = e.target.value;
+    handleChange(e);
+    setLocationQuery(value);
+    // Loading state is handled in fetchLocationSuggestions
+  }, [handleChange]);
+
+  // Handle location selection
+  const handleLocationSelect = useCallback((suggestion) => {
+    setFormData(prev => ({ ...prev, courtName: suggestion.display_name }));
+    setLocationQuery(suggestion.display_name);
+    setShowLocationDropdown(false);
+    setLocationSuggestions([]);
+    setIsLoadingLocations(false);
+  }, []);
+
+  // Outside click handler
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (locationDropdownRef.current && !locationDropdownRef.current.contains(event.target)) {
+        setShowLocationDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Fetch location suggestions when debounced query changes
+  useEffect(() => {
+    fetchLocationSuggestions(debouncedLocationQuery);
+    return () => {
+      fetchLocationSuggestions.cancel?.();
+    };
+  }, [debouncedLocationQuery, fetchLocationSuggestions]);
 
   const generateCaseNumber = useCallback(() => {
     const prefix = formData.caseType
@@ -514,11 +627,6 @@ const NewCase = () => {
     const randomNum = Math.floor(1000 + Math.random()*9000);
     return `${prefix}-${randomNum}-${new Date().getFullYear()}`;
   }, [formData.caseType]);
-
-  const handleChange = useCallback((e) => {
-    const { name, value } = e.target;
-    setFormData(f => ({ ...f, [name]: value }));
-  }, []);
 
   const validateStep = useCallback((step) => {
     switch (step) {
@@ -751,13 +859,73 @@ const NewCase = () => {
                 <FormRow>
                   <FormGroup>
                     <Label htmlFor="courtName">Court Location</Label>
-                    <Input
-                      id="courtName"
-                      name="courtName"
-                      value={formData.courtName}
-                      onChange={handleChange}
-                      placeholder="Enter court location"
-                    />
+                    <div style={{ position: 'relative' }} ref={locationDropdownRef}>
+                      <Input
+                        id="courtName"
+                        name="courtName"
+                        value={formData.courtName}
+                        onChange={handleLocationChange}
+                        placeholder="Enter court location"
+                        autoComplete="off"
+                      />
+                      {isLoadingLocations && (
+                        <div style={{
+                          position: 'absolute',
+                          right: '12px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          zIndex: 10,
+                          pointerEvents: 'none'
+                        }}>
+                          <Spinner />
+                        </div>
+                      )}
+                      {showLocationDropdown && locationSuggestions.length > 0 && (
+                        <div style={{
+                          position: 'absolute',
+                          top: '100%',
+                          left: 0,
+                          right: 0,
+                          backgroundColor: 'white',
+                          border: '2px solid #007bff',
+                          borderRadius: '8px',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                          zIndex: 1000,
+                          maxHeight: '300px',
+                          overflowY: 'auto'
+                        }}>
+                          {locationSuggestions.map((suggestion, index) => (
+                            <div
+                              key={suggestion.id}
+                              style={{
+                                padding: '12px 16px',
+                                cursor: 'pointer',
+                                borderBottom: index < locationSuggestions.length - 1 ? '1px solid #eee' : 'none',
+                                fontSize: '0.875rem',
+                                backgroundColor: 'white'
+                              }}
+                              className="location-suggestion"
+                              onClick={() => handleLocationSelect(suggestion)}
+                            >
+                              <div style={{ 
+                                fontWeight: '500', 
+                                color: '#333',
+                                marginBottom: '2px'
+                              }}>
+                                {suggestion.name}
+                              </div>
+                              <div style={{ 
+                                fontSize: '0.75rem', 
+                                color: '#666',
+                                lineHeight: '1.3'
+                              }}>
+                                {suggestion.display_name}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </FormGroup>
                   <FormGroup>
                     <Label htmlFor="judge">Presiding Judge</Label>
