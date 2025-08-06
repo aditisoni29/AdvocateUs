@@ -1073,7 +1073,6 @@ navigate('/attorney/cases', {
 };
 
 export default NewCase;
-<<<<<<< HEAD
 
 
 
@@ -1087,5 +1086,3 @@ export default NewCase;
 
 
 
-=======
->>>>>>> 2c21f20a77cd6303fd65119b0fa45dd90f34bb48
