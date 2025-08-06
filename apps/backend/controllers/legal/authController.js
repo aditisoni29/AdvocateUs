@@ -650,22 +650,47 @@ export const facebookSignup = async (req, res) => {
       return res.status(400).json({ error: 'User with this email already exists' });
     }
 
-    // Create new user
-    const newUser = new User({
+    // Determine the user type and role
+    const userRole = role || 'client';
+    const userType = role || 'client';
+
+    // Create base user data
+    const userData = {
       firstName: facebookUser.name?.split(' ')[0] || '',
       lastName: facebookUser.name?.split(' ').slice(1).join(' ') || '',
       fullName: facebookUser.name,
       displayName: facebookUser.name,
       email: facebookUser.email,
       avatar: facebookUser.picture?.data?.url,
-      userType: role || 'client',
-      role: role || 'client',
+      userType: userType,
+      role: userRole,
       isEmailVerified: true,
       isActive: true,
       facebookId: facebookUser.id,
       authProvider: 'facebook'
-    });
+    };
 
+    // Import role-specific models
+    let UserModel = User;
+    if (userRole === 'client') {
+      const { default: Client } = await import('../../models/user/Client.js');
+      UserModel = Client;
+      // For clients, set profileComplete to false so they can add phone later
+      userData.profileComplete = false;
+    } else if (userRole === 'lawyer') {
+      const { default: Lawyer } = await import('../../models/user/Lawyer.js');
+      UserModel = Lawyer;
+      // For lawyers, set profileComplete to false so they can complete profile later
+      userData.profileComplete = false;
+    } else if (userRole === 'firm') {
+      const { default: Firm } = await import('../../models/user/Firm.js');
+      UserModel = Firm;
+      // For firms, set profileComplete to false so they can complete profile later
+      userData.profileComplete = false;
+    }
+
+    // Create new user with the appropriate model
+    const newUser = new UserModel(userData);
     await newUser.save();
 
     // Generate JWT token
@@ -685,7 +710,8 @@ export const facebookSignup = async (req, res) => {
         role: newUser.role,
         avatar: newUser.avatar,
         isEmailVerified: newUser.isEmailVerified,
-        isActive: newUser.isActive
+        isActive: newUser.isActive,
+        profileComplete: newUser.profileComplete
       }
     });
   } catch (error) {
@@ -716,10 +742,22 @@ export const facebookLogin = async (req, res) => {
       return res.status(404).json({ error: 'User not found. Please sign up first.' });
     }
 
-    // Update Facebook ID if not set
+    // Update Facebook ID and avatar if not set
+    let updated = false;
     if (!user.facebookId) {
       user.facebookId = facebookUser.id;
       user.authProvider = 'facebook';
+      updated = true;
+    }
+    
+    // Update avatar if available and different
+    if (facebookUser.picture?.data?.url && user.avatar !== facebookUser.picture.data.url) {
+      user.avatar = facebookUser.picture.data.url;
+      updated = true;
+    }
+
+    // Save if any updates were made
+    if (updated) {
       await user.save();
     }
 
@@ -740,7 +778,8 @@ export const facebookLogin = async (req, res) => {
         role: user.role,
         avatar: user.avatar,
         isEmailVerified: user.isEmailVerified,
-        isActive: user.isActive
+        isActive: user.isActive,
+        profileComplete: user.profileComplete
       }
     });
   } catch (error) {

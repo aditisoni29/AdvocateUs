@@ -7,8 +7,8 @@ const clientSchema = new mongoose.Schema({
   phone: { 
     type: String, 
     required: function() {
-      // Phone is required only if user has a password (not Google OAuth)
-      return !this.googleId;
+      // Phone is required only if user has a password (not OAuth)
+      return !this.googleId && !this.facebookId;
     }
   },
   address: { type: String, trim: true },

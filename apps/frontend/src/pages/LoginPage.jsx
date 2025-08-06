@@ -11,7 +11,7 @@ import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
 import FacebookLogin from '../components/auth/FacebookLogin';
 
 const LoginPage = () => {
-  const { login, setUserData, isAuthenticated, currentUser, error: authError, setError } = useAuth();
+  const { login, setUserData, isAuthenticated, currentUser, error: authError, setError, facebookLogin } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({

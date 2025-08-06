@@ -355,7 +355,13 @@ const SignupClient = ({ googlePrefill }) => {
     try {
       console.log('🔍 Facebook OAuth signup success:', facebookData);
       
-      const user = await facebookLogin(facebookData);
+      // Add role information for client signup
+      const facebookDataWithRole = {
+        ...facebookData,
+        role: 'client'
+      };
+      
+      const user = await facebookLogin(facebookDataWithRole);
       
       console.log('🔍 Signup successful, user data:', user);
       console.log('🔍 User role:', user.role);
