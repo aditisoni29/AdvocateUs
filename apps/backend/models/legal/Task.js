@@ -11,5 +11,5 @@ const taskSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
-const Task = mongoose.models.Task || mongoose.model('Task', taskSchema);
-export default Task;
+const LawyerTask = mongoose.models.LawyerTask || mongoose.model('LawyerTask', taskSchema);
+export default LawyerTask;

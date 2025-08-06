@@ -12,6 +12,8 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
   const isActive = (path) => location.pathname === path;
 
+  const isDashboardPage = location.pathname.startsWith('/attorney-dashboard');
+
   const navLinks = [
     { to: '/attorney-dashboard', label: 'Dashboard' },
     { to: '/attorney/clients', label: 'My Clients' },
@@ -55,40 +57,42 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           gap: '2.5rem',
           paddingLeft: '3rem'
         }}>
-          {/* Sidebar Toggle Button */}
-          <button
-            className="navbar-sidebar-toggle"
-            onClick={onSidebarToggle}
-            aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-            title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: '#ffffff',
-              border: '1px solid #e5e7eb',
-              color: '#6b7280',
-              cursor: 'pointer',
-              padding: '0.5rem',
-              borderRadius: '8px',
-              marginRight: '1rem',
-              minWidth: '40px',
-              minHeight: '40px',
-              position: 'absolute',
-              left: 0,
-              zIndex: 10
-            }}
-          >
-            {sidebarOpen ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 6h18M3 12h18M3 18h18" />
-              </svg>
-            )}
-          </button>
+          {/* Sidebar Toggle Button - Only show on dashboard pages */}
+          {isDashboardPage && (
+            <button
+              className="navbar-sidebar-toggle"
+              onClick={onSidebarToggle}
+              aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+              title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: '#ffffff',
+                border: '1px solid #e5e7eb',
+                color: '#6b7280',
+                cursor: 'pointer',
+                padding: '0.5rem',
+                borderRadius: '8px',
+                marginRight: '1rem',
+                minWidth: '40px',
+                minHeight: '40px',
+                position: 'absolute',
+                left: 0,
+                zIndex: 10
+              }}
+            >
+              {sidebarOpen ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M3 6h18M3 12h18M3 18h18" />
+                </svg>
+              )}
+            </button>
+          )}
 
           {/* Logo */}
           <Link to="/attorney-dashboard" className="navbar-logo" style={{

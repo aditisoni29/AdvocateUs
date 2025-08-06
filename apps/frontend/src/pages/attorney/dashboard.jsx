@@ -965,22 +965,21 @@ useEffect(() => {
 
 const handleTaskToggle = (taskId, currentStatus) => {
   const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-  fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
+  fetch(`http://localhost:5001/api/v1/tasks/${taskId}/toggle`, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify({ status: !currentStatus }),
   })
     .then(res => res.json())
     .then(() => {
       setTasksLoading(true);
-      fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+      fetch(`http://localhost:5001/api/v1/tasks`, {
         headers: { 'Authorization': `Bearer ${token}` },
       })
         .then(res => res.json())
-        .then(data => setTasks(Array.isArray(data) ? data : data.tasks || []))
+        .then(data => setTasks(Array.isArray(data) ? data : data.data || data.tasks || []))
         .finally(() => setTasksLoading(false));
     });
 };
@@ -1124,7 +1123,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
     if (!currentUser?._id) return;
     setTasksLoading(true);
     const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+    fetch(`http://localhost:5001/api/v1/tasks`, {
       headers: {
         'Authorization': `Bearer ${token}`,
       },
@@ -1132,7 +1131,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       .then(res => res.json())
       .then(data => {
         console.log('Fetched tasks:', data);
-        setTasks(Array.isArray(data) ? data : data.tasks || []);
+        setTasks(Array.isArray(data) ? data : data.data || data.tasks || []);
       })
       .catch(err => console.error('Failed to load tasks', err))
       .finally(() => setTasksLoading(false));
@@ -1481,9 +1480,9 @@ const handleTaskToggle = (taskId, currentStatus) => {
             <TaskProgress>
               <ProgressInfo>
                 <span>Priority Tasks Progress</span>
-                <span>
+                <span>9
                   {tasks.length
-                    ? `${Math.round((tasks.filter(t => (t.priority === 'high' || t.status !== 'completed') && t.status === 'completed').length / tasks.filter(t => t.priority === 'high' || t.status !== 'completed').length) * 100)}%`
+                    ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
                     : '0%'}
                 </span>
               </ProgressInfo>
@@ -1491,7 +1490,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
                 <ProgressFill
                   style={{
                     width: tasks.length
-                      ? `${Math.round((tasks.filter(t => (t.priority === 'high' || t.status !== 'completed') && t.status === 'completed').length / tasks.filter(t => t.priority === 'high' || t.status !== 'completed').length) * 100)}%`
+                      ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
                       : '0%',
                   }}
                 />
@@ -1501,88 +1500,13 @@ const handleTaskToggle = (taskId, currentStatus) => {
               {tasksLoading ? (
                 <div>Loading tasks…</div>
               ) : tasks.length === 0 ? (
-                // Show filtered sample tasks when no real tasks are available
-                <>
-                  <div style={{ fontSize: '0.75rem', color: '#64748b', marginBottom: '0.5rem', fontStyle: 'italic' }}>
-                    High priority & incomplete tasks (click "View All" to manage real tasks)
-                  </div>
-                  {/* Filter sample tasks to show only high priority or incomplete ones */}
-                  {[
-                    {
-                      id: 'sample-task-2',
-                      title: 'Review Wilson v. State case files',
-                      description: 'Complete review of all evidence and prepare preliminary analysis',
-                      dueDate: '8/5/2025',
-                      estimatedTime: '4h',
-                      assigned: 'John Doe',
-                      status: 'pending',
-                      priority: 'high',
-                      checked: false
-                    },
-                    {
-                      id: 'sample-task-4',
-                      title: 'Court filing deadline - Smith case',
-                      description: 'Submit motion for summary judgment in Smith v. Corporation',
-                      dueDate: '8/10/2025',
-                      estimatedTime: '2h',
-                      assigned: 'John Doe',
-                      status: 'pending',
-                      priority: 'high',
-                      checked: false
-                    },
-                    {
-                      id: 'sample-task-5',
-                      title: 'Client meeting preparation',
-                      description: 'Prepare presentation and gather documents for Johnson case meeting',
-                      dueDate: '8/12/2025',
-                      estimatedTime: '1.5h',
-                      assigned: 'John Doe',
-                      status: 'pending',
-                      priority: 'medium',
-                      checked: false
-                    }
-                  ].map(task => (
-                    <TaskItem key={task.id}>
-                      <TaskCheckbox
-                        id={task.id}
-                        checked={task.checked}
-                        disabled
-                      />
-                      <TaskLabel htmlFor={task.id}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-                          <TaskTitle className="task-title">
-                            {task.title}
-                            {task.priority === 'high' && (
-                              <span style={{ 
-                                backgroundColor: '#ef4444', 
-                                color: 'white', 
-                                fontSize: '0.6rem', 
-                                padding: '0.1rem 0.3rem', 
-                                borderRadius: '0.2rem', 
-                                marginLeft: '0.5rem' 
-                              }}>
-                                HIGH
-                              </span>
-                            )}
-                          </TaskTitle>
-                          <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                            {task.description}
-                          </div>
-                          <div style={{ fontSize: '0.75rem', color: '#64748b', display: 'flex', gap: '1rem' }}>
-                            <span>Due: {task.dueDate}</span>
-                            <span>{task.estimatedTime} estimated</span>
-                            <span>Assigned: {task.assigned}</span>
-                          </div>
-                        </div>
-                        <TaskDue>Due {task.dueDate}</TaskDue>
-                      </TaskLabel>
-                    </TaskItem>
-                  ))}
-                </>
+                <div style={{ fontSize: '0.75rem', color: '#64748b', fontStyle: 'italic', textAlign: 'center', padding: '1rem' }}>
+                  No tasks found. Click "View All" to create your first task.
+                </div>
               ) : (
-                // Filter real tasks to show only high priority or incomplete ones
+                // Show all real tasks (not just high priority ones)
                 tasks
-                  .filter(task => task.priority === 'high' || task.status !== 'completed')
+                  .slice(0, 5) // Show only first 5 tasks to keep card compact
                   .map(task => (
                     <TaskItem key={task._id}>
                       <TaskCheckbox
@@ -1612,9 +1536,14 @@ const handleTaskToggle = (taskId, currentStatus) => {
                               {task.description}
                             </div>
                           )}
+                          {task.dueDate && (
+                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                              Due: {new Date(task.dueDate).toLocaleDateString()}
+                            </div>
+                          )}
                         </div>
                         <TaskDue>
-                          {task.status === 'completed' ? 'Completed' : `Due ${task.dueDate}`}
+                          {task.status === 'completed' ? 'Completed' : task.dueDate ? `Due ${new Date(task.dueDate).toLocaleDateString()}` : 'No due date'}
                         </TaskDue>
                       </TaskLabel>
                     </TaskItem>

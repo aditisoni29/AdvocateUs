@@ -191,67 +191,57 @@ const Dashboard = () => {
             </div>
             
             <div className="header-actions">
-              <div className="notification-dropdown">
-                <button 
-                  className="notification-btn"
-                  onClick={() => setShowNotifications(!showNotifications)}
-                >
-                  <FaBell />
-                  {unreadCount > 0 && (
-                    <span className="notification-badge">
-                      {unreadCount}
-                    </span>
-                  )}
-                </button>
-                {showNotifications && (
-                  <div className="notification-menu">
-                    <div className="notification-header">
-                      <h4>Notifications</h4>
-                      {unreadCount > 0 && (
-                        <button 
-                          className="mark-all-read"
-                          onClick={markAllNotificationsAsRead}
-                        >
-                          Mark all read
-                        </button>
-                      )}
-                    </div>
-                    <div className="notification-list">
-                      {notificationsLoading ? (
-                        <p className="loading-message">Loading notifications...</p>
-                      ) : notificationsError ? (
-                        <p className="error-message">{notificationsError}</p>
-                      ) : notifications.length > 0 ? (
-                        notifications.slice(0, 5).map(notification => (
-                          <div
-                            key={notification._id}
-                            className={`notification-item ${!notification.read ? 'unread' : ''}`}
-                            onClick={() => markNotificationAsRead(notification._id)}
-                          >
-                            <div className="notification-content">
-                              <h5>{notification.title}</h5>
-                              <p>{notification.message}</p>
-                              <span className="notification-time">
-                                {new Date(notification.createdAt).toLocaleString()}
-                              </span>
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="empty-message">No notifications</p>
-                      )}
-                    </div>
-                    <div className="notification-footer">
-                      <Link to="/notifications">View All Notifications</Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-              
               <button className="chat-btn" onClick={handleChatClick}>
                 <FaComments />
                 <span>Chat</span>
               </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Actions Section - Moved to top */}
+        <div className="dashboard-card quick-links" style={{ marginBottom: '2rem' }}>
+          <div className="card-header">
+            <h3>Quick Actions</h3>
+          </div>
+          <div className="card-content">
+            <div className="quick-links-grid">
+              <Link to="/find-lawyers" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaSearch />
+                </div>
+                <span>Find Lawyers</span>
+              </Link>
+              <Link to="/dashboard/documents" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaFileContract />
+                </div>
+                <span>Documents</span>
+              </Link>
+              <Link to="/causelist" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaGavel />
+                </div>
+                <span>Causelist</span>
+              </Link>
+              <Link to="/dashboard/payments" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaMoneyBillWave />
+                </div>
+                <span>Make Payment</span>
+              </Link>
+              <Link to="/book-appointment" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaCalendarCheck />
+                </div>
+                <span>Book Appointment</span>
+              </Link>
+              <Link to="/settings" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaCog />
+                </div>
+                <span>Settings</span>
+              </Link>
             </div>
           </div>
         </div>
@@ -306,7 +296,7 @@ const Dashboard = () => {
               <h3>
                 <FaCalendarCheck /> Upcoming Events
               </h3>
-              <Link to="/dashboard/appointments" className="view-all">
+              <Link to="/dashboard/events" className="view-all">
                 View All
               </Link>
             </div>
@@ -392,7 +382,7 @@ const Dashboard = () => {
               <h3>
                 <FaMoneyBillWave /> Recent Payments
               </h3>
-              <Link to="/dashboard/payments" className="view-all">
+              <Link to="/dashboard/billing" className="view-all">
                 View All
               </Link>
             </div>
@@ -413,52 +403,6 @@ const Dashboard = () => {
                     
                   </tbody>
                 </table>
-              </div>
-            </div>
-          </div>
-
-          <div className="dashboard-card quick-links">
-            <div className="card-header">
-              <h3>Quick Actions</h3>
-            </div>
-            <div className="card-content">
-              <div className="quick-links-grid">
-                <Link to="/find-lawyers" className="quick-link">
-                  <div className="quick-link-icon">
-                    <FaSearch />
-                  </div>
-                  <span>Find Lawyers</span>
-                </Link>
-                <Link to="/documents" className="quick-link">
-                  <div className="quick-link-icon">
-                    <FaFileContract />
-                  </div>
-                  <span>Documents</span>
-                </Link>
-                <Link to="/causelist" className="quick-link">
-                  <div className="quick-link-icon">
-                    <FaGavel />
-                  </div>
-                  <span>Causelist</span>
-                </Link>
-                <Link to="/dashboard/payments" className="quick-link">
-                  <div className="quick-link-icon">
-                    <FaMoneyBillWave />
-                  </div>
-                  <span>Make Payment</span>
-                </Link>
-                <Link to="/book-appointment" className="quick-link">
-                  <div className="quick-link-icon">
-                    <FaCalendarCheck />
-                  </div>
-                  <span>Book Appointment</span>
-                </Link>
-                <Link to="/settings" className="quick-link">
-                  <div className="quick-link-icon">
-                    <FaCog />
-                  </div>
-                  <span>Settings</span>
-                </Link>
               </div>
             </div>
           </div>
