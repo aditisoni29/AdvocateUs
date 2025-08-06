@@ -626,9 +626,11 @@
     }
   }
 
-/* Attorney Sidebar Layout Styles */
+/* Attorney Layout Styles */
 .attorney-layout {
-  padding-left: 0;
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8fafc;
   position: relative;
 }
 
@@ -636,7 +638,51 @@
   position: fixed;
   left: 0;
   top: 0;
+  bottom: 0;
   z-index: 1000;
+}
+
+.attorney-layout .dashboard-main {
+  flex: 1;
+  margin-left: 280px;
+  width: calc(100% - 280px);
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+.attorney-layout .dashboard-main.without-sidebar {
+  margin-left: 0;
+  width: 100%;
+}
+
+.attorney-layout .dashboard-content {
+  padding: 1.5rem;
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (max-width: 1200px) {
+  .attorney-layout .dashboard-main {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .attorney-layout .dashboard-main {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+  }
+}
+
+@media (max-width: 768px) {
+  .attorney-layout .dashboard-main,
+  .attorney-layout .dashboard-main.without-sidebar {
+    margin-left: 0;
+    width: 100%;
+  }
 }
 
 .dashboard-main.with-sidebar {
@@ -647,19 +693,6 @@
 .dashboard-main.without-sidebar {
   margin-left: 0;
   transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@media (max-width: 768px) {
-  .dashboard-main.with-sidebar,
-  .dashboard-main.without-sidebar {
-    margin-left: 0;
-    width: 100%;
-  }
-  
-  .attorney-layout .dashboard-main {
-    margin-left: 0 !important;
-    width: 100% !important;
-  }
 }
 
 /* Client Layout Styles */
