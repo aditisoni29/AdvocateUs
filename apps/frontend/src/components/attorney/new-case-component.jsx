@@ -1,3 +1,4 @@
+// src/pages/NewCase.jsx
 import axios from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -539,7 +540,7 @@ const NewCase = () => {
   const [formData, setFormData] = useState({
     title:       '',
     caseNumber:  '',
-    client:      '',    // ← renamed from petitioner
+    client:      '',
     caseType:    '',
     description: '',
     filingDate:  '',
@@ -622,31 +623,57 @@ const NewCase = () => {
     setIsSubmitting(true);
     setError('');
     try {
-      const finalCaseData = {
-        ...formData,
-        caseNumber: formData.caseNumber || generateCaseNumber(),
-        createdAt:  new Date().toISOString(),
-        history: [{
-          date:    new Date().toISOString(),
-          event:   'Case Created',
-          details: 'Case was created in the system'
-        }]
-      };
-      const { data: saved } = await axios.post(
-        `${BACKEND_URL}/cases`,
-        finalCaseData
-      );
-      navigate(`/cases/${saved.caseNumber}`, {
-        state: {
-          caseData: saved,
-          success:  true,
-          message:  `Case "${saved.title}" created successfully`
-        }
-      });
+const finalCaseData = {
+  ...formData,
+  // map client -> petitioner so backend validation passes
+  petitioner: formData.client || '',
+
+  // keep caseNumber generation as before
+  caseNumber: formData.caseNumber || generateCaseNumber(),
+
+  createdAt:  new Date().toISOString(),
+  history: [{
+    date:    new Date().toISOString(),
+    event:   'Case Created',
+    details: 'Case was created in the system'
+  }]
+};
+
+console.log('Submitting case payload:', finalCaseData);
+
+      // <<< NOTE: /v1 added here and withCredentials set >>>
+const token = localStorage.getItem('token'); // adjust key if different
+const { data: saved } = await axios.post(
+  `${BACKEND_URL}/v1/cases`,
+  finalCaseData,
+  {
+    withCredentials: true,
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) }
+  }
+);
+
+
+navigate('/attorney/cases', {
+  state: {
+    newCase: saved,
+    success: true,
+    message: `Case "${saved.title}" created successfully`
+  }
+});
+
     } catch (err) {
-      setError(err.response?.data?.error || err.message || 'Failed to create case');
-      console.error('Error creating case:', err);
-    } finally {
+  // Show the full server response body (if any)
+  console.error('Create case error response data:', err.response?.data);
+  console.error('Create case error status:', err.response?.status);
+  setError(
+    err.response?.data?.message ||
+    err.response?.data?.error ||
+    JSON.stringify(err.response?.data) ||
+    err.message ||
+    'Failed to create case'
+  );
+}
+ finally {
       setIsSubmitting(false);
     }
   }, [formData, generateCaseNumber, navigate, validateStep]);
@@ -1046,6 +1073,7 @@ const NewCase = () => {
 };
 
 export default NewCase;
+<<<<<<< HEAD
 
 
 
@@ -1059,3 +1087,5 @@ export default NewCase;
 
 
 
+=======
+>>>>>>> 2c21f20a77cd6303fd65119b0fa45dd90f34bb48

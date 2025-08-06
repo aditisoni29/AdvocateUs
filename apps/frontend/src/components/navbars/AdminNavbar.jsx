@@ -10,6 +10,8 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const location = useLocation();
   const { currentUser, logout } = useAuth();
 
+  const isDashboardPage = location.pathname.startsWith('/admin-dashboard');
+
   const isActive = (path) => location.pathname === path;
 
   const navLinks = [
@@ -56,33 +58,35 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           gap: '2.5rem',
           paddingLeft: '3rem'
         }}>
-          {/* Sidebar Toggle Button */}
-          <button
-            onClick={onSidebarToggle}
-            className="navbar-sidebar-toggle"
-            aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: '#ffffff',
-              border: '1px solid #e5e7eb',
-              color: '#6b7280',
-              cursor: 'pointer',
-              padding: '0.5rem',
-              borderRadius: '8px',
-              marginRight: '1rem',
-              minWidth: '40px',
-              minHeight: '40px',
-              position: 'absolute',
-              left: 0,
-              zIndex: 10
-            }}
-          >
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '20px', height: '20px' }}>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+          {/* Sidebar Toggle Button - Only show on dashboard pages */}
+          {isDashboardPage && (
+            <button
+              onClick={onSidebarToggle}
+              className="navbar-sidebar-toggle"
+              aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: '#ffffff',
+                border: '1px solid #e5e7eb',
+                color: '#6b7280',
+                cursor: 'pointer',
+                padding: '0.5rem',
+                borderRadius: '8px',
+                marginRight: '1rem',
+                minWidth: '40px',
+                minHeight: '40px',
+                position: 'absolute',
+                left: 0,
+                zIndex: 10
+              }}
+            >
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '20px', height: '20px' }}>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
 
           {/* Logo */}
           <Link to="/admin-dashboard" className="navbar-logo" style={{

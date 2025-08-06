@@ -77,7 +77,7 @@ const MyFirm = lazy(() => import("./pages/employee/MyFirm"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
-const AdminClientManagement = lazy(() => import("./pages/admin/ClientManagement"));
+const AdminClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));

@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../../../context/client/AuthContext';
 
 import { GoogleLogin } from '@react-oauth/google';
+import FacebookLogin from '../../../../components/auth/FacebookLogin';
 import '../Auth.css';
 
 const Login = () => {
@@ -16,6 +17,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loginAttempts, setLoginAttempts] = useState(0);
+  const [isFacebookLoading, setIsFacebookLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { login, isAuthenticated, error: authError, setUserData } = useAuth();
@@ -196,6 +198,65 @@ console.log('Logged in user ID:', userData?.id);
     alert('Google login failed');
   };
 
+  const handleFacebookSuccess = async (facebookData) => {
+    setIsFacebookLoading(true);
+    try {
+      const response = await fetch('http://localhost:5001/api/auth/facebook/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          accessToken: facebookData.accessToken
+        })
+      });
+      
+      if (!response.ok) {
+        // If user doesn't exist, try to sign up
+        if (response.status === 404) {
+          const signupResponse = await fetch('http://localhost:5001/api/auth/facebook', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              accessToken: facebookData.accessToken,
+              role: 'client'
+            })
+          });
+          
+          if (!signupResponse.ok) {
+            const errorData = await signupResponse.json();
+            throw new Error(errorData.message || 'Facebook signup failed');
+          }
+          
+          const signupData = await signupResponse.json();
+          setUserData(signupData.user, signupData.token);
+          navigate('/dashboard', { replace: true });
+        } else {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Facebook authentication failed');
+        }
+      } else {
+        const data = await response.json();
+        setUserData(data.user, data.token);
+        navigate('/dashboard', { replace: true });
+      }
+    } catch (error) {
+      setErrors({
+        general: error.message || 'Facebook authentication failed. Please try again.'
+      });
+    } finally {
+      setIsFacebookLoading(false);
+    }
+  };
+
+  const handleFacebookError = (error) => {
+    console.error('Facebook login failed:', error);
+    setIsFacebookLoading(false);
+    setErrors({
+      general: 'Facebook login failed. Please try again.'
+    });
+  };
+
   return (
     <div className="auth-container">
       <div className="auth-card">
@@ -337,6 +398,14 @@ console.log('Logged in user ID:', userData?.id);
                 onSuccess={handleGoogleSuccess}
                 onError={handleGoogleError}
               />
+              <div style={{ marginTop: '12px' }}>
+                <FacebookLogin
+                  onSuccess={handleFacebookSuccess}
+                  onError={handleFacebookError}
+                  isLoading={isFacebookLoading}
+                  setIsLoading={setIsFacebookLoading}
+                />
+              </div>
             </div>
 
             <div className="auth-footer">

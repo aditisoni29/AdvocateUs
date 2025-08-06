@@ -9,6 +9,7 @@ import SignupLawFirmStep2 from './admin/SignupLawFirmStep2';
 import SignupLawFirmStep3 from './admin/SignupLawFirmStep3';
 import SignupLawyer from './attorney/SignupLawyer';
 import SignupClient from './client/SignupClient';
+import FacebookLogin from '../components/auth/FacebookLogin';
 
 import '../styles/pages/SignupGlobal.css';
 
@@ -18,6 +19,7 @@ const SignupPage = () => {
   
   // Add loading state for Google OAuth
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isFacebookLoading, setIsFacebookLoading] = useState(false);
 
   // track steps for multi-step roles
   const [lawyerStep, setLawyerStep] = useState(1);
@@ -90,6 +92,38 @@ const SignupPage = () => {
     console.error('Google Sign In Failed:', error);
     setIsGoogleLoading(false);
     alert('Google Sign In Failed. Please try again.');
+  };
+
+  // Facebook OAuth Success Handler for prefill only
+  const handleFacebookSuccess = (facebookData) => {
+    const userInfo = {
+      fullName: facebookData.name,
+      email: facebookData.email
+    };
+    
+    switch (accountType) {
+      case 'client':
+        setClientGooglePrefill(userInfo);
+        break;
+      case 'lawyer':
+        setLawyerGooglePrefill(userInfo);
+        break;
+      case 'lawfirm':
+        setLawFirmData(prev => ({ 
+          ...prev, 
+          fullName: userInfo.fullName || prev.fullName, 
+          email: userInfo.email || prev.email 
+        }));
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleFacebookError = (error) => {
+    console.error('Facebook Sign In Failed:', error);
+    setIsFacebookLoading(false);
+    alert('Facebook Sign In Failed. Please try again.');
   };
 
   let formContent = null;
@@ -185,46 +219,6 @@ const SignupPage = () => {
                 onClick={handleBackToTypeSelection}
               >
                 Back to Account Type
-              </button>
-              
-            </div>
-
-            <div style={{ width: '100%', margin: '24px 0 0 0' }}>
-              <GoogleLogin
-                onSuccess={handleGoogleSuccess}
-                onError={handleGoogleError}
-                width="100%"
-                text="signup_with"
-                disabled={isGoogleLoading}
-                // Add theme and other props if desired
-                theme="outline"
-                size="large"
-              />
-              
-              {isGoogleLoading && (
-                <div style={{ 
-                  textAlign: 'center', 
-                  marginTop: '8px', 
-                  fontSize: '14px', 
-                  color: '#666' 
-                }}>
-                  Processing Google authentication...
-                </div>
-              )}
-              
-              <button
-                type="button"
-                className="signup-btn-main"
-                style={{
-                  width: '100%',
-                  background: '#f4f8ff',
-                  color: '#2563eb',
-                  border: '1.5px solid #3b82f6',
-                  marginTop: 8
-                }}
-                disabled
-              >
-                Sign up with Apple (Coming Soon)
               </button>
             </div>
 

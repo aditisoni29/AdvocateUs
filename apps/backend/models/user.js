@@ -14,8 +14,8 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: function() {
-      // Password is required only if googleId is not provided
-      return !this.googleId;
+      // Password is required only if googleId or facebookId is not provided
+      return !this.googleId && !this.facebookId;
     },
     minlength: 8,
     select: false
@@ -24,6 +24,16 @@ const userSchema = new mongoose.Schema({
     type: String,
     unique: true,
     sparse: true // Allows multiple null values
+  },
+  facebookId: {
+    type: String,
+    unique: true,
+    sparse: true // Allows multiple null values
+  },
+  authProvider: {
+    type: String,
+    enum: ['local', 'google', 'facebook'],
+    default: 'local'
   },
   role: {
     type: String,

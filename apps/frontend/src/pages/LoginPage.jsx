@@ -8,6 +8,7 @@ import api from '../config/api';
 import { useAuth } from '../context/client/AuthContext';
 import '../styles/pages/SignupGlobal.css';
 import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
+import FacebookLogin from '../components/auth/FacebookLogin';
 
 const LoginPage = () => {
   const { login, setUserData, isAuthenticated, currentUser, error: authError, setError } = useAuth();
@@ -22,6 +23,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isFacebookLoading, setIsFacebookLoading] = useState(false);
 
   // Redirect away if already logged in
   if (isAuthenticated && currentUser) {
@@ -137,6 +139,46 @@ const LoginPage = () => {
     setIsGoogleLoading(false);
   };
 
+  const handleFacebookSuccess = async (facebookData) => {
+    setIsFacebookLoading(true);
+    try {
+      console.log('🔍 Facebook OAuth login success:', facebookData);
+      
+      const response = await api.post('/auth/facebook', {
+        access_token: facebookData.accessToken
+      });
+      
+      const { user, token } = response.data;
+      await login({ email: user.email, password: '' }, token);
+      setUserData(user);
+      
+      console.log('🔍 Login successful, user data:', user);
+      console.log('🔍 User role:', user.role);
+
+      // Role-based redirect
+      const roleToDashboardPath = {
+        client: '/dashboard',
+        lawyer: '/attorney-dashboard',
+        firm: '/admin-dashboard',
+        admin: '/admin-dashboard',
+        employee: '/employee-dashboard',
+      };
+      const dashboardPath = roleToDashboardPath[user.role] || '/home';
+      navigate(dashboardPath);
+    } catch (error) {
+      console.error('🔍 Facebook login error:', error);
+      setErrors({ general: error.message || 'Facebook login failed. Please try again.' });
+    } finally {
+      setIsFacebookLoading(false);
+    }
+  };
+
+  const handleFacebookError = (error) => {
+    console.error('🔍 Facebook login error:', error);
+    setErrors({ general: error || 'Facebook login failed. Please try again.' });
+    setIsFacebookLoading(false);
+  };
+
   return (
     <>
       <PublicNavbar />
@@ -171,6 +213,16 @@ const LoginPage = () => {
                   disabled={isGoogleLoading}
                   size="large"
                   width="100%"
+                />
+              </div>
+
+              {/* Facebook OAuth Button */}
+              <div style={{ marginBottom: 24 }}>
+                <FacebookLogin
+                  onSuccess={handleFacebookSuccess}
+                  onError={handleFacebookError}
+                  isLoading={isFacebookLoading}
+                  setIsLoading={setIsFacebookLoading}
                 />
               </div>
 
