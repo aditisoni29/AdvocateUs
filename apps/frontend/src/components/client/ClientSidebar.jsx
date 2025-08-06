@@ -247,7 +247,7 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
           </div>
         </div>
 
-       /* {/* Quick Actions - Fixed below user profile */}
+        {/* Quick Actions - Fixed below user profile */}
         <div className="sidebar-quick-actions">
           <button 
             className="quick-action-btn primary"
@@ -258,7 +258,7 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
             <span>Book Appointment</span>
           </button>
         
-        </div>*/
+        </div>
 
         {/* Navigation Menu - Scrollable middle section */}
         <div className="sidebar-nav-container">
