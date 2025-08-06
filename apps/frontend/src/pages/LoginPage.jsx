@@ -144,7 +144,13 @@ const LoginPage = () => {
     try {
       console.log('🔍 Facebook OAuth login success:', facebookData);
       
-      const user = await facebookLogin(facebookData);
+      const response = await api.post('/auth/facebook', {
+        access_token: facebookData.accessToken
+      });
+      
+      const { user, token } = response.data;
+      await login({ email: user.email, password: '' }, token);
+      setUserData(user);
       
       console.log('🔍 Login successful, user data:', user);
       console.log('🔍 User role:', user.role);
@@ -158,7 +164,6 @@ const LoginPage = () => {
         employee: '/employee-dashboard',
       };
       const dashboardPath = roleToDashboardPath[user.role] || '/home';
-      console.log('🔍 Redirecting to:', dashboardPath);
       navigate(dashboardPath);
     } catch (error) {
       console.error('🔍 Facebook login error:', error);
