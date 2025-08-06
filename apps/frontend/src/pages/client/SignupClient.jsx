@@ -4,6 +4,8 @@ import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
+import FacebookLogin from '../../components/auth/FacebookLogin';
+import GoogleLogin from '../../components/auth/GoogleLogin';
 import '../../styles/pages/SignupGlobal.css';
 import { CLIENT_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
@@ -17,7 +19,7 @@ const LawIcon = () => (
 );
 
 const SignupClient = ({ googlePrefill }) => {
-  const { signup, isAuthenticated, currentUser, refreshAuth } = useAuth();
+  const { signup, isAuthenticated, currentUser, refreshAuth, facebookLogin } = useAuth();
   const navigate = useNavigate();
   const { accountType } = useParams(); // Get the role from the URL
   const [formData, setFormData] = useState({
@@ -36,7 +38,9 @@ const SignupClient = ({ googlePrefill }) => {
   const [idProofFile, setIdProofFile] = useState(null);
   const errorRef = useRef('');
   const [forceUpdate, setForceUpdate] = useState(0);
- 
+    const [isFacebookLoading, setIsFacebookLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  
   // Phone Number Verification
   const [verificationStep, setVerificationStep] = useState('input'); // 'input', 'verify', 'verified'
   const [verificationCode, setVerificationCode] = useState('');
@@ -341,17 +345,41 @@ const SignupClient = ({ googlePrefill }) => {
     }
   };
 
+  const handleGoogleError = (error) => {
+    console.error('Google authentication error:', error);
+    setGeneralError('Google authentication failed. Please try again.');
+  };
+
+  const handleFacebookSuccess = async (facebookData) => {
+    setIsFacebookLoading(true);
+    try {
+      console.log('🔍 Facebook OAuth signup success:', facebookData);
+      
+      const user = await facebookLogin(facebookData);
+      
+      console.log('🔍 Signup successful, user data:', user);
+      console.log('🔍 User role:', user.role);
+
+      // Redirect to dashboard
+      navigate('/dashboard');
+    } catch (error) {
+      console.error('🔍 Facebook signup error:', error);
+      setGeneralError(error.message || 'Facebook signup failed. Please try again.');
+    } finally {
+      setIsFacebookLoading(false);
+    }
+  };
+
+  const handleFacebookError = (error) => {
+    console.error('🔍 Facebook signup error:', error);
+    setGeneralError(error || 'Facebook signup failed. Please try again.');
+    setIsFacebookLoading(false);
+  };
+
   return (
     <div>
       <LawIcon />
       <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>Client Registration</h2>
-      <div style={{ textAlign: 'center', marginBottom: 16 }}>
-        {/* Google OAuth Button */}
-        {/* <div style={{ marginBottom: 16 }}>
-          <GoogleLogin onSuccess={handleGoogleSuccess} />
-        </div> */}
-        <div style={{ color: '#64748b', fontSize: '14px', margin: '8px 0' }}>or continue with email</div>
-      </div>
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
         Register as a client to securely access legal services and manage your cases with confidence.
       </p>
@@ -634,31 +662,56 @@ const SignupClient = ({ googlePrefill }) => {
           onChange={handleFileChange}
         />
         
-        <button 
-          type="submit" 
-          className="btn btn-primary btn-large"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Creating Account...' : 'Sign Up'}
-        </button>
-      </form>
-      
-      {success && (
-        <div className="signup-success-main" style={{
-          textAlign: 'center',
-          marginTop: 16,
-          padding: '12px',
-          backgroundColor: '#f0fdf4',
-          border: '1px solid #bbf7d0',
-          borderRadius: '8px',
-          color: '#166534',
-          fontSize: '14px'
-        }}>
-          ✅ Signup successful! Redirecting to dashboard...
-        </div>
-      )}
-    </div>
-  );
-};
+                 <button 
+           type="submit" 
+           className="btn btn-primary btn-large"
+           disabled={isSubmitting}
+         >
+           {isSubmitting ? 'Creating Account...' : 'Sign Up'}
+         </button>
+       </form>
+       
+       {/* Social Login Buttons - Below the form */}
+       <div style={{ textAlign: 'center', marginTop: 24 }}>
+         <div style={{ color: '#64748b', fontSize: '14px', marginBottom: 16 }}>or continue with</div>
+         
+                   {/* Google OAuth Button */}
+          <div style={{ marginBottom: 12 }}>
+            <GoogleLogin 
+              onSuccess={handleGoogleSuccess} 
+              onError={handleGoogleError}
+              isLoading={isGoogleLoading}
+              setIsLoading={setIsGoogleLoading}
+            />
+          </div>
+         
+         {/* Facebook OAuth Button */}
+         <div style={{ marginBottom: 16 }}>
+           <FacebookLogin
+             onSuccess={handleFacebookSuccess}
+             onError={handleFacebookError}
+             isLoading={isFacebookLoading}
+             setIsLoading={setIsFacebookLoading}
+           />
+         </div>
+       </div>
+       
+       {success && (
+         <div className="signup-success-main" style={{
+           textAlign: 'center',
+           marginTop: 16,
+           padding: '12px',
+           backgroundColor: '#f0fdf4',
+           border: '1px solid #bbf7d0',
+           borderRadius: '8px',
+           color: '#166534',
+           fontSize: '14px'
+         }}>
+           ✅ Signup successful! Redirecting to dashboard...
+         </div>
+       )}
+     </div>
+   );
+ };
 
 export default SignupClient; 

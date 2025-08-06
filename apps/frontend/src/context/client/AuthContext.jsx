@@ -166,21 +166,47 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     setError('');
     try {
-      const resp = await api.post('/auth/login', { email, password });
-      const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
-      const user = resp.data.user || resp.data.data?.user;
-      if (!token || !user) {
-        throw new Error('Invalid login response');
-      }
-      localStorage.setItem('token', token); // Standardized
-      localStorage.setItem('userData', JSON.stringify(user));
-      setCurrentUser(user);
-      setToken(token);
+      const response = await api.post('/auth/login', { email, password });
+      const { token, user } = response.data;
+      setUserData(user, token);
       return user;
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Invalid email or password';
-      setError(msg);
-      throw new Error(msg);
+    } catch (error) {
+      setError(error.message || 'Login failed');
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const facebookLogin = async (facebookData) => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await api.post('/auth/facebook/login', { 
+        accessToken: facebookData.accessToken 
+      });
+      const { token, user } = response.data;
+      setUserData(user, token);
+      return user;
+    } catch (error) {
+      // If user doesn't exist, try to sign up
+      if (error.response?.status === 404) {
+        try {
+          const signupResponse = await api.post('/auth/facebook', { 
+            accessToken: facebookData.accessToken,
+            role: 'client' // Default role for Facebook signup
+          });
+          const { token, user } = signupResponse.data;
+          setUserData(user, token);
+          return user;
+        } catch (signupError) {
+          setError(signupError.message || 'Facebook signup failed');
+          throw signupError;
+        }
+      } else {
+        setError(error.message || 'Facebook login failed');
+        throw error;
+      }
     } finally {
       setLoading(false);
     }
@@ -250,7 +276,8 @@ export const AuthProvider = ({ children }) => {
         token,
         setToken,
         setUserData,
-        refreshAuth // Expose refreshAuth
+        refreshAuth, // Expose refreshAuth
+        facebookLogin // Expose facebookLogin
       }}
     >
       {!loading && children}

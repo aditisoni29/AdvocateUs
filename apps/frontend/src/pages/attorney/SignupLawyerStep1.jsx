@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
+import GoogleLogin from '../../components/auth/GoogleLogin';
+import FacebookLogin from '../../components/auth/FacebookLogin';
 import '../../styles/pages/SignupGlobal.css';
 import { LAWYER_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
@@ -17,6 +19,8 @@ const LawIcon = () => (
 const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitting, showPassword, setShowPassword, showConfirmPassword, setShowConfirmPassword, onNext }) => {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isFacebookLoading, setIsFacebookLoading] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -67,6 +71,26 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
       fullName: info.name || prev.fullName,
       email: info.email || prev.email
     }));
+  };
+
+  const handleGoogleError = (error) => {
+    console.error('Google Sign In Failed:', error);
+    setIsGoogleLoading(false);
+    alert('Google Sign In Failed. Please try again.');
+  };
+
+  const handleFacebookSuccess = (facebookData) => {
+    setFormData(prev => ({
+      ...prev,
+      fullName: facebookData.name || prev.fullName,
+      email: facebookData.email || prev.email
+    }));
+  };
+
+  const handleFacebookError = (error) => {
+    console.error('Facebook Sign In Failed:', error);
+    setIsFacebookLoading(false);
+    alert('Facebook Sign In Failed. Please try again.');
   };
 
   return (
@@ -229,6 +253,31 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
           {isSubmitting ? 'Registering...' : 'Register'}
         </button>
       </form>
+      
+      {/* Social Login Buttons - Below the form */}
+      <div style={{ textAlign: 'center', marginTop: 24 }}>
+        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: 16 }}>or continue with</div>
+        
+                 {/* Google OAuth Button */}
+         <div style={{ marginBottom: 12 }}>
+           <GoogleLogin 
+             onSuccess={handleGoogleSuccess} 
+             onError={handleGoogleError}
+             isLoading={isGoogleLoading}
+             setIsLoading={setIsGoogleLoading}
+           />
+         </div>
+        
+        {/* Facebook OAuth Button */}
+        <div style={{ marginBottom: 16 }}>
+          <FacebookLogin
+            onSuccess={handleFacebookSuccess}
+            onError={handleFacebookError}
+            isLoading={isFacebookLoading}
+            setIsLoading={setIsFacebookLoading}
+          />
+        </div>
+      </div>
     </div>
   );
 };
