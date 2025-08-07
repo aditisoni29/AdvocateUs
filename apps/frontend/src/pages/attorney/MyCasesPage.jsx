@@ -1,7 +1,7 @@
 // src/pages/MyCasesPage.jsx
 import React, { useState, useEffect } from 'react';
-import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle, X, Phone, Mail, Building, Gavel, ExternalLink, Bell, Plus } from 'lucide-react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle, X, Phone, Mail, Building, Gavel, ExternalLink, Bell } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import '../../styles/pages/MyCasesPage.css';
 
 const API_BASE = process.env.REACT_APP_API_URL; // e.g. http://localhost:5001/api
@@ -263,38 +263,9 @@ const MyCasesPage = () => {
       {/* Header */}
       <div className="my-cases-header">
         <div className="my-cases-header-content">
-          <div className="my-cases-header-inner" style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            width: '100%'
-          }}>
-            <div>
-              <h1 className="my-cases-title" style={{ margin: 0 }}>My Cases</h1>
-              <p className="my-cases-subtitle" style={{ margin: '0.5rem 0 0 0' }}>Manage and track all your legal cases</p>
-            </div>
-            <Link 
-              to="/attorney/new-case-component"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                backgroundColor: '#2563eb',
-                color: 'white',
-                padding: '0.5rem 1rem',
-                borderRadius: '0.375rem',
-                textDecoration: 'none',
-                fontWeight: 500,
-                transition: 'background-color 0.2s',
-                height: 'fit-content',
-                ':hover': {
-                  backgroundColor: '#1d4ed8',
-                }
-              }}
-            >
-              <Plus size={18} />
-              Add Client
-            </Link>
+          <div className="my-cases-header-inner">
+            <h1 className="my-cases-title">My Cases</h1>
+            <p className="my-cases-subtitle">Manage and track all your legal cases</p>
           </div>
         </div>
       </div>
@@ -465,3 +436,4 @@ const MyCasesPage = () => {
 };
 
 export default MyCasesPage;
+
