@@ -264,9 +264,9 @@
   border: none !important;
 }
 
-/* Removed borders and adjusted spacing to match admin-sidebar */
+/* FIXED: Removed borders and adjusted spacing */
 .attorney-sidebar .nav-section {
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   border: none !important;
   border-top: none !important;
   border-bottom: none !important;
@@ -295,11 +295,12 @@
   border-bottom: 0px solid transparent !important;
 }
 
+/* FIXED: Removed margin-bottom to eliminate gap */
 .attorney-sidebar .section-header {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding: 0.5rem 1rem !important;
+  padding: 0.375rem 1rem !important;
   cursor: pointer;
   transition: all 0.2s ease;
   border-left: 3px solid transparent;
@@ -308,11 +309,11 @@
   color: #6b7280;
   background: transparent;
   border-radius: 0;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0 !important; /* REMOVED GAP */
   font-family: 'Inter',sans-serif !important;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  min-height: 32px !important;
+  min-height: 28px !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -320,7 +321,7 @@
 .attorney-sidebar .section-header:hover {
   background: #f9fafb;
   color: #374151;
-  padding: 0.5rem 1rem !important;
+  padding: 0.375rem 1rem !important;
 }
 .attorney-sidebar .section-header.active {
   border-left-color: #3b82f6;
@@ -359,7 +360,7 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.5rem 1rem 0.5rem 2rem !important;
+  padding: 0.375rem 1rem 0.375rem 2rem !important;
   color: #6b7280;
   text-decoration: none;
   font-size: 0.8125rem !important;
@@ -370,7 +371,7 @@
   position: relative;
   font-family: 'Inter',sans-serif !important;
   line-height: 1.25;
-  min-height: 36px !important;
+  min-height: 28px !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

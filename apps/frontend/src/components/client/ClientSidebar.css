@@ -255,71 +255,89 @@
 
 /* Navigation */
 .client-sidebar .sidebar-nav {
-  padding: 0;
-  margin: 0;
+  padding: 0.5rem 0;
+  border: none !important;
+}
+
+/* Updated to match the admin-sidebar's borderless style */
+.client-sidebar .nav-section {
+  margin-bottom: 1rem;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.client-sidebar .nav-section *,
+.client-sidebar .nav-section::before,
+.client-sidebar .nav-section::after {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.client-sidebar .nav-section:first-child,
+.client-sidebar .nav-section:not(:first-child),
+.client-sidebar .nav-section:last-child {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
 }
 
 .client-sidebar .nav-section {
-  padding: 0.5rem 0;
-  border-top: 0px solid transparent;
-}
-
-.client-sidebar .nav-section:not(:first-child) {
-  border-top: 1px solid #e5e7eb;
+  border-top: 0px solid transparent !important;
+  border-bottom: 0px solid transparent !important;
 }
 
 .client-sidebar .section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.625rem 1rem !important;
+  justify-content: flex-start;
+  padding: 0.5rem 1rem !important;
   cursor: pointer;
   transition: all 0.2s ease;
   border-left: 3px solid transparent;
-  font-size: 0.8125rem !important;
+  font-size: 0.6875rem !important;
   font-weight: 600;
   color: #6b7280;
   background: transparent;
   border-radius: 0;
-  margin: 0;
+  margin-bottom: 0.25rem;
   font-family: 'Inter',sans-serif !important;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  min-height: 28px !important;
+  min-height: 32px !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .client-sidebar .section-header:hover {
   background: #f9fafb;
   color: #374151;
-  padding: 0.625rem 1rem !important;
+  padding: 0.5rem 1rem !important;
 }
-
 .client-sidebar .section-header.active {
   border-left-color: #3b82f6;
   color: #1d4ed8;
 }
-
 .client-sidebar .section-title {
-  font-size: 0.8125rem !important;
+  font-size: 0.6875rem !important;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   font-family: 'Inter',sans-serif !important;
-  flex: 1;
-  min-width: 0;
+  flex: 1; min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .client-sidebar .section-icon {
-  font-size: 0.8125rem !important;
+  font-size: 0.6875rem !important;
   color: #9ca3af;
   transition: transform 0.2s ease;
   flex-shrink: 0;
-  margin-left: 0.375rem;
+  margin-left: auto;
 }
 .client-sidebar .section-header:hover .section-icon {
   color: #6b7280;
@@ -329,15 +347,14 @@
 }
 .client-sidebar .nav-items {
   list-style: none;
-  padding: 0;
-  margin: 0;
+  padding: 0; margin: 0;
   animation: slideDown 0.2s ease-out;
 }
 .client-sidebar .nav-item {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.625rem 1rem 0.625rem 2rem !important;
+  padding: 0.5rem 1rem 0.5rem 2rem !important;
   color: #6b7280;
   text-decoration: none;
   font-size: 0.8125rem !important;
@@ -478,8 +495,8 @@
   .client-sidebar .sidebar-header { padding: 0.875rem !important; min-height: 56px !important; }
   .client-sidebar .sidebar-user-profile { padding: 0.875rem !important; min-height: 64px !important; }
   .client-sidebar .sidebar-quick-actions { padding: 0.875rem !important; }
-  .client-sidebar .section-header { padding: 0.625rem 0.875rem !important; min-height: 28px !important; }
-  .client-sidebar .nav-item { padding: 0.625rem 0.875rem 0.625rem 1.75rem !important; min-height: 28px !important;}
+  .client-sidebar .section-header { padding: 0.375rem 0.875rem !important; min-height: 28px !important; }
+  .client-sidebar .nav-item { padding: 0.375rem 0.875rem 0.375rem 1.75rem !important; min-height: 28px !important;}
   .client-sidebar .sidebar-footer { padding: 0.875rem !important; }
 }
 @media (max-width: 768px) {
@@ -492,8 +509,8 @@
   .client-sidebar .sidebar-header { padding: 0.875rem !important; min-height: 52px !important;}
   .client-sidebar .sidebar-user-profile { padding: 0.875rem !important; min-height: 60px !important;}
   .client-sidebar .sidebar-quick-actions { padding: 0.875rem !important; }
-  .client-sidebar .section-header { padding: 0.625rem 0.875rem !important; min-height: 28px !important;}
-  .client-sidebar .nav-item { padding: 0.625rem 0.875rem 0.625rem 1.75rem !important; min-height: 28px !important;}
+  .client-sidebar .section-header { padding: 0.375rem 0.875rem !important; min-height: 28px !important;}
+  .client-sidebar .nav-item { padding: 0.375rem 0.875rem 0.375rem 1.75rem !important; min-height: 28px !important;}
   .client-sidebar .sidebar-footer { padding: 0.875rem !important;}
 }
 @media (max-width: 480px) {
@@ -501,8 +518,8 @@
   .client-sidebar .sidebar-header { padding: 0.75rem !important; min-height: 48px !important;}
   .client-sidebar .sidebar-user-profile { padding: 0.75rem !important; min-height: 56px !important;}
   .client-sidebar .sidebar-quick-actions { padding: 0.75rem !important;}
-  .client-sidebar .section-header { padding: 0.625rem 0.75rem !important; min-height: 28px !important;}
-  .client-sidebar .nav-item { padding: 0.625rem 0.75rem 0.625rem 1.5rem !important; min-height: 28px !important;}
+  .client-sidebar .section-header { padding: 0.375rem 0.75rem !important; min-height: 28px !important;}
+  .client-sidebar .nav-item { padding: 0.375rem 0.75rem 0.375rem 1.5rem !important; min-height: 28px !important;}
   .client-sidebar .sidebar-footer { padding: 0.75rem !important;}
 }
 
@@ -527,9 +544,7 @@
     color: #f9fafb;
   }
   .client-sidebar .user-info p { color: #9ca3af; }
-  .client-sidebar .nav-section:not(:first-child) {
-    border-top: 1px solid #374151;
-  }
+  .client-sidebar .section-title { color: #9ca3af; }
   .client-sidebar .section-header:hover { background: #1f2937; color: #d1d5db; }
   .client-sidebar .section-header.active { color: #93c5fd; }
   .client-sidebar .nav-item { color: #9ca3af; }
@@ -552,9 +567,5 @@
     background: #374151;
     color: #d1d5db;
     border-color: #4b5563;
-  }
-  /* Fix for section title color in dark mode */
-  .client-sidebar .section-title {
-    color: #9ca3af; 
   }
 }
