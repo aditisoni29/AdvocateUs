@@ -3,7 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle, X, Phone, Mail, Building, Gavel, ExternalLink, Bell, Plus } from 'lucide-react';
 import { useNavigate, Link,useLocation } from 'react-router-dom';
 import '../../styles/pages/MyCasesPage.css';
-import { useLocation } from 'react-router-dom';
 
 
 const API_BASE = process.env.REACT_APP_API_URL; // e.g. http://localhost:5001/api
