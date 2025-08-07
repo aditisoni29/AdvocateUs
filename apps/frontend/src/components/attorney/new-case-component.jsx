@@ -576,30 +576,36 @@ const NewCase = () => {
     setFormData(f => ({ ...f, [name]: value }));
   }, []);
 
-  const validateStep = useCallback((step) => {
-    switch (step) {
-      case 1:
-        if (!formData.title.trim()) {
-          setError('Case title is required');
-          return false;
-        }
-        if (!formData.client.trim()) {
-          setError('Client name is required');
-          return false;
-        }
-        return true;
-      case 2:
-        if (!formData.caseType) {
-          setError('Please select a case type');
-          return false;
-        }
-        return true;
-      case 3:
-        return true;
-      default:
-        return true;
-    }
-  }, [formData.title, formData.client, formData.caseType]);
+const validateStep = useCallback((step) => {
+  switch (step) {
+    case 1:
+      if (!formData.title.trim()) {
+        setError('Case title is required');
+        return false;
+      }
+      if (!formData.client.trim()) {
+        setError('Client name is required');
+        return false;
+      }
+      // <-- Add this block to require a case number
+      if (!formData.caseNumber.trim()) {
+        setError('Case number is required');
+        return false;
+      }
+      return true;
+    case 2:
+      if (!formData.caseType) {
+        setError('Please select a case type');
+        return false;
+      }
+      return true;
+    case 3:
+      return true;
+    default:
+      return true;
+  }
+}, [formData.title, formData.client, formData.caseNumber, formData.caseType]);
+
 
   const nextStep = useCallback((e) => {
     e?.preventDefault();
@@ -629,7 +635,8 @@ const finalCaseData = {
   petitioner: formData.client || '',
 
   // keep caseNumber generation as before
-  caseNumber: formData.caseNumber || generateCaseNumber(),
+  caseNumber: formData.caseNumber, // required by validation
+
 
   createdAt:  new Date().toISOString(),
   history: [{
@@ -811,30 +818,31 @@ navigate('/attorney/cases', {
               <FormSection $delay="100ms">
                 <SectionTitle><FiFileText size={20}/> Basic Information</SectionTitle>
                 <FormRow>
+        <FormGroup>
+  <Label htmlFor="caseNumber" $required>Case Number</Label>
+  <Input
+    id="caseNumber"
+    name="caseNumber"
+    value={formData.caseNumber}
+    onChange={handleChange}
+    placeholder="Enter case number"
+    // keep `required` attribute if you want native HTML validation too:
+    required
+  />
+</FormGroup>
+
                   <FormGroup>
-                    <Label htmlFor="title" $required>Case Title</Label>
-                    <div style={{ position:'relative' }}>
-                      <InputIcon><FiFileText size={18}/></InputIcon>
-                      <Input
-                        id="title"
-                        name="title"
-                        value={formData.title}
-                        onChange={handleChange}
-                        placeholder="Enter case title"
-                        $hasIcon
-                      />
-                    </div>
-                  </FormGroup>
-                  <FormGroup>
-                    <Label htmlFor="caseNumber">Case Number</Label>
-                    <Input
-                      id="caseNumber"
-                      name="caseNumber"
-                      value={formData.caseNumber}
-                      onChange={handleChange}
-                      placeholder="Optional case number"
-                    />
-                  </FormGroup>
+  <Label htmlFor="caseNumber">Case Number</Label>
+  <Input
+    id="caseNumber"
+    name="caseNumber"
+    value={formData.caseNumber}
+    onChange={handleChange}
+    placeholder="Mandatory case number"
+    required
+  />
+</FormGroup>
+
                 </FormRow>
                 <FormRow>
                   <FormGroup>
