@@ -259,19 +259,47 @@
 }
 
 /* Navigation */
-.attorney-sidebar .sidebar-nav { padding: 0.5rem 0; }
-.attorney-sidebar .nav-section { margin-bottom: 0.125rem; }
-.attorney-sidebar .nav-section:not(:first-child) {
-  border-top: 1px solid #e5e7eb;
+.attorney-sidebar .sidebar-nav {
+  padding: 0.5rem 0;
+  border: none !important;
 }
-.attorney-sidebar .nav-section:not(:first-child) .section-header {
-  padding-top: 0.5rem;
+
+/* Removed borders and adjusted spacing to match admin-sidebar */
+.attorney-sidebar .nav-section {
+  margin-bottom: 1rem;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
 }
+
+.attorney-sidebar .nav-section *,
+.attorney-sidebar .nav-section::before,
+.attorney-sidebar .nav-section::after {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.attorney-sidebar .nav-section:first-child,
+.attorney-sidebar .nav-section:not(:first-child),
+.attorney-sidebar .nav-section:last-child {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.attorney-sidebar .nav-section {
+  border-top: 0px solid transparent !important;
+  border-bottom: 0px solid transparent !important;
+}
+
 .attorney-sidebar .section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.375rem 1rem !important;
+  justify-content: flex-start;
+  padding: 0.5rem 1rem !important;
   cursor: pointer;
   transition: all 0.2s ease;
   border-left: 3px solid transparent;
@@ -280,11 +308,11 @@
   color: #6b7280;
   background: transparent;
   border-radius: 0;
-  margin-bottom: 0;
+  margin-bottom: 0.25rem;
   font-family: 'Inter',sans-serif !important;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  min-height: 28px !important;
+  min-height: 32px !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -292,7 +320,7 @@
 .attorney-sidebar .section-header:hover {
   background: #f9fafb;
   color: #374151;
-  padding: 0.375rem 1rem !important;
+  padding: 0.5rem 1rem !important;
 }
 .attorney-sidebar .section-header.active {
   border-left-color: #3b82f6;
@@ -314,7 +342,7 @@
   color: #9ca3af;
   transition: transform 0.2s ease;
   flex-shrink: 0;
-  margin-left: 0.375rem;
+  margin-left: auto;
 }
 .attorney-sidebar .section-header:hover .section-icon {
   color: #6b7280;
@@ -331,7 +359,7 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.375rem 1rem 0.375rem 2rem !important;
+  padding: 0.5rem 1rem 0.5rem 2rem !important;
   color: #6b7280;
   text-decoration: none;
   font-size: 0.8125rem !important;
@@ -342,7 +370,7 @@
   position: relative;
   font-family: 'Inter',sans-serif !important;
   line-height: 1.25;
-  min-height: 28px !important;
+  min-height: 36px !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
