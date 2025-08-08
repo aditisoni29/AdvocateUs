@@ -226,7 +226,7 @@ const ClientManagement = () => {
             }}
             className="add-client-button"
           >
-            Add New Client
+            + Add Case
           </button>
           <button
             onClick={() => setShowSearch(true)}
@@ -345,7 +345,7 @@ const ClientManagement = () => {
           documents={documents}
           setDocuments={setDocuments}
           availableTags={availableTags}
-          refreshClients={refreshClients} // ✅ here
+          refreshClients={refreshClients} // 
         />
       )}
 
