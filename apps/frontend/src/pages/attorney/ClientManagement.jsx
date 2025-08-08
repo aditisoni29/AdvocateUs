@@ -226,7 +226,7 @@ const ClientManagement = () => {
             }}
             className="add-client-button"
           >
-            + Add Case
+            + Add Client
           </button>
           <button
             onClick={() => setShowSearch(true)}
