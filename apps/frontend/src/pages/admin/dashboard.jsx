@@ -28,6 +28,8 @@ import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "../../components/admin/DocumentVersionControl";
 import axios from 'axios';
 import { useSocket } from '../../context/SocketContext';
+import clientApi from '../../api/legal/clientManagementApi'; // adjust path if needed
+
 
 
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
@@ -833,7 +835,6 @@ const BillingCard = styled(DashboardCard)`
 const Dashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [userData, setUserData] = useState(null);
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
@@ -851,6 +852,33 @@ const Dashboard = () => {
 
   // Add authLoading from useAuth
   const { currentUser, loading: authLoading } = useAuth();
+
+  const [userData, setUserData] = useState({
+  activeClients: 0,
+  pendingCases: 0,
+  notifications: 0
+});
+
+useEffect(() => {
+  const fetchStats = async () => {
+    try {
+      const clientRes = await clientApi.get(); // fetch all clients
+      const clients = clientRes.data || [];
+
+      const activeClients = clients.filter(c => c.status === 'active').length;
+
+      setUserData(prev => ({
+        ...prev,
+        activeClients
+      }));
+    } catch (error) {
+      console.error('Failed to fetch dashboard stats:', error);
+    }
+  };
+
+  fetchStats();
+}, []);
+
 
   // Dynamic, persistent tasks state
   const [tasks, setTasks] = useState(() => {
