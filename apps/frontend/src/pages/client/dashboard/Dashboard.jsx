@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  FaArrowLeft,
   FaBell,
   FaCalendarCheck,
   FaClock,
@@ -179,7 +178,6 @@ const Dashboard = () => {
 
   return (
     <>
-      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <div className="dashboard-container">
         {/* Dashboard Header - Fixed spacing and layout */}
         <div className="dashboard-header">

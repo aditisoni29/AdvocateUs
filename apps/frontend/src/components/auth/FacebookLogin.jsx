@@ -10,7 +10,11 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
     const loadFacebookSDK = () => {
       // Check if we're on HTTPS (required for Facebook Login)
       if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
-        setInitError('Facebook Login requires HTTPS. Please use HTTPS or localhost.');
+        setInitError('Facebook Login requires HTTPS. Please run your app on HTTPS or localhost.');
+        // Attempt to redirect to HTTPS
+        if (window.location.protocol === 'http:') {
+          window.location.href = window.location.href.replace('http:', 'https:');
+        }
         return;
       }
 
@@ -179,4 +183,4 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
   );
 };
 
-export default FacebookLogin; 
+export default FacebookLogin;
