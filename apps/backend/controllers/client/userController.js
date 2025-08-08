@@ -8,7 +8,7 @@ export const getMe = async (req, res) => {
       _id: user._id,
       email: user.email,
       role: user.role,
-      avatar: user.avatar,
+      avatar: user.idProof,
       isEmailVerified: user.isEmailVerified,
       isActive: user.isActive,
       isDeleted: user.isDeleted,
@@ -19,7 +19,8 @@ export const getMe = async (req, res) => {
 
     // Add role-specific fields
     if (user.role === 'client') {
-      userData.name = user.name;
+      userData.firstName = user.firstName;
+      userData.lastName = user.lastName;
       userData.phone = user.phone;
       userData.address = user.address;
       userData.profileImage = user.profileImage;

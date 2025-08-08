@@ -24,10 +24,20 @@ const ProfilePage = () => {
   const [error, setError] = useState(null);
 
 
+  const getProfileImageUrl = (idProof) => {
+    if (!idProof) return null;
+    // Static files are served at /uploads, not /api/uploads
+    const baseUrl = process.env.REACT_APP_API_URL || 'http://localhost:5001';
+    const cleanBaseUrl = baseUrl.replace('/api', ''); // Remove /api if present
+    const imageUrl = `${cleanBaseUrl}/uploads/${idProof}`;
+    return imageUrl;
+  };
+
+
+
   const fetchUser = async () => {
     try {
       const { data } = await api.get("/v1/users/me");
-      console.log("👤 User data from API:", data);
       setUser(data);
       setEditedUser(data);
     } catch (err) {
@@ -176,19 +186,38 @@ const ProfilePage = () => {
           <div className="upper-box">
             <div className="profile-sidebar" id="upper-box">
               <div className="profile-card-header">
-                {user.image ? (
-                  <img
-                    src={user.image}
-                    alt="Avatar"
-                    className="profile-avatar-image"
-                  />
+                {user.idProof ? (
+                  <>
+                    <img
+                      src={getProfileImageUrl(user.idProof)}
+                      alt="Profile Picture"
+                      className="profile-avatar-image"
+                      onError={(e) => {
+                        // Fallback to initials if image fails to load
+                        e.target.style.display = 'none';
+                        const fallbackDiv = e.target.parentElement.querySelector('.profile-avatar-fallback');
+                        if (fallbackDiv) {
+                          fallbackDiv.style.display = 'flex';
+                        }
+                      }}
+                    />
+                    <div className="profile-avatar profile-avatar-fallback" style={{ display: 'none' }}>
+                      {(user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName))
+                        ?.split(" ")
+                        .map((n) => n[0])
+                        .join("")}
+                    </div>
+                  </>
                 ) : (
-                  <div className="profile-avatar">
-                    {(user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName))
-                      ?.split(" ")
-                      .map((n) => n[0])
-                      .join("")}
-                  </div>
+                  <>
+                    {console.log("❌ No idProof found, showing initials")}
+                    <div className="profile-avatar">
+                      {(user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName))
+                        ?.split(" ")
+                        .map((n) => n[0])
+                        .join("")}
+                    </div>
+                  </>
                 )}
                 <h2 className="header-user-name">
                   {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || "Unnamed User")}
