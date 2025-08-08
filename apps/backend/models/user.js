@@ -7,6 +7,25 @@ import { customAlphabet } from 'nanoid';
 const nanoid = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 8);
 
 const userSchema = new mongoose.Schema({
+  firstName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  lastName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  fullName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  displayName: {
+    type: String,
+    trim: true
+  },
   email: {
     type: String, required: true, unique: true, lowercase: true, trim: true,
     match: [ /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, 'Invalid email' ]
@@ -14,21 +33,40 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: function() {
-      // Password is required only if googleId is not provided
-      return !this.googleId;
+      // Password is required only if googleId or facebookId is not provided
+      return !this.googleId && !this.facebookId;
     },
     minlength: 8,
     select: false
+  },
+  avatar: {
+    type: String,
+    trim: true
   },
   googleId: {
     type: String,
     unique: true,
     sparse: true // Allows multiple null values
   },
+  facebookId: {
+    type: String,
+    unique: true,
+    sparse: true // Allows multiple null values
+  },
+  authProvider: {
+    type: String,
+    enum: ['local', 'google', 'facebook'],
+    default: 'local'
+  },
   role: {
     type: String,
     required: true,
     enum: ['client', 'lawyer', 'firm', 'admin', 'employee']
+  },
+  userType: {
+    type: String,
+    enum: ['client', 'lawyer', 'firm', 'admin', 'employee'],
+    default: 'client'
   },
   idProof: String,
   isEmailVerified: { type: Boolean, default: false },
@@ -76,6 +114,19 @@ userSchema.methods.generateRefreshToken = function () {
     },
     process.env.REFRESH_TOKEN_SECRET,
     { expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "30d" }
+  );
+};
+
+// Add generateAuthToken method for compatibility with Facebook/Google OAuth
+userSchema.methods.generateAuthToken = function () {
+  return jwt.sign(
+    {
+      _id: this._id,
+      email: this.email,
+      role: this.role
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" }
   );
 };
 

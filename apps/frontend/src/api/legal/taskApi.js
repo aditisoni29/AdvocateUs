@@ -1,11 +1,14 @@
 import axios from '../axios.js';
 
-const TASK_API_BASE = '/api/v1/tasks';
+const TASK_API_BASE = '/v1/tasks';
 
 export const taskApi = {
   // Get all tasks with optional filters
   getTasks: async (params = {}) => {
+    console.log('🔍 TaskApi - Calling URL:', TASK_API_BASE);
+    console.log('🔍 TaskApi - With params:', params);
     const response = await axios.get(TASK_API_BASE, { params });
+    console.log('🔍 TaskApi - Response:', response);
     return response.data;
   },
 

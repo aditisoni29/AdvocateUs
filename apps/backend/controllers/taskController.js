@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import Task from '../models/Task.js';
 import { asyncHandler } from '../utils/legal/asyncHandler.js';
 
@@ -87,8 +86,8 @@ export const getTasks = asyncHandler(async (req, res) => {
 
   // Execute query with population
   const tasks = await Task.find(query)
-    .populate('assignedTo', 'name email')
-    .populate('createdBy', 'name email')
+    .populate('assignedTo', 'email role', null, { strictPopulate: false })
+    .populate('createdBy', 'email role', null, { strictPopulate: false })
     .sort(sortOptions)
     .skip(skip)
     .limit(parseInt(limit));
@@ -115,8 +114,8 @@ export const getTaskById = asyncHandler(async (req, res) => {
   const userRole = req.user.role;
 
   const task = await Task.findById(id)
-    .populate('assignedTo', 'name email')
-    .populate('createdBy', 'name email');
+    .populate('assignedTo', 'email role', null, { strictPopulate: false })
+    .populate('createdBy', 'email role', null, { strictPopulate: false });
 
   if (!task) {
     return res.status(404).json({
@@ -198,8 +197,8 @@ export const createTask = asyncHandler(async (req, res) => {
   await task.save();
 
   // Populate user details
-  await task.populate('assignedTo', 'name email');
-  await task.populate('createdBy', 'name email');
+  await task.populate('assignedTo', 'email role', null, { strictPopulate: false });
+  await task.populate('createdBy', 'email role', null, { strictPopulate: false });
 
   res.status(201).json({
     success: true,
@@ -243,12 +242,12 @@ export const updateTask = asyncHandler(async (req, res) => {
     req.body.completedAt = null;
   }
 
-  const updatedTask = await Task.findByIdAndUpdate(
+    const updatedTask = await Task.findByIdAndUpdate(
     id,
     req.body,
     { new: true, runValidators: true }
-  ).populate('assignedTo', 'name email')
-   .populate('createdBy', 'name email');
+  ).populate('assignedTo', 'email role', null, { strictPopulate: false })
+    .populate('createdBy', 'email role', null, { strictPopulate: false });
 
   res.json({
     success: true,
@@ -324,12 +323,12 @@ export const toggleTaskStatus = asyncHandler(async (req, res) => {
   const newStatus = task.status === 'completed' ? 'pending' : 'completed';
   const completedAt = newStatus === 'completed' ? new Date() : null;
 
-  const updatedTask = await Task.findByIdAndUpdate(
+    const updatedTask = await Task.findByIdAndUpdate(
     id,
     { status: newStatus, completedAt },
     { new: true, runValidators: true }
-  ).populate('assignedTo', 'name email')
-   .populate('createdBy', 'name email');
+  ).populate('assignedTo', 'email role', null, { strictPopulate: false })
+    .populate('createdBy', 'email role', null, { strictPopulate: false });
 
   res.json({
     success: true,

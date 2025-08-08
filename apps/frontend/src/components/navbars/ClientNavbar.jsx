@@ -1,17 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { FaBell } from 'react-icons/fa';
 import logo from '../../assets/images/logo.png';
 import { useAuth } from '../../context/client/AuthContext';
+import api from '../../services/legal/axios';
 import './Navbar.css';
 
 const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [showNotifications, setShowNotifications] = useState(false);
   const location = useLocation();
   const { currentUser, logout } = useAuth();
 
   const isActive = (path) => location.pathname === path;
   const isBillingPage = location.pathname.startsWith('/dashboard/billing');
+  const isDashboardPage = location.pathname.startsWith('/dashboard');
 
   const navLinks = [
     { to: '/home', label: 'Home' },
@@ -31,6 +36,39 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const handleLogout = () => {
     logout();
     setUserMenuOpen(false);
+  };
+
+  // Fetch notifications
+  const fetchNotifications = async () => {
+    try {
+      const response = await api.get('/notifications');
+      setNotifications(response.data || []);
+    } catch (err) {
+      console.error('Error fetching notifications:', err);
+      setNotifications([]);
+    }
+  };
+
+  // Fetch notifications on component mount
+  useEffect(() => {
+    if (currentUser) {
+      fetchNotifications();
+    }
+  }, [currentUser]);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  const markNotificationAsRead = async (id) => {
+    try {
+      await api.patch(`/notifications/${id}/read`);
+      setNotifications(prev =>
+        prev.map(notification =>
+          notification._id === id ? { ...notification, read: true } : notification
+        )
+      );
+    } catch (err) {
+      console.error('Error marking notification as read:', err);
+    }
   };
 
   // Ensure navbar is always visible with proper styling
@@ -63,33 +101,35 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           gap: '2.5rem',
           paddingLeft: '3rem'
         }}>
-          {/* Sidebar Toggle Button */}
-          <button
-            onClick={onSidebarToggle}
-            className="navbar-sidebar-toggle"
-            aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: '#ffffff',
-              border: '1px solid #e5e7eb',
-              color: '#6b7280',
-              cursor: 'pointer',
-              padding: '0.5rem',
-              borderRadius: '8px',
-              marginRight: '1rem',
-              minWidth: '40px',
-              minHeight: '40px',
-              position: 'absolute',
-              left: 0,
-              zIndex: 10
-            }}
-          >
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '20px', height: '20px' }}>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+          {/* Sidebar Toggle Button - Only show on dashboard pages */}
+          {isDashboardPage && (
+            <button
+              onClick={onSidebarToggle}
+              className="navbar-sidebar-toggle"
+              aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: '#ffffff',
+                border: '1px solid #e5e7eb',
+                color: '#6b7280',
+                cursor: 'pointer',
+                padding: '0.5rem',
+                borderRadius: '8px',
+                marginRight: '1rem',
+                minWidth: '40px',
+                minHeight: '40px',
+                position: 'absolute',
+                left: 0,
+                zIndex: 10
+              }}
+            >
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '20px', height: '20px' }}>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
 
           {/* Logo */}
           <Link to="/home" className="navbar-logo" style={{
@@ -137,6 +177,136 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               </li>
             ))}
           </ul>
+
+          {/* Notification Icon */}
+          <div className="navbar-notification" style={{ position: 'relative' }}>
+            <button
+              onClick={() => setShowNotifications(!showNotifications)}
+              className="navbar-notification-btn"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '0.5rem',
+                borderRadius: '0.375rem',
+                color: '#6b7280',
+                transition: 'color 0.2s ease',
+                position: 'relative'
+              }}
+            >
+              <FaBell style={{ width: '1.25rem', height: '1.25rem' }} />
+              {unreadCount > 0 && (
+                <span style={{
+                  position: 'absolute',
+                  top: '0.25rem',
+                  right: '0.25rem',
+                  backgroundColor: '#ef4444',
+                  color: 'white',
+                  borderRadius: '50%',
+                  width: '1rem',
+                  height: '1rem',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minWidth: '1rem'
+                }}>
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+
+            {showNotifications && (
+              <div style={{
+                position: 'absolute',
+                top: '100%',
+                right: 0,
+                marginTop: '0.5rem',
+                backgroundColor: 'white',
+                border: '1px solid #e5e7eb',
+                borderRadius: '0.375rem',
+                boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                zIndex: 50,
+                minWidth: '20rem',
+                maxHeight: '24rem',
+                overflow: 'hidden'
+              }}>
+                <div style={{
+                  padding: '1rem',
+                  borderBottom: '1px solid #e5e7eb',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+                }}>
+                  <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>Notifications</h4>
+                  <Link 
+                    to="/notifications" 
+                    onClick={() => setShowNotifications(false)}
+                    style={{ 
+                      color: '#2563eb', 
+                      textDecoration: 'none', 
+                      fontSize: '0.875rem' 
+                    }}
+                  >
+                    View All
+                  </Link>
+                </div>
+                <div style={{ maxHeight: '16rem', overflowY: 'auto' }}>
+                  {notifications.length > 0 ? (
+                    notifications.slice(0, 5).map(notification => (
+                      <div
+                        key={notification._id}
+                        onClick={() => markNotificationAsRead(notification._id)}
+                        style={{
+                          padding: '0.75rem 1rem',
+                          borderBottom: '1px solid #f3f4f6',
+                          cursor: 'pointer',
+                          backgroundColor: !notification.read ? '#f0f9ff' : 'white',
+                          transition: 'background-color 0.2s ease'
+                        }}
+                      >
+                        <h5 style={{ 
+                          margin: '0 0 0.25rem 0', 
+                          fontSize: '0.875rem', 
+                          fontWeight: 600,
+                          color: '#1f2937'
+                        }}>
+                          {notification.title}
+                        </h5>
+                        <p style={{ 
+                          margin: '0 0 0.25rem 0', 
+                          fontSize: '0.75rem', 
+                          color: '#6b7280',
+                          lineHeight: '1.4'
+                        }}>
+                          {notification.message}
+                        </p>
+                        <span style={{ 
+                          fontSize: '0.625rem', 
+                          color: '#9ca3af' 
+                        }}>
+                          {new Date(notification.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <div style={{ 
+                      padding: '2rem 1rem', 
+                      textAlign: 'center', 
+                      color: '#6b7280',
+                      fontSize: '0.875rem'
+                    }}>
+                      No notifications
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* User Menu */}
           <div className="navbar-user" style={{

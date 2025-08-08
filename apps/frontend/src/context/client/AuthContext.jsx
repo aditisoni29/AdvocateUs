@@ -167,20 +167,28 @@ export const AuthProvider = ({ children }) => {
     setError('');
     try {
       const resp = await api.post('/auth/login', { email, password });
+      
       const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
+      
       if (!token || !user) {
         throw new Error('Invalid login response');
       }
-      localStorage.setItem('token', token); // Standardized
+      localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
       return user;
     } catch (err) {
-      const msg = err.response?.data?.message || 'Invalid email or password';
+      const msg = err.response?.data?.message || err.message || 'Invalid email or password';
       setError(msg);
-      throw new Error(msg);
+      
+      // Create a proper error object that preserves the original error
+      const loginError = new Error(msg);
+      loginError.response = err.response;
+      loginError.status = err.response?.status;
+      loginError.data = err.response?.data;
+      throw loginError;
     } finally {
       setLoading(false);
     }
@@ -229,6 +237,52 @@ export const AuthProvider = ({ children }) => {
   const requestPasswordReset = async email => {};
   const resetPassword = async (t, p) => {};
 
+  // Facebook Login/Signup
+  const facebookLogin = async (facebookData) => {
+    setLoading(true);
+    setError("");
+    try {
+      // Try login first
+      const loginResp = await api.post("/auth/facebook/login", {
+        accessToken: facebookData.accessToken,
+      });
+      const token = loginResp.data.token;
+      const user = loginResp.data.user;
+      if (!token || !user) throw new Error("Invalid Facebook login response");
+      localStorage.setItem("token", token);
+      localStorage.setItem("userData", JSON.stringify(user));
+      setCurrentUser(user);
+      setToken(token);
+      return user;
+    } catch (loginErr) {
+      // If user not found, try signup
+      if (loginErr.response && loginErr.response.status === 404) {
+        try {
+          const signupResp = await api.post("/auth/facebook", {
+            accessToken: facebookData.accessToken,
+            role: facebookData.role || "client",
+          });
+          const token = signupResp.data.token;
+          const user = signupResp.data.user;
+          if (!token || !user) throw new Error("Invalid Facebook signup response");
+          localStorage.setItem("token", token);
+          localStorage.setItem("userData", JSON.stringify(user));
+          setCurrentUser(user);
+          setToken(token);
+          return user;
+        } catch (signupErr) {
+          setError(signupErr.response?.data?.error || signupErr.message || "Facebook signup failed");
+          throw signupErr;
+        }
+      } else {
+        setError(loginErr.response?.data?.error || loginErr.message || "Facebook login failed");
+        throw loginErr;
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Don't render children until auth is initialized
   if (!initialized) {
     return null;
@@ -240,6 +294,7 @@ export const AuthProvider = ({ children }) => {
         currentUser,
         loading,
         error,
+        setError,
         signup,
         login,
         logout,
@@ -250,7 +305,8 @@ export const AuthProvider = ({ children }) => {
         token,
         setToken,
         setUserData,
-        refreshAuth // Expose refreshAuth
+        refreshAuth, // Expose refreshAuth
+        facebookLogin // Expose facebookLogin
       }}
     >
       {!loading && children}

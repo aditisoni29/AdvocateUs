@@ -307,17 +307,48 @@
 /* Navigation */
 .admin-sidebar .sidebar-nav {
   padding: 0.5rem 0;
+  border: none !important;
 }
 
+/* FIXED: Completely removed all borders and lines between sections */
 .admin-sidebar .nav-section {
-  margin-bottom: 0.25rem;
+  margin-bottom: 1rem; /* Increased margin for better segregation */
+  border: none !important; /* Force remove any borders */
+  border-top: none !important; /* Explicitly remove top borders */
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* Ensure no borders are applied to any nav-section elements or children */
+.admin-sidebar .nav-section *,
+.admin-sidebar .nav-section::before,
+.admin-sidebar .nav-section::after {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+/* Remove any potential borders on first or subsequent children */
+.admin-sidebar .nav-section:first-child,
+.admin-sidebar .nav-section:not(:first-child),
+.admin-sidebar .nav-section:last-child {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+/* Override any potential CSS variable borders */
+.admin-sidebar .nav-section {
+  border-top: 0px solid transparent !important;
+  border-bottom: 0px solid transparent !important;
 }
 
 .admin-sidebar .section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 1rem !important;
+  justify-content: flex-start; /* Changed from space-between to flex-start */
+  padding: 0.5rem 1rem !important; /* Increased padding for better spacing */
   cursor: pointer;
   transition: all 0.2s ease;
   border-left: 3px solid transparent;
@@ -326,11 +357,11 @@
   color: #6b7280;
   background: transparent;
   border-radius: 0;
-  margin-bottom: 0;
+  margin-bottom: 0.25rem; /* Added margin for segregation */
   font-family: 'Inter', sans-serif !important;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  min-height: 32px !important;
+  min-height: 32px !important; /* Increased height slightly */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -339,6 +370,7 @@
 .admin-sidebar .section-header:hover {
   background: #f9fafb;
   color: #374151;
+  padding: 0.5rem 1rem !important; /* Match the default padding */
 }
 
 .admin-sidebar .section-header.active {
@@ -364,7 +396,7 @@
   color: #9ca3af;
   transition: transform 0.2s ease;
   flex-shrink: 0;
-  margin-left: 0.375rem;
+  margin-left: auto; /* Move icon to the right */
 }
 
 .admin-sidebar .section-header:hover .section-icon {
@@ -386,7 +418,7 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.5rem 1rem 0.5rem 2rem !important;
+  padding: 0.5rem 1rem 0.5rem 2rem !important; /* Increased padding for better spacing */
   color: #6b7280;
   text-decoration: none;
   font-size: 0.8125rem !important;
@@ -397,7 +429,7 @@
   position: relative;
   font-family: 'Inter', sans-serif !important;
   line-height: 1.25;
-  min-height: 32px !important;
+  min-height: 36px !important; /* Increased height for better spacing */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -464,7 +496,6 @@
 /* Sidebar Footer */
 .admin-sidebar .sidebar-footer {
   padding: 0.875rem 1rem !important;
-  border-top: 1px solid #f3f4f6;
   background: #ffffff;
   display: flex;
   flex-direction: column;
@@ -579,11 +610,13 @@
   }
   
   .admin-sidebar .section-header {
-    padding: 0.5rem 0.875rem !important;
+    padding: 0.375rem 0.875rem !important;
+    min-height: 28px !important;
   }
   
   .admin-sidebar .nav-item {
-    padding: 0.5rem 0.875rem 0.5rem 1.75rem !important;
+    padding: 0.375rem 0.875rem 0.375rem 1.75rem !important;
+    min-height: 28px !important;
   }
   
   .admin-sidebar .sidebar-footer {
@@ -618,11 +651,13 @@
   }
   
   .admin-sidebar .section-header {
-    padding: 0.5rem 0.875rem !important;
+    padding: 0.375rem 0.875rem !important;
+    min-height: 28px !important;
   }
   
   .admin-sidebar .nav-item {
-    padding: 0.5rem 0.875rem 0.5rem 1.75rem !important;
+    padding: 0.375rem 0.875rem 0.375rem 1.75rem !important;
+    min-height: 28px !important;
   }
   
   .admin-sidebar .sidebar-footer {
@@ -650,11 +685,13 @@
   }
   
   .admin-sidebar .section-header {
-    padding: 0.5rem 0.75rem !important;
+    padding: 0.375rem 0.75rem !important;
+    min-height: 28px !important;
   }
   
   .admin-sidebar .nav-item {
-    padding: 0.5rem 0.75rem 0.5rem 1.5rem !important;
+    padding: 0.375rem 0.75rem 0.375rem 1.5rem !important;
+    min-height: 28px !important;
   }
   
   .admin-sidebar .sidebar-footer {
@@ -747,4 +784,4 @@
     color: #d1d5db;
     border-color: #4b5563;
   }
-} 
+}

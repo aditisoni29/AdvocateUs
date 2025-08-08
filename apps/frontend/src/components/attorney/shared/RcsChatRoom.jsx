@@ -73,7 +73,7 @@ const RcsChatRoom = ({ onClose, participantId }) => {
   const [input, setInput] = useState('');
   const [otherTyping, setOtherTyping] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [lawyers, setLawyers] = useState([]); // NEW
+  const [employees, setEmployees] = useState([]); // NEW
   const [adminUser, setAdminUser] = useState(null); // NEW for attorney sidebar
   // const [socketConnected, setSocketConnected] = useState(socket.connected); // Track socket connection
   const messagesEndRef = useRef(null);
@@ -103,7 +103,7 @@ const RcsChatRoom = ({ onClose, participantId }) => {
   //   setThreads(prev => dedupeThreads([...prev, thread]));
   // });
 
-  // Fetch online lawyers for admin/firm and set up socket listeners after connecting
+  // Fetch online employees for admin/firm and set up socket listeners after connecting
   useEffect(() => {
     console.log('Firm RCS Sidebar useEffect:', { role: currentUser?.role, isConnected });
     if (currentUser?.role !== 'admin' && currentUser?.role !== 'firm') return;
@@ -113,20 +113,25 @@ const RcsChatRoom = ({ onClose, participantId }) => {
     console.log('Fetching /lawyers for online status');
     api.get('/lawyers').then(res => {
       console.log('Firm RCS: /lawyers response', res.data);
-      setLawyers(res.data); // store all lawyers
+      // Handle the response structure: { lawyers: [...], total: number }
+      const employeesList = res.data.lawyers || res.data || [];
+      setEmployees(employeesList); // store all employees
+      setLoading(false);
+    }).catch(err => {
+      console.error('Firm RCS: Failed to fetch employees:', err);
       setLoading(false);
     });
     // Set up socket listeners only after connecting
-    const handleLawyerStatusChanged = ({ lawyerId, status }) => {
-      setLawyers(prev =>
+    const handleEmployeeStatusChanged = ({ lawyerId, status }) => {
+      setEmployees(prev =>
         prev.map(l =>
           l._id === lawyerId ? { ...l, isOnline: status === 'online' } : l
         )
       );
     };
-    socket.on('lawyerStatusChanged', handleLawyerStatusChanged);
+    socket.on('lawyerStatusChanged', handleEmployeeStatusChanged);
     return () => {
-      socket.off('lawyerStatusChanged', handleLawyerStatusChanged);
+      socket.off('lawyerStatusChanged', handleEmployeeStatusChanged);
     };
   }, [currentUser?.role, isConnected]);
 
@@ -185,10 +190,10 @@ const RcsChatRoom = ({ onClose, participantId }) => {
       console.log('RCS DEBUG: Found thread:', thread);
       setSelectedThreadId(thread._id);
     } else {
-      console.log('RCS DEBUG: No thread found, creating new thread');
-      api.post('/chat/threads', {
-        participantIds: [currentUser._id, participantId]
-      })
+             console.log('RCS DEBUG: No thread found, creating new thread');
+       api.post('/v1/chat/threads', {
+         participantIds: [currentUser._id, participantId]
+       })
         .then(res => {
           console.log('RCS DEBUG: Created new thread:', res.data);
           addThread(res.data);
@@ -243,32 +248,32 @@ const RcsChatRoom = ({ onClose, participantId }) => {
             <div style={{ padding: '12px 12px 8px 12px', borderBottom: '1px solid #e5e7eb', background: '#f1f5f9' }}>
               <input type="text" placeholder="Search..." style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #d1d5db', fontSize: 15, outline: 'none', background: '#fff' }} />
             </div>
-            {/* Only show Online Lawyers for firm/admin */}
+            {/* Only show Online Employees for firm/admin */}
             { (currentUser?.role === 'admin' || currentUser?.role === 'firm') && (
               <>
                 <div style={{ fontWeight: 700, padding: '12px 12px 8px 12px', borderBottom: '1px solid #e5e7eb', background: '#e0e7ff', color: '#1e293b' }}>
-                  Online Lawyers
+                  Online Employees
                 </div>
                 {loading ? (
-                  <div style={{ padding: 16 }}>Loading lawyers...</div>
-                ) : lawyers.length === 0 ? (
-                  <div style={{ padding: 16, color: '#888' }}>No lawyers online.</div>
+                  <div style={{ padding: 16 }}>Loading employees...</div>
+                ) : employees.length === 0 ? (
+                  <div style={{ padding: 16, color: '#888' }}>No employees online.</div>
                 ) : (
-                  lawyers.map(lawyer => (
+                  employees.map(employee => (
                     <div
-                      key={lawyer._id}
-                      onClick={async () => {
-                        try {
-                          const res = await api.post('/chat/threads', {
-                            participantIds: [currentUser._id, lawyer._id]
-                          });
-                          const thread = res.data;
-                          addThread(thread);
-                          setSelectedThreadId(thread._id);
-                        } catch (err) {
-                          alert('Failed to start chat: ' + (err.response?.data?.message || err.message));
-                        }
-                      }}
+                      key={employee._id}
+                                             onClick={async () => {
+                         try {
+                           const res = await api.post('/v1/chat/threads', {
+                             participantIds: [currentUser._id, employee._id]
+                           });
+                           const thread = res.data;
+                           addThread(thread);
+                           setSelectedThreadId(thread._id);
+                         } catch (err) {
+                           alert('Failed to start chat: ' + (err.response?.data?.message || err.message));
+                         }
+                       }}
                       style={{
                         display: 'flex', alignItems: 'center',
                         padding: '10px 16px',
@@ -277,17 +282,17 @@ const RcsChatRoom = ({ onClose, participantId }) => {
                         fontWeight: 400,
                         borderBottom: '1px solid #f1f5f9',
                         transition: 'background 0.15s, box-shadow 0.15s',
-                        borderLeft: selectedThreadId && threads.find(t => t.participants.includes(lawyer._id) && t._id === selectedThreadId) ? '4px solid #6366f1' : '4px solid transparent',
+                        borderLeft: selectedThreadId && threads.find(t => t.participants.includes(employee._id) && t._id === selectedThreadId) ? '4px solid #6366f1' : '4px solid transparent',
                         position: 'relative',
                         overflow: 'hidden',
                       }}
                       onMouseOver={e => e.currentTarget.style.background = '#f3f4f6'}
                       onMouseOut={e => e.currentTarget.style.background = 'transparent'}
                     >
-                      {getAvatar(lawyer)}
-                      <span>{lawyer.firstName} {lawyer.lastName}</span>
-                      <Tooltip text={lawyer.isOnline ? 'Online now' : 'Offline'}>
-                        <span style={{ marginLeft: 8, width: 10, height: 10, borderRadius: '50%', background: lawyer.isOnline ? '#22c55e' : '#d1d5db', display: 'inline-block', border: '1.5px solid #fff', boxShadow: '0 1px 2px rgba(0,0,0,0.04)', transition: 'background 0.2s' }}></span>
+                      {getAvatar(employee)}
+                      <span>{employee.firstName} {employee.lastName}</span>
+                      <Tooltip text={employee.isOnline ? 'Online now' : 'Offline'}>
+                        <span style={{ marginLeft: 8, width: 10, height: 10, borderRadius: '50%', background: employee.isOnline ? '#22c55e' : '#d1d5db', display: 'inline-block', border: '1.5px solid #fff', boxShadow: '0 1px 2px rgba(0,0,0,0.04)', transition: 'background 0.2s' }}></span>
                       </Tooltip>
                     </div>
                   ))
@@ -308,7 +313,7 @@ const RcsChatRoom = ({ onClose, participantId }) => {
                     other = thread.participantsDetails?.find(p => p.role === 'firm' || p.role === 'admin');
                   } else {
                     const otherId = thread.participants.find(id => id !== currentUser._id);
-                    other = lawyers.find(l => l._id === otherId) || { firstName: 'Lawyer', lastName: otherId?.slice(-4) };
+                    other = employees.find(l => l._id === otherId) || { firstName: 'Employee', lastName: otherId?.slice(-4) };
                   }
                   return (
                     <div

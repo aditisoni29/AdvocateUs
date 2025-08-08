@@ -9,6 +9,23 @@ import Lawyer from '../../models/user/Lawyer.js';
 // Google OAuth client
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
+// Facebook token verification function
+const verifyFacebookToken = async (accessToken) => {
+  try {
+    const response = await fetch(`https://graph.facebook.com/me?access_token=${accessToken}&fields=id,name,email,picture`);
+    const data = await response.json();
+    
+    if (data.error) {
+      throw new Error('Invalid Facebook token');
+    }
+    
+    return data;
+  } catch (error) {
+    console.error('Facebook token verification failed:', error);
+    throw new Error('Invalid Facebook token');
+  }
+};
+
 // Input validation helper
 const validateInput = (data, requiredFields) => {
   for (const field of requiredFields) {
@@ -608,5 +625,165 @@ export const listAllUsers = async (req, res) => {
   } catch (err) {
     console.error('List users error:', err);
     res.status(500).json({ error: 'Failed to fetch users', details: err.message });
+  }
+};
+
+// Facebook OAuth signup
+export const facebookSignup = async (req, res) => {
+  try {
+    const { accessToken, role } = req.body;
+    
+    if (!accessToken) {
+      return res.status(400).json({ error: 'Facebook access token is required' });
+    }
+
+    // Verify Facebook token
+    const facebookUser = await verifyFacebookToken(accessToken);
+    
+    if (!facebookUser.email) {
+      return res.status(400).json({ error: 'Email is required from Facebook' });
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email: facebookUser.email });
+    if (existingUser) {
+      return res.status(400).json({ error: 'User with this email already exists' });
+    }
+
+    // Determine the user type and role
+    const userRole = role || 'client';
+    const userType = role || 'client';
+
+    // Create base user data
+    const userData = {
+      firstName: facebookUser.name?.split(' ')[0] || '',
+      lastName: facebookUser.name?.split(' ').slice(1).join(' ') || '',
+      fullName: facebookUser.name,
+      displayName: facebookUser.name,
+      email: facebookUser.email,
+      avatar: facebookUser.picture?.data?.url,
+      userType: userType,
+      role: userRole,
+      isEmailVerified: true,
+      isActive: true,
+      facebookId: facebookUser.id,
+      authProvider: 'facebook'
+    };
+
+    // Import role-specific models
+    let UserModel = User;
+    if (userRole === 'client') {
+      const { default: Client } = await import('../../models/user/Client.js');
+      UserModel = Client;
+      // For clients, set profileComplete to false so they can add phone later
+      userData.profileComplete = false;
+    } else if (userRole === 'lawyer') {
+      const { default: Lawyer } = await import('../../models/user/Lawyer.js');
+      UserModel = Lawyer;
+      // For lawyers, set profileComplete to false so they can complete profile later
+      userData.profileComplete = false;
+    } else if (userRole === 'firm') {
+      const { default: Firm } = await import('../../models/user/Firm.js');
+      UserModel = Firm;
+      // For firms, set profileComplete to false so they can complete profile later
+      userData.profileComplete = false;
+    }
+
+    // Create new user with the appropriate model
+    const newUser = new UserModel(userData);
+    await newUser.save();
+
+    // Generate JWT token
+    const token = newUser.generateAuthToken();
+
+    res.status(201).json({
+      message: 'Facebook signup successful',
+      token,
+      user: {
+        _id: newUser._id,
+        firstName: newUser.firstName,
+        lastName: newUser.lastName,
+        fullName: newUser.fullName,
+        displayName: newUser.displayName,
+        email: newUser.email,
+        userType: newUser.userType,
+        role: newUser.role,
+        avatar: newUser.avatar,
+        isEmailVerified: newUser.isEmailVerified,
+        isActive: newUser.isActive,
+        profileComplete: newUser.profileComplete
+      }
+    });
+  } catch (error) {
+    console.error('Facebook signup error:', error);
+    res.status(500).json({ error: 'Facebook signup failed', details: error.message });
+  }
+};
+
+// Facebook OAuth login
+export const facebookLogin = async (req, res) => {
+  try {
+    const { accessToken } = req.body;
+    
+    if (!accessToken) {
+      return res.status(400).json({ error: 'Facebook access token is required' });
+    }
+
+    // Verify Facebook token
+    const facebookUser = await verifyFacebookToken(accessToken);
+    
+    if (!facebookUser.email) {
+      return res.status(400).json({ error: 'Email is required from Facebook' });
+    }
+
+    // Find user by email
+    const user = await User.findOne({ email: facebookUser.email });
+    if (!user) {
+      return res.status(404).json({ error: 'User not found. Please sign up first.' });
+    }
+
+    // Update Facebook ID and avatar if not set
+    let updated = false;
+    if (!user.facebookId) {
+      user.facebookId = facebookUser.id;
+      user.authProvider = 'facebook';
+      updated = true;
+    }
+    
+    // Update avatar if available and different
+    if (facebookUser.picture?.data?.url && user.avatar !== facebookUser.picture.data.url) {
+      user.avatar = facebookUser.picture.data.url;
+      updated = true;
+    }
+
+    // Save if any updates were made
+    if (updated) {
+      await user.save();
+    }
+
+    // Generate JWT token
+    const token = user.generateAuthToken();
+
+    res.status(200).json({
+      message: 'Facebook login successful',
+      token,
+      user: {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        fullName: user.fullName,
+        displayName: user.displayName,
+        email: user.email,
+        userType: user.userType,
+        role: user.role,
+        avatar: user.avatar,
+        isEmailVerified: user.isEmailVerified,
+        isActive: user.isActive,
+        profileComplete: user.profileComplete
+      }
+    });
+  } catch (error) {
+    console.error('Facebook login error:', error);
+    res.status(500).json({ error: 'Facebook login failed', details: error.message });
   }
 };

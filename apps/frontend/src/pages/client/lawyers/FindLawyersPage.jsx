@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaBriefcase, FaFilter, FaGavel, FaMapMarkerAlt, FaSearch, FaStar } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import lawyerService from '../../../api/client/lawyerService';
-import '../../../styles/pages/findlawyer.css';
 import api from '../../../config/api.js';
+import '../../../styles/pages/findlawyer.css';
 
 
 const indianCities = [
@@ -50,6 +50,15 @@ const FindLawyers = () => {
   const [selectedLawyer, setSelectedLawyer] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
+
+  // Helper function to get lawyer image URL
+  const getLawyerImageUrl = (idProof) => {
+    if (!idProof) return '/default-avatar.png';
+    // Static files are served at /uploads, not /api/uploads
+    const baseUrl = process.env.REACT_APP_API_URL || 'http://localhost:5001';
+    const cleanBaseUrl = baseUrl.replace('/api', ''); // Remove /api if present
+    return `${cleanBaseUrl}/uploads/${idProof}`;
+  };
 
 
   // Fetch all lawyers on mount
@@ -592,7 +601,7 @@ const FindLawyers = () => {
                   width: '120px',
                   height: '120px',
                   borderRadius: '50%',
-                  backgroundImage: `url(${selectedLawyer.profileImage || selectedLawyer.image || '/default-avatar.png'})`,
+                  backgroundImage: `url(${getLawyerImageUrl(selectedLawyer.idProof)})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   margin: '0 auto',

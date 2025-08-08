@@ -1,5 +1,5 @@
 import express from 'express';
-import { getProfile, googleLogin, googleSignup, listAllUsers, login, logout, register } from '../controllers/legal/authController.js';
+import { getProfile, googleLogin, googleSignup, listAllUsers, login, logout, register, facebookSignup, facebookLogin } from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import { upload } from '../middlewares/legal/multer.middleware.js';
 
@@ -24,6 +24,10 @@ router.post('/signup', register);
 // Google OAuth routes
 router.post('/google', googleSignup);
 router.post('/google/login', googleLogin);
+
+// Facebook OAuth routes
+router.post('/facebook', facebookSignup);
+router.post('/facebook/login', facebookLogin);
 
 // Multer error handler
 router.use((err, req, res, next) => {

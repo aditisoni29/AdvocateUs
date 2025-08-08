@@ -930,22 +930,25 @@ const handleClockToggle = () => {
 
 const handleTaskToggle = (taskId, currentStatus) => {
   const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+  
+  // Toggle task in LMD system
   fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify({ status: !currentStatus }),
+    body: JSON.stringify({ completed: !currentStatus }),
   })
     .then(res => res.json())
     .then(() => {
       setTasksLoading(true);
+      // Re-fetch all LMD tasks after toggle
       fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
         headers: { 'Authorization': `Bearer ${token}` },
       })
         .then(res => res.json())
-        .then(data => setTasks(Array.isArray(data) ? data : data.tasks || []))
+        .then(data => setTasks(Array.isArray(data) ? data : []))
         .finally(() => setTasksLoading(false));
     });
 };
@@ -1048,20 +1051,37 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }, []);
 
   useEffect(() => {
-    if (!currentUser?._id) return;
+    if (!currentUser?._id) {
+      console.log('No currentUser._id available, skipping task fetch');
+      return;
+    }
+    console.log('Fetching LMD tasks for user:', currentUser._id, 'with role:', currentUser.role);
     setTasksLoading(true);
     const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    console.log('Using token:', token ? 'Token available' : 'No token');
+    
+    // Fetch tasks from LMD system (LawyerTask)
     fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
       headers: {
         'Authorization': `Bearer ${token}`,
       },
     })
-      .then(res => res.json())
-      .then(data => {
-        console.log('Fetched tasks:', data);
-        setTasks(Array.isArray(data) ? data : data.tasks || []);
+      .then(res => {
+        console.log('LMD Task fetch response status:', res.status);
+        console.log('LMD Task fetch response headers:', res.headers);
+        return res.json();
       })
-      .catch(err => console.error('Failed to load tasks', err))
+      .then(data => {
+        console.log('Fetched LMD tasks raw response:', data);
+        console.log('LMD Response structure - data length:', Array.isArray(data) ? data.length : 'Not an array');
+        const tasksArray = Array.isArray(data) ? data : [];
+        console.log('Final LMD tasks array:', tasksArray);
+        setTasks(tasksArray);
+      })
+      .catch(err => {
+        console.error('Failed to load LMD tasks:', err);
+        console.error('Error details:', err.message, err.stack);
+      })
       .finally(() => setTasksLoading(false));
   }, [currentUser?._id]);
 
@@ -1518,7 +1538,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
               ) : tasks.length === 0 ? (
                 <div>No tasks assigned.</div>
               ) : (
-                tasks.map(task => (
+                tasks.slice(0, 5).map(task => (
                   <TaskItem key={task._id}>
                     <TaskCheckbox
                       id={`task${task._id}`}

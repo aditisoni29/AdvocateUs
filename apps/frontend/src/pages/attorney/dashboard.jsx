@@ -965,22 +965,21 @@ useEffect(() => {
 
 const handleTaskToggle = (taskId, currentStatus) => {
   const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-  fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
+  fetch(`http://localhost:5001/api/v1/tasks/${taskId}/toggle`, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify({ status: !currentStatus }),
   })
     .then(res => res.json())
     .then(() => {
       setTasksLoading(true);
-      fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+      fetch(`http://localhost:5001/api/v1/tasks`, {
         headers: { 'Authorization': `Bearer ${token}` },
       })
         .then(res => res.json())
-        .then(data => setTasks(Array.isArray(data) ? data : data.tasks || []))
+        .then(data => setTasks(Array.isArray(data) ? data : data.data || data.tasks || []))
         .finally(() => setTasksLoading(false));
     });
 };
@@ -1124,7 +1123,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
     if (!currentUser?._id) return;
     setTasksLoading(true);
     const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+    fetch(`http://localhost:5001/api/v1/tasks`, {
       headers: {
         'Authorization': `Bearer ${token}`,
       },
@@ -1132,7 +1131,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       .then(res => res.json())
       .then(data => {
         console.log('Fetched tasks:', data);
-        setTasks(Array.isArray(data) ? data : data.tasks || []);
+        setTasks(Array.isArray(data) ? data : data.data || data.tasks || []);
       })
       .catch(err => console.error('Failed to load tasks', err))
       .finally(() => setTasksLoading(false));
@@ -1480,8 +1479,8 @@ const handleTaskToggle = (taskId, currentStatus) => {
           <TasksContent>
             <TaskProgress>
               <ProgressInfo>
-                <span>Overall Progress</span>
-                <span>
+                <span>Priority Tasks Progress</span>
+                <span>9
                   {tasks.length
                     ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
                     : '0%'}
@@ -1501,23 +1500,54 @@ const handleTaskToggle = (taskId, currentStatus) => {
               {tasksLoading ? (
                 <div>Loading tasks…</div>
               ) : tasks.length === 0 ? (
-                <div>No tasks assigned.</div>
+                <div style={{ fontSize: '0.75rem', color: '#64748b', fontStyle: 'italic', textAlign: 'center', padding: '1rem' }}>
+                  No tasks found. Click "View All" to create your first task.
+                </div>
               ) : (
-                tasks.map(task => (
-                  <TaskItem key={task._id}>
-                    <TaskCheckbox
-                      id={`task${task._id}`}
-                      checked={task.status === 'completed'}
-                      onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
-                    />
-                    <TaskLabel htmlFor={`task${task._id}`}>
-                      <TaskTitle className="task-title">{task.title}</TaskTitle>
-                      <TaskDue>
-                        {task.status === 'completed' ? 'Completed' : `Due ${task.dueDate}`}
-                      </TaskDue>
-                    </TaskLabel>
-                  </TaskItem>
-                ))
+                // Show all real tasks (not just high priority ones)
+                tasks
+                  .slice(0, 5) // Show only first 5 tasks to keep card compact
+                  .map(task => (
+                    <TaskItem key={task._id}>
+                      <TaskCheckbox
+                        id={`task${task._id}`}
+                        checked={task.status === 'completed'}
+                        onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
+                      />
+                      <TaskLabel htmlFor={`task${task._id}`}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                          <TaskTitle className="task-title">
+                            {task.title}
+                            {task.priority === 'high' && (
+                              <span style={{ 
+                                backgroundColor: '#ef4444', 
+                                color: 'white', 
+                                fontSize: '0.6rem', 
+                                padding: '0.1rem 0.3rem', 
+                                borderRadius: '0.2rem', 
+                                marginLeft: '0.5rem' 
+                              }}>
+                                HIGH
+                              </span>
+                            )}
+                          </TaskTitle>
+                          {task.description && (
+                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                              {task.description}
+                            </div>
+                          )}
+                          {task.dueDate && (
+                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                              Due: {new Date(task.dueDate).toLocaleDateString()}
+                            </div>
+                          )}
+                        </div>
+                        <TaskDue>
+                          {task.status === 'completed' ? 'Completed' : task.dueDate ? `Due ${new Date(task.dueDate).toLocaleDateString()}` : 'No due date'}
+                        </TaskDue>
+                      </TaskLabel>
+                    </TaskItem>
+                  ))
               )}
             </TaskList>
           </TasksContent>

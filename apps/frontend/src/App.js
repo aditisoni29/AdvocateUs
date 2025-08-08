@@ -21,8 +21,8 @@ import Scrolltop from "./components/employee/Scrolltotop";
 import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
-import "./index.css";
 import "./i18n";
+import "./index.css";
 
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 import VerifyEmail from './pages/VerifyEmail.jsx';
@@ -67,6 +67,7 @@ const CalendarPage = lazy(() => import("./pages/client/documents/CalendarPage"))
 const NotificationsPage = lazy(() => import("./pages/client/notifications/NotificationsPage"));
 const MyCasesPage = lazy(() => import("./pages/client/cases/MyCasesPage"));
 const CauseListPage = lazy(() => import("./pages/client/cases/CauseListPage"));
+const ClientEvents = lazy(() => import("./pages/client/cases/Event"));
 
 const AttorneyDashboard = lazy(() => import("./pages/attorney/dashboard"));
 const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
@@ -76,7 +77,7 @@ const MyFirm = lazy(() => import("./pages/employee/MyFirm"));
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
-const AdminClientManagement = lazy(() => import("./pages/admin/ClientManagement"));
+const AdminClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
 const CaseList = lazy(() => import("./pages/attorney/CaseList"));
 const AttorneyCauseList = lazy(() => import("./pages/attorney/causelist"));
 const ELibrary = lazy(() => import("./pages/attorney/elibrary"));
@@ -223,6 +224,7 @@ function App() {
                     <Route path="/auth/signup-type" element={<SignupUserType />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/auth/reset-password" element={<ForgotPassword />}/>
                   </Route>
 
                   {/* Protected Routes - Client Dashboard */}
@@ -264,6 +266,22 @@ function App() {
                     element={
                       <ProtectedRoute requiredRole="client">
                         <DashboardLayout><AppointmentsPage /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/events"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><ClientEvents /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/dashboard/documents"
+                    element={
+                      <ProtectedRoute requiredRole="client">
+                        <DashboardLayout><DocumentsPage /></DashboardLayout>
                       </ProtectedRoute>
                     }
                   />
@@ -545,6 +563,17 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
+
+                  <Route
+                    path="/auth/reset-password"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee","client"]}>
+                        <DashboardLayout><forgotPassword /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  
 
 
                   {/* Admin/Firm Routes */}
