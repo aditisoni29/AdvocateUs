@@ -16,7 +16,7 @@ router.use(verifyJwt);
 // GET /api/v1/cases
 router.get(
   '/',
-  requireRoles('lawyer','admin'),
+  requireRoles('lawyer', 'admin', 'firm', 'client'),
   listCases
 );
 
@@ -24,7 +24,7 @@ router.get(
 // POST /api/v1/cases
 router.post(
   '/',
-  requireRoles('lawyer','admin'),
+  requireRoles('lawyer', 'admin', 'firm', 'client'),
   createOrUpdateCase
 );
 
@@ -32,7 +32,7 @@ router.post(
 // GET /api/v1/cases/:caseNumber
 router.get(
   '/:caseNumber',
-  requireRoles('lawyer','admin','client'),
+  requireRoles('lawyer', 'admin', 'firm', 'client'),
   getCaseByNumber
 );
 

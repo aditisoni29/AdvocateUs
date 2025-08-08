@@ -1,9 +1,8 @@
 // src/pages/MyCasesPage.jsx
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, Calendar, User, MapPin, FileText, Clock, CheckCircle, XCircle, AlertCircle, X, Phone, Mail, Building, Gavel, ExternalLink, Bell, Plus } from 'lucide-react';
-import { useNavigate, Link,useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import '../../styles/pages/MyCasesPage.css';
-
 
 const API_BASE = process.env.REACT_APP_API_URL; // e.g. http://localhost:5001/api
 
@@ -275,7 +274,7 @@ const MyCasesPage = () => {
               <p className="my-cases-subtitle" style={{ margin: '0.5rem 0 0 0' }}>Manage and track all your legal cases</p>
             </div>
             <Link 
-              to="/new-case-component"
+              to="/attorney/new-case-component"
               style={{
                 display: 'flex',
                 alignItems: 'center',
