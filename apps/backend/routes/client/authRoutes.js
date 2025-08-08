@@ -1,5 +1,3 @@
-import bcrypt from 'bcryptjs';
-import crypto from 'crypto';
 import csrf from 'csurf';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
@@ -8,10 +6,13 @@ import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
 import { verifyEmailToken } from '../../controllers/client/authController.js';
 import { upload } from '../../middlewares/legal/multer.middleware.js'; // Use centralized multer
+import OTP from '../../models/OtpModel.js';
 import User from '../../models/user.js'; // Import the User model
 import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
 import Lawyer from '../../models/user/Lawyer.js';
+import * as emailService from '../../services/emailService.js';
+import { generateOTP, generateToken } from '../../utils/otpUtils.js';
 
 const router = express.Router();
 
@@ -255,6 +256,9 @@ router.post('/login', async (req, res) => {
 
     // Compare password using the method defined in the User model
     console.log('[LOGIN DEBUG] Attempting password comparison...');
+    console.log('[LOGIN DEBUG] User stored password hash:', user.password ? user.password.substring(0, 20) + '...' : 'NULL');
+    console.log('[LOGIN DEBUG] Login attempt password length:', password.length);
+    console.log('[LOGIN DEBUG] Login attempt password:', password); // Remove this in production
     const isMatch = await user.comparePassword(password);
     console.log('[LOGIN DEBUG] Password match result:', isMatch);
     
@@ -400,10 +404,10 @@ router.post('/google', async (req, res) => {
     res.status(500).json({ message: 'Google authentication failed. Please try again.' });
   }
 });
-// Rate limiting middleware
+// Rate limiting middleware - More lenient settings
 const passwordResetLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 3, // 3 attempts per window
+  windowMs: 1 * 60 * 1000, // 15 minutes
+  max: 10, // 10 attempts per window (increased from 3)
   message: { message: 'Too many password reset attempts. Please try again after 15 minutes.' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -413,15 +417,15 @@ const passwordResetLimiter = rateLimit({
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_APP_PASSWORD
   }
 });
 
 // Password reset token storage (in production, use Redis or a database)
 const passwordResetTokens = new Map();
 
-// Forgot password route
+// Forgot password route - Step 1: Send OTP
 router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
   try {
     const { email } = req.body;
@@ -434,67 +438,233 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
 
     if (!user) {
       // Send a success response even if user not found to prevent email enumeration
-      return res.status(200).json({ message: 'If a user with that email exists, a password reset link has been sent.' });
+      return res.status(200).json({ 
+        success: true,
+        message: 'If a user with that email exists, an OTP has been sent.' 
+      });
     }
 
-    // Generate a reset token (using crypto built-in module)
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    const passwordResetToken = crypto
-      .createHash('sha256')
-      .update(resetToken)
-      .digest('hex');
-    const passwordResetExpires = Date.now() + 3600000; // 1 hour
+    // Generate 6-digit OTP
+    const otp = generateOTP();
+    
+    // Remove any existing OTP for this email
+    await OTP.deleteMany({ email });
 
-    user.passwordResetToken = passwordResetToken;
-    user.passwordResetExpires = passwordResetExpires;
-    await user.save();
+    // Create new OTP record
+    const otpRecord = new OTP({
+      email,
+      otp,
+      otpExpires: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+      attempts: 0,
+      verified: false
+    });
 
-    // In a real application, you would send an email here
-    // For now, we'll just log the token
-    console.log(`Password Reset Token (for email: ${email}): ${resetToken}`);
+    await otpRecord.save();
 
-    // Construct reset URL (replace with your frontend URL)
-    const resetUrl = `${req.protocol}://${req.get('host')}/reset-password/${resetToken}`;
-    console.log(`Password Reset URL: ${resetUrl}`);
+    console.log(`🔐 Password Reset OTP for ${email}: ${otp}`);
 
-    // TODO: Implement email sending using Nodemailer
-    // Example (requires nodemailer setup and configuration in .env):
-    // const transporter = nodemailer.createTransport({...});
-    // const mailOptions = {
-    //   from: 'your-email@example.com',
-    //   to: user.email,
-    //   subject: 'Password Reset Request',
-    //   text: `You are receiving this email because you (or someone else) has requested the reset of a password.
-    // Please click on the following link, or paste this into your browser to complete the process:
-    //
-    // ${resetUrl}
-    //
-    // If you did not request this, please ignore this email and your password will remain unchanged.`;
-    // };
-    // await transporter.sendMail(mailOptions);
+    // Send OTP email
+    try {
+      const emailHtml = `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+          <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="color: #262626; margin: 0; font-size: 28px; font-weight: 600;">AdvocateUs</h1>
+          </div>
+          
+          <div style="color: #262626; line-height: 1.6; font-size: 16px;">
+            <p style="margin-bottom: 24px;">
+              Hi,
+            </p>
+            
+            <p style="margin-bottom: 24px;">
+              Someone tried to reset the password for your AdvocateUs account.
+            </p>
+            
+            <p style="margin-bottom: 32px;">
+              If this was you, please use the following code to confirm your identity:
+            </p>
+            
+            <div style="text-align: center; margin: 40px 0;">
+              <div style="background-color: #f9f9f9; border-radius: 4px; padding: 20px; display: inline-block;">
+                <span style="color: #262626; font-size: 32px; font-weight: 600; letter-spacing: 6px; font-family: monospace;">
+                  ${otp}
+                </span>
+              </div>
+            </div>
+            
+            <p style="margin-bottom: 24px;">
+              If this wasn't you, please ignore this email to keep your account secure.
+            </p>
+          </div>
+          
+          <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #dbdbdb;">
+            <p style="color: #8e8e8e; font-size: 14px; margin: 0;">
+              from AdvocateUs
+            </p>
+          </div>
+        </div>
+      `;
+      
+      await emailService.sendEmail(
+        user.email,
+        'Your AdvocateUs verification code',
+        emailHtml
+      );
+      
+      console.log(`✅ Password reset OTP sent successfully to: ${email}`);
+    } catch (emailError) {
+      console.error('❌ Failed to send password reset OTP:', emailError);
+      // Continue execution - don't expose email errors to user for security
+    }
 
-    res.status(200).json({ message: 'If a user with that email exists, a password reset link has been sent.' });
+    res.status(200).json({ 
+      success: true,
+      message: 'If a user with that email exists, an OTP has been sent.',
+      next_step: 'verify_otp'
+    });
 
   } catch (err) {
     console.error('Forgot password error:', err);
-    res.status(500).json({ message: 'Server error during password reset request.', error: err.message, stack: err.stack });
+    res.status(500).json({ message: 'Server error during password reset request.' });
   }
 });
 
-// Reset password route
+// Verify OTP route - Step 2: Validate OTP
+router.post('/verify-otp', passwordResetLimiter, async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    if (!email || !otp) {
+      return res.status(400).json({ message: 'Email and OTP are required.' });
+    }
+
+    // Find the OTP record
+    const otpRecord = await OTP.findOne({ 
+      email: email.toLowerCase(),
+      verified: false 
+    }).sort({ createdAt: -1 }); // Get the most recent OTP
+
+    if (!otpRecord) {
+      return res.status(400).json({ 
+        message: 'Invalid or expired OTP. Please request a new one.' 
+      });
+    }
+
+    // Check if OTP has expired
+    if (otpRecord.otpExpires < new Date()) {
+      await OTP.deleteOne({ _id: otpRecord._id });
+      return res.status(400).json({ 
+        message: 'OTP has expired. Please request a new one.' 
+      });
+    }
+
+    // Check if maximum attempts exceeded
+    if (otpRecord.attempts >= 3) {
+      await OTP.deleteOne({ _id: otpRecord._id });
+      return res.status(400).json({ 
+        message: 'Maximum verification attempts exceeded. Please request a new OTP.' 
+      });
+    }
+
+    // Verify OTP
+    if (otpRecord.otp !== otp) {
+      // Increment attempts
+      otpRecord.attempts += 1;
+      await otpRecord.save();
+      
+      const remainingAttempts = 3 - otpRecord.attempts;
+      return res.status(400).json({ 
+        message: `Invalid OTP. ${remainingAttempts} attempts remaining.` 
+      });
+    }
+
+    // OTP is valid - mark as verified
+    otpRecord.verified = true;
+    await otpRecord.save();
+
+    // Generate a temporary token for the password reset session
+    const resetToken = generateToken();
+    
+    // Store the reset token in the user record temporarily
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (user) {
+      console.log(`💾 Saving reset token for user: ${user.email} (ID: ${user._id})`);
+      console.log(`🔑 Reset token: ${resetToken.substring(0, 10)}...`);
+      
+      // CRITICAL FIX: Clear any existing reset tokens for this user first
+      console.log(`🧹 Clearing existing reset tokens for user: ${user.email}`);
+      await User.updateOne(
+        { _id: user._id }, 
+        { 
+          $unset: { 
+            passwordResetToken: 1, 
+            passwordResetExpires: 1 
+          } 
+        }
+      );
+      
+      // Also clear any expired reset tokens from ALL users to prevent collisions
+      console.log(`🧹 Clearing expired reset tokens from all users`);
+      await User.updateMany(
+        { passwordResetExpires: { $lt: new Date() } },
+        { 
+          $unset: { 
+            passwordResetToken: 1, 
+            passwordResetExpires: 1 
+          } 
+        }
+      );
+      
+      // Now set the new reset token
+      user.passwordResetToken = resetToken;
+      user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+      await user.save();
+      console.log(`✅ Reset token saved for: ${user.email}, expires: ${user.passwordResetExpires}`);
+      
+      // VERIFICATION: Double-check what was actually saved
+      const verifyUser = await User.findById(user._id);
+      console.log(`🔍 VERIFICATION - User after save:`);
+      console.log(`   Email: ${verifyUser.email}`);
+      console.log(`   Token: ${verifyUser.passwordResetToken ? verifyUser.passwordResetToken.substring(0, 10) + '...' : 'NULL'}`);
+      console.log(`   Expires: ${verifyUser.passwordResetExpires}`);
+      
+      // Also check if any OTHER users have this same token
+      const duplicateUsers = await User.find({ 
+        passwordResetToken: resetToken,
+        _id: { $ne: user._id } 
+      });
+      if (duplicateUsers.length > 0) {
+        console.log(`🚨 DUPLICATE TOKEN FOUND! Other users with same token:`);
+        duplicateUsers.forEach(dupUser => {
+          console.log(`   - ${dupUser.email} (ID: ${dupUser._id})`);
+        });
+      }
+    } else {
+      console.log(`❌ User not found for email: ${email}`);
+    }
+
+    console.log(`✅ OTP verified successfully for: ${email}`);
+
+    res.status(200).json({
+      success: true,
+      message: 'OTP verified successfully.',
+      resetToken: resetToken,
+      next_step: 'reset_password'
+    });
+
+  } catch (err) {
+    console.error('Verify OTP error:', err);
+    res.status(500).json({ message: 'Server error during OTP verification.' });
+  }
+});
+
+// Reset password route - Step 3: Set new password
 router.post('/reset-password', passwordResetLimiter, async (req, res) => {
   try {
-    const { token, password } = req.body;
+    const { token, password, email } = req.body;
 
     if (!token || !password) {
       return res.status(400).json({ message: 'Token and new password are required.' });
-    }
-
-    // Validate token
-    const tokenData = passwordResetTokens.get(token);
-    if (!tokenData || tokenData.expiry < Date.now()) {
-      passwordResetTokens.delete(token);
-      return res.status(400).json({ message: 'Invalid or expired reset token.' });
     }
 
     // Password strength validation
@@ -502,28 +672,185 @@ router.post('/reset-password', passwordResetLimiter, async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 8 characters long.' });
     }
 
-    const users = await User.find();
-    const userIndex = users.findIndex(u => u.passwordResetToken === tokenData.token);
-
-    if (userIndex === -1) {
-      return res.status(404).json({ message: 'User not found.' });
-    }
-
-    // Update password
-    const hashedPassword = await bcrypt.hash(password, 10);
-    await User.findByIdAndUpdate(users[userIndex]._id, {
-      password: hashedPassword,
-      passwordResetToken: undefined,
-      passwordResetExpires: undefined
+    // Find user with matching reset token
+    console.log(`🔍 Looking for user with reset token: ${token.substring(0, 10)}...`);
+    
+    // First, let's see if ANY user has this token (regardless of expiration)
+    const anyUserWithToken = await User.findOne({ passwordResetToken: token });
+    console.log(`🔍 Any user with this token: ${anyUserWithToken ? `${anyUserWithToken.email} (expires: ${anyUserWithToken.passwordResetExpires})` : 'None'}`);
+    
+    // Let's also see ALL users that have ANY reset token set
+    const allUsersWithTokens = await User.find({ 
+      passwordResetToken: { $exists: true, $ne: null } 
+    }).select('email passwordResetToken passwordResetExpires');
+    console.log(`🔍 All users with reset tokens in database:`);
+    allUsersWithTokens.forEach(u => {
+      console.log(`   - ${u.email}: ${u.passwordResetToken ? u.passwordResetToken.substring(0, 10) + '...' : 'NULL'} (expires: ${u.passwordResetExpires})`);
+    });
+    
+    const user = await User.findOne({
+      passwordResetToken: token,
+      passwordResetExpires: { $gt: new Date() } // Token hasn't expired
     });
 
-    // Remove used token
-    passwordResetTokens.delete(token);
+    if (!user) {
+      console.log(`❌ No user found with reset token: ${token.substring(0, 10)}...`);
+      console.log(`🕐 Current time: ${new Date()}`);
+      if (anyUserWithToken) {
+        console.log(`⚠️ Token exists but expired. User: ${anyUserWithToken.email}, Expires: ${anyUserWithToken.passwordResetExpires}`);
+      }
+      return res.status(400).json({ 
+        message: 'Invalid or expired reset token. Please restart the password reset process.' 
+      });
+    }
 
-    res.json({ message: 'Password has been reset successfully.' });
+    console.log(`🎯 Found user for reset token: ${user.email} (ID: ${user._id})`);
+    console.log(`🔗 Token match - User: ${user.email}, Token expires: ${user.passwordResetExpires}`);
+
+    // ADDITIONAL SAFEGUARD: Verify token expiration is properly set
+    if (!user.passwordResetExpires) {
+      console.log(`❌ Reset token found but no expiration set - clearing stale token`);
+      await User.updateOne(
+        { _id: user._id }, 
+        { 
+          $unset: { 
+            passwordResetToken: 1, 
+            passwordResetExpires: 1 
+          } 
+        }
+      );
+      return res.status(400).json({ 
+        message: 'Invalid or expired reset token. Please restart the password reset process.' 
+      });
+    }
+
+    // Update password - Use save() with validation disabled to trigger pre-save middleware
+    console.log(`🔧 Before password update for user: ${user.email}`);
+    console.log(`🔧 Old password hash starts with: ${user.password ? user.password.substring(0, 10) : 'NULL'}...`);
+    console.log(`🔧 New password length: ${password.length}`);
+    
+    user.password = password;
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    
+    // Save without running validators to avoid required field errors
+    await user.save({ validateBeforeSave: false });
+    
+    console.log(`🔧 After password update for user: ${user.email}`);
+    console.log(`🔧 New password hash starts with: ${user.password ? user.password.substring(0, 10) : 'NULL'}...`);
+    console.log(`🔧 Password hash length: ${user.password ? user.password.length : 0}`);
+
+    // Clean up: Remove all OTPs for this email (if any remain)
+    await OTP.deleteMany({ email: user.email });
+
+    console.log(`✅ Password reset successfully for: ${user.email}`);
+
+    res.json({ 
+      success: true,
+      message: 'Password has been reset successfully. You can now login with your new password.' 
+    });
+
   } catch (err) {
     console.error('Password reset error:', err);
-    res.status(500).json({ message: 'Error resetting password.', error: err.message, stack: err.stack });
+    res.status(500).json({ message: 'Error resetting password.' });
+  }
+});
+
+// Resend OTP route - Helper endpoint
+router.post('/resend-otp', passwordResetLimiter, async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required.' });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(200).json({ 
+        success: true,
+        message: 'If a user with that email exists, a new OTP has been sent.' 
+      });
+    }
+
+    // Remove any existing OTP for this email
+    await OTP.deleteMany({ email });
+
+    // Generate new OTP
+    const otp = generateOTP();
+    
+    const otpRecord = new OTP({
+      email,
+      otp,
+      otpExpires: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+      attempts: 0,
+      verified: false
+    });
+
+    await otpRecord.save();
+
+    // Send new OTP email (reusing the same template from forgot-password)
+    try {
+      const emailHtml = `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+          <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="color: #262626; margin: 0; font-size: 28px; font-weight: 600;">AdvocateUs</h1>
+          </div>
+          
+          <div style="color: #262626; line-height: 1.6; font-size: 16px;">
+            <p style="margin-bottom: 24px;">
+              Hi,
+            </p>
+            
+            <p style="margin-bottom: 24px;">
+              You requested a new verification code for your AdvocateUs account.
+            </p>
+            
+            <p style="margin-bottom: 32px;">
+              Please use the following code to confirm your identity:
+            </p>
+            
+            <div style="text-align: center; margin: 40px 0;">
+              <div style="background-color: #f9f9f9; border-radius: 4px; padding: 20px; display: inline-block;">
+                <span style="color: #262626; font-size: 32px; font-weight: 600; letter-spacing: 6px; font-family: monospace;">
+                  ${otp}
+                </span>
+              </div>
+            </div>
+            
+            <p style="margin-bottom: 24px;">
+              This new code replaces any previous verification code. If this wasn't you, please ignore this email.
+            </p>
+          </div>
+          
+          <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #dbdbdb;">
+            <p style="color: #8e8e8e; font-size: 14px; margin: 0;">
+              from AdvocateUs
+            </p>
+          </div>
+        </div>
+      `;
+      
+      await emailService.sendEmail(
+        user.email,
+        'Your new AdvocateUs verification code',
+        emailHtml
+      );
+      
+      console.log(`✅ New OTP sent successfully to: ${email}`);
+    } catch (emailError) {
+      console.error('❌ Failed to send new OTP:', emailError);
+    }
+
+    res.status(200).json({ 
+      success: true,
+      message: 'A new OTP has been sent to your email.',
+      next_step: 'verify_otp'
+    });
+
+  } catch (err) {
+    console.error('Resend OTP error:', err);
+    res.status(500).json({ message: 'Server error while resending OTP.' });
   }
 });
 

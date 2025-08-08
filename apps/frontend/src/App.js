@@ -223,6 +223,7 @@ function App() {
                     <Route path="/signup/:accountType" element={<SignupPage />} />
                     <Route path="/auth/signup-type" element={<SignupUserType />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/auth/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/auth/reset-password" element={<ForgotPassword />}/>
                   </Route>
@@ -568,7 +569,7 @@ function App() {
                     path="/auth/reset-password"
                     element={
                       <ProtectedRoute requiredRole={["lawyer", "attorney", "employee","client"]}>
-                        <DashboardLayout><forgotPassword /></DashboardLayout>
+                        <DashboardLayout><ForgotPassword /></DashboardLayout>
                       </ProtectedRoute>
                     }
                   />
