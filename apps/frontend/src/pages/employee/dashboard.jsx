@@ -23,6 +23,7 @@ import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; //
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from "./Version";
 
+import clientApi from '../../api/legal/clientManagementApi'; // adjust path if needed
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
 
 
@@ -826,7 +827,6 @@ const BillingCard = styled(DashboardCard)`
 const Dashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [userData, setUserData] = useState(null);
   const [docs, setDocs] = useState([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loadingDocs, setLoadingDocs] = useState(true);
@@ -860,6 +860,31 @@ const [notifError, setNotifError] = useState('');
   console.log('Employee dashboard - socket connected:', socket?.connected);
   console.log('Employee dashboard - isConnected:', isConnected);
   console.log('Employee dashboard - token available:', !!localStorage.getItem('token'));
+    const [userData, setUserData] = useState({
+    activeClients: 0,
+    pendingCases: 0,
+    notifications: 0
+  });
+  
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const clientRes = await clientApi.get(); // fetch all clients
+        const clients = clientRes.data || [];
+  
+        const activeClients = clients.filter(c => c.status === 'active').length;
+  
+        setUserData(prev => ({
+          ...prev,
+          activeClients
+        }));
+      } catch (error) {
+        console.error('Failed to fetch dashboard stats:', error);
+      }
+    };
+  
+    fetchStats();
+  }, []);
 
   useEffect(() => {
   const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
