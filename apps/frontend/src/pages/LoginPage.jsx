@@ -1,14 +1,14 @@
 // src/pages/LoginPage.jsx
 import { GoogleLogin } from '@react-oauth/google';
 import { motion } from 'framer-motion';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import FacebookLogin from '../components/auth/FacebookLogin';
 import PublicNavbar from '../components/navbars/PublicNavbar';
 import api from '../config/api';
 import { useAuth } from '../context/client/AuthContext';
 import '../styles/pages/SignupGlobal.css';
 import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
-import FacebookLogin from '../components/auth/FacebookLogin';
 
 const LoginPage = () => {
   const { login, setUserData, isAuthenticated, currentUser, error: authError, setError, facebookLogin } = useAuth();

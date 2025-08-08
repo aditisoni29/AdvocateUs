@@ -21,8 +21,8 @@ import Scrolltop from "./components/employee/Scrolltotop";
 import { useAuth } from "./hooks/client/useAuth";
 
 import "./App.css";
-import "./index.css";
 import "./i18n";
+import "./index.css";
 
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 import VerifyEmail from './pages/VerifyEmail.jsx';
@@ -224,6 +224,7 @@ function App() {
                     <Route path="/auth/signup-type" element={<SignupUserType />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/auth/reset-password" element={<ForgotPassword />}/>
                   </Route>
 
                   {/* Protected Routes - Client Dashboard */}
@@ -562,6 +563,17 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
+
+                  <Route
+                    path="/auth/reset-password"
+                    element={
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee","client"]}>
+                        <DashboardLayout><forgotPassword /></DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  
 
 
                   {/* Admin/Firm Routes */}
