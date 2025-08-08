@@ -348,6 +348,7 @@
   transition: transform 0.5s ease;
 }
 
+
 .lawyer-card:hover .lawyer-image {
   transform: scale(1.05);
 }

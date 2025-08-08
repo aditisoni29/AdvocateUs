@@ -87,7 +87,7 @@
     align-items: center;
     gap: 1rem;
   }
-  
+ 
   .btn-login {
     color: var(--primary);
     font-weight: 600;
@@ -167,7 +167,94 @@
   }
 
 /*------------------------------------
-| User Dropdown (Authenticated)      |
+| Profile & Notification Wrapper     |
+------------------------------------*/
+.profile-notification-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: 1rem;
+}
+
+/*------------------------------------
+| Enhanced Notification Bell Styles  |
+------------------------------------*/
+.notification-icon {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--primary-dark);
+  font-size: 1.25rem;
+  transition: all 0.2s ease;
+  padding: 0.5rem;
+  border-radius: 6px;
+  background: transparent;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.notification-icon:hover {
+  color: var(--secondary);
+  background-color: var(--gray-light);
+  transform: scale(1.05);
+}
+
+/* Force notification bell to be visible */
+.nav-bell {
+  display: block !important;
+  font-size: 24px !important;
+  color: var(--primary-dark) !important;
+  transition: all 0.2s ease;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.notification-icon:hover .nav-bell {
+  color: var(--secondary) !important;
+}
+
+/* Force SVG visibility for react-icons */
+.nav-bell svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  fill: currentColor !important;
+}
+
+/* Notification Badge */
+.notification-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background-color: var(--red, #ef4444);
+  color: white;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid var(--light);
+  box-shadow: var(--shadow-sm);
+  line-height: 1;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Hide badge when count is 0 */
+.notification-badge:empty,
+.notification-badge[data-count="0"] {
+  display: none;
+}
+
+/*------------------------------------
+| User Dropdown (Enhanced)           |
 ------------------------------------*/
 .user-menu-container {
   position: relative;
@@ -188,90 +275,111 @@
   transition: var(--transition);
 }
 
-.user-dropdown-menu button{
-  
-  background-color: var(--gray-light);
-   border: none; 
- /* border-top-color: rgb(69, 76, 80); */
-}
-.user-dropdown-menu button:hover{
-  background-color: var(--secondary-light);
-}
-.user-dropdown-menu .dropdown-item{
-  padding: 1rem;
-  font-size: 1rem;
-  display: flex;
-  text-align: center;
-  gap:0.7rem;
- }
-
 .user-menu-button:hover {
   background-color: var(--gray-light);
   color: var(--primary-dark);
 }
 
- .user-dropdown-menu {
-  display:flex;
+.user-menu-button:focus {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.user-dropdown-menu {
+  display: flex;
   flex-direction: column;
-  
   position: absolute;
-  top: 100%;      /*Position below the button */
-  right: 0;       /* Align to the right */
+  top: 100%;
+  right: 0;
   background-color: var(--light);
   box-shadow: var(--shadow-md);
-  border-radius: 4px;
-  min-width: 220px;
-  z-index: 1000; 
+  border-radius: 8px;
+  min-width: 250px;
+  z-index: 1000;
   overflow: hidden;
-  /* overflow: visible; */
-  margin-top: 25px; /* Space between button and dropdown /////// */
-  opacity: 0;        /* Start hidden for animation */
-  transform: translateY(-10px); /* Start slightly above for animation */
+  margin-top: 0.5rem;
+  opacity: 0;
+  transform: translateY(-10px);
   transition: opacity 0.2s ease-out, transform 0.2s ease-out;
-  /* pointer-events: none;   Prevent interaction while hidden ,but it block hover interaction  */
- } 
+  pointer-events: none;
+  border: 1px solid var(--border, #e5e7eb);
+}
 
-
-.user-menu-container:hover .user-dropdown-menu, /* Show on hover for desktop */
-.user-menu-container.open .user-dropdown-menu { /* Show when 'open' class is added (can be toggled by JS on click for mobile) */
+.user-menu-container:hover .user-dropdown-menu,
+.user-menu-container.open .user-dropdown-menu {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
+}
+
+.user-dropdown-menu button {
+  background-color: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+
+.user-dropdown-menu button:hover {
+  background-color: var(--secondary-light, var(--gray-light));
+}
+
+.user-dropdown-menu .dropdown-item {
+  padding: 1rem;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: var(--text);
+  transition: background-color 0.15s ease;
+  border: none;
+  background: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+.user-dropdown-menu .dropdown-item:hover {
+  background-color: var(--gray-light);
+  color: var(--primary-dark);
 }
 
 .user-info-section {
   display: flex;
   align-items: center;
   padding: 1rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border, #e5e7eb);
   gap: 0.8rem;
+  background-color: var(--gray-light, #f9fafb);
 }
 
 .user-avatar-small svg {
-  color: var(--gray);
+  color: var(--primary);
+  flex-shrink: 0;
 }
 
 .user-details h4 {
   margin: 0;
   font-size: 1rem;
   color: var(--primary-dark);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .user-details p {
   margin: 0;
-  font-size: 11px;
-  font-style: bold;
+  font-size: 0.85rem;
   color: var(--text);
-  word-break: break-all; /* Prevent long emails from overflowing */
+  word-break: break-all;
+  line-height: 1.2;
 }
 
 .user-menu-body {
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border, #e5e7eb);
 }
 
 .user-menu-body .dropdown-item,
-.sidebar-footer .dropdown-item { /* Apply similar styles to logout button ///styles of option in dropdown   */
+.sidebar-footer .dropdown-item {
   display: flex;
   align-items: center;
   gap: 0.8rem;
@@ -280,7 +388,6 @@
   color: var(--text);
   transition: background-color 0.15s ease;
   font-size: 1rem;
-  
 }
 
 .user-menu-body .dropdown-item:hover,
@@ -304,14 +411,137 @@
   width: 100%;
   text-align: left;
   cursor: pointer;
-  
 }
 
 .user-menu-footer .dropdown-item:hover {
-  background-color: var(--red-light);
-  color: var(--red-dark);
+  background-color: var(--red-light, #fef2f2);
+  color: var(--red-dark, #b91c1c);
 }
 
 .user-menu-footer .dropdown-item:hover svg {
-  color: var(--red);
+  color: var(--red, #ef4444);
+}
+
+/* Logout button specific styling */
+.dropdown-item.logout-btn {
+  color: var(--red, #dc2626);
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+
+.dropdown-item.logout-btn:hover {
+  background-color: var(--red-light, #fef2f2);
+  color: var(--red-dark, #b91c1c);
+}
+
+/* Legacy user actions class (keeping for compatibility) */
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/*------------------------------------
+| Responsive Design                   |
+------------------------------------*/
+@media (max-width: 768px) {
+  .profile-notification-wrapper {
+    gap: 0.5rem;
+    margin-left: 0.5rem;
+  }
+  
+  .notification-icon {
+    padding: 0.25rem;
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 1.1rem;
+  }
+  
+  .nav-bell {
+    font-size: 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+  }
+  
+  .notification-badge {
+    min-width: 16px;
+    height: 16px;
+    font-size: 10px;
+    top: 0;
+    right: 0;
+  }
+  
+  .user-dropdown-menu {
+    min-width: 220px;
+    right: -10px;
+  }
+  
+  .user-menu-button {
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-details p {
+    display: none;
+  }
+  
+  .user-info-section {
+    padding: 0.75rem;
+  }
+  
+  .user-dropdown-menu {
+    min-width: 200px;
+    right: -20px;
+  }
+  
+  .profile-notification-wrapper {
+    gap: 0.25rem;
+  }
+}
+
+/*------------------------------------
+| Accessibility & Animations         |
+------------------------------------*/
+.notification-icon:focus {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Animation for notification bell on new notifications */
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+.nav-bell.new-notification {
+  animation: bellRing 0.5s ease-in-out;
+}
+
+/* Dropdown animation enhancement */
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.user-dropdown-menu {
+  animation: dropdownFadeIn 0.2s ease-out;
+}
+
+/* Fix for potential conflicts */
+.navbar .profile-notification-wrapper * {
+  box-sizing: border-box;
+}
+
+/* Ensure all icons are always visible */
+.profile-notification-wrapper svg,
+.auth-buttons svg {
+  display: block !important;
 }

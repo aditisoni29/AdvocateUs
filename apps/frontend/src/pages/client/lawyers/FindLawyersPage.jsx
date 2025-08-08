@@ -388,110 +388,153 @@ const FindLawyers = () => {
           <p>Try adjusting your filters or search term</p>
         </div>
       ) : (
-        <div className="lawyers-grid">
-          {paginatedLawyers.map((lawyer) => (
-            <div className="lawyer-card" key={lawyer.id}>
-              <div className="lawyer-image-container">
-                <div
-                  className="lawyer-image"
-                  style={{
-                    backgroundImage: `url(${lawyer.profileImage || lawyer.image || '/default-avatar.png'})`,
-                  }}
-                ></div>
-              </div>
-              <div className="lawyer-info">
-                <h3 className="lawyer-name">
-                  {lawyer.firmName
-                    ? lawyer.firmName
-                    : (lawyer.firstName || lawyer.lastName
-                      ? `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim()
-                      : 'N/A')}
-                </h3>
-                <div className="lawyer-specialization">
-                  <FaGavel className="info-icon" />
-                  <span>
-                    {Array.isArray(lawyer.specialties) && lawyer.specialties.length > 0
-                      ? lawyer.specialties.join(', ')
-                      : lawyer.specialization || 'N/A'}
-                  </span>
-                </div>
-                <div className="lawyer-location">
-                  <FaMapMarkerAlt className="info-icon" />
-                  <span>{lawyer.firmAddress || lawyer.cityState || lawyer.location || 'N/A'}</span>
-                </div>
-                <div className="lawyer-experience">
-                  <FaBriefcase className="info-icon" />
-                  <span>{lawyer.yearsOfExperience || lawyer.experience || 'N/A'} years experience</span>
-                </div>
-                {lawyer.barNumber && (
-                  <div className="lawyer-bar-number">
-                    <span>Bar Number: {lawyer.barNumber}</span>
+
+        <>
+          <div className="lawyers-grid">
+            {paginatedLawyers.map((lawyer) => {
+              console.log("LAWYER DATA:", lawyer);
+
+              return (
+                <div className="lawyer-card" key={lawyer._id || lawyer.id}>
+                  <div className="lawyer-image-container">
+                    <div
+                      className="lawyer-image"
+                      style={{
+                        backgroundImage: lawyer.idProof
+                          ? `url(${process.env.REACT_APP_API_BASE_URL}/uploads/${lawyer.idProof})`
+                          : "none",
+                      }}
+                    ></div>
                   </div>
-                )}
-                {lawyer.contact_phone && (
-                  <div className="lawyer-contact">
-                    <span>Contact: {lawyer.contact_phone}</span>
+
+
+
+                  <div className="lawyer-info">
+                    <h3 className="lawyer-name">
+                      {lawyer.firmName
+                        ? lawyer.firmName
+                        : (lawyer.firstName || lawyer.lastName
+                          ? `${lawyer.firstName || ""} ${lawyer.lastName || ""}`.trim()
+                          : "N/A")}
+                    </h3>
+
+                    <div className="lawyer-specialization">
+                      <FaGavel className="info-icon" />
+                      <span>
+                        {Array.isArray(lawyer.specialties) && lawyer.specialties.length > 0
+                          ? lawyer.specialties.join(", ")
+                          : lawyer.specialization || "N/A"}
+                      </span>
+                    </div>
+
+                    <div className="lawyer-location">
+                      <FaMapMarkerAlt className="info-icon" />
+                      <span>
+                        {lawyer.firmAddress ||
+                          lawyer.cityState ||
+                          lawyer.location ||
+                          "N/A"}
+                      </span>
+                    </div>
+
+                    <div className="lawyer-experience">
+                      <FaBriefcase className="info-icon" />
+                      <span>
+                        {lawyer.yearsOfExperience || lawyer.experience || "N/A"} years
+                        experience
+                      </span>
+                    </div>
+
+                    {lawyer.barNumber && (
+                      <div className="lawyer-bar-number">
+                        <span>Bar Number: {lawyer.barNumber}</span>
+                      </div>
+                    )}
+
+                    {lawyer.contact_phone && (
+                      <div className="lawyer-contact">
+                        <span>Contact: {lawyer.contact_phone}</span>
+                      </div>
+                    )}
+
+                    {lawyer.website && (
+                      <div className="lawyer-website">
+                        <span>
+                          Website:{" "}
+                          <a
+                            href={lawyer.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {lawyer.website}
+                          </a>
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="lawyer-rating">
+                      <div className="stars">{renderStars(lawyer.rating || 0)}</div>
+                      <span className="rating-number">
+                        {lawyer.rating || "N/A"} (
+                        {lawyer.reviewsCount || lawyer.reviews || 0} reviews)
+                      </span>
+                    </div>
+
+                    <div className="lawyer-rate">
+                      <span className="rate">
+                        ${lawyer.consultationFee || lawyer.hourlyRate || "N/A"}/hour
+                      </span>
+                    </div>
+
+                    <div className="lawyer-availability">
+                      <span className="availability">
+                        {lawyer.availability || "N/A"}
+                      </span>
+                    </div>
+
+                    <button
+                      className="btn btn-primary book-btn"
+                      onClick={() => openLawyerModal(lawyer)}
+                      disabled={appliedLawyers.includes(lawyer._id || lawyer.id)}
+                    >
+                      {appliedLawyers.includes(lawyer._id || lawyer.id)
+                        ? "Applied"
+                        : "Book Appointment"}
+                    </button>
                   </div>
-                )}
-                {lawyer.website && (
-                  <div className="lawyer-website">
-                    <span>Website: <a href={lawyer.website} target="_blank" rel="noopener noreferrer">{lawyer.website}</a></span>
-                  </div>
-                )}
-                {/* Always keep the reviews inside .lawyer-info */}
-                <div className="lawyer-rating">
-                  <div className="stars">{renderStars(lawyer.rating || 0)}</div>
-                  <span className="rating-number">
-                    {lawyer.rating || 'N/A'} ({lawyer.reviewsCount || lawyer.reviews || 0} reviews)
-                  </span>
                 </div>
-                <div className="lawyer-rate">
-                  <span className="rate">
-                    ${lawyer.consultationFee || lawyer.hourlyRate || 'N/A'}/hour
-                  </span>
-                </div>
-                <div className="lawyer-availability">
-                  <span className="availability">{lawyer.availability || 'N/A'}</span>
-                </div>
-                <button
-                  className="btn btn-primary book-btn"
-                  onClick={() => openLawyerModal(lawyer)}
-                  disabled={appliedLawyers.includes(lawyer._id || lawyer.id)}
-                >
-                  {appliedLawyers.includes(lawyer._id || lawyer.id) ? 'Applied' : 'Book Appointment'}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+              );
+            })}
+          </div>
+
+
+          <div className="lawyer-pagination">
+            <button
+              className="pagination-button"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              ← Previous
+            </button>
+            {[...Array(totalPages)].map((_, index) => (
+              <button
+                key={index + 1}
+                className={`pagination-button ${currentPage === index + 1 ? 'active' : ''}`}
+                onClick={() => handlePageChange(index + 1)}
+              >
+                {index + 1}
+              </button>
+            ))}
+            <button
+              className="pagination-button"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              Next →
+            </button>
+          </div>
+        </>
       )}
-
-      <div className="lawyer-pagination">
-        <button
-          className="pagination-button"
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-        >
-          ← Previous
-        </button>
-        {[...Array(totalPages)].map((_, index) => (
-          <button
-            key={index + 1}
-            className={`pagination-button ${currentPage === index + 1 ? 'active' : ''}`}
-            onClick={() => handlePageChange(index + 1)}
-          >
-            {index + 1}
-          </button>
-        ))}
-        <button
-          className="pagination-button"
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-        >
-          Next →
-        </button>
-      </div>
-
       {/* Lawyer Details Modal */}
       {modalOpen && selectedLawyer && (
         <div

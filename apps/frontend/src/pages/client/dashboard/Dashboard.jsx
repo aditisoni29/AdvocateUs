@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  FaArrowLeft,
   FaBell,
   FaCalendarCheck,
   FaClock,
@@ -179,81 +178,76 @@ const Dashboard = () => {
 
   return (
     <>
-      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <div className="dashboard-container">
         {/* Dashboard Header - Fixed spacing and layout */}
         <div className="dashboard-header">
           
-          <div className="header-content">
-            <div className="welcome-section">
-              <h1>Welcome back, {getFullName()}!</h1>
-              <p>Here's what's happening with your legal matters today.</p>
-            </div>
-            
-            <div className="header-actions">
-              <div className="notification-dropdown">
-                <button 
-                  className="notification-btn"
-                  onClick={() => setShowNotifications(!showNotifications)}
-                >
-                  <FaBell />
-                  {unreadCount > 0 && (
-                    <span className="notification-badge">
-                      {unreadCount}
-                    </span>
-                  )}
-                </button>
-                {showNotifications && (
-                  <div className="notification-menu">
-                    <div className="notification-header">
-                      <h4>Notifications</h4>
-                      {unreadCount > 0 && (
-                        <button 
-                          className="mark-all-read"
-                          onClick={markAllNotificationsAsRead}
-                        >
-                          Mark all read
-                        </button>
-                      )}
-                    </div>
-                    <div className="notification-list">
-                      {notificationsLoading ? (
-                        <p className="loading-message">Loading notifications...</p>
-                      ) : notificationsError ? (
-                        <p className="error-message">{notificationsError}</p>
-                      ) : notifications.length > 0 ? (
-                        notifications.slice(0, 5).map(notification => (
-                          <div
-                            key={notification._id}
-                            className={`notification-item ${!notification.read ? 'unread' : ''}`}
-                            onClick={() => markNotificationAsRead(notification._id)}
-                          >
-                            <div className="notification-content">
-                              <h5>{notification.title}</h5>
-                              <p>{notification.message}</p>
-                              <span className="notification-time">
-                                {new Date(notification.createdAt).toLocaleString()}
-                              </span>
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="empty-message">No notifications</p>
-                      )}
-                    </div>
-                    <div className="notification-footer">
-                      <Link to="/notifications">View All Notifications</Link>
-                    </div>
-                  </div>
-                )}
+          
+<div className="header-actions">
+  <div className="notification-dropdown">
+    <button 
+      className="notification-btn"
+      onClick={() => setShowNotifications(!showNotifications)}
+    >
+      <FaBell />
+      {unreadCount > 0 && (
+        <span className="notification-badge">
+          {unreadCount}
+        </span>
+      )}
+    </button>
+    {showNotifications && (
+      <div className="notification-menu">
+        <div className="notification-header">
+          <h4>Notifications</h4>
+          {unreadCount > 0 && (
+            <button 
+              className="mark-all-read"
+              onClick={markAllNotificationsAsRead}
+            >
+              Mark all read
+            </button>
+          )}
+        </div>
+        <div className="notification-list">
+          {notificationsLoading ? (
+            <p className="loading-message">Loading notifications...</p>
+          ) : notificationsError ? (
+            <p className="error-message">{notificationsError}</p>
+          ) : notifications.length > 0 ? (
+            notifications.slice(0, 5).map(notification => (
+              <div
+                key={notification._id}
+                className={`notification-item ${!notification.read ? 'unread' : ''}`}
+                onClick={() => markNotificationAsRead(notification._id)}
+              >
+                <div className="notification-content">
+                  <h5>{notification.title}</h5>
+                  <p>{notification.message}</p>
+                  <span className="notification-time">
+                    {new Date(notification.createdAt).toLocaleString()}
+                  </span>
+                </div>
               </div>
-              
-              <button className="chat-btn" onClick={handleChatClick}>
-                <FaComments />
-                <span>Chat</span>
-              </button>
-            </div>
-          </div>
+            ))
+          ) : (
+            <p className="empty-message">No notifications</p>
+          )}
+        </div>
+        <div className="notification-footer">
+          <Link to="/notifications">View All Notifications</Link>
+        </div>
+      </div>
+    )}
+  </div>
+
+  <button className="chat-btn" onClick={handleChatClick}>
+    <FaComments />
+    <span>Chat</span>
+  </button>
+</div>
+
+
         </div>
 
         {/* Quick Stats Section */}
