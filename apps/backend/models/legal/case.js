@@ -23,7 +23,8 @@ const caseSchema = new mongoose.Schema({
   respondent:      { type: String },
   assignedAttorney:{ type: String },
   history:         { type: [historySchema], default: [] },
-  lastFetchedAt:   { type: Date }         // tracks when you last pulled from E-Courts
+  lastFetchedAt:   { type: Date },         // tracks when you last pulled from E-Courts
+  created_by:      { type: mongoose.Schema.Types.ObjectId, ref: 'User' } // associate with creator
 }, {
   timestamps: true
 });

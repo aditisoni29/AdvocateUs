@@ -100,9 +100,11 @@ export async function createOrUpdateCase(req, res) {
         .status(400)
         .json({ error: 'title, petitioner and caseNumber are required' });
     }
+    // Always set created_by to current user if not already set
+    const update = { ...req.body, created_by: req.user._id };
     const saved = await Case.findOneAndUpdate(
       { caseNumber },
-      { $set: req.body, $currentDate: { lastFetchedAt: true } },
+      { $set: update, $currentDate: { lastFetchedAt: true } },
       { upsert: true, new: true }
     );
     return res.status(201).json(saved);
@@ -115,7 +117,13 @@ export async function createOrUpdateCase(req, res) {
 
 export async function listCases(req, res) {
   try {
-    const cases = await Case.find().sort({ updatedAt: -1 }).lean();
+    let query = {};
+    const userRole = req.user?.role;
+    if (userRole === 'lawyer' || userRole === 'employee') {
+      query.created_by = req.user._id;
+    }
+    // Admins/firms see all cases
+    const cases = await Case.find(query).sort({ updatedAt: -1 }).lean();
     return res.json(cases);
 
   } catch (err) {
