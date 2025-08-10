@@ -73,7 +73,26 @@ const MyFirm = () => {
   ];
   const placeholderClientStats = { activeClients: 45, totalCases: 128, successRate: "94%" };
 
-  const employees = firmData.employees || placeholderEmployees;
+  const [employees, setEmployees] = useState(placeholderEmployees);
+  // Fetch real employees for this firm
+  useEffect(() => {
+    if (!firmId || !token) return;
+    axios.get(`http://localhost:5001/api/v1/employees/by-firm/${firmId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => {
+        // Map backend employee data to UI format
+        const mapped = (res.data.employees || []).map(emp => ({
+          id: emp._id,
+          name: `${emp.firstName} ${emp.lastName}`,
+          role: emp.specialties?.[0] || emp.role || 'Employee',
+          joinedOn: emp.createdAt ? new Date(emp.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long' }) : '',
+          department: emp.department || 'General'
+        }));
+        setEmployees(mapped);
+      })
+      .catch(() => setEmployees(placeholderEmployees));
+  }, [firmId, token]);
   const notices = firmData.notices || placeholderNotices;
   const resources = firmData.resources || placeholderResources;
   const clientStats = firmData.clientStats || placeholderClientStats;
@@ -143,7 +162,7 @@ const MyFirm = () => {
 
           <div className="my-firm-team-grid">
             {employees.map((employee) => (
-              <div 
+              <div
                 key={employee.id}
                 className="my-firm-team-member"
               >

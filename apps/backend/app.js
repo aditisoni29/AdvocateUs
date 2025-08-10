@@ -1,9 +1,9 @@
 import './models/user/Employee.js';
 
 import dotenv from 'dotenv';
+import jwt from 'jsonwebtoken';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import jwt from 'jsonwebtoken';
 import User from './models/user.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -40,6 +40,7 @@ import clientRoutes from './routes/legal/clientRoutes.js';
 import compressRouter from './routes/legal/compress.route.js';
 import convertRouter from './routes/legal/convert.routes.js';
 import documentRoutesV1 from './routes/legal/document.routes.js';
+import employeeRoutes from './routes/legal/employeeRoutes.js';
 import genRouter from './routes/legal/gen.routes.js';
 import imageRoutes from './routes/legal/image.routes.js';
 import lawFirmRoutes from './routes/legal/lawFirmRoutes.js';
@@ -342,6 +343,7 @@ app.use('/api/v1/time', timeRoutes);
 app.use('/api/v1/availability', availabilityRoutesV1);
 app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use('/api/v1/lawfirms', lawFirmRoutes);
+app.use('/api/v1/employees', employeeRoutes);
 app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/messages', messageRoutes);
