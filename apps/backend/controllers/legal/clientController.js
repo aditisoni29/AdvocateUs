@@ -5,20 +5,40 @@ import User from "../../models/user.js";
 export const createClient = async (req, res) => {
   try {
     const { email, ...clientData } = req.body;
-    
-    // If email is provided, try to find the corresponding User document
-    let userId = null;
-    if (email) {
-      console.log(`🔍 Looking for User with email: ${email}`);
-      const user = await User.findOne({ email: email, role: 'client' });
-      if (user) {
-        userId = user._id;
-        console.log(`✅ Found User with ID: ${userId} for email: ${email}`);
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required.' });
+    }
+
+    // Check if a client with this email already exists
+    let existingClient = await Client.findOne({ email });
+    if (existingClient) {
+      // If the current lawyer is not already associated, add them
+      if (!existingClient.associated_lawyers.includes(req.user._id)) {
+        existingClient.associated_lawyers.push(req.user._id);
+        await existingClient.save();
+        return res.status(200).json({
+          message: 'Client already exists. Associated current lawyer with client.',
+          client: existingClient
+        });
       } else {
-        console.log(`❌ No User found with email: ${email} and role: client`);
+        return res.status(200).json({
+          message: 'Client already exists and is already associated with this lawyer.',
+          client: existingClient
+        });
       }
     }
-    
+
+    // If email is provided, try to find the corresponding User document
+    let userId = null;
+    console.log(`🔍 Looking for User with email: ${email}`);
+    const user = await User.findOne({ email: email, role: 'client' });
+    if (user) {
+      userId = user._id;
+      console.log(`✅ Found User with ID: ${userId} for email: ${email}`);
+    } else {
+      console.log(`❌ No User found with email: ${email} and role: client`);
+    }
+
     const client = new Client({
       ...clientData,
       email: email,
@@ -26,9 +46,9 @@ export const createClient = async (req, res) => {
       associated_lawyers: [req.user._id],
       userId: userId // Set the userId if found
     });
-    
+
     await client.save();
-    
+
     console.log(`✅ Created client with ID: ${client._id}, userId: ${client.userId}`);
     res.status(201).json(client);
   } catch (err) {
@@ -42,21 +62,27 @@ export const getClients = async (req, res) => {
   try {
     const { email } = req.query;
     let query = {};
-    
     // If email is provided, filter by email
     if (email) {
       query.email = email;
       console.log(`🔍 Filtering clients by email: ${email}`);
     }
-    
+
+    // Only filter by associated_lawyers for lawyers and employees
+    const userRole = req.user?.role;
+    if ((userRole === 'lawyer' || userRole === 'employee') && !email) {
+      query.associated_lawyers = req.user._id;
+    }
+    // Admins and firms see all clients
+
     const clients = await Client.find(query)
       .populate("associated_lawyers", "name email")
-      .populate("userId", "_id email name role"); // Populate userId information
-    
+      .populate("userId", "_id email name role");
+
     if (email) {
       console.log(`✅ Found ${clients.length} clients with email: ${email}`);
     }
-    
+
     res.json(clients);
   } catch (err) {
     console.error('❌ Error getting clients:', err);
