@@ -95,7 +95,23 @@ const MyFirm = () => {
   }, [firmId, token]);
   const notices = firmData.notices || placeholderNotices;
   const resources = firmData.resources || placeholderResources;
-  const clientStats = firmData.clientStats || placeholderClientStats;
+  const [clientStats, setClientStats] = useState(placeholderClientStats);
+
+  // Fetch firm-wide client/case stats
+  useEffect(() => {
+    if (!firmId || !token) return;
+    axios.get(`http://localhost:5001/api/v1/firm-stats/${firmId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(res => {
+        setClientStats(stats => ({
+          ...stats,
+          activeClients: res.data.activeClients,
+          totalCases: res.data.totalCases
+        }));
+      })
+      .catch(() => setClientStats(placeholderClientStats));
+  }, [firmId, token]);
   const unreadNotices = notices.length;
         {/* Notice Modal */}
         {showNotices && (
