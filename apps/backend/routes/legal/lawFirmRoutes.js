@@ -1,13 +1,23 @@
+// DEBUG: List all firm users
+import Firm from '../../models/user/Firm.js';
+
+router.get('/firms', async (req, res) => {
+  try {
+    const firms = await Firm.find({});
+    res.json(firms);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 // src/routes/lawFirm.routes.js
 import express from 'express';
 import {
-    createLawFirm,
-    getLawFirmById,
-    inviteUserToFirm,
-    updateLawFirm
+  createLawFirm,
+  getLawFirmById,
+  inviteUserToFirm,
+  updateLawFirm
 } from '../../controllers/legal/lawFirmController.js';
 import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
-import Firm from '../../models/user/Firm.js';
 
 const router = express.Router();
 
@@ -30,6 +40,15 @@ router.post(
   requireRoles('owner','admin'),
   inviteUserToFirm
 );
+
+router.get('/firms', async (req, res) => {
+  try {
+    const firms = await Firm.find({});
+    res.json(firms);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // GET    /api/v1/lawfirms/:id         → get firm details by ID
 router.get(
