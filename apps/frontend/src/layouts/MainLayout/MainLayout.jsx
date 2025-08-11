@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Outlet, useLocation, Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import RoleBasedFooter from '../../components/RoleBasedFooter';
 import './mainlayout.css';
 import { useTheme } from '../../context/client/ThemeContext';
@@ -21,27 +21,20 @@ const MainLayout = ({ children }) => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
+  // Handle navbar scrolling shadow
   useEffect(() => {
     const handleScroll = () => {
-      const isScrolled = window.scrollY > 50;
-      if (isScrolled !== scrolled) {
-        setScrolled(isScrolled);
-      }
+      setScrolled(window.scrollY > 50);
     };
-
     window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-    // Cleanup
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [scrolled]);
-
-  // Check if we're on a page that shouldn't have the footer
+  // Pages without footer
   const noFooterPages = ['/chat', '/video-call', '/payment'];
   const hideFooter = noFooterPages.some(path => location.pathname.includes(path));
 
-  // Determine which navbar to show
+  // Choose navbar based on role
   let NavbarComponent = PublicNavbar;
   if (isAuthenticated && currentUser) {
     switch (currentUser.role) {
@@ -65,14 +58,15 @@ const MainLayout = ({ children }) => {
 
   return (
     <div className={`main-layout ${theme}`}>
-      <NavbarComponent />
+      <header className={`navbar-wrapper ${scrolled ? 'scrolled' : ''}`}>
+        <NavbarComponent />
+      </header>
+      
       <main className="main-content">
         {children}
       </main>
+      
       {!hideFooter && <RoleBasedFooter />}
-
-     
-
     </div>
   );
 };

@@ -14,38 +14,38 @@ const PublicNavbar = () => {
   const navLinks = [
     { to: '/home', label: 'Home' },
     { to: '/services', label: 'Services' },
-    { to: '/find-lawyers', label: 'Find Lawyers' }, // CORRECTED: Changed from '/lawyers' to '/find-lawyers'
+    { to: '/find-lawyers', label: 'Find Lawyers' },
   ];
 
   // Determine dashboard link based on role
   let dashboardLink = '/home';
   if (currentUser) {
     if (currentUser.role === 'lawyer' || currentUser.role === 'attorney') {
-      dashboardLink = '/attorney-dashboard'; // CORRECTED: Changed from '/attorney/dashboard' to '/attorney-dashboard'
+      dashboardLink = '/attorney-dashboard';
     } else if (currentUser.role === 'client') {
-      dashboardLink = '/dashboard'; // CORRECTED: Changed from '/client-dashboard' to '/dashboard'
+      dashboardLink = '/dashboard';
     } else if (currentUser.role === 'admin') {
       dashboardLink = '/admin-dashboard';
     }
   }
 
   return (
-    <nav className="navbar">
-      <div className="navbar-container">
-        <div className="navbar-content">
+    <nav className="public-navbar">
+      <div className="public-navbar-container">
+        <div className="public-navbar-content">
           {/* Logo */}
-          <Link to="/home" className="navbar-logo">
+          <Link to="/home" className="public-navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />
-            <span className="navbar-logo-text">AdvocateUs</span>
+            <span className="public-navbar-logo-text">AdvocateUs</span>
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="navbar-links">
+          <ul className="public-navbar-links">
             {navLinks.map((link) => (
               <li key={link.to}>
                 <Link
                   to={link.to}
-                  className={`navbar-link ${isActive(link.to) ? 'active' : ''}`}
+                  className={`public-navbar-link ${isActive(link.to) ? 'active' : ''}`}
                 >
                   {link.label}
                 </Link>
@@ -54,18 +54,18 @@ const PublicNavbar = () => {
           </ul>
 
           {/* Auth Buttons or User Menu */}
-          <div className="navbar-auth">
+          <div className="public-navbar-auth">
             {!currentUser ? (
               <>
-                <Link to="/login" className="btn btn-primary btn-large">
+                <Link to="/login" className="public-navbar-btn public-navbar-btn-login">
                   Login
                 </Link>
-                <Link to="/signup" className="btn btn-primary btn-large">
+                <Link to="/signup" className="public-navbar-btn public-navbar-btn-signup">
                   Sign Up
                 </Link>
               </>
             ) : (
-              <Link to={dashboardLink} className="btn btn-primary btn-large">
+              <Link to={dashboardLink} className="public-navbar-btn public-navbar-btn-dashboard">
                 Dashboard
               </Link>
             )}
@@ -73,7 +73,7 @@ const PublicNavbar = () => {
 
           {/* Mobile Menu Button */}
           <button
-            className="navbar-mobile-button"
+            className="public-navbar-mobile-button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
           >
@@ -89,13 +89,13 @@ const PublicNavbar = () => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="navbar-mobile-menu">
-            <ul className="navbar-mobile-links">
+          <div className="public-navbar-mobile-menu">
+            <ul className="public-navbar-mobile-links">
               {navLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className={`navbar-mobile-link ${isActive(link.to) ? 'active' : ''}`}
+                    className={`public-navbar-mobile-link ${isActive(link.to) ? 'active' : ''}`}
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     {link.label}
@@ -103,19 +103,19 @@ const PublicNavbar = () => {
                 </li>
               ))}
             </ul>
-            <div className="navbar-mobile-auth">
+            <div className="public-navbar-mobile-auth">
               {!currentUser ? (
                 <>
                   <Link
                     to="/login"
-                    className="btn btn-primary btn-large"
+                    className="public-navbar-btn public-navbar-btn-login"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Login
                   </Link>
                   <Link
                     to="/signup"
-                    className="btn btn-primary btn-large"
+                    className="public-navbar-btn public-navbar-btn-signup"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Sign Up
@@ -124,7 +124,7 @@ const PublicNavbar = () => {
               ) : (
                 <Link
                   to={dashboardLink}
-                  className="btn btn-primary btn-large"
+                  className="public-navbar-btn public-navbar-btn-dashboard"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Dashboard

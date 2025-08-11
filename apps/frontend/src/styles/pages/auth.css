@@ -1,119 +1,53 @@
-/* Basic auth page styles for ForgotPasswordPage and ResetPasswordPage */
+/* auth.css */
 
+/* Main container for authentication pages */
 .auth-container {
-  max-width: 400px;
-  margin: 60px auto;
-  padding: 32px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-  border: 1px solid #e5e7eb;
-}
-
-.auth-container h2 {
-  font-size: 1.875rem;
-  font-weight: 700;
-  margin-bottom: 24px;
-  color: #1f2937;
-  text-align: center;
-}
-
-.auth-container form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding: 20px;
+  width: 100%; /* Make it take full width to center content properly */
+ }
+ 
+ /* Auth loading state styles */
+ .auth-loading {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.auth-container label {
-  font-weight: 600;
-  color: #374151;
-  font-size: 0.875rem;
-  margin-bottom: 6px;
-  display: block;
-}
-
-.auth-container input {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1.5px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 1rem;
-  outline: none;
-  background: #f9fafb;
-  transition: border 0.2s, box-shadow 0.2s;
-  box-sizing: border-box;
-}
-
-.auth-container input:focus {
-  border: 1.5px solid #2563eb;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.08);
-  background: #fff;
-}
-
-.auth-container input.error {
-  border: 1.5px solid #c62828;
-  background: #fff5f5;
-}
-
-.auth-container input.error:focus {
-  border: 1.5px solid #c62828;
-  box-shadow: 0 2px 8px rgba(198,40,40,0.08);
-}
-
-.auth-container button {
-  width: 100%;
-  background: #2563eb;
-  color: #fff;
-  border: none;
-  padding: 14px 20px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
-  margin-top: 8px;
-}
-
-.auth-container button:hover:not(:disabled) {
-  background: #1d4ed8;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.2);
-}
-
-.auth-container button:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.auth-container .error {
-  color: #c62828;
-  background: #fff3f3;
-  padding: 10px 14px;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  margin-top: 4px;
-  border: 1px solid #fecaca;
-}
-
-.auth-container .message {
-  color: #1b5e20;
-  background: #e8f5e9;
-  padding: 10px 14px;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  margin-top: 4px;
-  border: 1px solid #c8e6c9;
+  justify-content: center;
+  align-items: center;
   text-align: center;
-}
-
-/* Responsive design */
-@media (max-width: 480px) {
-  .auth-container {
-    margin: 20px;
-    padding: 24px;
+  padding: 40px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  width: 100%;
+ }
+ 
+ .auth-loading p {
+  margin-top: 20px;
+  font-size: 16px;
+  color: #555;
+ }
+ 
+ /* Spinner for loading state */
+ .spinner-large {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #e0e0e0;
+  border-top-color: #007bff; /* Primary blue color */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+ }
+ 
+ /* Keyframe animation for the spinner */
+ @keyframes spin {
+  0% {
+  transform: rotate(0deg);
   }
-  
-  .auth-container h2 {
-    font-size: 1.5rem;
+  100% {
+  transform: rotate(360deg);
   }
-} 
+ }

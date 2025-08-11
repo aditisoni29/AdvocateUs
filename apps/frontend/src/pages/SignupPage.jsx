@@ -3,7 +3,6 @@ import { GoogleLogin } from '@react-oauth/google';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-import PublicNavbar from '../components/navbars/PublicNavbar';
 import SignupLawFirmStep1 from './admin/SignupLawFirmStep1';
 import SignupLawFirmStep2 from './admin/SignupLawFirmStep2';
 import SignupLawFirmStep3 from './admin/SignupLawFirmStep3';
@@ -196,69 +195,66 @@ const SignupPage = () => {
   }
 
   return (
-    <>
-      <PublicNavbar />
-      <div className="signup-split-container">
-        <div className="signup-split-left">
-          <div className="signup-form-outer-center">
-            <h2 className="signup-heading">{pageTitle}</h2>
+    <div className="signup-split-container">
+      <div className="signup-split-left">
+        <div className="signup-form-outer-center">
+          <h2 className="signup-heading">{pageTitle}</h2>
 
-            {progressIndicator && (
-              <div style={{ marginBottom: 16, fontWeight: 500 }}>
-                {progressIndicator}
-              </div>
-            )}
-
-            {formContent}
-
-            <div style={{ marginTop: '24px', textAlign: 'center' }}>
-              <button
-                type="button"
-                className="btn btn-primary btn-large"
-                style={{ marginRight: '10px' }}
-                onClick={handleBackToTypeSelection}
-              >
-                Back to Account Type
-              </button>
+          {progressIndicator && (
+            <div style={{ marginBottom: 16, fontWeight: 500 }}>
+              {progressIndicator}
             </div>
+          )}
 
-            <div className="signup-login-link">
-              Already have an account? <a href="/loginPage">Sign in</a>
-            </div>
+          {formContent}
+
+          <div style={{ marginTop: '24px', textAlign: 'center' }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-large"
+              style={{ marginRight: '10px' }}
+              onClick={handleBackToTypeSelection}
+            >
+              Back to Account Type
+            </button>
           </div>
-        </div>
 
-        <div
-          className="signup-split-right"
-          style={{
-            backgroundImage: "url('/high-angle-man-working-as-lawyer.jpg')",
-            backgroundSize: 'cover',
-            backgroundPosition: 'center'
-          }}
-        >
-          <div
-            className="signup-split-overlay"
-            style={{
-              background: 'rgba(30, 41, 59, 0.32)',
-              color: '#fff',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-              textAlign: 'center'
-            }}
-          >
-            <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
-              Welcome to AdvocateUS Law Firm Portal
-            </h2>
-            <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
-              Register as a client, lawyer, or law firm to access your personalized legal dashboard and services.
-            </p>
+          <div className="signup-login-link">
+            Already have an account? <a href="/loginPage">Sign in</a>
           </div>
         </div>
       </div>
-    </>
+
+      <div
+        className="signup-split-right"
+        style={{
+          backgroundImage: "url('/high-angle-man-working-as-lawyer.jpg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
+        }}
+      >
+        <div
+          className="signup-split-overlay"
+          style={{
+            background: 'rgba(30, 41, 59, 0.32)',
+            color: '#fff',
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            textAlign: 'center'
+          }}
+        >
+          <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
+            Welcome to AdvocateUS Law Firm Portal
+          </h2>
+          <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
+            Register as a client, lawyer, or law firm to access your personalized legal dashboard and services.
+          </p>
+        </div>
+      </div>
+    </div>
   );
 };
 

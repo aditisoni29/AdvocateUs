@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import useAuth from '../../hooks/client/useAuth';
-import '../../components/client/features/auth/Auth.css';
+import '../../styles/pages/auth.css';
 
 // Utility to map roles to dashboard paths
 const roleToDashboardPath = {

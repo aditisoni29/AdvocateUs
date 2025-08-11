@@ -216,7 +216,7 @@ function App() {
                   />
 
                   {/* Auth Routes */}
-                  <Route element={<AuthLayout />}>
+                  <Route element={<MainLayout><AuthLayout /></MainLayout>}>
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/loginPage" element={<LoginPage />} />
                     <Route path="/signup" element={<SignupUserType />} />
