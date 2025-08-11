@@ -119,10 +119,13 @@ export async function listCases(req, res) {
   try {
     let query = {};
     const userRole = req.user?.role;
-    if (userRole === 'lawyer' || userRole === 'employee') {
+
+    if (userRole === 'client' || userRole === 'lawyer' || userRole === 'employee') {
+      // Clients, lawyers, and employees only see their own created cases
       query.created_by = req.user._id;
     }
-    // Admins/firms see all cases
+    // Admins/firms see all cases — leave query empty for them
+
     const cases = await Case.find(query).sort({ updatedAt: -1 }).lean();
     return res.json(cases);
 
@@ -131,3 +134,4 @@ export async function listCases(req, res) {
     return res.status(500).json({ error: 'Failed to list cases' });
   }
 }
+
