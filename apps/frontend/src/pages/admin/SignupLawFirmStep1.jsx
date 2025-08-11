@@ -40,6 +40,7 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
   const [isSendingEmailOtp, setIsSendingEmailOtp] = useState(false);
   const [isVerifyingEmailOtp, setIsVerifyingEmailOtp] = useState(false);
   const [emailVerificationError, setEmailVerificationError] = useState('');
+  const [emailVerificationInfo, setEmailVerificationInfo] = useState('');
 
 
  
@@ -99,9 +100,11 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
     }
     setIsSendingEmailOtp(true);
     setEmailVerificationError('');
+    setEmailVerificationInfo('');
     try {
-      await axios.post(`${API_BASE_URL}/api/auth/send-email-otp`, { email: formData.email.toLowerCase().trim() });
+      const res = await axios.post(`${API_BASE_URL}/api/auth/send-email-otp`, { email: formData.email.toLowerCase().trim() });
       setEmailVerificationStep('otp');
+      setEmailVerificationInfo(res?.data?.message || 'OTP has been sent to your email');
     } catch (error) {
       setEmailVerificationError(error.response?.data?.message || 'Failed to send verification code');
     } finally {
@@ -242,6 +245,16 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
               fontWeight: '500'
             }}>
               {errors.email}
+            </div>
+          )}
+          {!!emailVerificationInfo && (
+            <div style={{
+              color: '#16a34a',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: 500
+            }}>
+              {emailVerificationInfo}
             </div>
           )}
           {emailVerificationStep === 'otp' && (
