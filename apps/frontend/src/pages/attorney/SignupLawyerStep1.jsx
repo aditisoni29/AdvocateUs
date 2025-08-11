@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
 import GoogleLogin from '../../components/auth/GoogleLogin';
 import FacebookLogin from '../../components/auth/FacebookLogin';
 import '../../styles/pages/SignupGlobal.css';
 import { LAWYER_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
+
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001';
 
 const LawIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
@@ -21,6 +24,12 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
   const navigate = useNavigate();
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isFacebookLoading, setIsFacebookLoading] = useState(false);
+  // Email Verification (OTP)
+  const [emailVerificationStep, setEmailVerificationStep] = useState('input'); // 'input' | 'otp' | 'verified'
+  const [emailOtp, setEmailOtp] = useState('');
+  const [isSendingEmailOtp, setIsSendingEmailOtp] = useState(false);
+  const [isVerifyingEmailOtp, setIsVerifyingEmailOtp] = useState(false);
+  const [emailVerificationError, setEmailVerificationError] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -33,6 +42,12 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
         ...prev,
         [name]: ''
       }));
+    }
+    if (name === 'email') {
+      // If email changes after verification started/completed, reset verification state
+      setEmailVerificationStep('input');
+      setEmailOtp('');
+      setEmailVerificationError('');
     }
   };
 
@@ -50,6 +65,40 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
   const handleSubmit = (e) => {
     e.preventDefault();
     onNext();
+  };
+
+  const sendEmailOtp = async () => {
+    if (!formData.email) {
+      setErrors(prev => ({ ...prev, email: 'Email is required' }));
+      return;
+    }
+    setIsSendingEmailOtp(true);
+    setEmailVerificationError('');
+    try {
+      await axios.post(`${API_BASE_URL}/api/auth/send-email-otp`, { email: formData.email.toLowerCase().trim() });
+      setEmailVerificationStep('otp');
+    } catch (error) {
+      setEmailVerificationError(error.response?.data?.message || 'Failed to send verification code');
+    } finally {
+      setIsSendingEmailOtp(false);
+    }
+  };
+
+  const verifyEmailOtp = async () => {
+    if (!emailOtp) {
+      setEmailVerificationError('Verification code is required');
+      return;
+    }
+    setIsVerifyingEmailOtp(true);
+    setEmailVerificationError('');
+    try {
+      await axios.post(`${API_BASE_URL}/api/auth/verify-email-otp`, { email: formData.email.toLowerCase().trim(), otp: emailOtp });
+      setEmailVerificationStep('verified');
+    } catch (error) {
+      setEmailVerificationError(error.response?.data?.message || 'Invalid verification code');
+    } finally {
+      setIsVerifyingEmailOtp(false);
+    }
   };
 
   const handleGoogleSuccess = (credentialResponse) => {
@@ -128,16 +177,39 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
         
         <div>
           <label className="signup-label-main">Email</label>
-          <input 
-            className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
-            type="email" 
-            name="email"
-            value={formData.email} 
-            onChange={handleInputChange}
-            onBlur={handleBlur}
-            required 
-            placeholder="you@email.com" 
-          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input 
+              className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
+              type="email" 
+              name="email"
+              value={formData.email} 
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              required 
+              placeholder="you@email.com"
+              style={{ flex: 1 }}
+              disabled={emailVerificationStep === 'verified'}
+            />
+            {emailVerificationStep !== 'verified' && (
+              <button
+                type="button"
+                onClick={sendEmailOtp}
+                disabled={!formData.email || isSendingEmailOtp}
+                className="verification-button"
+                style={{
+                  padding: '6px 12px',
+                  backgroundColor: '#4f46e5',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: 13
+                }}
+              >
+                {isSendingEmailOtp ? 'Sending...' : 'Verify Email'}
+              </button>
+            )}
+          </div>
           {errors.email && (
             <div className="signup-error-main" style={{ 
               color: '#dc2626', 
@@ -146,6 +218,59 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
               fontWeight: '500'
             }}>
               {errors.email}
+            </div>
+          )}
+          {emailVerificationStep === 'otp' && (
+            <div style={{ marginTop: 8 }}>
+              <input
+                type="text"
+                placeholder="Enter verification code"
+                value={emailOtp}
+                onChange={e => setEmailOtp(e.target.value)}
+                className="signup-input-main"
+                style={{ marginBottom: '8px' }}
+              />
+              <button
+                type="button"
+                onClick={verifyEmailOtp}
+                disabled={!emailOtp || isVerifyingEmailOtp}
+                className="verification-button"
+                style={{
+                  padding: '6px 12px',
+                  backgroundColor: '#4f46e5',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: 13
+                }}
+              >
+                {isVerifyingEmailOtp ? 'Verifying...' : 'Verify Code'}
+              </button>
+            </div>
+          )}
+          {emailVerificationStep === 'verified' && (
+            <div style={{
+              color: '#10b981',
+              marginTop: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z" fill="currentColor"/>
+              </svg>
+              Email verified
+            </div>
+          )}
+          {emailVerificationError && (
+            <div className="signup-error-main" style={{
+              color: '#dc2626',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: '500'
+            }}>
+              {emailVerificationError}
             </div>
           )}
         </div>

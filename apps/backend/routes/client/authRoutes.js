@@ -1,3 +1,4 @@
+// Send email OTP for email verification
 import csrf from 'csurf';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
@@ -12,9 +13,127 @@ import Client from '../../models/user/Client.js';
 import Firm from '../../models/user/Firm.js';
 import Lawyer from '../../models/user/Lawyer.js';
 import * as emailService from '../../services/emailService.js';
+import { sendEmail } from '../../services/emailService.js';
 import { generateOTP, generateToken } from '../../utils/otpUtils.js';
 
-const router = express.Router();
+
+
+const router = express.Router(); // Ensure router is initialized before usage
+
+// Email verification via OTP
+router.post('/send-email-otp', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required.' });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    // Remove any existing OTP for this email
+    await OTP.deleteMany({ email: normalizedEmail });
+
+    // Generate new OTP
+    const otp = generateOTP();
+    const otpRecord = new OTP({
+      email: normalizedEmail,
+      otp,
+      otpExpires: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+      attempts: 0,
+      verified: false
+    });
+    await otpRecord.save();
+
+    // Send OTP email
+    const emailHtml = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+        <div style="text-align: center; margin-bottom: 40px;">
+          <h1 style="color: #262626; margin: 0; font-size: 28px; font-weight: 600;">AdvocateUs</h1>
+        </div>
+        <div style="color: #262626; line-height: 1.6; font-size: 16px;">
+          <p style="margin-bottom: 24px;">Hi,</p>
+          <p style="margin-bottom: 24px;">Please use the following code to verify your email address:</p>
+          <div style="text-align: center; margin: 40px 0;">
+            <div style="background-color: #f9f9f9; border-radius: 4px; padding: 20px; display: inline-block;">
+              <span style="color: #262626; font-size: 32px; font-weight: 600; letter-spacing: 6px; font-family: monospace;">${otp}</span>
+            </div>
+          </div>
+          <p style="margin-bottom: 24px;">This code will expire in 10 minutes.</p>
+        </div>
+        <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #dbdbdb;">
+          <p style="color: #8e8e8e; font-size: 14px; margin: 0;">from AdvocateUs</p>
+        </div>
+      </div>
+    `;
+  await sendEmail(normalizedEmail, 'Your AdvocateUs email verification code', emailHtml);
+
+    res.status(200).json({ success: true, message: 'Verification code sent to your email.' });
+  } catch (err) {
+    console.error('Send email OTP error:', err);
+    res.status(500).json({ message: 'Failed to send verification code.' });
+  }
+});
+
+// Email OTP verification endpoint
+router.post('/verify-email-otp', async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || !otp) {
+      return res.status(400).json({ message: 'Email and OTP are required.' });
+    }
+
+    // Find the OTP record
+    const otpRecord = await OTP.findOne({
+      email: email.toLowerCase(),
+      verified: false
+    }).sort({ createdAt: -1 });
+
+    if (!otpRecord) {
+      return res.status(400).json({ message: 'Invalid or expired OTP. Please request a new one.' });
+    }
+
+    // Check if OTP has expired
+    if (otpRecord.otpExpires < new Date()) {
+      await OTP.deleteOne({ _id: otpRecord._id });
+      return res.status(400).json({ message: 'OTP has expired. Please request a new one.' });
+    }
+
+    // Check if maximum attempts exceeded
+    if (otpRecord.attempts >= 3) {
+      await OTP.deleteOne({ _id: otpRecord._id });
+      return res.status(400).json({ message: 'Maximum verification attempts exceeded. Please request a new OTP.' });
+    }
+
+    // Verify OTP
+    if (otpRecord.otp !== otp) {
+      // Increment attempts
+      otpRecord.attempts += 1;
+      await otpRecord.save();
+      const remainingAttempts = 3 - otpRecord.attempts;
+      return res.status(400).json({ message: `Invalid OTP. ${remainingAttempts} attempts remaining.` });
+    }
+
+    // OTP is valid - mark as verified
+    otpRecord.verified = true;
+    await otpRecord.save();
+
+    // Try to set isEmailVerified: true on the user if they already exist
+    const user = await User.findOneAndUpdate(
+      { email: new RegExp('^' + email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') }, // case-insensitive exact match
+      { isEmailVerified: true },
+      { new: true }
+    );
+
+    // If user doesn't exist yet (pre-signup verification), still return success
+    if (!user) {
+      return res.status(200).json({ success: true, message: 'Email verified successfully for signup.' });
+    }
+
+    res.status(200).json({ success: true, message: 'Email verified successfully.', user });
+  } catch (err) {
+    console.error('Email OTP verification error:', err);
+    res.status(500).json({ message: 'Server error during email verification.' });
+  }
+});
 
 const googleClient = new OAuth2Client('993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com');
 
@@ -96,6 +215,8 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
     let user;
 
     if (userType === 'client') {
+      // If email was verified via OTP pre-signup, honor it
+      const wasEmailVerified = await OTP.exists({ email: req.body.email.toLowerCase(), verified: true });
       // Debug: Log what we're receiving
       console.log('Client signup request body:', {
         name: req.body.name,
@@ -137,7 +258,8 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         lastName: lastName,
         fullName: req.body.name.trim(), // Add fullName field
         phone: cleanPhone,
-        idProof: req.file ? req.file.filename : undefined
+        idProof: req.file ? req.file.filename : undefined,
+        isEmailVerified: !!wasEmailVerified
       });
     } else if (userType === 'lawyer' || userType === 'attorney') {
       console.log('Lawyer signup validation - checking fields:', {
@@ -155,6 +277,8 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         console.log('Lawyer validation failed - missing fields');
         return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
       }
+      // If email was verified via OTP pre-signup, honor it
+      const wasEmailVerified = await OTP.exists({ email: req.body.email.toLowerCase(), verified: true });
       user = new Lawyer({
         email: req.body.email,
         password: req.body.password,
@@ -166,7 +290,8 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         barNumber: req.body.barNumber,
         yearsOfExperience: req.body.yearsOfExperience,
         specialties: JSON.parse(req.body.specialties),
-        idProof: req.file ? req.file.filename : undefined
+        idProof: req.file ? req.file.filename : undefined,
+        isEmailVerified: !!wasEmailVerified
       });
       console.log('Lawyer user object created successfully');
     } else if (userType === 'firm') {
@@ -177,6 +302,8 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
       const nameParts = (req.body.fullName || '').trim().split(' ');
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
+      // If email was verified via OTP pre-signup, honor it
+      const wasEmailVerified = await OTP.exists({ email: req.body.email.toLowerCase(), verified: true });
       user = new Firm({
         email: req.body.email,
         password: req.body.password,
@@ -193,7 +320,8 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
         specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined
+        idProof: req.file ? req.file.filename : undefined,
+        isEmailVerified: !!wasEmailVerified
       });
     } else {
       return res.status(400).json({ message: 'Invalid user type.' });
