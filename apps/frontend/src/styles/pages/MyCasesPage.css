@@ -1,739 +1,806 @@
-/* MyCasesPage.css - External CSS for MyCasesPage component */
-
-/* Main Container */
+/* Base Styles */
 .my-cases-container {
   min-height: 100vh;
-  background-color: #F9FAFB;
-  font-family: 'Inter', sans-serif;
+  background-color: #f9fafb;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* Header Section */
+/* Header Styles */
 .my-cases-header {
-  background-color: #F9FAFB;
-  border-bottom: 1px solid #E5E7EB;
+  background-color: white;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid #e5e7eb;
 }
 
 .my-cases-header-content {
-  max-width: 80rem;
+  max-width: 1280px;
   margin: 0 auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
-
-.my-cases-header-inner {
-  padding-top: 1.5rem;
-  padding-bottom: 1.5rem;
+  padding: 24px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
 .my-cases-title {
-  font-size: 1.875rem;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: bold;
   color: #111827;
-  margin-bottom: 0.5rem;
+  margin: 0;
 }
 
 .my-cases-subtitle {
-  color: #4B5563;
+  color: #4b5563;
+  margin: 8px 0 0 0;
 }
 
-/* Main Content */
+.add-case-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #2563eb;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.add-case-btn:hover {
+  background-color: #1d4ed8;
+}
+
+/* Main Content Styles */
 .my-cases-main-content {
-  max-width: 80rem;
+  max-width: 1280px;
   margin: 0 auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  padding-top: 2rem;
-  padding-bottom: 2rem;
+  padding: 32px 16px;
 }
 
 /* Analytics Section */
 .my-cases-analytics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
 }
 
-.my-cases-analytics-card {
-  background-color: #FFFFFF;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  border: 1px solid #E5E7EB;
-  padding: 1.5rem;
+.analytics-card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  padding: 24px;
   text-align: center;
 }
 
-.my-cases-analytics-number {
-  font-size: 1.875rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+.analytics-number {
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 8px;
 }
 
-.my-cases-analytics-number.active {
-  color: #2563EB;
+.analytics-number.active {
+  color: #2563eb;
 }
 
-.my-cases-analytics-number.pending {
-  color: #CA8A04;
+.analytics-number.pending {
+  color: #ca8a04;
 }
 
-.my-cases-analytics-number.closed {
-  color: #16A34A;
+.analytics-number.closed {
+  color: #16a34a;
 }
 
-.my-cases-analytics-label {
-  font-size: 0.875rem;
-  color: #4B5563;
+.analytics-label {
+  font-size: 14px;
+  color: #4b5563;
 }
 
-/* Search and Filter Bar */
-.my-cases-search-filter {
+/* Search and Filter */
+.search-filter-bar {
+  margin-bottom: 32px;
   display: flex;
-  flex-direction: row;
-  gap: 1rem;
-  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 2rem;
 }
 
-.my-cases-search-container {
+@media (min-width: 768px) {
+  .search-filter-bar {
+    flex-direction: row;
+  }
+}
+
+.search-container {
   position: relative;
-  flex: 1 1 0%;
-  max-width: 28rem;
+  flex: 1;
+  max-width: 384px;
+  width: 100%;
 }
 
-.my-cases-search-icon {
+.search-icon {
   position: absolute;
-  left: 0.75rem;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: #9CA3AF;
-  width: 1.25rem;
-  height: 1.25rem;
+  color: #9ca3af;
+  width: 20px;
+  height: 20px;
 }
 
-.my-cases-search-input {
+.search-input {
   width: 100%;
-  padding-left: 2.5rem;
-  padding-right: 1rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  border: 1px solid #D1D5DB;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  padding: 8px 16px 8px 40px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
   outline: none;
 }
 
-.my-cases-filter-container {
+.search-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.filter-container {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
 }
 
-.my-cases-filter-icon {
-  color: #9CA3AF;
-  width: 1.25rem;
-  height: 1.25rem;
+.filter-icon {
+  color: #9ca3af;
+  width: 20px;
+  height: 20px;
 }
 
-.my-cases-filter-select {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #D1D5DB;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+.filter-select {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
   outline: none;
-  background-color: #FFFFFF;
+  background-color: white;
 }
 
 /* Cases Grid */
-.my-cases-grid {
+.cases-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 24px;
 }
 
-/* Loading Cards */
-.my-cases-loading-card {
-  background-color: #FFFFFF;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  border: 1px solid #E5E7EB;
+/* Case Card */
+.case-card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  transition: box-shadow 0.2s;
+  padding: 24px;
 }
 
-.my-cases-loading-card-content {
-  padding: 1.5rem;
+.case-card:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
-.my-cases-loading-header {
+.card-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-header {
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 4px;
+}
+
+.card-description {
+  font-size: 14px;
+  color: #4b5563;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-id {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4b5563;
+  background-color: #f3f4f6;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+/* Status and Priority */
+.status-priority {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.status-badge, .priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-badge.active {
+  color: #2563eb;
+  background-color: #dbeafe;
+}
+
+.status-badge.pending {
+  color: #ca8a04;
+  background-color: #fef3c7;
+}
+
+.status-badge.closed {
+  color: #16a34a;
+  background-color: #dcfce7;
+}
+
+.priority-badge.high {
+  color: #dc2626;
+  background-color: #fee2e2;
+}
+
+.priority-badge.medium {
+  color: #ea580c;
+  background-color: #fed7aa;
+}
+
+.priority-badge.low {
+  color: #16a34a;
+  background-color: #dcfce7;
+}
+
+.status-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Case Details */
+.case-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-grow: 1;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.detail-icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  color: #9ca3af;
+}
+
+/* Card Footer */
+.card-footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.updated-text {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.view-details-btn {
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.view-details-btn:hover {
+  color: #1d4ed8;
+}
+
+/* Loading State */
+.loading-card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  padding: 24px;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.loading-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.loading-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 1rem;
+  margin-bottom: 16px;
 }
 
-.my-cases-loading-title {
-  background-color: #E5E7EB;
-  height: 1.5rem;
+.loading-title {
+  background-color: #d1d5db;
+  height: 24px;
   width: 75%;
-  border-radius: 0.25rem;
+  border-radius: 4px;
 }
 
-.my-cases-loading-badge {
-  background-color: #E5E7EB;
-  height: 1.5rem;
-  width: 4rem;
-  border-radius: 0.25rem;
+.loading-badge {
+  background-color: #d1d5db;
+  height: 24px;
+  width: 64px;
+  border-radius: 4px;
 }
 
-.my-cases-loading-details {
+.loading-details {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
-.my-cases-loading-detail {
-  background-color: #E5E7EB;
-  height: 1rem;
-  border-radius: 0.25rem;
+.loading-detail {
+  background-color: #d1d5db;
+  height: 16px;
+  border-radius: 4px;
 }
 
-.my-cases-loading-detail.wide {
+.loading-detail.wide {
   width: 66%;
 }
 
-.my-cases-loading-detail.medium {
+.loading-detail.medium {
   width: 50%;
 }
 
-.my-cases-loading-detail.narrow {
+.loading-detail.narrow {
   width: 33%;
 }
 
 /* Empty State */
-.my-cases-empty {
+.empty-state {
   grid-column: 1 / -1;
   text-align: center;
-  padding: 3rem;
+  padding: 48px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
 }
 
-.my-cases-empty-icon {
-  margin: 0 auto;
-  height: 3rem;
-  width: 3rem;
-  color: #9CA3AF;
-  margin-bottom: 1rem;
+.empty-icon {
+  margin: 0 auto 16px;
+  height: 48px;
+  width: 48px;
+  color: #9ca3af;
 }
 
-.my-cases-empty-title {
-  font-size: 1.125rem;
+.empty-title {
+  font-size: 18px;
   font-weight: 500;
   color: #111827;
-  margin-bottom: 0.5rem;
+  margin-bottom: 8px;
 }
 
-.my-cases-empty-text {
-  color: #4B5563;
-}
-
-/* Case Cards */
-.my-cases-card {
-  background-color: #FFFFFF;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  border: 1px solid #E5E7EB;
-  transition: box-shadow 0.2s ease-in-out;
-}
-
-.my-cases-card:hover {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
-
-.my-cases-card-content {
-  padding: 1.5rem;
-}
-
-.my-cases-card-header {
-  margin-bottom: 1rem;
-}
-
-.my-cases-card-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #111827;
-  margin-bottom: 0.25rem;
-}
-
-.my-cases-card-description {
-  font-size: 0.875rem;
-  color: #4B5563;
-  margin-bottom: 0.5rem;
-}
-
-.my-cases-card-id {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  background-color: #F3F4F6;
-  color: #4B5563;
-}
-
-/* Status and Priority */
-.my-cases-status-priority {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.my-cases-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.my-cases-status-badge.active {
-  color: #2563EB;
-  background-color: #DBEAFE;
-}
-
-.my-cases-status-badge.closed {
-  color: #16A34A;
-  background-color: #DCFCE7;
-}
-
-.my-cases-status-badge.pending {
-  color: #CA8A04;
-  background-color: #FEF9C3;
-}
-
-.my-cases-priority-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.my-cases-priority-badge.high {
-  color: #DC2626;
-  background-color: #FEE2E2;
-}
-
-.my-cases-priority-badge.medium {
-  color: #EA580C;
-  background-color: #FFEDD5;
-}
-
-.my-cases-priority-badge.low {
-  color: #16A34A;
-  background-color: #DCFCE7;
-}
-
-/* Case Details */
-.my-cases-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.my-cases-detail-item {
-  display: flex;
-  align-items: center;
-  font-size: 0.875rem;
-  color: #4B5563;
-}
-
-.my-cases-detail-icon {
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.5rem;
-  color: #9CA3AF;
-}
-
-/* Card Footer */
-.my-cases-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 1rem;
-  border-top: 1px solid #F3F4F6;
-}
-
-.my-cases-card-updated {
-  font-size: 0.75rem;
-  color: #6B7280;
-}
-
-.my-cases-view-details-btn {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #2563EB;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-.my-cases-view-details-btn:hover {
-  text-decoration: underline;
+.empty-text {
+  color: #6b7280;
 }
 
 /* Modal Styles */
-.my-cases-modal-overlay {
+.modal-overlay {
   position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 3rem 1rem;
-  overflow-y: auto;
-  z-index: 9999;
-}
-
-.my-cases-modal {
-  background-color: #FFFFFF;
-  border-radius: 0.5rem;
-  max-width: 64rem;
-  width: 100%;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-/* Modal Header */
-.my-cases-modal-header {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
   display: flex;
   align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-container {
+  background-color: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 1200px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
   justify-content: space-between;
-  padding: 1.5rem;
-  border-bottom: 1px solid #E5E7EB;
+  align-items: flex-start;
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-.my-cases-modal-title {
-  font-size: 1.5rem;
-  font-weight: 700;
+.modal-title {
+  font-size: 24px;
+  font-weight: bold;
   color: #111827;
+  margin: 0 0 4px 0;
 }
 
-.my-cases-modal-subtitle {
-  color: #4B5563;
-  margin-top: 0.25rem;
+.modal-subtitle {
+  color: #6b7280;
+  font-size: 14px;
+  margin: 0;
 }
 
-.my-cases-modal-close {
-  color: #9CA3AF;
-  padding: 0.5rem;
+.modal-close-btn {
   background: none;
   border: none;
+  padding: 8px;
   cursor: pointer;
+  border-radius: 4px;
+  color: #6b7280;
+  transition: background-color 0.2s;
 }
 
-.my-cases-modal-close:hover {
-  color: #6B7280;
+.modal-close-btn:hover {
+  background-color: #f3f4f6;
+}
+
+.close-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Modal Tabs */
+.modal-tabs {
+  display: flex;
+  border-bottom: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+}
+
+.modal-tab {
+  padding: 12px 24px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.modal-tab.active {
+  color: #2563eb;
+  border-bottom-color: #2563eb;
+  background-color: white;
 }
 
 /* Modal Content */
-.my-cases-modal-content {
-  padding: 1.5rem;
-}
-
-.my-cases-modal-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
-}
-
-.my-cases-modal-column {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-/* Section Headers */
-.my-cases-section-header {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #111827;
-  margin-bottom: 0.75rem;
-  display: flex;
-  align-items: center;
-}
-
-.my-cases-section-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-right: 0.5rem;
-}
-
-/* Case Overview */
-.my-cases-overview {
-  background-color: #F9FAFB;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.my-cases-overview-item {
-  display: flex;
-  justify-content: space-between;
-}
-
-.my-cases-overview-label {
-  color: #4B5563;
-}
-
-.my-cases-overview-value {
-  font-weight: 500;
-}
-
-/* Parties Involved */
-.my-cases-parties {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.my-cases-party-section {
-  margin-bottom: 1rem;
-}
-
-.my-cases-party-title {
-  font-weight: 500;
-  color: #111827;
-  margin-bottom: 0.5rem;
-}
-
-.my-cases-party-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.my-cases-party-item {
-  color: #4B5563;
-  padding-left: 1rem;
-}
-
-.my-cases-party-item.plaintiff {
-  border-left: 2px solid #BFDBFE;
-}
-
-.my-cases-party-item.defendant {
-  border-left: 2px solid #FECACA;
-}
-
-/* Documents */
-.my-cases-documents {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.my-cases-document-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem;
-  background-color: #F9FAFB;
-  border-radius: 0.25rem;
-}
-
-.my-cases-document-name {
-  color: #374151;
-}
-
-.my-cases-document-view {
-  color: #2563EB;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 0.875rem;
-}
-
-.my-cases-document-view:hover {
-  text-decoration: underline;
-}
-
-/* Lawyer Information */
-.my-cases-lawyer-card {
-  background-color: #F9FAFB;
-  border-radius: 0.5rem;
-  padding: 1rem;
-}
-
-.my-cases-lawyer-name {
-  font-weight: 600;
-  color: #111827;
-  margin-bottom: 0.75rem;
-}
-
-.my-cases-lawyer-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.my-cases-lawyer-detail {
-  display: flex;
-  align-items: center;
-  color: #4B5563;
-}
-
-.my-cases-lawyer-icon {
-  width: 1rem;
-  height: 1rem;
-  margin-right: 0.5rem;
-}
-
-.my-cases-lawyer-actions {
-  margin-top: 1rem;
-  display: flex;
-  gap: 0.5rem;
-}
-
-.my-cases-contact-btn {
+.modal-content {
   flex: 1;
-  background-color: #2563EB;
-  color: #FFFFFF;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  border: none;
-  cursor: pointer;
+  overflow: auto;
+  padding: 24px;
 }
 
-.my-cases-contact-btn:hover {
-  background-color: #1D4ED8;
+.modal-tab-content {
+  height: 100%;
 }
 
-.my-cases-schedule-btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid #D1D5DB;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  background-color: #FFFFFF;
-  cursor: pointer;
+/* Modal Sections */
+.modal-section {
+  margin-bottom: 32px;
 }
 
-.my-cases-schedule-btn:hover {
-  background-color: #F9FAFB;
-}
-
-/* Recent Updates */
-.my-cases-updates {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.my-cases-update-item {
-  border-left: 4px solid #BFDBFE;
-  padding-left: 1rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-
-.my-cases-update-date {
-  font-size: 0.875rem;
-  color: #4B5563;
-}
-
-.my-cases-update-text {
+.modal-section-title {
+  font-size: 18px;
+  font-weight: 600;
   color: #111827;
-  margin-top: 0.25rem;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* Quick Actions */
-.my-cases-quick-actions {
+.section-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Info Grid */
+.info-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
 }
 
-.my-cases-action-btn {
+.info-card {
+  background-color: #f9fafb;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.info-card.full-width {
+  grid-column: 1 / -1;
+}
+
+.info-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.info-value {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 500;
+}
+
+.info-value.with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Contact Info */
+.contact-info {
+  margin-top: 8px;
+}
+
+.contact-item {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contact-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Description Text */
+.description-text {
+  line-height: 1.6;
+}
+
+/* Timeline */
+.timeline-container {
+  position: relative;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.timeline-icon-container {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #e5e7eb;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid #D1D5DB;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  background-color: #FFFFFF;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-icon-container.urgent {
+  background-color: #fef3c7;
+  color: #d97706;
+}
+
+.timeline-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.timeline-content {
+  flex: 1;
+  padding-top: 2px;
+}
+
+.timeline-update {
+  font-size: 14px;
+  color: #111827;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.timeline-update.urgent {
+  color: #d97706;
+}
+
+.timeline-date {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.timeline-connector {
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: -24px;
+  width: 2px;
+  background-color: #e5e7eb;
+}
+
+.urgent-badge {
+  margin-left: 8px;
+  font-size: 10px;
+  background-color: #fbbf24;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.empty-timeline {
+  text-align: center;
+  padding: 32px;
+  color: #6b7280;
+}
+
+/* Documents */
+.documents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background-color: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  transition: background-color 0.2s;
+}
+
+.document-item:hover {
+  background-color: #f3f4f6;
+}
+
+.document-icon {
+  font-size: 24px;
+}
+
+.document-info {
+  flex: 1;
+}
+
+.document-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 4px;
+}
+
+.document-meta {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.document-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.document-action-btn {
+  padding: 6px;
+  border: none;
+  background-color: #e5e7eb;
+  border-radius: 4px;
   cursor: pointer;
+  color: #374151;
+  transition: background-color 0.2s;
 }
 
-.my-cases-action-btn:hover {
-  background-color: #F9FAFB;
+.document-action-btn:hover {
+  background-color: #d1d5db;
 }
 
-.my-cases-action-icon {
-  width: 1rem;
-  height: 1rem;
+.action-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.empty-documents {
+  text-align: center;
+  padding: 32px;
+  color: #6b7280;
 }
 
 /* Modal Footer */
-.my-cases-modal-footer {
+.modal-footer {
   display: flex;
-  align-items: center;
   justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1.5rem;
-  border-top: 1px solid #E5E7EB;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid #e5e7eb;
+  background-color: #f9fafb;
 }
 
-.my-cases-close-btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid #D1D5DB;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  background-color: #FFFFFF;
+.footer-btn {
+  padding: 8px 16px;
+  border-radius: 6px;
   cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
 }
 
-.my-cases-close-btn:hover {
-  background-color: #F9FAFB;
+.footer-btn.secondary {
+  border: 1px solid #d1d5db;
+  background-color: white;
 }
 
-.my-cases-edit-btn {
-  padding: 0.5rem 1rem;
-  background-color: #2563EB;
-  color: #FFFFFF;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  border: none;
-  cursor: pointer;
+.footer-btn.secondary:hover {
+  background-color: #f3f4f6;
 }
 
-.my-cases-edit-btn:hover {
-  background-color: #1D4ED8;
+.footer-btn.primary {
+  background-color: #2563eb;
+  color: white;
+  border: 1px solid #2563eb;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .my-cases-modal-grid {
-    grid-template-columns: 1fr;
+.footer-btn.primary:hover {
+  background-color: #1d4ed8;
+}
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
   }
-  
-  .my-cases-search-filter {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
-  .my-cases-analytics {
-    grid-template-columns: 1fr;
-  }
-  
-  .my-cases-quick-actions {
-    grid-template-columns: 1fr;
+  50% {
+    opacity: 0.5;
   }
 }
