@@ -20,7 +20,9 @@ const ForgotPassword = () => {
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
 
-  const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
+  // Prefer the same base URL variable used elsewhere; fall back to REACT_APP_API_URL, then default
+  const API_BASE = process.env.REACT_APP_API_BASE_URL || process.env.REACT_APP_API_URL || 'http://localhost:5001';
+  const apiUrl = `${API_BASE}/api`;
 
   // Step 1: Send OTP to email
   const handleSendOTP = async e => {
@@ -36,7 +38,7 @@ const ForgotPassword = () => {
     setMessageType('');
 
     try {
-      const response = await axios.post(`${apiUrl}/auth/forgot-password`, { email });
+  const response = await axios.post(`${apiUrl}/auth/forgot-password`, { email: email.trim().toLowerCase() });
       if (response.data.success) {
         setMessage('OTP sent successfully! Check your email.');
         setMessageType('success');
@@ -65,7 +67,7 @@ const ForgotPassword = () => {
     setMessageType('');
 
     try {
-      const response = await axios.post(`${apiUrl}/auth/verify-otp`, { email, otp });
+  const response = await axios.post(`${apiUrl}/auth/verify-otp`, { email: email.trim().toLowerCase(), otp });
       if (response.data.success) {
         setResetToken(response.data.resetToken);
         setMessage('OTP verified successfully!');
@@ -127,7 +129,7 @@ const ForgotPassword = () => {
     setMessageType('');
 
     try {
-      const response = await axios.post(`${apiUrl}/auth/resend-otp`, { email });
+  const response = await axios.post(`${apiUrl}/auth/resend-otp`, { email: email.trim().toLowerCase() });
       if (response.data.success) {
         setMessage('New OTP sent successfully!');
         setMessageType('success');
