@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/client/AuthContext';
-import GoogleLogin from '../../components/auth/GoogleLogin';
 import FacebookLogin from '../../components/auth/FacebookLogin';
+import GoogleLogin from '../../components/auth/GoogleLogin';
+import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
 import { LAWYER_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
 

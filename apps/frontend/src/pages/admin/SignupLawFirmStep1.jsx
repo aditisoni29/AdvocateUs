@@ -1,9 +1,9 @@
 // src/components/client/features/auth/SignupLawFirmStep1.jsx
 
-import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import GoogleLogin from '../../components/auth/GoogleLogin';
+import { useEffect, useState } from 'react';
 import FacebookLogin from '../../components/auth/FacebookLogin';
+import GoogleLogin from '../../components/auth/GoogleLogin';
 import '../../styles/pages/SignupGlobal.css';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001';

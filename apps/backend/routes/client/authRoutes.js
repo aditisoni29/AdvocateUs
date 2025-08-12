@@ -743,10 +743,11 @@ router.post('/verify-otp', passwordResetLimiter, async (req, res) => {
         }
       );
       
-      // Now set the new reset token
-      user.passwordResetToken = resetToken;
-      user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
-      await user.save();
+  // Now set the new reset token
+  user.passwordResetToken = resetToken;
+  user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+  // Save without running validators to avoid required field errors on legacy records
+  await user.save({ validateBeforeSave: false });
       console.log(`✅ Reset token saved for: ${user.email}, expires: ${user.passwordResetExpires}`);
       
       // VERIFICATION: Double-check what was actually saved
