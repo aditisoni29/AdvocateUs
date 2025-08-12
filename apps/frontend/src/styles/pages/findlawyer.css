@@ -134,6 +134,7 @@
 .search-bar {
   display: flex;
   align-items: center;
+  justify-content: space-between; /* Pushes search input left, actions right */
   background-color: white;
   border-radius: 8px;
   box-shadow: var(--shadow);
@@ -141,6 +142,7 @@
   margin-bottom: 1rem;
   border: 1px solid var(--gray-medium);
   transition: var(--transition);
+  gap: 1rem;
 }
 
 .search-bar:focus-within {
@@ -167,6 +169,13 @@
   outline: none;
 }
 
+/* Actions container (Filter + Sort) */
+.search-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .filter-toggle {
   background-color: var(--gray-light);
   border: none;
@@ -188,6 +197,26 @@
   border-color: var(--primary);
 }
 
+/* Sort dropdown */
+.sort-by {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sort-by label {
+  white-space: nowrap;
+}
+
+.filters-panel {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--gray-medium);
+  animation: slideDown 0.3s ease-out;
+}
 .filters-panel {
   background-color: white;
   border-radius: 8px;

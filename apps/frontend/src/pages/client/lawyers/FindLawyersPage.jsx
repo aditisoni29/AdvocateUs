@@ -289,7 +289,6 @@ const FindLawyers = () => {
         <h1>Expert Legal Help</h1>
         <p>Connect with qualified legal professionals for your specific needs.</p>
       </div>
-
       <div className="search-filter-container">
         <div className="search-bar">
           <FaSearch className="search-icon" />
@@ -300,9 +299,28 @@ const FindLawyers = () => {
             onChange={handleInputChange}
             placeholder="Search by name, specialization, or location..."
           />
-          <button className="filter-toggle" onClick={() => setShowFilters(!showFilters)}>
-            <FaFilter /> {showFilters ? 'Hide Filters' : 'Show Filters'}
-          </button>
+
+          <div className="search-actions">
+            <button
+              className="filter-toggle"
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              <FaFilter /> {showFilters ? 'Hide Filters' : 'Show Filters'}
+            </button>
+
+            <div className="sort-by">
+              <label>Sort By</label>
+              <select name="sort" value={filters.sort} onChange={handleInputChange}>
+                <option value="">Default</option>
+                <option value="rating-desc">Rating: High to Low</option>
+                <option value="rating-asc">Rating: Low to High</option>
+                <option value="experience-desc">Experience: Most to Least</option>
+                <option value="experience-asc">Experience: Least to Most</option>
+                <option value="name-asc">Name: A to Z</option>
+                <option value="name-desc">Name: Z to A</option>
+              </select>
+            </div>
+          </div>
         </div>
 
         {showFilters && (
@@ -310,15 +328,21 @@ const FindLawyers = () => {
             <div className="filters-grid">
               <div className="filter-group">
                 <label>Specialization</label>
-                <select name="specialization" value={filters.specialization} onChange={handleInputChange}>
+                <select
+                  name="specialization"
+                  value={filters.specialization}
+                  onChange={handleInputChange}
+                >
                   <option value="">All Specializations</option>
                   {allSpecialties.map((spec, idx) => (
-                    <option key={idx} value={spec}>{spec}</option>
+                    <option key={idx} value={spec}>
+                      {spec}
+                    </option>
                   ))}
                 </select>
               </div>
 
-              <div className="filter-group" style={{ position: "relative" }}>
+              <div className="filter-group" style={{ position: 'relative' }}>
                 <label>Location</label>
                 <input
                   type="text"
@@ -338,10 +362,13 @@ const FindLawyers = () => {
                 )}
               </div>
 
-
               <div className="filter-group">
                 <label>Experience (Years)</label>
-                <select name="experience" value={filters.experience} onChange={handleInputChange}>
+                <select
+                  name="experience"
+                  value={filters.experience}
+                  onChange={handleInputChange}
+                >
                   <option value="">Any Experience</option>
                   <option value="5">5+ Years</option>
                   <option value="10">10+ Years</option>
@@ -349,27 +376,20 @@ const FindLawyers = () => {
                   <option value="20">20+ Years</option>
                 </select>
               </div>
+
               <div className="filter-group">
                 <label>Rating</label>
-                <select name="rating" value={filters.rating} onChange={handleInputChange}>
+                <select
+                  name="rating"
+                  value={filters.rating}
+                  onChange={handleInputChange}
+                >
                   <option value="">Any Rating</option>
                   <option value="4">4+ Stars</option>
                   <option value="4.5">4.5+ Stars</option>
                   <option value="4.8">4.8+ Stars</option>
                 </select>
               </div>
-            </div>
-            <div className="filter-group">
-              <label>Sort By</label>
-              <select name="sort" value={filters.sort} onChange={handleInputChange}>
-                <option value="">Default</option>
-                <option value="rating-desc">Rating: High to Low</option>
-                <option value="rating-asc">Rating: Low to High</option>
-                <option value="experience-desc">Experience: Most to Least</option>
-                <option value="experience-asc">Experience: Least to Most</option>
-                <option value="name-asc">Name: A to Z</option>
-                <option value="name-desc">Name: Z to A</option>
-              </select>
             </div>
 
             <div className="filter-buttons">
@@ -380,6 +400,7 @@ const FindLawyers = () => {
           </div>
         )}
       </div>
+
 
       {loading ? (
         <div className="loading-spinner-container">

@@ -11,15 +11,26 @@ const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:500
 
 const LawIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
-    <rect x="10" y="18" width="24" height="18" rx="3" fill="#2563eb"/>
-    <rect x="16" y="10" width="12" height="8" rx="2" fill="#3b82f6"/>
-    <rect x="20" y="6" width="4" height="4" rx="1.5" fill="#60a5fa"/>
-    <rect x="18" y="24" width="2" height="8" rx="1" fill="#fff"/>
-    <rect x="24" y="24" width="2" height="8" rx="1" fill="#fff"/>
+    <rect x="10" y="18" width="24" height="18" rx="3" fill="#2563eb" />
+    <rect x="16" y="10" width="12" height="8" rx="2" fill="#3b82f6" />
+    <rect x="20" y="6" width="4" height="4" rx="1.5" fill="#60a5fa" />
+    <rect x="18" y="24" width="2" height="8" rx="1" fill="#fff" />
+    <rect x="24" y="24" width="2" height="8" rx="1" fill="#fff" />
   </svg>
 );
 
-const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitting, showPassword, setShowPassword, showConfirmPassword, setShowConfirmPassword, onNext }) => {
+const SignupLawyerStep1 = ({
+  formData,
+  setFormData,
+  errors,
+  setErrors,
+  isSubmitting,
+  showPassword,
+  setShowPassword,
+  showConfirmPassword,
+  setShowConfirmPassword,
+  onNext
+}) => {
   const { register } = useAuth();
   const navigate = useNavigate();
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -50,6 +61,14 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
       setEmailOtp('');
       setEmailVerificationError('');
     }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    setFormData(prev => ({
+      ...prev,
+      barCouncilId: file
+    }));
   };
 
   const handleBlur = (e) => {
@@ -109,9 +128,14 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
       try {
         const base64Url = token.split('.')[1];
         const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-        }).join(''));
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map(function (c) {
+              return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            })
+            .join('')
+        );
         return JSON.parse(jsonPayload);
       } catch (e) {
         return {};
@@ -148,78 +172,50 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
   return (
     <div>
       <LawIcon />
-      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>Lawyer/Attorney Registration</h2>
-      <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
+      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>
+        Lawyer/Attorney Registration
+      </h2>
+      <p
+        className="signup-desc"
+        style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}
+      >
         Register as a legal professional to access your dashboard and manage your cases efficiently.
       </p>
-      
+
       <form onSubmit={handleSubmit} className="signup-form-main">
         <div>
           <label className="signup-label-main">Full Name</label>
-          <input 
+          <input
             className={`signup-input-main ${errors.fullName ? 'signup-input-error' : ''}`}
-            type="text" 
+            type="text"
             name="fullName"
-            value={formData.fullName} 
+            value={formData.fullName}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
-            placeholder="e.g. Jane Smith" 
+            required
+            placeholder="e.g. Jane Smith"
           />
           {errors.fullName && (
-            <div className="signup-error-main" style={{ 
-              color: '#dc2626', 
-              fontSize: '13px', 
-              marginTop: '4px',
-              fontWeight: '500'
-            }}>
+            <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
               {errors.fullName}
             </div>
           )}
         </div>
-        
+
         <div>
           <label className="signup-label-main">Email</label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <input 
-              className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
-              type="email" 
-              name="email"
-              value={formData.email} 
-              onChange={handleInputChange}
-              onBlur={handleBlur}
-              required 
-              placeholder="you@email.com"
-              style={{ flex: 1 }}
-              disabled={emailVerificationStep === 'verified'}
-            />
-            {emailVerificationStep !== 'verified' && (
-              <button
-                type="button"
-                onClick={sendEmailOtp}
-                disabled={!formData.email || isSendingEmailOtp}
-                className="verification-button"
-                style={{
-                  padding: '6px 12px',
-                  backgroundColor: '#4f46e5',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: 13
-                }}
-              >
-                {isSendingEmailOtp ? 'Sending...' : 'Verify Email'}
-              </button>
-            )}
-          </div>
+          <input
+            className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required
+            placeholder="you@email.com"
+          />
           {errors.email && (
-            <div className="signup-error-main" style={{ 
-              color: '#dc2626', 
-              fontSize: '13px', 
-              marginTop: '4px',
-              fontWeight: '500'
-            }}>
+            <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
               {errors.email}
             </div>
           )}
@@ -287,43 +283,40 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
             </div>
           )}
         </div>
-        
+
         <div>
           <label className="signup-label-main">Phone</label>
-          <input 
+          <input
             className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
-            type="tel" 
+            type="tel"
             name="phone"
-            value={formData.phone} 
+            value={formData.phone}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
-            placeholder="+1 555 123 4567" 
+            required
+            placeholder="+1 555 123 4567"
           />
           {errors.phone && (
-            <div className="signup-error-main" style={{ 
-              color: '#dc2626', 
-              fontSize: '13px', 
-              marginTop: '4px',
-              fontWeight: '500'
-            }}>
+            <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
               {errors.phone}
             </div>
           )}
         </div>
-        
+
+     
+
         <div>
           <label className="signup-label-main">Password</label>
           <div style={{ position: 'relative' }}>
-            <input 
+            <input
               className={`signup-input-main ${errors.password ? 'signup-input-error' : ''}`}
-              type={showPassword ? 'text' : 'password'} 
+              type={showPassword ? 'text' : 'password'}
               name="password"
-              value={formData.password} 
+              value={formData.password}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
-              placeholder="Password" 
+              required
+              placeholder="Password"
               style={{ paddingRight: 80 }}
             />
             <button
@@ -347,11 +340,11 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
           </div>
           {errors.password && <div className="signup-error-main">{errors.password}</div>}
         </div>
-        
+
         <div>
           <label className="signup-label-main">Confirm Password</label>
           <div style={{ position: 'relative' }}>
-            <input 
+            <input
               className={`signup-input-main ${errors.confirmPassword ? 'signup-input-error' : ''}`}
               type={showConfirmPassword ? 'text' : 'password'}
               name="confirmPassword"
@@ -383,29 +376,27 @@ const SignupLawyerStep1 = ({ formData, setFormData, errors, setErrors, isSubmitt
           </div>
           {errors.confirmPassword && <div className="signup-error-main">{errors.confirmPassword}</div>}
         </div>
-        <button 
-          type="submit" 
-          className="btn btn-primary btn-large"
-          disabled={isSubmitting}
-        >
+
+
+        <button type="submit" className="btn btn-primary btn-large" disabled={isSubmitting}>
           {isSubmitting ? 'Registering...' : 'Register'}
         </button>
       </form>
-      
-      {/* Social Login Buttons - Below the form */}
+     
+      {/* Social Login Buttons */}
       <div style={{ textAlign: 'center', marginTop: 24 }}>
         <div style={{ color: '#64748b', fontSize: '14px', marginBottom: 16 }}>or continue with</div>
-        
-                 {/* Google OAuth Button */}
-         <div style={{ marginBottom: 12 }}>
-           <GoogleLogin 
-             onSuccess={handleGoogleSuccess} 
-             onError={handleGoogleError}
-             isLoading={isGoogleLoading}
-             setIsLoading={setIsGoogleLoading}
-           />
-         </div>
-        
+
+        {/* Google OAuth Button */}
+        <div style={{ marginBottom: 12 }}>
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+            isLoading={isGoogleLoading}
+            setIsLoading={setIsGoogleLoading}
+          />
+        </div>
+
         {/* Facebook OAuth Button */}
         <div style={{ marginBottom: 16 }}>
           <FacebookLogin

@@ -26,7 +26,8 @@ const initialStep3 = {
   barId: '',
   years: '',
   specialization: '',
-  profilePic: null,
+  barIdFile: null,    // Add Bar Council ID file
+  idProof: null,      // Change from profilePic to idProof for consistency
 };
 
 const SignupLawFirm = (props) => {
@@ -69,11 +70,17 @@ const SignupLawFirm = (props) => {
       payload.append('regNumber', formData.regNumber);
       payload.append('cityState', formData.cityState);
       if (formData.website) payload.append('website', formData.website);
+payload.append('barNumber', formData.barId);
+payload.append('yearsOfExperience', formData.years);
+payload.append('practiceAreas', JSON.stringify([formData.specialization]));
 
-      payload.append('barNumber', formData.barId);
-      payload.append('yearsOfExperience', formData.years);
-      payload.append('practiceAreas', JSON.stringify([formData.specialization]));
-      if (formData.profilePic) payload.append('profilePic', formData.profilePic);
+// Add both files
+if (formData.barIdFile) {
+  payload.append('barIdFile', formData.barIdFile);  // Bar Council ID file
+}
+if (formData.idProof) {
+  payload.append('idProof', formData.idProof);      // ID Proof file
+}
       const user = await signup(payload); // get user from signup
       // Redirect based on role
       if (user.role === 'lawfirm' || user.role === 'firm') {

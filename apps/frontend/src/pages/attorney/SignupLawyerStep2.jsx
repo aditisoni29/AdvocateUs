@@ -7,31 +7,24 @@ const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
-
 const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitting, onSubmit }) => {
   const handleInputChange = (e) => {
-    const { name, value, type, files } = e.target;
+  const { name, value, type, files } = e.target;
+  
+  if (type === 'file') {
     setFormData(prev => ({
       ...prev,
-      [name]: type === 'file' ? files[0] : value
+      [name]: files[0]
     }));
-    
-    // Real-time validation for Bar Council ID
-    if (name === 'barId') {
-      const fieldErrors = validateForm({ [name]: value }, { [name]: LAWYER_STEP2_VALIDATION_RULES[name] });
-      if (fieldErrors[name]) {
-        setErrors(prev => ({
-          ...prev,
-          [name]: fieldErrors[name]
-        }));
-      } else {
-        setErrors(prev => ({
-          ...prev,
-          [name]: ''
-        }));
-      }
-    } else {
-      // Clear error for other fields when user starts typing
+  } else {
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  }
+
+    // Real-time validation for non-file fields
+    if (name !== 'barIdFile') {
       if (errors[name]) {
         setErrors(prev => ({
           ...prev,
@@ -43,14 +36,10 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
 
   const handleBlur = (e) => {
     const { name } = e.target;
-    
-    // Safety check: ensure validation rules exist for this field
-    if (!LAWYER_STEP2_VALIDATION_RULES[name]) {
-      return;
-    }
-    
+    if (!LAWYER_STEP2_VALIDATION_RULES[name]) return;
+
     const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: LAWYER_STEP2_VALIDATION_RULES[name] });
-    
+
     if (fieldErrors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -74,18 +63,16 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
         
         <form onSubmit={handleSubmit} className="signup-form-main">
           <div>
-            <label className="signup-label-main">Bar Council ID <span style={{color:'red'}}>*</span></label>
+            <label className="signup-label-main">Upload Bar Council ID <span style={{color:'red'}}>*</span></label>
             <input 
-              className={`signup-input-main ${errors.barId ? 'signup-input-error' : ''}`}
-              type="text" 
-              name="barId"
-              value={formData.barId} 
+              className="signup-input-main"
+              type="file" 
+              name="barIdFile"
+              accept="image/jpeg,image/png,application/pdf" 
               onChange={handleInputChange}
-              onBlur={handleBlur}
-              required 
-              placeholder="Enter your Bar Council ID"
+              required
             />
-            {errors.barId && <div className="signup-error-main">{errors.barId}</div>}
+            {errors.barIdFile && <div className="signup-error-main">{errors.barIdFile}</div>}
           </div>
           
           <div>
@@ -158,4 +145,4 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
   );
 };
 
-export default SignupLawyerStep2; 
+export default SignupLawyerStep2;

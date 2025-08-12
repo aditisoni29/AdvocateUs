@@ -23,12 +23,12 @@ const initialStep1 = {
   confirmPassword: '',
   userType: 'attorney',
 };
-
 const initialStep2 = {
   barId: '',
   years: '',
   specialization: '',
   cityState: '',
+  barIdFile: null,  // Add this for Bar Council ID file
   idProof: null,
 };
 
@@ -96,18 +96,24 @@ const SignupLawyer = (props) => {
       const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
 
       // Build FormData
+      // Build FormData
       const payload = new FormData();
       payload.append('firstName', firstName);
       payload.append('lastName', lastName);
       payload.append('email', formData.email);
       payload.append('password', formData.password);
       payload.append('userType', formData.userType);
-      payload.append('contact_phone', formData.phone); // correct field name
-      payload.append('barNumber', formData.barId); // correct field name
-      payload.append('yearsOfExperience', formData.years); // correct field name
-      payload.append('specialties', JSON.stringify([formData.specialization])); // correct type
+      payload.append('contact_phone', formData.phone);
+      payload.append('barNumber', formData.barId);
+      payload.append('yearsOfExperience', formData.years);
+      payload.append('specialties', JSON.stringify([formData.specialization]));
+
+      // Add both files
+      if (formData.barIdFile) {
+        payload.append('barIdFile', formData.barIdFile); // Bar Council ID file
+      }
       if (formData.idProof) {
-        payload.append('idProof', formData.idProof);
+        payload.append('idProof', formData.idProof); // Profile picture
       }
 
       const user = await signup(payload); // get user from signup
@@ -127,25 +133,25 @@ const SignupLawyer = (props) => {
     } catch (error) {
       // Handle different types of errors
       let errorMessage = 'Registration failed. Please try again.';
-      
+
       // Check multiple possible error message locations
-      const errorMsg = error.message || 
-                      error.response?.data?.message || 
-                      error.data?.message ||
-                      error.originalError?.response?.data?.message ||
-                      error.response?.data?.error || 
-                      error.response?.data?.msg ||
-                      '';
-      
+      const errorMsg = error.message ||
+        error.response?.data?.message ||
+        error.data?.message ||
+        error.originalError?.response?.data?.message ||
+        error.response?.data?.error ||
+        error.response?.data?.msg ||
+        '';
+
       if (errorMsg) {
         // Check for various duplicate email error patterns
-        if (errorMsg.toLowerCase().includes('duplicate') || 
-            errorMsg.toLowerCase().includes('already exists') ||
-            errorMsg.toLowerCase().includes('email already') ||
-            errorMsg.toLowerCase().includes('email already registered') ||
-            errorMsg.toLowerCase().includes('e11000') ||
-            errorMsg.toLowerCase().includes('unique constraint') ||
-            errorMsg.toLowerCase().includes('email is already')) {
+        if (errorMsg.toLowerCase().includes('duplicate') ||
+          errorMsg.toLowerCase().includes('already exists') ||
+          errorMsg.toLowerCase().includes('email already') ||
+          errorMsg.toLowerCase().includes('email already registered') ||
+          errorMsg.toLowerCase().includes('e11000') ||
+          errorMsg.toLowerCase().includes('unique constraint') ||
+          errorMsg.toLowerCase().includes('email is already')) {
           errorMessage = 'An account with this email already exists. Please sign in or use a different email.';
         } else if (errorMsg.toLowerCase().includes('validation')) {
           errorMessage = 'Please check your information and try again.';
@@ -159,15 +165,15 @@ const SignupLawyer = (props) => {
           errorMessage = errorMsg;
         }
       }
-      
+
       // Store error in global variable for immediate access
       globalError = errorMessage;
-      
+
       // Set ref and state for consistency
       errorRef.current = errorMessage;
       setGeneralError(errorMessage);
       setForceUpdate(prev => prev + 1);
-      
+
       // Create error element and append it to the form immediately
       const errorDiv = document.createElement('div');
       errorDiv.className = 'signup-error-main';
@@ -183,7 +189,7 @@ const SignupLawyer = (props) => {
         font-weight: bold;
       `;
       errorDiv.textContent = errorMessage;
-      
+
       // Find the form and insert the error at the top
       const form = document.querySelector('.signup-form-main');
       if (form) {
@@ -254,15 +260,15 @@ const SignupLawyer = (props) => {
           onBack={() => setStep(1)}
         />
       )}
-      
+
       {/* General Error Display */}
       {(globalError || errorRef.current || generalError) && (
-        <div className="signup-error-main" style={{ 
-          textAlign: 'center', 
-          marginTop: 16, 
-          padding: '12px', 
-          backgroundColor: '#fef2f2', 
-          border: '1px solid #fecaca', 
+        <div className="signup-error-main" style={{
+          textAlign: 'center',
+          marginTop: 16,
+          padding: '12px',
+          backgroundColor: '#fef2f2',
+          border: '1px solid #fecaca',
           borderRadius: '8px',
           color: '#dc2626',
           fontSize: '14px',
