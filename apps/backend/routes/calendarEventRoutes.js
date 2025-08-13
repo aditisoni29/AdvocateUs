@@ -17,7 +17,7 @@ router.use(verifyJwt);
  */
 router.get(
   '/events',
-  requireRoles('client','lawyer','admin'),
+  requireRoles('client','lawyer','admin','employee'),
   async (req, res) => {
     try {
       const filter = req.user.role === 'admin'
@@ -37,7 +37,7 @@ router.get(
  */
 router.get(
   '/events/all',
-  requireRoles('lawyer','admin'),
+  requireRoles('lawyer','admin','employee'),
   async (req, res) => {
     try {
       const events = await CalendarEvent.find().sort({ date: 1 });
@@ -54,7 +54,7 @@ router.get(
  */
 router.post(
   '/events',
-  requireRoles('lawyer','attorney','admin','firm'),
+  requireRoles('lawyer','attorney','admin','firm','employee'),
   async (req, res) => {
     try {
       const { event_id, title, date, type, location, description, startTime, endTime } = req.body;
@@ -84,7 +84,7 @@ router.post(
  */
 router.put(
   '/events/:event_id',
-  requireRoles('lawyer','attorney','admin','firm'),
+  requireRoles('lawyer','attorney','admin','firm','employee'),
   async (req, res) => {
     try {
       const { event_id } = req.params;
@@ -111,7 +111,7 @@ router.put(
  */
 router.delete(
   '/events/:event_id',
-  requireRoles('lawyer','attorney','admin','firm'),
+  requireRoles('lawyer','attorney','admin','firm','employee'),
   async (req, res) => {
     try {
       const { event_id } = req.params;

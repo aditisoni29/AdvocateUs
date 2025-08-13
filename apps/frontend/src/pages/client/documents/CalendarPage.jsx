@@ -74,14 +74,18 @@ const CalendarPage = () => {
   // Day names for headers
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+  // Helper to get a valid token (returns undefined if invalid)
+  const getAuthToken = () => {
+    const t = (localStorage.getItem('authToken') || localStorage.getItem('token') || '').trim();
+    if (!t || t.toLowerCase() === 'null' || t.toLowerCase() === 'undefined') return undefined;
+    return t;
+  };
+
   // Fetch events from backend
   const fetchEvents = async () => {
     try {
-      const res = await axios.get("http://localhost:5001/api/calendarevent/events", {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-      });
+      const token = getAuthToken();
+      const res = await axios.get("http://localhost:5001/api/calendarevent/events", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
       // Convert date fields to Date objects and ensure event_id is present
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,
@@ -369,9 +373,8 @@ const CalendarPage = () => {
       if (showAllPanel) {
         // Poll all events for admin/global view
         try {
-          const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
-            headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
-          });
+          const token = getAuthToken();
+          const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
           const eventsWithDates = (res.data || []).map(event => ({
             ...event,
             event_id: event.event_id || event._id,
@@ -419,16 +422,14 @@ const CalendarPage = () => {
         delete payload.startTime;
         delete payload.endTime;
       }
-      await axios.post('http://localhost:5001/api/calendarevent/events', payload, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` },
-      });
+  const token = getAuthToken();
+  await axios.post('http://localhost:5001/api/calendarevent/events', payload, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
       setShowAddModal(false);
       setAddForm({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
       if (showAllPanel) {
         // If panel is open, poll all events
-        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
-          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
-        });
+  const token = getAuthToken();
+  const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -552,17 +553,15 @@ const CalendarPage = () => {
   const handleDelete = async () => {
     if (!eventToDelete) return;
     try {
-      await axios.delete(`http://localhost:5001/api/calendarevent/events/${eventToDelete.event_id}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
-      });
+  const token = getAuthToken();
+  await axios.delete(`http://localhost:5001/api/calendarevent/events/${eventToDelete.event_id}`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
       setEvents(prevEvents => prevEvents.filter(ev => ev.event_id !== eventToDelete.event_id));
       toast.success('Event/Task deleted!');
       setShowDeleteModal(false);
       setEventToDelete(null);
       if (showAllPanel) {
-        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
-          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
-        });
+  const token = getAuthToken();
+  const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -619,16 +618,14 @@ const CalendarPage = () => {
       if (editForm.endTime) {
         payload.endTime = editForm.date + 'T' + editForm.endTime;
       }
-      await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
-      });
+  const token = getAuthToken();
+  await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
       toast.success('Event/Task updated!');
       setShowViewEditModal(false);
       setEventToViewEdit(null);
       if (showAllPanel) {
-        const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
-          headers: { Authorization: `Bearer ${localStorage.getItem("authToken")}` },
-        });
+  const token = getAuthToken();
+  const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -650,11 +647,9 @@ const CalendarPage = () => {
 
   // Fetch all events/tasks (admin view)
   const fetchAllEvents = async () => {
-    try {
+  try {
       const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
+    headers: (function(){ const t = getAuthToken(); return t ? { Authorization: `Bearer ${t}` } : {}; })(),
       });
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,

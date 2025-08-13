@@ -968,12 +968,12 @@ const handleClockToggle = () => {
 
   // Real-time polling for upcoming events and tasks
   useEffect(() => {
-    const fetchUpcomingEvents = async () => {
+  const fetchUpcomingEvents = async () => {
       try {
         console.log('Fetching upcoming events...');
-        const res = await axios.get('http://localhost:5001/api/calendarevent/events/all', {
-          headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` }
-        });
+    const raw = (localStorage.getItem('authToken') || localStorage.getItem('token') || '').trim();
+    const token = raw && raw.toLowerCase() !== 'null' && raw.toLowerCase() !== 'undefined' ? raw : undefined;
+    const res = await axios.get('http://localhost:5001/api/calendarevent/events/all', token ? { headers: { Authorization: `Bearer ${token}` } } : {});
         
         console.log('Raw events data:', res.data);
         
