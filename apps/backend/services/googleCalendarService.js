@@ -51,3 +51,47 @@ export async function deleteCalendarEventForUser(user, eventId) {
   });
   return true;
 }
+
+// --- Credential-based helpers used by appointment controller ---
+function buildOAuthClientFromCredentials(credentials) {
+  const oauth2Client = getOAuthClient();
+  if (credentials) {
+    const tokens = {};
+    if (credentials.access_token) tokens.access_token = credentials.access_token;
+    if (credentials.refresh_token) tokens.refresh_token = credentials.refresh_token;
+    if (credentials.expiry_date) tokens.expiry_date = credentials.expiry_date;
+    oauth2Client.setCredentials(tokens);
+  }
+  return oauth2Client;
+}
+
+export async function createCalendarEvent(credentials, resource) {
+  const auth = buildOAuthClientFromCredentials(credentials);
+  const calendar = google.calendar({ version: "v3", auth });
+  const res = await calendar.events.insert({
+    calendarId: "primary",
+    resource,
+  });
+  return res.data;
+}
+
+export async function updateCalendarEvent(eventId, patch, credentials) {
+  const auth = buildOAuthClientFromCredentials(credentials);
+  const calendar = google.calendar({ version: "v3", auth });
+  const res = await calendar.events.patch({
+    calendarId: "primary",
+    eventId,
+    resource: patch,
+  });
+  return res.data;
+}
+
+export async function deleteCalendarEvent(eventId, credentials) {
+  const auth = buildOAuthClientFromCredentials(credentials);
+  const calendar = google.calendar({ version: "v3", auth });
+  await calendar.events.delete({
+    calendarId: "primary",
+    eventId,
+  });
+  return true;
+}

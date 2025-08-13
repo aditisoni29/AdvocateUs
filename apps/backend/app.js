@@ -63,8 +63,8 @@ import taskRoutes from './routes/taskRoutes.js';
 
 // Client routes
 import appointments from './routes/appointmentRoutes.js';
-import calendarEventRoutes from './routes/calendarEventRoutes.js';
 import calendarOAuthRoutes from './routes/calendar.routes.js';
+import calendarEventRoutes from './routes/calendarEventRoutes.js';
 import authRoutes from './routes/client/authRoutes.js';
 import coeditRouter from './routes/client/coedit.js';
 import documentsRouter from './routes/client/documents.js';

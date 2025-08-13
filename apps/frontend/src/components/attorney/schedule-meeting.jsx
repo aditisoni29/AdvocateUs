@@ -5,25 +5,24 @@ import enUS from 'date-fns/locale/en-US';
 import parse from 'date-fns/parse';
 import startOfWeek from 'date-fns/startOfWeek';
 import dayjs from 'dayjs';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import {
-  FaArrowLeft, 
+  FaArrowLeft,
   FaCalendarTimes,
+  FaCheck,
   FaChevronDown,
+  FaClock,
+  FaInfoCircle,
+  FaMapMarkerAlt,
   FaPlusCircle,
   FaTrash,
-  FaClock,
-  FaMapMarkerAlt,
-  FaVideo,
-  FaInfoCircle,
-  FaSave,
-  FaCheck
+  FaVideo
 } from 'react-icons/fa';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 import { useAuth } from '../../context/client/AuthContext';
 
@@ -861,7 +860,7 @@ const ScheduleMeeting = () => {
   const [connectLoading, setConnectLoading] = useState(false);
   const [connectError, setConnectError] = useState('');
   const [isCalendarConnected, setIsCalendarConnected] = useState(false);
-  const API_BASE = (process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001').replace(/\/+$/, '');
+  const API_BASE = (process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/v1').replace(/\/+$/, '');
 
   // Fetch "cases" (unchanged)
   useEffect(() => {
@@ -1000,6 +999,24 @@ const ScheduleMeeting = () => {
     }
   }, [location.search, navigate]);
 
+  // On mount, fetch current user to persist calendar connected state
+  useEffect(() => {
+    const fetchMe = async () => {
+      try {
+        if (!token) return;
+        const me = await axios.get(`${API_BASE}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const linked = me?.data?.user?.calendar_linked && me?.data?.user?.calendar_provider === 'google';
+        setIsCalendarConnected(!!linked);
+      } catch (e) {
+        // ignore
+      }
+    };
+    fetchMe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openGoogleCalendar = () => {
     window.open('https://calendar.google.com/calendar/u/0/r', '_blank', 'noopener');
   };
@@ -1057,7 +1074,7 @@ const ScheduleMeeting = () => {
       
       const updatedSlots = [...dayAvail.available_slots, ...newSlots];
 
-      await axios.post(`${BACKEND_URL}/availability/lawyer`, {
+      await axios.post(`${BACKEND_URL}/v1/availability/lawyer`, {
         lawyer_id: lawyerId,
         day_of_week: dayIdx,
         available_slots: updatedSlots,
@@ -1099,7 +1116,7 @@ const ScheduleMeeting = () => {
       const dayAvail = availability[dayIdx];
       const updatedSlots = dayAvail.available_slots.filter((_, i) => i !== slotIdx);
       
-      await axios.post(`${BACKEND_URL}/availability/lawyer`, {
+      await axios.post(`${BACKEND_URL}/v1/availability/lawyer`, {
         lawyer_id: lawyerId,
         day_of_week: dayIdx,
         available_slots: updatedSlots,
@@ -1180,24 +1197,19 @@ const ScheduleMeeting = () => {
     }
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const calendarEvent = {
-        title: formData.title,
+      // Map form data to backend booking payload
+      const bookingPayload = {
+        lawyer_id: lawyerId,
         date: formData.date,
         time: formData.time,
-        duration: formData.duration,
-        location: formData.location,
-        description: formData.description,
-        participants: formData.participants.split(',').map(p => p.trim()),
-        relatedCase: formData.relatedCase
+        mode: (formData.meetingType === 'video' || formData.meetingType === 'Video Call') ? 'video' : 'in-person',
+        notes: formData.description || ''
       };
 
-      console.log('📤 Posting payload:', calendarEvent);
+      console.log('📤 Booking appointment:', bookingPayload);
       const response = await axios.post(
-        `${BACKEND_URL}/appointments`,
-        calendarEvent,
+        `${BACKEND_URL}/appointments/book`,
+        bookingPayload,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('📥 Response from backend:', response.data);
@@ -1212,6 +1224,12 @@ const ScheduleMeeting = () => {
       };
 
       setSuccess('Meeting scheduled successfully! Redirecting...');
+      // Recheck calendar link status in case it changed
+      try {
+        const me = await axios.get(`${API_BASE}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+        const linked = me?.data?.user?.calendar_linked && me?.data?.user?.calendar_provider === 'google';
+        setIsCalendarConnected(!!linked);
+      } catch {}
       setTimeout(() => {
         navigate('/dashboard', { 
           state: { 
