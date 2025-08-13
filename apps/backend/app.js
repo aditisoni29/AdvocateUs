@@ -64,6 +64,7 @@ import taskRoutes from './routes/taskRoutes.js';
 // Client routes
 import appointments from './routes/appointmentRoutes.js';
 import calendarEventRoutes from './routes/calendarEventRoutes.js';
+import calendarOAuthRoutes from './routes/calendar.routes.js';
 import authRoutes from './routes/client/authRoutes.js';
 import coeditRouter from './routes/client/coedit.js';
 import documentsRouter from './routes/client/documents.js';
@@ -139,6 +140,9 @@ const csrfExcludedRoutes = [
   '/api/v1/attorney/requests',
   '/api/v1/auth/google',
   '/api/v1/auth/google/login',
+  // Calendar OAuth handshake must not be blocked by CSRF
+  '/api/calendar/google/auth',
+  '/api/calendar/google/callback',
   '/api/lawyers',
   '/api/lawyers/',
   '/socket.io'
@@ -367,6 +371,8 @@ app.use('/api/folders', foldersRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/rules', rulesRouter);
 app.use('/api', shareableLinks);
+// Mount Google Calendar OAuth handshake
+app.use('/api/calendar', calendarOAuthRoutes);
 app.use('/api/documents/coedit', coeditRouter);
 
 // Chatbot route

@@ -51,16 +51,32 @@ Each role (admin, attorney, employee, client) has:
 
 During this project, you will learn:
 
-- How to build scalable, modular frontend apps with React and Tailwind
-- How to set up backend APIs with proper route protection and authentication
-- How to manage routing based on user roles
-- How to structure a monorepo for multiple user types
-- How to collaborate using Git with a clean branching strategy
-- How to write clean, reusable components and code
 
 ## Tech Stack
 
-- Frontend: React, Tailwind CSS, React Router, Firebase Auth, Context API
+You can use separate Google OAuth clients for Login and Calendar.
+
+Frontend (Sign-In):
+- REACT_APP_GOOGLE_SIGNIN_CLIENT_ID preferred
+- Fallback: REACT_APP_GOOGLE_CLIENT_ID
+
+Backend (Login verifyIdToken):
+- GOOGLE_LOGIN_CLIENT_ID preferred
+- Fallback: GOOGLE_CLIENT_ID
+
+Backend (Calendar OAuth):
+- GOOGLE_CALENDAR_CLIENT_ID
+- GOOGLE_CALENDAR_CLIENT_SECRET
+- GOOGLE_CALENDAR_REDIRECT_URI (e.g. http://localhost:5001/api/calendar/google/callback)
+- Fallbacks: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI
+
+Google Cloud Console configuration:
+- Login Client: add Authorized JavaScript origins for http://localhost:3000
+- Calendar Client: add Authorized redirect URI http://localhost:5001/api/calendar/google/callback
+
+Endpoints:
+- GET /api/calendar/google/auth -> returns { url } consent URL
+- GET /api/calendar/google/callback -> handles OAuth code and saves tokens on user
 - Backend: Node.js, Express.js, MongoDB, Firebase Admin SDK
 - Deployment: Vercel (frontend), Railway or EC2 (backend)
 - Optional: Cheerio, Puppeteer for scraping if needed

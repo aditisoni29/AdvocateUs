@@ -23,7 +23,7 @@ import {
   FaSave,
   FaCheck
 } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 import { useAuth } from '../../context/client/AuthContext';
 
@@ -815,6 +815,7 @@ const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales
 // Component
 const ScheduleMeeting = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser } = useAuth();
   const lawyerId = currentUser?._id || localStorage.getItem('lawyerId');
   const BACKEND_URL = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
@@ -856,6 +857,11 @@ const ScheduleMeeting = () => {
   const [appointments, setAppointments] = useState([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  // Calendar connect state
+  const [connectLoading, setConnectLoading] = useState(false);
+  const [connectError, setConnectError] = useState('');
+  const [isCalendarConnected, setIsCalendarConnected] = useState(false);
+  const API_BASE = (process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001').replace(/\/+$/, '');
 
   // Fetch "cases" (unchanged)
   useEffect(() => {
@@ -961,6 +967,42 @@ const ScheduleMeeting = () => {
     allDay: false,
     resource: appt
   }));
+
+  const handleConnectGoogleCalendar = async () => {
+    setConnectError('');
+    setConnectLoading(true);
+    try {
+      // Pass JWT in state so backend can associate callback with the user
+      const res = await axios.get(`${API_BASE}/api/calendar/google/auth`, {
+        headers: { Authorization: `Bearer ${token}` }
+      , params: { state: token } });
+      const url = res?.data?.url;
+      if (url) {
+        window.location.href = url;
+      } else {
+        setConnectError('Failed to get Google consent URL.');
+      }
+    } catch (e) {
+      setConnectError(e?.response?.data?.error || e.message || 'Failed to start Google OAuth.');
+    } finally {
+      setConnectLoading(false);
+    }
+  };
+
+  // Detect successful OAuth callback
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('calendar') === 'connected') {
+      setIsCalendarConnected(true);
+      setSuccess('Google Calendar connected successfully.');
+      // Clean the query string to avoid repeated banners on refresh
+      navigate('/schedule-meeting', { replace: true });
+    }
+  }, [location.search, navigate]);
+
+  const openGoogleCalendar = () => {
+    window.open('https://calendar.google.com/calendar/u/0/r', '_blank', 'noopener');
+  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -1408,11 +1450,33 @@ const ScheduleMeeting = () => {
       
       {/* Calendar View Section */}
       <ScheduleMeetingCard style={{ background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
-        <MeetingHeader>
-          <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
+        <MeetingHeader style={{ textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: 0, letterSpacing: '-1px' }}>
             Calendar View (Week)
           </h2>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            {isCalendarConnected ? (
+              <>
+                <SecondaryButton type="button" onClick={openGoogleCalendar} title="Open Google Calendar in a new tab">
+                  Open Google Calendar
+                </SecondaryButton>
+                <span style={{ color: '#16a34a', fontWeight: 600, fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <FaCheck /> Connected
+                </span>
+              </>
+            ) : (
+              <SecondaryButton type="button" onClick={handleConnectGoogleCalendar} disabled={connectLoading} title="Connect your Google Calendar to sync appointments">
+                {connectLoading ? <Spinner /> : null}
+                {connectLoading ? 'Connecting...' : 'Connect Google Calendar'}
+              </SecondaryButton>
+            )}
+          </div>
         </MeetingHeader>
+        {connectError ? (
+          <div style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', padding: '0.5rem 0.75rem', borderRadius: 8, marginBottom: '0.75rem' }}>
+            {connectError}
+          </div>
+        ) : null}
         <div style={{ minHeight: 400, background: '#fff', borderRadius: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '2rem' }}>
           <Calendar
             localizer={localizer}
