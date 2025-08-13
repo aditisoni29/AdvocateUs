@@ -178,142 +178,142 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
             ))}
           </ul>
 
-          {/* Notification Icon */}
-          <div className="navbar-notification" style={{ position: 'relative' }}>
-            <button
-              onClick={() => setShowNotifications(!showNotifications)}
-              className="navbar-notification-btn"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: '0.5rem',
-                borderRadius: '0.375rem',
-                color: '#6b7280',
-                transition: 'color 0.2s ease',
-                position: 'relative'
-              }}
-            >
-              <FaBell style={{ width: '1.25rem', height: '1.25rem' }} />
-              {unreadCount > 0 && (
-                <span style={{
-                  position: 'absolute',
-                  top: '0.25rem',
-                  right: '0.25rem',
-                  backgroundColor: '#ef4444',
-                  color: 'white',
-                  borderRadius: '50%',
-                  width: '1rem',
-                  height: '1rem',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  minWidth: '1rem'
-                }}>
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
-            </button>
-
-            {showNotifications && (
-              <div style={{
-                position: 'absolute',
-                top: '100%',
-                right: 0,
-                marginTop: '0.5rem',
-                backgroundColor: 'white',
-                border: '1px solid #e5e7eb',
-                borderRadius: '0.375rem',
-                boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                zIndex: 50,
-                minWidth: '20rem',
-                maxHeight: '24rem',
-                overflow: 'hidden'
-              }}>
-                <div style={{
-                  padding: '1rem',
-                  borderBottom: '1px solid #e5e7eb',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center'
-                }}>
-                  <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>Notifications</h4>
-                  <Link 
-                    to="/notifications" 
-                    onClick={() => setShowNotifications(false)}
-                    style={{ 
-                      color: '#2563eb', 
-                      textDecoration: 'none', 
-                      fontSize: '0.875rem' 
-                    }}
-                  >
-                    View All
-                  </Link>
-                </div>
-                <div style={{ maxHeight: '16rem', overflowY: 'auto' }}>
-                  {notifications.length > 0 ? (
-                    notifications.slice(0, 5).map(notification => (
-                      <div
-                        key={notification._id}
-                        onClick={() => markNotificationAsRead(notification._id)}
-                        style={{
-                          padding: '0.75rem 1rem',
-                          borderBottom: '1px solid #f3f4f6',
-                          cursor: 'pointer',
-                          backgroundColor: !notification.read ? '#f0f9ff' : 'white',
-                          transition: 'background-color 0.2s ease'
-                        }}
-                      >
-                        <h5 style={{ 
-                          margin: '0 0 0.25rem 0', 
-                          fontSize: '0.875rem', 
-                          fontWeight: 600,
-                          color: '#1f2937'
-                        }}>
-                          {notification.title}
-                        </h5>
-                        <p style={{ 
-                          margin: '0 0 0.25rem 0', 
-                          fontSize: '0.75rem', 
-                          color: '#6b7280',
-                          lineHeight: '1.4'
-                        }}>
-                          {notification.message}
-                        </p>
-                        <span style={{ 
-                          fontSize: '0.625rem', 
-                          color: '#9ca3af' 
-                        }}>
-                          {new Date(notification.createdAt).toLocaleString()}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <div style={{ 
-                      padding: '2rem 1rem', 
-                      textAlign: 'center', 
-                      color: '#6b7280',
-                      fontSize: '0.875rem'
-                    }}>
-                      No notifications
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* User Menu */}
           <div className="navbar-user" style={{
             display: 'flex',
             alignItems: 'center',
             gap: '1rem'
           }}>
+            {/* Notification Icon - Moved here */}
+            <div className="navbar-notification" style={{ position: 'relative' }}>
+              <button
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="navbar-notification-btn"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '0.5rem',
+                  borderRadius: '0.375rem',
+                  color: '#6b7280',
+                  transition: 'color 0.2s ease',
+                  position: 'relative'
+                }}
+              >
+                <FaBell style={{ width: '1.25rem', height: '1.25rem' }} />
+                {unreadCount > 0 && (
+                  <span style={{
+                    position: 'absolute',
+                    top: '0.25rem',
+                    right: '0.25rem',
+                    backgroundColor: '#ef4444',
+                    color: 'white',
+                    borderRadius: '50%',
+                    width: '1rem',
+                    height: '1rem',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minWidth: '1rem'
+                  }}>
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {showNotifications && (
+                <div style={{
+                  position: 'absolute',
+                  top: '100%',
+                  right: 0,
+                  marginTop: '0.5rem',
+                  backgroundColor: 'white',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '0.375rem',
+                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                  zIndex: 50,
+                  minWidth: '20rem',
+                  maxHeight: '24rem',
+                  overflow: 'hidden'
+                }}>
+                  <div style={{
+                    padding: '1rem',
+                    borderBottom: '1px solid #e5e7eb',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}>
+                    <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>Notifications</h4>
+                    <Link 
+                      to="/notifications" 
+                      onClick={() => setShowNotifications(false)}
+                      style={{ 
+                        color: '#2563eb', 
+                        textDecoration: 'none', 
+                        fontSize: '0.875rem' 
+                      }}
+                    >
+                      View All
+                    </Link>
+                  </div>
+                  <div style={{ maxHeight: '16rem', overflowY: 'auto' }}>
+                    {notifications.length > 0 ? (
+                      notifications.slice(0, 5).map(notification => (
+                        <div
+                          key={notification._id}
+                          onClick={() => markNotificationAsRead(notification._id)}
+                          style={{
+                            padding: '0.75rem 1rem',
+                            borderBottom: '1px solid #f3f4f6',
+                            cursor: 'pointer',
+                            backgroundColor: !notification.read ? '#f0f9ff' : 'white',
+                            transition: 'background-color 0.2s ease'
+                          }}
+                        >
+                          <h5 style={{ 
+                            margin: '0 0 0.25rem 0', 
+                            fontSize: '0.875rem', 
+                            fontWeight: 600,
+                            color: '#1f2937'
+                          }}>
+                            {notification.title}
+                          </h5>
+                          <p style={{ 
+                            margin: '0 0 0.25rem 0', 
+                            fontSize: '0.75rem', 
+                            color: '#6b7280',
+                            lineHeight: '1.4'
+                          }}>
+                            {notification.message}
+                          </p>
+                          <span style={{ 
+                            fontSize: '0.625rem', 
+                            color: '#9ca3af' 
+                          }}>
+                            {new Date(notification.createdAt).toLocaleString()}
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <div style={{ 
+                        padding: '2rem 1rem', 
+                        textAlign: 'center', 
+                        color: '#6b7280',
+                        fontSize: '0.875rem'
+                      }}>
+                        No notifications
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="navbar-user-menu" style={{ position: 'relative' }}>
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
