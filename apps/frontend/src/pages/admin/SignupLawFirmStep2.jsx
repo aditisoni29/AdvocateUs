@@ -3,8 +3,8 @@ import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
 const SignupLawFirmStep2 = ({
-  lawFirmData = {},
-  setLawFirmData,
+  formData = {},           // ← Changed
+  setFormData,             // ← Changed
   onNext,
   onBack,
   errors: parentErrors = {},
@@ -71,7 +71,7 @@ const SignupLawFirmStep2 = ({
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    const validationErrors = validateForm(lawFirmData, LAW_FIRM_STEP2_VALIDATION_RULES);
+    const validationErrors = validateForm(formData , LAW_FIRM_STEP2_VALIDATION_RULES);
 
     const formattedErrors = {};
     for (const key in validationErrors) {
@@ -79,7 +79,7 @@ const SignupLawFirmStep2 = ({
     }
 
     // Extra website validation
-    if (lawFirmData.website && !/^https?:\/\//i.test(lawFirmData.website)) {
+    if (formData .website && !/^https?:\/\//i.test(formData .website)) {
       formattedErrors.website = `${fieldLabels.website} must start with http:// or https://`;
     }
 
@@ -109,7 +109,7 @@ const SignupLawFirmStep2 = ({
             className={`signup-input-main ${errors.firmName ? 'signup-input-error' : ''}`}
             type="text"
             name="firmName"
-            value={lawFirmData.firmName || ''}
+            value={formData .firmName || ''}
             onChange={handleInputChange}
             onBlur={handleBlur}
             placeholder="Enter your law firm name"
@@ -124,7 +124,7 @@ const SignupLawFirmStep2 = ({
             className={`signup-input-main ${errors.firmAddress ? 'signup-input-error' : ''}`}
             type="text"
             name="firmAddress"
-            value={lawFirmData.firmAddress || ''}
+            value={formData .firmAddress || ''}
             onChange={handleInputChange}
             onBlur={handleBlur}
             placeholder="Complete address with city and postal code"
@@ -139,7 +139,7 @@ const SignupLawFirmStep2 = ({
             className={`signup-input-main ${errors.regNumber ? 'signup-input-error' : ''}`}
             type="text"
             name="regNumber"
-            value={lawFirmData.regNumber || ''}
+            value={formData .regNumber || ''}
             onChange={handleInputChange}
             onBlur={handleBlur}
             placeholder="Official registration number"
@@ -154,7 +154,7 @@ const SignupLawFirmStep2 = ({
             className={`signup-input-main ${errors.cityState ? 'signup-input-error' : ''}`}
             type="text"
             name="cityState"
-            value={lawFirmData.cityState || ''}
+            value={formData .cityState || ''}
             onChange={handleInputChange}
             onBlur={handleBlur}
             placeholder="City, State (e.g., Mumbai, Maharashtra)"
@@ -169,7 +169,7 @@ const SignupLawFirmStep2 = ({
             className={`signup-input-main ${errors.website ? 'signup-input-error' : ''}`}
             type="text"
             name="website"
-            value={lawFirmData.website || ''}
+            value={formData .website || ''}
             onChange={handleInputChange}
             onBlur={handleBlur}
             placeholder="https://www.yourfirm.com or LinkedIn profile"

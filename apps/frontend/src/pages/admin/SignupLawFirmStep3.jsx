@@ -7,41 +7,52 @@ import { LAW_FIRM_STEP3_VALIDATION_RULES, validateForm } from '../../utils/valid
 const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
-
-const SignupLawFirmStep3 = ({ lawFirmData = {}, setLawFirmData, errors = {}, setErrors, isSubmitting, onSubmit, onBack }) => {
+const SignupLawFirmStep3 = ({ formData = {}, setFormData, errors = {}, setErrors, isSubmitting, onSubmit, onBack }) => {
+  
+  // DEBUG: Log all props
+  console.log('=== STEP 3 PROPS DEBUG ===');
+  console.log('onSubmit type:', typeof onSubmit);
+  console.log('onSubmit value:', onSubmit);
+  console.log('onBack type:', typeof onBack);
+  console.log('formData:', formData);
+  const lawFirmData = formData; // Define lawFirmData as an alias for formData
+  console.log('lawFirmData:', lawFirmData);
+  console.log('errors:', errors);
+  console.log('isSubmitting:', isSubmitting);
+  console.log('========================');
   
   const handleInputChange = (e) => {
-    const { name, value, type, files } = e.target;
-    
-    if (type === 'file') {
-      setLawFirmData(prev => ({
+  const { name, value, type, files } = e.target;
+  
+  if (type === 'file') {
+    setFormData(prev => ({          // ← Changed
+      ...prev,
+      [name]: files[0]
+    }));
+  } else {
+    setFormData(prev => ({          // ← Changed
+      ...prev,
+      [name]: value
+    }));
+  }
+  
+  // Real-time validation for non-file fields
+  if (name !== 'barIdFile' && name !== 'idProof') {
+    if (errors[name]) {
+      setErrors(prev => ({
         ...prev,
-        [name]: files[0]
-      }));
-    } else {
-      setLawFirmData(prev => ({
-        ...prev,
-        [name]: value
+        [name]: ''
       }));
     }
-    
-    // Real-time validation for non-file fields
-    if (name !== 'barIdFile' && name !== 'idProof') {
-      if (errors[name]) {
-        setErrors(prev => ({
-          ...prev,
-          [name]: ''
-        }));
-      }
-    }
-  };
+  }
+};
 
   const handleBlur = (e) => {
     const { name } = e.target;
     if (!LAW_FIRM_STEP3_VALIDATION_RULES[name]) return;
 
     const fieldErrors = validateForm(
-      { [name]: lawFirmData[name] || '' },
+      { [name]: formData[name] || '' },
       { [name]: LAW_FIRM_STEP3_VALIDATION_RULES[name] }
     );
 
@@ -55,9 +66,23 @@ const SignupLawFirmStep3 = ({ lawFirmData = {}, setLawFirmData, errors = {}, set
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    
+    // DEBUG: Check onSubmit before calling
+    console.log('=== HANDLE SUBMIT DEBUG ===');
+    console.log('About to call onSubmit');
+    console.log('onSubmit type:', typeof onSubmit);
+    console.log('onSubmit exists:', !!onSubmit);
+    
+    if (typeof onSubmit !== 'function') {
+      console.error('ERROR: onSubmit is not a function!');
+      console.error('Received onSubmit:', onSubmit);
+      return;
+    }
+    
     onSubmit();
   };
 
+  // Rest of your component JSX stays the same...
   return (
     <div className="signup-form-outer-center">
       <div className="signup-form-wrapper">
@@ -97,7 +122,7 @@ const SignupLawFirmStep3 = ({ lawFirmData = {}, setLawFirmData, errors = {}, set
               name="years"
               min="0"
               max="50"
-              value={lawFirmData.years}
+              value={formData.years}
               onChange={handleInputChange}
               onBlur={handleBlur}
               placeholder="Enter years of experience"
@@ -114,7 +139,7 @@ const SignupLawFirmStep3 = ({ lawFirmData = {}, setLawFirmData, errors = {}, set
             <select
               className={`signup-input-main ${errors.specialization ? 'signup-input-error' : ''}`}
               name="specialization"
-              value={lawFirmData.specialization}
+              value={formData.specialization}
               onChange={handleInputChange}
               onBlur={handleBlur}
               required

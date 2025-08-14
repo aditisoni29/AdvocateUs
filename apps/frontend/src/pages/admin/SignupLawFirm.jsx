@@ -23,11 +23,10 @@ const initialStep2 = {
 };
 
 const initialStep3 = {
-  barId: '',
   years: '',
   specialization: '',
-  barIdFile: null,    // Add Bar Council ID file
-  idProof: null,      // Change from profilePic to idProof for consistency
+  barIdFile: null,
+  idProof: null,
 };
 
 const SignupLawFirm = (props) => {
@@ -70,7 +69,7 @@ const SignupLawFirm = (props) => {
       payload.append('regNumber', formData.regNumber);
       payload.append('cityState', formData.cityState);
       if (formData.website) payload.append('website', formData.website);
-payload.append('barNumber', formData.barId);
+
 payload.append('yearsOfExperience', formData.years);
 payload.append('practiceAreas', JSON.stringify([formData.specialization]));
 
@@ -137,6 +136,14 @@ if (formData.idProof) {
     }
   };
 
+  console.log('=== PARENT COMPONENT DEBUG ===');
+console.log('Current step:', step);
+console.log('handleFinalSubmit type:', typeof handleFinalSubmit);
+console.log('handleFinalSubmit exists:', !!handleFinalSubmit);
+console.log('handleBack type:', typeof handleBack);
+console.log('formData:', formData);
+console.log('==============================');
+
   return (
     <div>
       {/* Google OAuth Button */}
@@ -151,29 +158,28 @@ if (formData.idProof) {
           setIsSubmitting={setIsSubmitting}
         />
       )}
-      {step === 2 && (
-        <SignupLawFirmStep2
-          onNext={handleNext}
-          onBack={handleBack}
-          lawFirmData={formData}
-          setLawFirmData={setFormData}
-          errors={errors}
-          setErrors={setErrors}
-          isSubmitting={isSubmitting}
-        />
-      )}
-      {step === 3 && (
-        <SignupLawFirmStep3
-          onBack={handleBack}
-          onSubmit={handleFinalSubmit}
-          lawFirmData={formData}
-          setLawFirmData={setFormData}
-          errors={errors}
-          setErrors={setErrors}
-          isSubmitting={isSubmitting}
-        />
-      )}
-      {errors.general && (
+   {step === 2 && (
+  <SignupLawFirmStep2
+    onNext={handleNext}
+    onBack={handleBack}
+    formData={formData}          // ← Changed
+    setFormData={setFormData}    // ← Changed
+    errors={errors}
+    setErrors={setErrors}
+    isSubmitting={isSubmitting}
+  />
+)}
+{step === 3 && (
+  <SignupLawFirmStep3
+    onBack={handleBack}
+    onSubmit={handleFinalSubmit}
+    formData={formData}          // ← Changed
+    setFormData={setFormData}    // ← Changed
+    errors={errors}
+    setErrors={setErrors}
+    isSubmitting={isSubmitting}
+  />
+)}   {errors.general && (
         <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 12 }}>
           {errors.general}
         </div>

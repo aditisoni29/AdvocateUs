@@ -204,6 +204,39 @@ const SignupLawyerStep1 = ({
 
         <div>
           <label className="signup-label-main">Email</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input 
+              className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
+              type="email" 
+              name="email"
+              value={formData.email} 
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              required 
+              placeholder="you@email.com"
+              style={{ flex: 1 }}
+              disabled={emailVerificationStep === 'verified'}
+            />
+            {emailVerificationStep !== 'verified' && (
+              <button
+                type="button"
+                onClick={sendEmailOtp}
+                disabled={!formData.email || isSendingEmailOtp}
+                className="verification-button"
+                style={{
+                  padding: '6px 12px',
+                  backgroundColor: '#4f46e5',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: 13
+                }}
+              >
+                {isSendingEmailOtp ? 'Sending...' : 'Verify Email'}
+              </button>
+            )}
+          </div>
           <input
             className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
             type="email"
