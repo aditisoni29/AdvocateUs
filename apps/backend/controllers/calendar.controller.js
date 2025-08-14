@@ -19,11 +19,25 @@ export const generateAuthURL = async (req, res) => {
   const oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUri);
   // Allow client to supply JWT in state so we can identify the user on callback
   const incomingState = typeof req.query.state === 'string' ? req.query.state : undefined;
+  // Optional redirect path to return to (relative path only)
+  const redirectParam = typeof req.query.redirect === 'string' ? req.query.redirect : undefined;
+  let stateForAuth = incomingState;
+  if (incomingState && redirectParam) {
+    try {
+      // sanitize redirect to a relative path
+      const rel = redirectParam.startsWith('/') ? redirectParam : '/' + redirectParam;
+      const encoded = Buffer.from(rel, 'utf8').toString('base64');
+      stateForAuth = `${incomingState}|r=${encoded}`;
+    } catch (_) {
+      // ignore encoding errors; fallback to plain state
+      stateForAuth = incomingState;
+    }
+  }
   const authURL = oauth2Client.generateAuthUrl({
     access_type: "offline",
     prompt: "consent",
     scope: ["https://www.googleapis.com/auth/calendar.events"],
-    state: incomingState
+    state: stateForAuth
   });
   // Debug: ensure URL has client_id and redirect_uri
   try {
@@ -51,6 +65,21 @@ export const handleCallback = async (req, res) => {
   if (!state) {
     return res.status(400).json({ error: "Missing OAuth state" });
   }
+  // Extract optional redirect from state (format: "<jwt>|r=<base64Path>")
+  let stateJwt = String(state);
+  let redirectPath;
+  const rMarker = '|r=';
+  const idx = stateJwt.indexOf(rMarker);
+  if (idx > -1) {
+    const encoded = stateJwt.substring(idx + rMarker.length);
+    stateJwt = stateJwt.substring(0, idx);
+    try {
+      const decoded = Buffer.from(encoded, 'base64').toString('utf8');
+      if (decoded && decoded.startsWith('/')) redirectPath = decoded;
+    } catch (_) {
+      // ignore decode errors
+    }
+  }
   let tokens;
   try {
     const tokenResp = await oauth2Client.getToken(code);
@@ -64,7 +93,7 @@ export const handleCallback = async (req, res) => {
   // Identify user from JWT passed in state
   let payload;
   try {
-    payload = jwt.verify(state, process.env.JWT_SECRET);
+    payload = jwt.verify(stateJwt, process.env.JWT_SECRET);
   } catch (e) {
     return res.status(401).json({ error: "Invalid or expired state token" });
   }
@@ -98,5 +127,6 @@ export const handleCallback = async (req, res) => {
 
   // Redirect back to frontend with success flag
   const front = process.env.FRONTEND_URL || 'http://localhost:3000';
-  res.redirect(`${front}/schedule-meeting?calendar=connected`);
+  const targetPath = redirectPath || '/schedule-meeting';
+  res.redirect(`${front}${targetPath}?calendar=connected`);
 };

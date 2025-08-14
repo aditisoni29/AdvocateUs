@@ -17,6 +17,7 @@ import '../../../styles/pages/calender.css';
 import dayjs from "dayjs";
 import axios from "axios";
 import styled from "styled-components";
+import { useLocation, useNavigate } from 'react-router-dom';
 import { v4 as uuidv4 } from "uuid";
 import utc from "dayjs/plugin/utc";
 import { toast, ToastContainer } from 'react-toastify';
@@ -27,6 +28,8 @@ dayjs.extend(utc);
 const USER_ID = "user123"; // Replace with actual user logic if needed
 
 const CalendarPage = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { data: appointments, loading, error } = useFetch('/api/appointments');
 
@@ -41,6 +44,14 @@ const CalendarPage = () => {
   // Set showAllPanel to true by default for admin users
   const [showAllPanel, setShowAllPanel] = useState(false);
   const [hideAll, setHideAll] = useState(false);
+
+  // Google Calendar connect state
+  const [connectLoading, setConnectLoading] = useState(false);
+  const [connectError, setConnectError] = useState('');
+  const [isCalendarConnected, setIsCalendarConnected] = useState(false);
+  // Server base from API URL (trim /api/v1)
+  const API_URL = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
+  const SERVER_BASE = API_URL.replace(/\/api(?:\/v1)?$/, '');
 
   // Draggable FAB state
   const calendarPageRef = useRef(null);
@@ -85,7 +96,7 @@ const CalendarPage = () => {
   const fetchEvents = async () => {
     try {
       const token = getAuthToken();
-      const res = await axios.get("http://localhost:5001/api/calendarevent/events", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+      const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
       // Convert date fields to Date objects and ensure event_id is present
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,
@@ -107,6 +118,53 @@ const CalendarPage = () => {
   useEffect(() => {
     fetchEvents();
   }, []);
+
+  // Detect successful OAuth callback and persist connect state
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('calendar') === 'connected') {
+      setIsCalendarConnected(true);
+      // Clean the query string on this page
+      navigate('/calendar', { replace: true });
+    }
+  }, [location.search, navigate]);
+
+  useEffect(() => {
+  const checkLinked = async () => {
+      try {
+        const token = getAuthToken();
+        if (!token) return;
+    const me = await axios.get(`${SERVER_BASE}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+        const linked = me?.data?.user?.calendar_linked && me?.data?.user?.calendar_provider === 'google';
+        setIsCalendarConnected(!!linked);
+      } catch {}
+    };
+    checkLinked();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleConnectGoogleCalendar = async () => {
+    setConnectError('');
+    setConnectLoading(true);
+    try {
+      const token = getAuthToken();
+  const res = await axios.get(`${SERVER_BASE}/api/calendar/google/auth`, token ? { headers: { Authorization: `Bearer ${token}` }, params: { state: token, redirect: '/calendar' } } : { params: { redirect: '/calendar' } });
+      const url = res?.data?.url;
+      if (url) {
+        window.location.href = url;
+      } else {
+        setConnectError('Failed to get Google consent URL.');
+      }
+    } catch (e) {
+      setConnectError(e?.response?.data?.error || e.message || 'Failed to start Google OAuth.');
+    } finally {
+      setConnectLoading(false);
+    }
+  };
+
+  const openGoogleCalendar = () => {
+    window.open('https://calendar.google.com/calendar/u/0/r', '_blank', 'noopener');
+  };
 
   useEffect(() => {
     if (appointments) {
@@ -374,7 +432,7 @@ const CalendarPage = () => {
         // Poll all events for admin/global view
         try {
           const token = getAuthToken();
-          const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+          const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
           const eventsWithDates = (res.data || []).map(event => ({
             ...event,
             event_id: event.event_id || event._id,
@@ -423,13 +481,13 @@ const CalendarPage = () => {
         delete payload.endTime;
       }
   const token = getAuthToken();
-  await axios.post('http://localhost:5001/api/calendarevent/events', payload, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  await axios.post(`${SERVER_BASE}/api/calendarevent/events`, payload, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
       setShowAddModal(false);
       setAddForm({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
       if (showAllPanel) {
         // If panel is open, poll all events
   const token = getAuthToken();
-  const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -554,14 +612,14 @@ const CalendarPage = () => {
     if (!eventToDelete) return;
     try {
   const token = getAuthToken();
-  await axios.delete(`http://localhost:5001/api/calendarevent/events/${eventToDelete.event_id}`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  await axios.delete(`${SERVER_BASE}/api/calendarevent/events/${eventToDelete.event_id}`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
       setEvents(prevEvents => prevEvents.filter(ev => ev.event_id !== eventToDelete.event_id));
       toast.success('Event/Task deleted!');
       setShowDeleteModal(false);
       setEventToDelete(null);
       if (showAllPanel) {
   const token = getAuthToken();
-  const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -619,13 +677,13 @@ const CalendarPage = () => {
         payload.endTime = editForm.date + 'T' + editForm.endTime;
       }
   const token = getAuthToken();
-  await axios.put(`http://localhost:5001/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  await axios.put(`${SERVER_BASE}/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
       toast.success('Event/Task updated!');
       setShowViewEditModal(false);
       setEventToViewEdit(null);
       if (showAllPanel) {
   const token = getAuthToken();
-  const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -648,7 +706,7 @@ const CalendarPage = () => {
   // Fetch all events/tasks (admin view)
   const fetchAllEvents = async () => {
   try {
-      const res = await axios.get("http://localhost:5001/api/calendarevent/events/all", {
+  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, {
     headers: (function(){ const t = getAuthToken(); return t ? { Authorization: `Bearer ${t}` } : {}; })(),
       });
       const eventsWithDates = (res.data || []).map(event => ({
@@ -683,7 +741,7 @@ const CalendarPage = () => {
   }, [showAllPanel]);
 
   // Role-based permissions
-  const canEdit = currentUser && ['lawyer', 'attorney', 'admin', 'firm'].includes(currentUser.role);
+  const canEdit = currentUser && ['client', 'lawyer', 'attorney', 'admin', 'firm', 'employee'].includes(currentUser.role);
 
   // Ensure showAllPanel is set to true for admin/firm after currentUser loads
   useEffect(() => {
@@ -718,6 +776,29 @@ const CalendarPage = () => {
 
   return (
     <div className="calendar-page" ref={calendarPageRef}>
+      {/* Google Calendar Connect Controls */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <h2 style={{ margin: 0 }}>Legal Calendar</h2>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          {isCalendarConnected ? (
+            <>
+              <button className="btn btn-secondary" onClick={openGoogleCalendar} title="Open Google Calendar">
+                Open Google Calendar
+              </button>
+              <span style={{ color: '#16a34a', fontWeight: 600, fontSize: 14 }}>Connected</span>
+            </>
+          ) : (
+            <button className="btn btn-secondary" onClick={handleConnectGoogleCalendar} disabled={connectLoading} title="Connect Google Calendar">
+              {connectLoading ? 'Connecting...' : 'Connect Google Calendar'}
+            </button>
+          )}
+        </div>
+      </div>
+      {connectError ? (
+        <div style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', padding: '0.5rem 0.75rem', borderRadius: 8, marginBottom: 12 }}>
+          {connectError}
+        </div>
+      ) : null}
       <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <div className="calendar-header immersive-header">
         <div className="calendar-header-content">

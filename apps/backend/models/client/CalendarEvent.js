@@ -10,6 +10,7 @@ const CalendarEventSchema = new mongoose.Schema({
   description: { type: String, default: '' },
   startTime: { type: Date },
   endTime: { type: Date },
+  google_event_id: { type: String },
 }, { timestamps: true });
 
 const CalendarEvent = mongoose.model('CalendarEvent', CalendarEventSchema);
