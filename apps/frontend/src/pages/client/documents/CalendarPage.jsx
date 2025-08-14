@@ -1,27 +1,21 @@
-import React, { useState, useEffect, useRef } from 'react';
+import axios from "axios";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import { useEffect, useRef, useState } from 'react';
 import {
+  FaArrowLeft,
   FaCalendarAlt,
   FaChevronLeft,
-  FaArrowLeft,
   FaChevronRight,
-  FaClock,
-  FaMapMarkerAlt,
-  FaUserAlt,
-  FaPlus,
-  FaTasks,
-  FaRegCalendarPlus,
+  FaPlus
 } from 'react-icons/fa';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { v4 as uuidv4 } from "uuid";
 import { useAuth } from '../../../hooks/client/useAuth';
 import { useFetch } from '../../../hooks/client/useFetch';
 import '../../../styles/pages/calender.css';
-import dayjs from "dayjs";
-import axios from "axios";
-import styled from "styled-components";
-import { useLocation, useNavigate } from 'react-router-dom';
-import { v4 as uuidv4 } from "uuid";
-import utc from "dayjs/plugin/utc";
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 
 dayjs.extend(utc);
 
@@ -92,11 +86,19 @@ const CalendarPage = () => {
     return t;
   };
 
+  // Helper to include client timezone in requests (normalize to canonical IANA)
+  const tzHeader = () => {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const map = { 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Katmandu': 'Asia/Kathmandu', 'Asia/Saigon': 'Asia/Ho_Chi_Minh' };
+    const canonical = map[tz] || tz;
+    return { 'X-Timezone': canonical };
+  };
+
   // Fetch events from backend
   const fetchEvents = async () => {
     try {
       const token = getAuthToken();
-      const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events`, token ? { headers: { Authorization: `Bearer ${token}`, ...tzHeader() } } : { headers: { ...tzHeader() } });
       // Convert date fields to Date objects and ensure event_id is present
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,
@@ -432,7 +434,7 @@ const CalendarPage = () => {
         // Poll all events for admin/global view
         try {
           const token = getAuthToken();
-          const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+          const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}`, ...tzHeader() } } : { headers: { ...tzHeader() } });
           const eventsWithDates = (res.data || []).map(event => ({
             ...event,
             event_id: event.event_id || event._id,
@@ -481,13 +483,13 @@ const CalendarPage = () => {
         delete payload.endTime;
       }
   const token = getAuthToken();
-  await axios.post(`${SERVER_BASE}/api/calendarevent/events`, payload, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  await axios.post(`${SERVER_BASE}/api/calendarevent/events`, payload, token ? { headers: { Authorization: `Bearer ${token}`, ...tzHeader() } } : { headers: { ...tzHeader() } });
       setShowAddModal(false);
       setAddForm({ title: '', date: '', time: '', endTime: '', description: '', location: '' });
       if (showAllPanel) {
         // If panel is open, poll all events
   const token = getAuthToken();
-  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}`, ...tzHeader() } } : { headers: { ...tzHeader() } });
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -612,14 +614,14 @@ const CalendarPage = () => {
     if (!eventToDelete) return;
     try {
   const token = getAuthToken();
-  await axios.delete(`${SERVER_BASE}/api/calendarevent/events/${eventToDelete.event_id}`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  await axios.delete(`${SERVER_BASE}/api/calendarevent/events/${eventToDelete.event_id}`, token ? { headers: { Authorization: `Bearer ${token}`, ...tzHeader() } } : { headers: { ...tzHeader() } });
       setEvents(prevEvents => prevEvents.filter(ev => ev.event_id !== eventToDelete.event_id));
       toast.success('Event/Task deleted!');
       setShowDeleteModal(false);
       setEventToDelete(null);
       if (showAllPanel) {
   const token = getAuthToken();
-  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}`, ...tzHeader() } } : { headers: { ...tzHeader() } });
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -677,13 +679,13 @@ const CalendarPage = () => {
         payload.endTime = editForm.date + 'T' + editForm.endTime;
       }
   const token = getAuthToken();
-  await axios.put(`${SERVER_BASE}/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  await axios.put(`${SERVER_BASE}/api/calendarevent/events/${eventToViewEdit.event_id}`, payload, token ? { headers: { Authorization: `Bearer ${token}`, ...tzHeader() } } : { headers: { ...tzHeader() } });
       toast.success('Event/Task updated!');
       setShowViewEditModal(false);
       setEventToViewEdit(null);
       if (showAllPanel) {
   const token = getAuthToken();
-  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
+  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, token ? { headers: { Authorization: `Bearer ${token}`, ...tzHeader() } } : { headers: { ...tzHeader() } });
         const eventsWithDates = (res.data || []).map(event => ({
           ...event,
           event_id: event.event_id || event._id,
@@ -706,8 +708,8 @@ const CalendarPage = () => {
   // Fetch all events/tasks (admin view)
   const fetchAllEvents = async () => {
   try {
-  const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, {
-    headers: (function(){ const t = getAuthToken(); return t ? { Authorization: `Bearer ${t}` } : {}; })(),
+      const res = await axios.get(`${SERVER_BASE}/api/calendarevent/events/all`, {
+        headers: (function(){ const t = getAuthToken(); return t ? { Authorization: `Bearer ${t}`, ...tzHeader() } : { ...tzHeader() }; })(),
       });
       const eventsWithDates = (res.data || []).map(event => ({
         ...event,

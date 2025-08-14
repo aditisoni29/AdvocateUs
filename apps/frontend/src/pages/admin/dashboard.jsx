@@ -1,34 +1,32 @@
-import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
 import {
-  FaBell,
-  FaCalendarAlt,
-  FaChartLine,
-  FaCheck,
-  FaChevronRight,
-  FaClock,
-  FaComments,
-  FaEnvelopeOpenText,
-  FaFileAlt,
-  FaFilePdf,
-  FaHistory,
-  FaMagic,
-  FaPenNib,
-  FaPlus,
-  FaPuzzlePiece,
-  FaUsers
+    FaBell,
+    FaCalendarAlt,
+    FaChartLine,
+    FaCheck,
+    FaChevronRight,
+    FaClock,
+    FaComments,
+    FaEnvelopeOpenText,
+    FaFileAlt,
+    FaFilePdf,
+    FaHistory,
+    FaMagic,
+    FaPenNib,
+    FaPlus,
+    FaPuzzlePiece,
+    FaUsers
 } from 'react-icons/fa';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
+import clientApi from '../../api/legal/clientManagementApi'; // adjust path if needed
 import DocumentFeatureCard from "../../components/admin/DocumentFeatureCard";
 import DocumentUploader from "../../components/admin/DocumentUploader";
 import { useAuth } from '../../context/client/AuthContext';
 import { listDocuments } from '../../services/legal/documentService';
-import DocumentVersionControl from "../../components/admin/DocumentVersionControl";
-import axios from 'axios';
-import { useSocket } from '../../context/SocketContext';
-import clientApi from '../../api/legal/clientManagementApi'; // adjust path if needed
 
 
 
