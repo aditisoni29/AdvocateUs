@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Phone,
   Mail,
@@ -14,6 +14,12 @@ import {
   Send,
   CheckCircle
 } from 'lucide-react';
+import faqsData from './faqs.json';
+
+const ICONS = { FileText, CreditCard, Users, Settings };
+
+const SUPPORT_EMAIL = process.env.REACT_APP_SUPPORT_EMAIL || 'support@advocateus.in';
+const SUPPORT_PHONE = process.env.REACT_APP_SUPPORT_PHONE || '+91 xxxxx xxxxx';
 
 const HelpAndSupport = () => {
   const [expandedFaq, setExpandedFaq] = useState(null);
@@ -25,54 +31,13 @@ const HelpAndSupport = () => {
     message: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [faqs, setFaqs] = useState([]);
+  const [categories, setCategories] = useState([]);
 
-  const faqs = [
-    {
-      id: 1,
-      question: "How do I reset my password?",
-      answer: "Go to the login page and click 'Forgot Password'. Enter your email address and we'll send you a reset link. Follow the instructions in the email to create a new password.",
-      category: "account"
-    },
-    {
-      id: 2,
-      question: "How can I find and connect with lawyers?",
-      answer: "Navigate to the 'Find Lawyers' section from your dashboard. Use filters like location, specialization, and experience to find suitable lawyers. Click 'Connect' to send them a collaboration request.",
-      category: "lawyers"
-    },
-    {
-      id: 3,
-      question: "How do I invite employees to my firm?",
-      answer: "Go to 'Firm Management' > 'Team Members' and click 'Invite Employee'. Enter their email address and select their role. They'll receive an invitation email to join your firm.",
-      category: "account"
-    },
-    {
-      id: 4,
-      question: "Where can I view and download my invoices?",
-      answer: "Access your invoices through 'Billing' > 'Invoice History'. You can view, download, or print invoices for any billing period. All invoices are also emailed to your registered email address.",
-      category: "billing"
-    },
-    {
-      id: 5,
-      question: "How do I manage my case files and documents?",
-      answer: "Use the 'Cases' section to create, organize, and manage your case files. You can upload documents, set deadlines, assign tasks, and share files securely with team members or clients.",
-      category: "cases"
-    },
-    {
-      id: 6,
-      question: "What should I do if I'm experiencing technical issues?",
-      answer: "First, try refreshing your browser or clearing your cache. If the issue persists, check our status page for any ongoing issues. For urgent technical problems, contact our support team directly.",
-      category: "technical"
-    }
-  ];
-
-  const categories = [
-    { id: 'all', name: 'All Topics', icon: FileText },
-    { id: 'billing', name: 'Billing', icon: CreditCard },
-    { id: 'account', name: 'Account', icon: Users },
-    { id: 'lawyers', name: 'Lawyers', icon: Users },
-    { id: 'cases', name: 'Cases', icon: FileText },
-    { id: 'technical', name: 'Technical Support', icon: Settings }
-  ];
+  useEffect(() => {
+    setFaqs(faqsData.faqs || []);
+    setCategories(faqsData.categories || []);
+  }, []);
 
   const filteredFaqs = activeCategory === 'all'
     ? faqs
@@ -122,8 +87,8 @@ const HelpAndSupport = () => {
             <Mail style={{ height: '1.25rem', width: '1.25rem', color: '#2563eb', marginTop: '0.25rem' }} />
             <div>
               <p style={{ fontWeight: '500', color: '#111827' }}>Email Support</p>
-              <a href="mailto:support@advocateus.in" style={{ color: '#2563eb', textDecoration: 'none' }}>
-                support@advocateus.in
+              <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: '#2563eb', textDecoration: 'none' }}>
+                {SUPPORT_EMAIL}
               </a>
             </div>
           </div>
@@ -132,8 +97,8 @@ const HelpAndSupport = () => {
             <Phone style={{ height: '1.25rem', width: '1.25rem', color: '#2563eb', marginTop: '0.25rem' }} />
             <div>
               <p style={{ fontWeight: '500', color: '#111827' }}>Phone Support</p>
-              <a href="tel:+919123456789" style={{ color: '#2563eb', textDecoration: 'none' }}>
-                +91 xxxxx xxxxx
+              <a href={`tel:${SUPPORT_PHONE.replace(/\s/g, '')}`} style={{ color: '#2563eb', textDecoration: 'none' }}>
+                {SUPPORT_PHONE}
               </a>
             </div>
           </div>
@@ -157,7 +122,7 @@ const HelpAndSupport = () => {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
           {categories.map((category) => {
-            const IconComponent = category.icon;
+            const IconComponent = ICONS[category.icon] || FileText;
             return (
               <button
                 key={category.id}
