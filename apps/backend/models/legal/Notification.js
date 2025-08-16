@@ -9,7 +9,7 @@ const notificationSchema = new Schema({
   message:  { type: String, required: true },
   isUrgent: { type: Boolean, default: false },
   sentAt:   { type: Date, default: Date.now },
-  type:     { type: String, enum: ['general', 'invite', 'employee-accepted', 'employee-rejected'], default: 'general' },
+  type:     { type: String, enum: ['general', 'invite', 'employee-accepted', 'employee-rejected', 'reminder'], default: 'general' },
   status:   { type: String, enum: ['pending', 'accepted', 'rejected', 'info'], default: 'pending' },
 });
 

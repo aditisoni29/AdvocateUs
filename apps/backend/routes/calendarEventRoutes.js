@@ -1,8 +1,8 @@
 // src/routes/calendarRoutes.js
 import express from 'express';
 import {
-  requireRoles,
-  verifyJwt
+    requireRoles,
+    verifyJwt
 } from '../middlewares/auth/auth.middleware.js';
 import CalendarEvent from '../models/client/CalendarEvent.js';
 import User from '../models/user.js';
@@ -46,12 +46,13 @@ function formatInTimeZone(date, tz) {
  */
 router.get(
   '/events',
-  requireRoles('client','lawyer','admin','employee'),
+  requireRoles('client','lawyer','admin','employee','firm'),
   async (req, res) => {
     try {
-      const filter = req.user.role === 'admin'
-        ? {}
-  : { user_id: String(req.user._id) };
+  // Always default to own events; add firm scoping if available
+  const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
+  const filter = { user_id: String(req.user._id) };
+  if (firmId) filter.firmId = firmId;
       const events = await CalendarEvent.find(filter).sort({ date: 1 });
       return res.json(events);
     } catch (err) {
@@ -66,10 +67,14 @@ router.get(
  */
 router.get(
   '/events/all',
-  requireRoles('lawyer','admin','employee'),
+  // Restrict global view strictly to admin/firm
+  requireRoles('admin','firm'),
   async (req, res) => {
     try {
-      const events = await CalendarEvent.find().sort({ date: 1 });
+  // Admins can see everything; firms only within their firm
+  const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
+  const filter = req.user.role === 'admin' ? {} : (firmId ? { firmId } : { user_id: String(req.user._id) });
+  const events = await CalendarEvent.find(filter).sort({ date: 1 });
       return res.json(events);
     } catch (err) {
       return res.status(500).json({ error: 'Failed to fetch all events' });
@@ -93,6 +98,7 @@ router.post(
         role: req.user?.role
       });
       const { event_id, title, date, type, location, description, startTime, endTime } = req.body;
+      const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
       const event = new CalendarEvent({
         event_id,
         title,
@@ -102,7 +108,8 @@ router.post(
         description,
         startTime,
         endTime,
-  user_id: String(req.user._id)
+        user_id: String(req.user._id),
+        firmId: firmId || null
       });
       await event.save();
 
@@ -217,8 +224,15 @@ router.put(
       if (!event) {
         return res.status(404).json({ error: 'Event not found' });
       }
-      // enforce ownership for non-admins
-  if (req.user.role !== 'admin' && String(event.user_id) !== String(req.user._id)) {
+      const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
+      // enforce ownership for non-admins and firm scoping
+      if (
+        req.user.role !== 'admin' &&
+        (
+          String(event.user_id) !== String(req.user._id) ||
+          (event.firmId && firmId && String(event.firmId) !== String(firmId))
+        )
+      ) {
         return res.status(403).json({ error: 'Forbidden: cannot edit this event' });
       }
       Object.assign(event, req.body);
@@ -328,7 +342,11 @@ router.delete(
       if (!event) {
         return res.status(404).json({ error: 'Event not found' });
       }
-  if (req.user.role !== 'admin' && String(event.user_id) !== String(req.user._id)) {
+      const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
+      if (req.user.role !== 'admin' && (
+        String(event.user_id) !== String(req.user._id) ||
+        (event.firmId && firmId && String(event.firmId) !== String(firmId))
+      )) {
         return res.status(403).json({ error: 'Forbidden: cannot delete this event' });
       }
       // Attempt Google delete first if linked and event has a google_event_id

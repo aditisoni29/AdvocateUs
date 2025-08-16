@@ -744,6 +744,7 @@ const CalendarPage = () => {
 
   // Role-based permissions
   const canEdit = currentUser && ['client', 'lawyer', 'attorney', 'admin', 'firm', 'employee'].includes(currentUser.role);
+  const isAdminOrFirm = currentUser && (currentUser.role === 'admin' || currentUser.role === 'firm');
 
   // Ensure showAllPanel is set to true for admin/firm after currentUser loads
   useEffect(() => {
@@ -751,6 +752,9 @@ const CalendarPage = () => {
     if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'firm')) {
       console.log('DEBUG: Setting showAllPanel to true for admin/firm');
       setShowAllPanel(true);
+    } else {
+      // Force-disable global panel for non-admin/firm
+      setShowAllPanel(false);
     }
   }, [currentUser]);
 
@@ -1096,6 +1100,7 @@ const CalendarPage = () => {
       )}
 
       {/* Collapsible All Events/Tasks Panel */}
+      {isAdminOrFirm && (
       <div style={{ marginTop: 24 }}>
         <button
           className="btn btn-secondary"
@@ -1147,6 +1152,7 @@ const CalendarPage = () => {
           </div>
         )}
       </div>
+  )}
 
       {showDeleteModal && (
         <div className="modal" style={{ position: 'fixed', top: 0, right: 0, width: 400, height: '100vh', background: 'rgba(0,0,0,0.15)', zIndex: 3000 }}>

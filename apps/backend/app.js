@@ -22,6 +22,8 @@ import { Server as SocketServer } from 'socket.io';
 
 import socketRcsHandler from './services/legal/socketRcsHandler.js';
 import onlineLawyers from './utils/legal/onlineLawyers.js';
+import CalendarEvent from './models/client/CalendarEvent.js';
+import Notification from './models/legal/Notification.js';
 
 // Legal routes
 import { default as appointmentRoutesV1, default as availabilityRoutesV1 } from './routes/appointmentRoutes.js';
@@ -285,6 +287,17 @@ io.on('connection', socket => {
   socket.on('joinEmployeeRoom', id => socket.join(`employee_${id}`));
   socket.on('leaveEmployeeRoom', id => socket.leave(`employee_${id}`));
 
+  // Auto-join user-specific room if authenticated
+  try {
+    if (socket.user?._id) {
+      const uid = String(socket.user._id);
+      socket.join(`employee_${uid}`);
+      socket.join(`lawyer_${uid}`);
+    }
+  } catch (e) {
+    console.warn('Failed to auto-join rooms:', e?.message);
+  }
+
   socket.on('createEvent', async data => {
     try {
       const EventModel = (await import('./models/modal.Event.js')).default;
@@ -320,6 +333,54 @@ io.on('connection', socket => {
 
   socketRcsHandler(io, socket);
 });
+
+// Reminder scheduler: every minute, emit notifications 10 minutes before event start
+async function runReminderSweep() {
+  try {
+    const now = new Date();
+    const in10min = new Date(now.getTime() + 10 * 60 * 1000);
+
+    // Window: events starting between 10:00 and 11:00 minutes from now to avoid double fire
+    const in11min = new Date(now.getTime() + 11 * 60 * 1000);
+
+    const dueEvents = await CalendarEvent.find({
+      startTime: { $gte: in10min, $lt: in11min },
+      reminder10Sent: { $ne: true }
+    }).lean();
+
+    for (const ev of dueEvents) {
+      try {
+        const title = `Reminder: ${ev.title}`;
+        const msg = `Your event starts at ${new Date(ev.startTime).toLocaleTimeString()}`;
+
+        // Persist as Notification (target by lawyerId = user_id)
+        const notif = await Notification.create({
+          lawyerId: ev.user_id,
+          firmId: ev.firmId || undefined,
+          title,
+          message: msg,
+          type: 'reminder',
+          status: 'pending',
+          sentAt: new Date()
+        });
+
+        // Emit to both employee_ and lawyer_ rooms for that user id
+        const uid = String(ev.user_id);
+        io.to(`employee_${uid}`).emit('calendar:reminder', { ...notif.toObject(), event: ev });
+        io.to(`lawyer_${uid}`).emit('calendar:reminder', { ...notif.toObject(), event: ev });
+
+        // Mark as sent
+        await CalendarEvent.updateOne({ _id: ev._id }, { $set: { reminder10Sent: true } });
+      } catch (inner) {
+        console.warn('Reminder send failed for event', ev?._id, inner?.message);
+      }
+    }
+  } catch (err) {
+    console.warn('Reminder sweep error:', err?.message);
+  }
+}
+
+setInterval(runReminderSweep, 60 * 1000);
 
 // Mount routes
 app.use('/api/v1/calendar', calendarRoutesV1);

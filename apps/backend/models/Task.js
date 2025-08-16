@@ -1,6 +1,12 @@
 import mongoose from 'mongoose';
 
 const taskSchema = new mongoose.Schema({
+  // Multi-tenant scoping: Firm that owns this task
+  firmId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Firm',
+    default: null
+  },
   title: {
     type: String,
     required: true,
@@ -90,6 +96,7 @@ taskSchema.virtual('daysUntilDue').get(function() {
 
 // Index for better query performance
 // Indexes...
+taskSchema.index({ firmId: 1 });
 taskSchema.index({ assignedTo: 1, status: 1 });
 taskSchema.index({ dueDate: 1 });
 taskSchema.index({ priority: 1 });
