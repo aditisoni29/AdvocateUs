@@ -20,10 +20,10 @@ import helmet from 'helmet';
 import http from 'http';
 import { Server as SocketServer } from 'socket.io';
 
-import socketRcsHandler from './services/legal/socketRcsHandler.js';
-import onlineLawyers from './utils/legal/onlineLawyers.js';
 import CalendarEvent from './models/client/CalendarEvent.js';
 import Notification from './models/legal/Notification.js';
+import socketRcsHandler from './services/legal/socketRcsHandler.js';
+import onlineLawyers from './utils/legal/onlineLawyers.js';
 
 // Legal routes
 import { default as appointmentRoutesV1, default as availabilityRoutesV1 } from './routes/appointmentRoutes.js';

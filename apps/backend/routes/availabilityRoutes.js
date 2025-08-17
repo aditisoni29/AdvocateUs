@@ -1,8 +1,8 @@
 // src/routes/availabilityRoutes.js
 import express from "express";
 import {
-  getAvailability,
-  setAvailability
+    getAvailability,
+    setAvailability
 } from "../controllers/legal/availabilityController.js";
 import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
 

@@ -1520,7 +1520,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
             <TaskProgress>
               <ProgressInfo>
                 <span>Priority Tasks Progress</span>
-                <span>9
+                <span>
                   {tasks.length
                     ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
                     : '0%'}

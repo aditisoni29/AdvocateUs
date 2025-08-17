@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { FaCalendarAlt, FaChevronDown, FaArrowLeft} from 'react-icons/fa';
+import { useEffect, useState } from 'react';
+import { FaArrowLeft, FaCalendarAlt, FaChevronDown } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { useAuth } from '../../../../context/client/AuthContext';

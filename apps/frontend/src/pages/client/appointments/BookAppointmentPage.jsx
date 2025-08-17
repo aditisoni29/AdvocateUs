@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../context/client/AuthContext';
 import '../../../styles/pages/bookappointment.css';
-import ClientNavbar from '../../../components/navbars/ClientNavbar';
 
 const BookAppointment = () => {
   const { lawyerId } = useParams();
