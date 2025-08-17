@@ -864,6 +864,23 @@ const [inviteNotifications, setInviteNotifications] = useState([]);
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser, loading: authLoading } = useAuth(); // Add authLoading from useAuth
+  // Initial fetch of attorney requests to power My Requests card and modal
+  useEffect(() => {
+    if (!currentUser?._id) return;
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    fetch('http://localhost:5001/api/v1/attorney/requests', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+      .then(res => res.json())
+      .then(data => {
+        const arr = Array.isArray(data) ? data : [];
+        setRequests(arr);
+        const pendingCount = arr.filter(r => r.status === 'Pending').length;
+        setUserData(prev => ({ ...prev, pendingRequests: pendingCount }));
+      })
+      .catch(err => console.error('Failed to fetch attorney requests', err));
+  }, [currentUser?._id]);
+
 
   // Real-time invite notification updates
   useEffect(() => {
@@ -1026,6 +1043,28 @@ const handleTaskToggle = (taskId, currentStatus) => {
       socket.on('reconnect', handleReconnect);
       socket.on('connect_error', handleConnectError);
 
+      // Listen for new appointment requests pushed from backend
+      const handleNewAttorneyRequest = (payload) => {
+        try {
+          // Only append if not duplicate
+          setRequests(prev => {
+            const exists = prev.some(r => String(r._id) === String(payload._id));
+            if (exists) return prev;
+            return [payload, ...prev];
+          });
+          // Bump the visible "My Requests" count if present in userData
+          setUserData(prev => ({
+            ...prev,
+            pendingRequests: (prev?.pendingRequests || 0) + 1
+          }));
+          // Optionally pop open the modal to inform the lawyer
+          // setRequestsModalOpen(true);
+        } catch (e) {
+          console.error('Error handling attorney:request:new', e);
+        }
+      };
+      socket.on('attorney:request:new', handleNewAttorneyRequest);
+
       // On window/tab close, emit offline
       const handleBeforeUnload = () => {
         console.log('Emitting lawyerOffline', currentUser._id);
@@ -1044,6 +1083,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
           socket.off('connect', handleConnect);
           socket.off('reconnect', handleReconnect);
           socket.off('connect_error', handleConnectError);
+          socket.off('attorney:request:new', handleNewAttorneyRequest);
         } catch (error) {
           console.error('Error cleaning up socket event listeners:', error);
         }
@@ -1370,7 +1410,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    <StatItem as={Link} to="/404">
+  <StatItem style={{ cursor: 'pointer' }} onClick={() => handleRequestsCardClick(requests)}>
       <StatIcon type="request">
         <FaEnvelopeOpenText />
       </StatIcon>

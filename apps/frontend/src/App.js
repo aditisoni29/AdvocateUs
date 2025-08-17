@@ -687,7 +687,7 @@ function App() {
                   <Route
                     path="/attorney/new-case-component"
                     element={
-                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee","client"]}>
                         <DashboardLayout><AttorneyNewCase /></DashboardLayout>
                       </ProtectedRoute>
                     }
