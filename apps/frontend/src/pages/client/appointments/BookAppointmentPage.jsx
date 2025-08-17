@@ -64,15 +64,17 @@ const BookAppointment = () => {
       if (!selectedDate) return;
 
       try {
-        // This would be your actual API call
-        const response = await fetch(`/api/lawyers/${lawyerId}/availability?date=${selectedDate}`);
+        // Use v1 availability route which expects lawyerId param
+        const response = await fetch(`/api/v1/availability/${lawyerId}?date=${selectedDate}`);
         const data = await response.json();
 
         if (!response.ok) {
           throw new Error(data.message || 'Failed to fetch available slots');
         }
 
-        setAvailableSlots(data.slots);
+        // normalize: backend returns { slots: [{ start, end, mode }, ...] }
+        const slots = Array.isArray(data?.slots) ? data.slots : [];
+        setAvailableSlots(slots);
       } catch (err) {
         setError(err.message);
       }
@@ -329,7 +331,7 @@ const BookAppointment = () => {
                 </div>
               </div>
 
-              {selectedDate && (
+        {selectedDate && (
                 <div className="time-selection">
                   <h4>Available Time Slots</h4>
                   {availableSlots.length === 0 ? (
@@ -338,14 +340,14 @@ const BookAppointment = () => {
                     </p>
                   ) : (
                     <div className="time-slots">
-                      {availableSlots.map(slot => (
+            {availableSlots.map(slot => (
                         <button
-                          key={slot}
+              key={`${slot.start}-${slot.end}-${slot.mode}`}
                           type="button"
-                          className={`time-slot ${selectedTime === slot ? 'selected' : ''}`}
-                          onClick={() => setSelectedTime(slot)}
+              className={`time-slot ${selectedTime === slot.start ? 'selected' : ''}`}
+              onClick={() => setSelectedTime(slot.start)}
                         >
-                          {slot}
+              {slot.start}
                         </button>
                       ))}
                     </div>

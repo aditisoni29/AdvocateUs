@@ -12,7 +12,7 @@ const router = express.Router();
 router.use(verifyJwt);
 
 /**
- * GET /api/availability/:lawyerId
+ * GET /api/v1/availability/:lawyerId
  * • Clients, Lawyers & Admins can fetch availability
  */
 router.get(

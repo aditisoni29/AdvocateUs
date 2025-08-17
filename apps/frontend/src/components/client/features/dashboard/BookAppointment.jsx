@@ -183,6 +183,7 @@ const BookAppointment = () => {
   const [loading, setLoading] = useState({ lawyers: true, slots: false });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [lawyerSelectError, setLawyerSelectError] = useState('');
 
   // Fetch lawyers on mount
   useEffect(() => {
@@ -211,7 +212,23 @@ const BookAppointment = () => {
   // Reset lawyer selection when specialty changes
   useEffect(() => {
     setSelectedLawyer('');
+    setLawyerSelectError('');
   }, [selectedSpecialty]);
+
+  // Validate lawyer selection and log picked ID
+  const handleLawyerChange = (e) => {
+    const value = e.target.value;
+    const isValid = /^[0-9a-fA-F]{24}$/.test(String(value));
+    const chosen = filteredLawyers.find(l => String(l._id || l.id) === String(value));
+    console.log('BookAppointment: lawyer selected', { value, isValid, chosen });
+    if (!isValid) {
+      setLawyerSelectError('Invalid lawyer selection. Please pick a valid lawyer.');
+      setSelectedLawyer('');
+      return;
+    }
+    setLawyerSelectError('');
+    setSelectedLawyer(value);
+  };
 
   // Fetch available slots when lawyer or date changes
   useEffect(() => {
@@ -238,6 +255,7 @@ const BookAppointment = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+  setLawyerSelectError('');
     if (!selectedSpecialty || !selectedLawyer || !selectedDate || !selectedSlot) {
       setError('Please select a specialty, lawyer, date, and time slot.');
       return;
@@ -299,7 +317,8 @@ const BookAppointment = () => {
             <Select
               id="lawyer"
               value={selectedLawyer}
-              onChange={(e) => setSelectedLawyer(e.target.value)}
+              onChange={handleLawyerChange}
+              aria-invalid={!!lawyerSelectError}
               disabled={!selectedSpecialty || loading.lawyers}
               required
             >
@@ -307,12 +326,18 @@ const BookAppointment = () => {
                 {!selectedSpecialty ? 'Choose a specialty first' : (loading.lawyers ? 'Loading lawyers...' : 'Choose a lawyer')}
               </option>
               {filteredLawyers.map((lawyer) => (
-                  <option key={lawyer.id} value={lawyer.id}>
-                    {lawyer.name} ({lawyer.specialties.join(', ')})
-                  </option>
-                ))}
+                <option
+                  key={lawyer._id || lawyer.id}
+                  value={lawyer._id || lawyer.id}
+                >
+                  {lawyer.name} ({(lawyer.specialties || []).join(', ')})
+                </option>
+              ))}
             </Select>
             <SelectArrow />
+            {lawyerSelectError && (
+              <div style={{ color: '#b91c1c', fontSize: '0.9rem', marginTop: '0.35rem' }}>{lawyerSelectError}</div>
+            )}
           </SelectWrapper>
         </FormGroup>
 

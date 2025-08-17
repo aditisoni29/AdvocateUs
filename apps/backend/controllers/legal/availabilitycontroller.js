@@ -20,7 +20,12 @@ export const getAvailability = async (req, res) => {
   const { lawyerId } = req.params;
   const { date }     = req.query;
   if (!date) {
-    return res.status(400).json({ error: 'Missing ?date=YYYY-MM-DD' });
+    return res.status(400).json({ message: 'Missing ?date=YYYY-MM-DD' });
+  }
+  // Validate lawyerId is a valid ObjectId to avoid cast exception
+  const isValidObjectId = /^[0-9a-fA-F]{24}$/.test(String(lawyerId));
+  if (!isValidObjectId) {
+    return res.status(400).json({ message: 'Invalid lawyerId' });
   }
 
   try {
@@ -67,7 +72,7 @@ export const getAvailability = async (req, res) => {
     return res.json({ slots: freeSlots });
   } catch (err) {
     console.error('getAvailability error:', err);
-    return res.status(500).json({ error: 'Failed to load availability' });
+    return res.status(500).json({ message: 'Failed to load availability' });
   }
 };
 
