@@ -18,9 +18,8 @@ import faqsData from './faqs.json';
 
 const ICONS = { FileText, CreditCard, Users, Settings };
 
-const SUPPORT_EMAIL = process.env.REACT_APP_SUPPORT_EMAIL || 'support@advocateus.in';
-const SUPPORT_PHONE = process.env.REACT_APP_SUPPORT_PHONE || '+91 xxxxx xxxxx';
-
+const SUPPORT_EMAIL = process.env.REACT_APP_SUPPORT_EMAIL 
+const SUPPORT_PHONE = process.env.REACT_APP_SUPPORT_PHONE 
 const HelpAndSupport = () => {
   const [expandedFaq, setExpandedFaq] = useState(null);
   const [activeCategory, setActiveCategory] = useState('all');
