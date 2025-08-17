@@ -15,7 +15,8 @@ import {
   FaMoneyBillWave,
   FaBook,
   FaBell,
-  FaSearch
+  FaSearch,
+  FaChevronLeft
 } from 'react-icons/fa';
 import { useAuth } from '../../context/client/AuthContext';
 import logo from '../../assets/images/logo.png';
@@ -224,7 +225,7 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
             aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'} 
             tabIndex={0}
           >
-            <FaChevronRight />
+            <FaChevronLeft />
           </button>
         </div>
 
