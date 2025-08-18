@@ -2,18 +2,17 @@
 
 import nodemailer from "nodemailer";
 
-// Debug: Log environment variables (remove in production)
 console.log('🔍 Email Service Debug:');
-console.log('GMAIL_USER:', process.env.GMAIL_USER || 'NOT SET');
-console.log('GMAIL_APP_PASSWORD:', process.env.GMAIL_APP_PASSWORD ? 'Set (length: ' + process.env.GMAIL_APP_PASSWORD.length + ')' : 'NOT SET');
-console.log('EMAIL_FROM:', process.env.EMAIL_FROM || 'NOT SET');
+console.log('EMAIL_USER:', process.env.EMAIL_USER || 'NOT SET');
+console.log('EMAIL_PASS:', process.env.EMAIL_PASS ? 'Set (length: ' + process.env.EMAIL_PASS.length + ')' : 'NOT SET');
+console.log('EMAIL_TO:', process.env.EMAIL_TO || 'NOT SET');
 console.log('🔍 End Email Service Debug');
 
-// Create transporter function instead of creating it at module load time
 const createTransporter = () => {
+  
   const authConfig = {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD,
+    user: process.env.EMAIL_USER || process.env.GMAIL_USER,
+    pass: process.env.EMAIL_PASS || process.env.GMAIL_APP_PASSWORD,
   };
 
   console.log('🔍 Creating transporter with Auth Config:', {
@@ -24,32 +23,51 @@ const createTransporter = () => {
   return nodemailer.createTransport({
     service: "gmail",
     auth: authConfig,
+    tls: {
+      
+      rejectUnauthorized: false
+    }
   });
 };
 
+export const sendEmail = async (to, subject, htmlBody, pdfPath = null, pdfFilename = null) => {
+  try {
+    console.log('📧 Attempting to send email to:', to);
+    console.log('📧 Subject:', subject);
+    
+    
+    const transporter = createTransporter();
+    
+    const mailOptions = {
+      from: process.env.EMAIL_USER || process.env.GMAIL_USER,
+      to,
+      subject,
+      html: htmlBody,
+    };
 
+    if (pdfPath && pdfFilename) {
+      mailOptions.attachments = [
+        {
+          filename: pdfFilename,
+          path: pdfPath,
+          contentType: 'application/pdf'
+        }
+      ];
+    }
 
-export const sendEmail = (to, subject, htmlBody, pdfPath = null, pdfFilename = null) => {
-  // Create transporter at send time, not at module load time
-  const transporter = createTransporter();
-  
-  const mailOptions = {
-    from: process.env.EMAIL_FROM, // e.g. "no-reply@yourapp.com"
-    to,
-    subject,
-    html: htmlBody,
-  };
+    console.log('📧 Mail options prepared:', {
+      from: mailOptions.from,
+      to: mailOptions.to,
+      subject: mailOptions.subject,
+      hasAttachments: !!mailOptions.attachments
+    });
 
-  // If pdfPath is provided, attach the file
-  if (pdfPath && pdfFilename) {
-    mailOptions.attachments = [
-      {
-        filename: pdfFilename,
-        path: pdfPath,
-        contentType: 'application/pdf'
-      }
-    ];
+    const result = await transporter.sendMail(mailOptions);
+    console.log('✅ Email sent successfully:', result.messageId);
+    return result;
+    
+  } catch (error) {
+    console.error('❌ Email sending failed:', error);
+    throw error;
   }
-
-  return transporter.sendMail(mailOptions);
 };

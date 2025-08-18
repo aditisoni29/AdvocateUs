@@ -62,6 +62,7 @@ import inviteemployeeRoutes from './routes/inviteemployeeRoutes.js';
 import chatRoutes from './routes/legal/chat.routes.js';
 import messageRoutes from './routes/legal/messageRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
+import supportRoutes from './routes/supportRoutes.js';
 
 // Client routes
 import appointments from './routes/appointmentRoutes.js';
@@ -418,6 +419,7 @@ app.use('/api/v1/tasks', taskRoutes);
 app.use('/api/v1', inviteemployeeRoutes);
 app.use('/api/v1/attorney', attorneyRequestsRouter);
 app.use('/api/phone', phoneVerificationRoutes);
+app.use('/api/support', supportRoutes);
 
 // Client routes
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
