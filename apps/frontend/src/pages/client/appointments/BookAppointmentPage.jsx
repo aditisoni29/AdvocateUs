@@ -40,7 +40,9 @@ const BookAppointment = () => {
       try {
         setLoading(true);
         // This would be your actual API call
-        const response = await fetch(`/api/lawyers/${lawyerId}`);
+
+        const response = await fetch(`/api/v1/lawyers/${lawyerId}`);
+
         const data = await response.json();
 
         if (!response.ok) {
@@ -65,7 +67,7 @@ const BookAppointment = () => {
 
       try {
         // This would be your actual API call
-        const response = await fetch(`/api/lawyers/${lawyerId}/availability?date=${selectedDate}`);
+        const response = await fetch(`/api/v1/lawyers/${lawyerId}/availability?date=${selectedDate}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -96,46 +98,46 @@ const BookAppointment = () => {
   };
 
   const handleSubmit = async e => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!selectedDate || !selectedTime) {
-    setError('Please select both date and time for your appointment');
-    return;
-  }
-
-  if (!currentUser) {
-    setError('You must be logged in to book an appointment');
-    return;
-  }
-
-  try {
-    const response = await fetch(`/api/v1/appointments/book`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        lawyerId,
-        date: selectedDate,
-        time: selectedTime,
-        caseType: consultation.caseType,
-        description: consultation.description,
-        mode: consultation.preferredMode,
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to book appointment');
+    if (!selectedDate || !selectedTime) {
+      setError('Please select both date and time for your appointment');
+      return;
     }
 
-    navigate(`/payment/${data.appointmentId}`);
-  } catch (err) {
-    console.error(err);
-    setError(err.message);
-  }
-};
+    if (!currentUser) {
+      setError('You must be logged in to book an appointment');
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/v1/appointments/book`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          lawyer_id: lawyerId,                 // backend expects snake_case
+          date: selectedDate,
+          time: selectedTime,
+          mode: consultation.preferredMode,    // used by backend
+          notes: consultation.description,     // map description -> notes for backend
+          caseType: consultation.caseType
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to book appointment');
+      }
+
+      navigate(`/payment/${data.appointmentId}`);
+    } catch (err) {
+      console.error(err);
+      setError(err.message);
+    }
+  };
 
 
   if (loading) {

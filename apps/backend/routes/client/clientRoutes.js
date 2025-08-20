@@ -4,23 +4,37 @@ import User from "../../models/User.js";
 
 const router = express.Router();
 
-router.use(verifyJwt, requireRoles('employee','admin','firm','lawyer','attorney','client'));
+// Only allow logged in users with valid roles
+router.use(
+  verifyJwt,
+  requireRoles('employee','admin','firm','lawyer','attorney','client')
+);
 
 // GET /api/clients?search=term
 router.get('/', async (req, res) => {
-  const { search } = req.query;
-  let query = { role: { $regex: '^client$', $options: 'i' } };
-  if (search) {
-    query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { email: { $regex: search, $options: 'i' } }
-    ];
+  try {
+    const { search } = req.query;
+
+    // Always restrict to role = client
+    let query = { role: { $regex: '^client$', $options: 'i' } };
+
+    // If search is given, add OR conditions inside same query
+    if (search) {
+      query.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { email: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const clients = await User.find(query)
+      .select('-password -refreshToken')
+      .lean();
+
+    res.json(clients);
+  } catch (err) {
+    console.error("Error fetching clients:", err);
+    res.status(500).json({ error: "Server error" });
   }
-  const Clients = await User
-    .find(query)
-    .select('-password -refreshToken')
-    .lean();
-  res.json(Clients);
 });
 
 export default router;

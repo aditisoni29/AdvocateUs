@@ -166,6 +166,16 @@ const Alert = styled.div`
   background-color: ${({ type }) => (type === 'error' ? '#fef2f2' : '#f0fdf4')};
 `;
 
+const DebugInfo = styled.div`
+  background-color: #f8fafc;
+  padding: 1rem;
+  border-radius: 8px;
+  margin: 1rem 0;
+  font-family: monospace;
+  font-size: 0.875rem;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+`;
 
 const BookAppointment = () => {
   const navigate = useNavigate();
@@ -189,11 +199,13 @@ const BookAppointment = () => {
     async function fetchLawyers() {
       try {
         const data = await lawyerService.getLawyers();
+        console.log('👥 Fetched lawyers:', data.lawyers);
         setLawyers(data.lawyers || []);
         // Extract unique specialties
         const allSpecs = (data.lawyers || []).flatMap(lawyer => lawyer.specialties || []);
         setSpecialties([...new Set(allSpecs)]);
       } catch (err) {
+        console.error('❌ Error fetching lawyers:', err);
         setError('Failed to fetch lawyers.');
       } finally {
         setLoading(prev => ({ ...prev, lawyers: false }));
@@ -206,7 +218,6 @@ const BookAppointment = () => {
   const filteredLawyers = selectedSpecialty
     ? lawyers.filter(lawyer => lawyer.specialties.includes(selectedSpecialty))
     : lawyers;
-
 
   // Reset lawyer selection when specialty changes
   useEffect(() => {
@@ -224,9 +235,12 @@ const BookAppointment = () => {
       setLoading(prev => ({ ...prev, slots: true }));
       setSelectedSlot(null); // Reset selection
       try {
+        console.log(`🔍 Fetching slots for lawyer: ${selectedLawyer}, date: ${selectedDate}`);
         const data = await lawyerService.getAvailableSlots(selectedLawyer, selectedDate);
+        console.log('📅 Received slots data:', data);
         setAvailableSlots(data.slots || []);
       } catch (err) {
+        console.error('❌ Error fetching slots:', err);
         setError('Failed to fetch available slots.');
         setAvailableSlots([]);
       } finally {
@@ -247,21 +261,23 @@ const BookAppointment = () => {
     setSuccess('');
 
     try {
+      // 🔧 FIX: Send data in format that backend controller expects
       const appointmentData = {
-        lawyer_id: selectedLawyer, // This will now be a valid ID
-        client_id: currentUser._id, // Assumes currentUser has the client's ID
+        lawyer_id: selectedLawyer,
         date: selectedDate,
-        time: selectedSlot.start,
-        mode: selectedSlot.mode,
+        slot: selectedSlot.start,     // Send just the time part
+        type: selectedSlot.mode,      // Send the meeting type
         notes: notes,
       };
       
+      console.log('📝 Booking appointment with data:', appointmentData);
       await lawyerService.bookAppointment(appointmentData);
       
       setSuccess('Appointment booked successfully! Redirecting...');
       setTimeout(() => navigate('/dashboard'), 2000);
 
     } catch (err) {
+      console.error('❌ Booking error:', err);
       setError(err.message || 'Failed to book appointment. The slot may have just been taken.');
     } finally {
       setLoading(prev => ({ ...prev, submitting: false }));
@@ -272,6 +288,16 @@ const BookAppointment = () => {
     <BookingContainer>
       <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <Header>Book a New Appointment</Header>
+      
+      {/* 🔍 Debug Info - Remove this after fixing */}
+      <DebugInfo>
+        <div><strong>Debug Info:</strong></div>
+        <div>Selected Lawyer ID: {selectedLawyer}</div>
+        <div>Selected Date: {selectedDate}</div>
+        <div>Available Slots: {availableSlots.length}</div>
+        <div>Day of Week: {selectedDate ? new Date(selectedDate).getDay() : 'N/A'}</div>
+      </DebugInfo>
+      
       <form onSubmit={handleSubmit}>
         <FormGroup>
           <Label htmlFor="specialty">Select a Specialty</Label>
@@ -346,7 +372,7 @@ const BookAppointment = () => {
                       selected={selectedSlot === slot}
                       onClick={() => setSelectedSlot(slot)}
                     >
-                      {slot.start}
+                      {slot.start} ({slot.mode})
                     </SlotButton>
                   ))}
                 </SlotsContainer>
@@ -378,4 +404,4 @@ const BookAppointment = () => {
   );
 };
 
-export default BookAppointment; 
+export default BookAppointment;

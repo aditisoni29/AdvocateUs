@@ -61,22 +61,28 @@ export const createClient = async (req, res) => {
 export const getClients = async (req, res) => {
   try {
     const { email } = req.query;
+    const userRole = req.user?.role;
     let query = {};
-    // If email is provided, filter by email
+
+    // ✅ If email is provided, always filter by email first
     if (email) {
       query.email = email;
       console.log(`🔍 Filtering clients by email: ${email}`);
+    } else {
+      // ✅ Role-based restrictions
+      if (userRole === "lawyer" || userRole === "employee") {
+        query.associated_lawyers = req.user._id; // show only clients linked to that lawyer/employee
+      } 
+      // ✅ Admins and firms can see all clients (no filter)
+      // ✅ Clients should only see themselves
+      else if (userRole === "client") {
+        query.userId = req.user._id;
+      }
     }
 
-    // Only filter by associated_lawyers for lawyers and employees
-    const userRole = req.user?.role;
-    if ((userRole === 'lawyer' || userRole === 'employee') && !email) {
-      query.associated_lawyers = req.user._id;
-    }
-    // Admins and firms see all clients
-
+    // ✅ Fetch clients with proper population
     const clients = await Client.find(query)
-      .populate("associated_lawyers", "name email")
+      .populate("associated_lawyers", "name email role")
       .populate("userId", "_id email name role");
 
     if (email) {
@@ -85,10 +91,11 @@ export const getClients = async (req, res) => {
 
     res.json(clients);
   } catch (err) {
-    console.error('❌ Error getting clients:', err);
+    console.error("❌ Error getting clients:", err);
     res.status(500).json({ error: err.message });
   }
 };
+
 
 // Get a client by ID
 export const getClientById = async (req, res) => {

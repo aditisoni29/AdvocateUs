@@ -1,13 +1,13 @@
 import express from "express";
 import {
   acceptAppointment,
-  bookAppointment,
   declineAppointment,
   getAppointmentById,
   getAppointmentsForClient,
   getAppointmentsForLawyer,
   updateAppointmentStatus,
-} from "../controllers/appointmentController.js";
+ } from "../controllers/appointmentController.js";
+ import { bookAppointment } from "../controllers/client/lawyerController.js";
 import { getAvailability, setAvailability } from "../controllers/legal/AvailabilityController.js"; // ✅ Consistent casing
 import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
 // import {

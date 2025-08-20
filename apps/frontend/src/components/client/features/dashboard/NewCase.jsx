@@ -676,7 +676,7 @@ const NewCase = () => {
           }
         );
 
-        navigate("/attorney/cases", {
+        navigate("/dashboard/cases", {
           state: {
             newCase: saved,
             success: true,
