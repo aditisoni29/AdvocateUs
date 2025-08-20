@@ -19,7 +19,7 @@ const mockContacts = [
     unread: 0,
     status: 'offline',
     avatar: 'https://i.pravatar.cc/150?img=18',
-    lastSeen: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+    lastSeen: new Date(Date.now() - 2 * 60 * 60 * 1000),
   },
   {
     id: 3,
@@ -33,30 +33,10 @@ const mockContacts = [
 ];
 
 const mockMessages = [
-  {
-    id: 1,
-    sender: 'lawyer',
-    content: "Hello, I've reviewed your case documents.",
-    timestamp: '2025-05-06T14:30:00Z',
-  },
-  {
-    id: 2,
-    sender: 'client',
-    content: "Thank you. What's your opinion on our position?",
-    timestamp: '2025-05-06T14:35:00Z',
-  },
-  {
-    id: 3,
-    sender: 'lawyer',
-    content: 'I believe we have a strong case. The evidence clearly supports your claim, and precedent cases are in our favor. I will outline the comprehensive strategy tomorrow.',
-    timestamp: '2025-05-06T14:40:00Z',
-  },
-  {
-    id: 4,
-    sender: 'client',
-    content: 'That sounds promising. Should I prepare any additional documents?',
-    timestamp: '2025-05-06T14:45:00Z',
-  },
+  { id: 1, sender: 'lawyer', content: "Hello, I've reviewed your case documents.", timestamp: '2025-05-06T14:30:00Z' },
+  { id: 2, sender: 'client', content: "Thank you. What's your opinion on our position?", timestamp: '2025-05-06T14:35:00Z' },
+  { id: 3, sender: 'lawyer', content: 'I believe we have a strong case. The evidence clearly supports your claim, and precedent cases are in our favor. I will outline the comprehensive strategy tomorrow.', timestamp: '2025-05-06T14:40:00Z' },
+  { id: 4, sender: 'client', content: 'That sounds promising. Should I prepare any additional documents?', timestamp: '2025-05-06T14:45:00Z' },
 ];
 
 const MessagesPage = () => {
@@ -68,25 +48,14 @@ const MessagesPage = () => {
   const messagesEndRef = useRef(null);
   const messageInputRef = useRef(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  useEffect(() => { scrollToBottom(); }, [messages]);
 
   const handleSendMessage = e => {
     e.preventDefault();
     if (!message.trim()) return;
-    
-    const newMessage = {
-      id: messages.length + 1,
-      sender: 'client',
-      content: message.trim(),
-      timestamp: new Date().toISOString(),
-    };
-    
+    const newMessage = { id: messages.length + 1, sender: 'client', content: message.trim(), timestamp: new Date().toISOString() };
     setMessages(prev => [...prev, newMessage]);
     setMessage('');
     messageInputRef.current?.focus();
@@ -95,13 +64,10 @@ const MessagesPage = () => {
   const handleContactSelect = (contact) => {
     setSelectedContact(contact);
     setShowMobileChat(true);
-    // Mark as read
     contact.unread = 0;
   };
 
-  const handleBackToContacts = () => {
-    setShowMobileChat(false);
-  };
+  const handleBackToContacts = () => setShowMobileChat(false);
 
   const filteredContacts = mockContacts.filter(contact =>
     contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -112,28 +78,16 @@ const MessagesPage = () => {
     const date = new Date(timestamp);
     const now = new Date();
     const diffInHours = (now - date) / (1000 * 60 * 60);
-    
-    if (diffInHours < 24) {
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } else {
-      return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-    }
+    if (diffInHours < 24) return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
   };
 
   const getLastSeenText = (contact) => {
     if (contact.status === 'online') return 'Active now';
-    
-    const now = new Date();
-    const lastSeen = new Date(contact.lastSeen);
-    const diffInMinutes = (now - lastSeen) / (1000 * 60);
-    
-    if (diffInMinutes < 60) {
-      return `Last seen ${Math.floor(diffInMinutes)} minutes ago`;
-    } else if (diffInMinutes < 1440) {
-      return `Last seen ${Math.floor(diffInMinutes / 60)} hours ago`;
-    } else {
-      return `Last seen ${Math.floor(diffInMinutes / 1440)} days ago`;
-    }
+    const diffInMinutes = (new Date() - new Date(contact.lastSeen)) / (1000 * 60);
+    if (diffInMinutes < 60) return `Last seen ${Math.floor(diffInMinutes)} minutes ago`;
+    else if (diffInMinutes < 1440) return `Last seen ${Math.floor(diffInMinutes / 60)} hours ago`;
+    return `Last seen ${Math.floor(diffInMinutes / 1440)} days ago`;
   };
 
   return (
@@ -145,28 +99,17 @@ const MessagesPage = () => {
             <FaArrowLeft className="back-icon" onClick={() => window.history.back()} />
             <h2>Messages</h2>
           </div>
-          
-          {/* Search Bar */}
+
           <div className="search-container">
             <div className="search-input-wrapper">
               <FaSearch className="search-icon" />
-              <input
-                type="text"
-                placeholder="Search conversations..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="search-input"
-              />
+              <input type="text" placeholder="Search conversations..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="search-input" />
             </div>
           </div>
 
           <div className="contacts-list">
             {filteredContacts.map(contact => (
-              <div
-                key={contact.id}
-                className={`contact-item ${selectedContact.id === contact.id ? 'selected' : ''}`}
-                onClick={() => handleContactSelect(contact)}
-              >
+              <div key={contact.id} className={`contact-item ${selectedContact.id === contact.id ? 'selected' : ''}`} onClick={() => handleContactSelect(contact)}>
                 <div className="contact-avatar-wrapper">
                   <img src={contact.avatar} alt={contact.name} className="contact-avatar" />
                   <span className={`status-indicator ${contact.status}`}></span>
@@ -190,28 +133,17 @@ const MessagesPage = () => {
             <>
               <div className="chat-header">
                 <div className="chat-header-left">
-                  <FaArrowLeft 
-                    className="mobile-back-icon" 
-                    onClick={handleBackToContacts} 
-                  />
+                  <FaArrowLeft className="mobile-back-icon" onClick={handleBackToContacts} />
                   <img src={selectedContact.avatar} alt={selectedContact.name} className="chat-avatar" />
                   <div className="chat-header-info">
                     <h3>{selectedContact.name}</h3>
-                    <span className={`status ${selectedContact.status}`}>
-                      {getLastSeenText(selectedContact)}
-                    </span>
+                    <span className={`status ${selectedContact.status}`}>{getLastSeenText(selectedContact)}</span>
                   </div>
                 </div>
                 <div className="chat-header-actions">
-                  <button className="action-btn">
-                    <FaPhone />
-                  </button>
-                  <button className="action-btn">
-                    <FaVideo />
-                  </button>
-                  <button className="action-btn">
-                    <FaEllipsisV />
-                  </button>
+                  <button className="action-btn"><FaPhone /></button>
+                  <button className="action-btn"><FaVideo /></button>
+                  <button className="action-btn"><FaEllipsisV /></button>
                 </div>
               </div>
 
@@ -229,21 +161,8 @@ const MessagesPage = () => {
 
               <div className="chat-footer">
                 <form onSubmit={handleSendMessage} className="message-form">
-                  <input
-                    ref={messageInputRef}
-                    type="text"
-                    value={message}
-                    onChange={e => setMessage(e.target.value)}
-                    placeholder="Type your message..."
-                    className="message-input"
-                  />
-                  <button 
-                    type="submit" 
-                    className={`send-button ${message.trim() ? 'active' : ''}`}
-                    disabled={!message.trim()}
-                  >
-                    <FaPaperPlane />
-                  </button>
+                  <input ref={messageInputRef} type="text" value={message} onChange={e => setMessage(e.target.value)} placeholder="Type your message..." className="message-input" />
+                  <button type="submit" className={`send-button ${message.trim() ? 'active' : ''}`} disabled={!message.trim()}><FaPaperPlane /></button>
                 </form>
               </div>
             </>
