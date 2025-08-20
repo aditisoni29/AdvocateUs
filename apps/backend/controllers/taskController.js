@@ -19,25 +19,27 @@ export const getTasks = asyncHandler(async (req, res) => {
 
   const userId = req.user._id;
   const userRole = req.user.role;
+  // Support firm-level scoping (multi-tenant)
+  const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
 
   // Build query based on user role and permissions
   let query = {};
 
   // Different access levels based on role
   if (userRole === 'admin' || userRole === 'firm') {
-    // Admins can see all tasks
-    query = {};
+    // Admins can see all tasks; Firm users can see only within their firm
+    query = userRole === 'firm' && firmId ? { firmId } : {};
   } else if (userRole === 'lawyer' || userRole === 'employee') {
     // Lawyers and employees can see tasks assigned to them or created by them
     query = {
-      $or: [
-        { assignedTo: userId },
-        { createdBy: userId }
-      ]
+      $and: [
+        firmId ? { firmId } : {},
+        { $or: [ { assignedTo: userId }, { createdBy: userId } ] }
+      ].filter(Boolean)
     };
   } else {
     // Clients can only see tasks assigned to them
-    query = { assignedTo: userId };
+    query = { $and: [ firmId ? { firmId } : {}, { assignedTo: userId } ].filter(Boolean) };
   }
 
   // Apply filters
@@ -70,11 +72,21 @@ export const getTasks = asyncHandler(async (req, res) => {
 
   // Search functionality
   if (search) {
-    query.$or = [
-      { title: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
-      { tags: { $in: [new RegExp(search, 'i')] } }
-    ];
+    const searchClause = {
+      $or: [
+        { title: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+        { tags: { $in: [new RegExp(search, 'i')] } }
+      ]
+    };
+    // If query already uses $and, push into it; else combine
+    if (query.$and) {
+      query.$and.push(searchClause);
+    } else if (Object.keys(query).length) {
+      query = { $and: [ query, searchClause ] };
+    } else {
+      query = searchClause;
+    }
   }
 
   // Build sort object
@@ -127,7 +139,7 @@ export const getTaskById = asyncHandler(async (req, res) => {
   // Check permissions
   const canAccess = 
     userRole === 'admin' || 
-    userRole === 'firm' ||
+    (userRole === 'firm' && (!task.firmId || (firmId && task.firmId?.equals?.(firmId)))) ||
     task.assignedTo._id.equals(userId) ||
     task.createdBy._id.equals(userId);
 
@@ -160,6 +172,7 @@ export const createTask = asyncHandler(async (req, res) => {
 
   const userId = req.user._id;
   const userRole = req.user.role;
+  const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
 
   // Validate required fields
   if (!title) {
@@ -188,6 +201,7 @@ export const createTask = asyncHandler(async (req, res) => {
     dueDate: dueDate ? new Date(dueDate) : null,
     assignedTo: assignedTo || userId,
     createdBy: userId,
+  firmId: firmId || null,
     tags: tags || [],
     notes: notes || '',
     estimatedHours: estimatedHours || 0
@@ -212,6 +226,7 @@ export const updateTask = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const userId = req.user._id;
   const userRole = req.user.role;
+  const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
 
   const task = await Task.findById(id);
   if (!task) {
@@ -224,7 +239,7 @@ export const updateTask = asyncHandler(async (req, res) => {
   // Check permissions
   const canEdit = 
     userRole === 'admin' || 
-    userRole === 'firm' ||
+    (userRole === 'firm' && (!task.firmId || (firmId && task.firmId?.equals?.(firmId)))) ||
     task.assignedTo.equals(userId) ||
     task.createdBy.equals(userId);
 
@@ -242,8 +257,14 @@ export const updateTask = asyncHandler(async (req, res) => {
     req.body.completedAt = null;
   }
 
-    const updatedTask = await Task.findByIdAndUpdate(
-    id,
+  // Prevent cross-tenant updates by scoping update filter if firmId exists
+  const updateFilter = { _id: id };
+  if (firmId && userRole !== 'admin') {
+    updateFilter.firmId = { $in: [firmId, null] };
+  }
+
+  const updatedTask = await Task.findOneAndUpdate(
+    updateFilter,
     req.body,
     { new: true, runValidators: true }
   ).populate('assignedTo', 'email role', null, { strictPopulate: false })
@@ -261,6 +282,7 @@ export const deleteTask = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const userId = req.user._id;
   const userRole = req.user.role;
+  const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
 
   const task = await Task.findById(id);
   if (!task) {
@@ -273,7 +295,7 @@ export const deleteTask = asyncHandler(async (req, res) => {
   // Check permissions - only creator or admin can delete
   const canDelete = 
     userRole === 'admin' || 
-    userRole === 'firm' ||
+    (userRole === 'firm' && (!task.firmId || (firmId && task.firmId?.equals?.(firmId)))) ||
     task.createdBy.equals(userId);
 
   if (!canDelete) {
@@ -283,7 +305,13 @@ export const deleteTask = asyncHandler(async (req, res) => {
     });
   }
 
-  await Task.findByIdAndDelete(id);
+  // Scope delete by firm when applicable
+  const deleteFilter = { _id: id };
+  if (firmId && userRole !== 'admin') {
+    deleteFilter.firmId = { $in: [firmId, null] };
+  }
+
+  await Task.findOneAndDelete(deleteFilter);
 
   res.json({
     success: true,
@@ -296,6 +324,7 @@ export const toggleTaskStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const userId = req.user._id;
   const userRole = req.user.role;
+  const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
 
   const task = await Task.findById(id);
   if (!task) {
@@ -308,7 +337,7 @@ export const toggleTaskStatus = asyncHandler(async (req, res) => {
   // Check permissions
   const canToggle = 
     userRole === 'admin' || 
-    userRole === 'firm' ||
+    (userRole === 'firm' && (!task.firmId || (firmId && task.firmId?.equals?.(firmId)))) ||
     task.assignedTo.equals(userId) ||
     task.createdBy.equals(userId);
 
@@ -323,8 +352,14 @@ export const toggleTaskStatus = asyncHandler(async (req, res) => {
   const newStatus = task.status === 'completed' ? 'pending' : 'completed';
   const completedAt = newStatus === 'completed' ? new Date() : null;
 
-    const updatedTask = await Task.findByIdAndUpdate(
-    id,
+  // Scope toggle update by firm when applicable
+  const toggleFilter = { _id: id };
+  if (firmId && userRole !== 'admin') {
+    toggleFilter.firmId = { $in: [firmId, null] };
+  }
+
+  const updatedTask = await Task.findOneAndUpdate(
+    toggleFilter,
     { status: newStatus, completedAt },
     { new: true, runValidators: true }
   ).populate('assignedTo', 'email role', null, { strictPopulate: false })
@@ -341,15 +376,18 @@ export const toggleTaskStatus = asyncHandler(async (req, res) => {
 export const getTaskStats = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const userRole = req.user.role;
+  const firmId = req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
 
   // Build query based on user role
   let query = {};
-  if (userRole !== 'admin' && userRole !== 'firm') {
+  if (userRole === 'firm') {
+    query = firmId ? { firmId } : {};
+  } else if (userRole !== 'admin') {
     query = {
-      $or: [
-        { assignedTo: userId },
-        { createdBy: userId }
-      ]
+      $and: [
+        firmId ? { firmId } : {},
+        { $or: [ { assignedTo: userId }, { createdBy: userId } ] }
+      ].filter(Boolean)
     };
   }
 

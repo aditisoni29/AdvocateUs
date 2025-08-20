@@ -11,10 +11,15 @@ export const verifyJwt = asyncHandler(async (req, res, next) => {
   console.log('Request path:', req.path);
   console.log('Authorization header:', req.header("Authorization"));
   console.log('Cookies:', req.cookies);
-  
-  const token =
-    req.cookies?.accessToken ||
-    req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
+
+  // Extract token from cookie or Authorization header and sanitize invalid values
+  const rawHeader = req.header("Authorization");
+  let headerToken = rawHeader?.replace(/^Bearer\s*/i, "").trim();
+  if (headerToken && ["null", "undefined", "", "nan"].includes(headerToken.toLowerCase())) {
+    headerToken = undefined;
+  }
+
+  const token = req.cookies?.accessToken || headerToken;
 
   console.log('Extracted token:', token ? 'Token exists' : 'No token');
 

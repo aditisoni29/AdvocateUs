@@ -22,16 +22,16 @@ const router = express.Router();
 router.use(verifyJwt);
 
 
-router.get("/lawyer", requireRoles('firm','admin','lawyer'),getAppointmentsForLawyer);
+router.get("/lawyer", requireRoles('firm','admin','lawyer','employee'),getAppointmentsForLawyer);
 router.get("/client", requireRoles('client'),getAppointmentsForClient);
 
 
 //seeing  availability
-router.get("/:lawyerId",requireRoles("client","lawyer","admin","firm"),getAvailability);
+router.get("/:lawyerId",requireRoles("client","lawyer","admin","firm","employee"),getAvailability);
 
 
 //setting availability
-router.post("/lawyer",requireRoles("lawyer","admin"),setAvailability);
+router.post("/lawyer",requireRoles("lawyer","admin","employee"),setAvailability);
 
 
 // Clients can book a new appointment
@@ -53,7 +53,7 @@ router.post("/lawyer",requireRoles("lawyer","admin"),setAvailability);
 // // Cancel or reschedule (client, lawyer or admin)
 // router.patch("/:appointmentId", updateAppointmentStatus);
 // =======
-router.post("/book", requireRoles('client','firm','admin','employee'), bookAppointment);
+router.post("/book", requireRoles('client','firm','admin','employee','lawyer'), bookAppointment);
 
 // Get lawyer's availability
 router.get('/availability/:lawyerId',requireRoles('client','firm','admin','employee'), getAvailability);

@@ -1,6 +1,7 @@
 import axios from '../axios.js';
 
-const TASK_API_BASE = '/v1/tasks';
+// Base path relative to axios baseURL (which is /api/v1)
+const TASK_API_BASE = '/tasks';
 
 export const taskApi = {
   // Get all tasks with optional filters

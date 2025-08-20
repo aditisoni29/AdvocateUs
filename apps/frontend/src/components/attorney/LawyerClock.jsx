@@ -14,7 +14,7 @@ import styled from 'styled-components';
 import { useAuth } from '../AuthContext';
 
 
-const API_BASE = process.env.REACT_APP_API_URL;
+const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
 
 
 // ————— Styled Components —————
@@ -91,18 +91,24 @@ const ClockButton = styled.button`
   font-weight: 600;
   border: none;
   border-radius: 8px;
-  cursor: pointer;
+  cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin: 0 auto;
   transition: all 0.2s ease;
-  background: ${({ isClockedIn }) => (isClockedIn ? '#e74c3c' : '#2ecc71')};
+  background: ${({ isClockedIn, disabled }) => 
+    disabled ? '#95a5a6' : 
+    isClockedIn ? '#e74c3c' : '#2ecc71'};
   color: white;
+  opacity: ${({ disabled }) => (disabled ? 0.7 : 1)};
+  
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    background: ${({ isClockedIn }) => (isClockedIn ? '#c0392b' : '#27ae60')};
+    transform: ${({ disabled }) => (disabled ? 'none' : 'translateY(-2px)')};
+    box-shadow: ${({ disabled }) => (disabled ? 'none' : '0 4px 12px rgba(0,0,0,0.1)')};
+    background: ${({ isClockedIn, disabled }) => 
+      disabled ? '#95a5a6' : 
+      isClockedIn ? '#c0392b' : '#27ae60'};
   }
 `;
 
@@ -142,18 +148,21 @@ const LeaveRequestForm = styled.form`
   }
   .submit-btn {
     padding: 1rem;
-    background: #3498db;
+    background: ${({ disabled }) => (disabled ? '#95a5a6' : '#3498db')};
     color: white;
     border: none;
     border-radius: 8px;
     font-weight: 600;
-    cursor: pointer;
+    cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     transition: all 0.2s ease;
-    &:hover { background: #2980b9; }
+    opacity: ${({ disabled }) => (disabled ? 0.7 : 1)};
+    &:hover { 
+      background: ${({ disabled }) => (disabled ? '#95a5a6' : '#2980b9')}; 
+    }
   }
 `;
 
@@ -176,16 +185,25 @@ const TimeRecordsTable = styled.table`
 // ————— Helpers —————
 
 function calculateHours(startDate, endDate) {
-  if (!endDate) return 'N/A';
-  const diffMs = endDate - startDate;               // milliseconds difference
-  const hrs    = Math.floor(diffMs / (1000 * 60 * 60));
-  const mins   = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+  if (!endDate || !startDate) return 'N/A';
+  
+  // Ensure we're working with Date objects
+  const start = startDate instanceof Date ? startDate : new Date(startDate);
+  const end = endDate instanceof Date ? endDate : new Date(endDate);
+  
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return 'N/A';
+  
+  const diffMs = end - start;
+  if (diffMs < 0) return 'N/A';
+  
+  const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+  const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
   return `${hrs}h ${mins}m`;
 }
 
 
 // — Component —
-const TimeTracking = () => {
+const LawyerClock = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const employeeId = currentUser?.employeeId;
@@ -198,6 +216,7 @@ const TimeTracking = () => {
   const [message, setMessage]         = useState({ text: '', type: '' });
   const [isAdmin, setIsAdmin]         = useState(false);
   const [leaveForm, setLeaveForm]     = useState({ startDate:'', endDate:'', leaveType:'vacation', reason:'' });
+  const [isLoading, setIsLoading]     = useState(false);
 
   // tick clock
   useEffect(() => {
@@ -210,30 +229,46 @@ const TimeTracking = () => {
     if (!employeeId) return;
     const token = localStorage.getItem('accessToken');
     async function load() {
+      setIsLoading(true);
       try {
         // clock status
         let res = await fetch(`${API_BASE}/time/clock-status?employeeId=${employeeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
-        let j = await res.json(); setIsClockedIn(j.isClockedIn);
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData.message || 'Failed to fetch clock status');
+        }
+        let j = await res.json(); 
+        setIsClockedIn(j.isClockedIn);
 
         // time records
         res = await fetch(`${API_BASE}/time/time-records?employeeId=${employeeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData.message || 'Failed to fetch time records');
+        }
         const raw = await res.json();
         const arr = Array.isArray(raw) ? raw : raw.workTimes || [];
         setTimeRecords(arr.map(e => ({
           id: e._id,
           date: new Date(e.clockIn).toLocaleDateString(),
           clockIn: new Date(e.clockIn).toLocaleTimeString(),
-          clockOut: e.clockOut ? new Date(e.clockOut).toLocaleTimeString() : '--'
+          clockOut: e.clockOut ? new Date(e.clockOut).toLocaleTimeString() : '--',
+          clockInDate: new Date(e.clockIn),
+          clockOutDate: e.clockOut ? new Date(e.clockOut) : null
         })));
 
         // leave requests
         res = await fetch(`${API_BASE}/time/leave-requests?employeeId=${employeeId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData.message || 'Failed to fetch leave requests');
+        }
         const rawLeaves = await res.json();
         const leavesArr = Array.isArray(rawLeaves) ? rawLeaves : rawLeaves.leaveRequests || [];
         setLeaveRequests(leavesArr.map(l => ({
@@ -247,6 +282,8 @@ const TimeTracking = () => {
       } catch (err) {
         console.error("Error loading data:", err);
         setMessage({ text: err.message, type: 'error' });
+      } finally {
+        setIsLoading(false);
       }
     }
     load();
@@ -258,6 +295,14 @@ const TimeTracking = () => {
       setMessage({ text: 'No employeeId', type: 'error' });
       return;
     }
+    
+    // Prevent multiple rapid clicks
+    const button = document.querySelector('[data-clock-button]');
+    if (button) {
+      button.disabled = true;
+      setTimeout(() => { button.disabled = false; }, 2000);
+    }
+    
     const token = localStorage.getItem('accessToken');
     const endpoint = isClockedIn ? 'clock-out' : 'clock-in';
     try {
@@ -274,12 +319,12 @@ const TimeTracking = () => {
 
       const e = json.entry;
       const fmt = {
-        id:           e._id,
-  date:         new Date(e.clockIn).toLocaleDateString(),
-  clockIn:      new Date(e.clockIn).toLocaleTimeString(),
-  clockOut:     e.clockOut ? new Date(e.clockOut).toLocaleTimeString() : '--',
-  clockInDate:  new Date(e.clockIn),
-  clockOutDate: e.clockOut ? new Date(e.clockOut) : null,
+        id: e._id,
+        date: new Date(e.clockIn).toLocaleDateString(),
+        clockIn: new Date(e.clockIn).toLocaleTimeString(),
+        clockOut: e.clockOut ? new Date(e.clockOut).toLocaleTimeString() : '--',
+        clockInDate: new Date(e.clockIn),
+        clockOutDate: e.clockOut ? new Date(e.clockOut) : null,
       };
       setTimeRecords(tr => !isClockedIn ? [fmt, ...tr] : tr.map(r => r.id===fmt.id ? fmt : r));
     } catch (err) {
@@ -295,6 +340,21 @@ const TimeTracking = () => {
       setMessage({ text: 'No employeeId', type: 'error' });
       return;
     }
+    
+    // Validate form data
+    if (!leaveForm.startDate || !leaveForm.endDate || !leaveForm.reason) {
+      setMessage({ text: 'Please fill in all required fields', type: 'error' });
+      return;
+    }
+    
+    // Validate dates
+    const startDate = new Date(leaveForm.startDate);
+    const endDate = new Date(leaveForm.endDate);
+    if (startDate > endDate) {
+      setMessage({ text: 'Start date cannot be after end date', type: 'error' });
+      return;
+    }
+    
     const token = localStorage.getItem('accessToken');
     try {
       const res = await fetch(`${API_BASE}/time/leave-request`, {
@@ -366,10 +426,19 @@ const TimeTracking = () => {
           <TimeDisplay>
             <FaClock /> {currentTime.toLocaleDateString()} – {currentTime.toLocaleTimeString()}
           </TimeDisplay>
-          <ClockButton isClockedIn={isClockedIn} onClick={handleClockInOut}>
-            {isClockedIn
-              ? <><FaSignOutAlt /> Clock Out</>
-              : <><FaSignInAlt  /> Clock In</>}
+          <ClockButton 
+            isClockedIn={isClockedIn} 
+            onClick={handleClockInOut}
+            data-clock-button
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <><FaClock /> Loading...</>
+            ) : isClockedIn ? (
+              <><FaSignOutAlt /> Clock Out</>
+            ) : (
+              <><FaSignInAlt /> Clock In</>
+            )}
           </ClockButton>
 
           <h3><FaHistory /> Your Time Records</h3>
@@ -422,8 +491,12 @@ const TimeTracking = () => {
               <label>Reason</label>
               <textarea name="reason" rows="3" placeholder="Briefly explain…" value={leaveForm.reason} onChange={handleInputChange} required/>
             </div>
-            <button type="submit" className="submit-btn">
-              <FaCalendarAlt /> Submit Leave Request
+            <button type="submit" className="submit-btn" disabled={isLoading}>
+              {isLoading ? (
+                <><FaClock /> Submitting...</>
+              ) : (
+                <><FaCalendarAlt /> Submit Leave Request</>
+              )}
             </button>
           </LeaveRequestForm>
 
@@ -461,7 +534,7 @@ const TimeTracking = () => {
   );
 };
 
-export default TimeTracking;
+export default LawyerClock;
 
 
 

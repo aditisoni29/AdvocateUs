@@ -1,8 +1,8 @@
 // src/routes/availabilityRoutes.js
 import express from "express";
 import {
-  getAvailability,
-  setAvailability
+    getAvailability,
+    setAvailability
 } from "../controllers/legal/availabilityController.js";
 import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
 
@@ -12,7 +12,7 @@ const router = express.Router();
 router.use(verifyJwt);
 
 /**
- * GET /api/availability/:lawyerId
+ * GET /api/v1/availability/:lawyerId
  * • Clients, Lawyers & Admins can fetch availability
  */
 router.get(

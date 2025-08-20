@@ -20,6 +20,8 @@ import helmet from 'helmet';
 import http from 'http';
 import { Server as SocketServer } from 'socket.io';
 
+import CalendarEvent from './models/client/CalendarEvent.js';
+import Notification from './models/legal/Notification.js';
 import socketRcsHandler from './services/legal/socketRcsHandler.js';
 import onlineLawyers from './utils/legal/onlineLawyers.js';
 
@@ -60,9 +62,11 @@ import inviteemployeeRoutes from './routes/inviteemployeeRoutes.js';
 import chatRoutes from './routes/legal/chat.routes.js';
 import messageRoutes from './routes/legal/messageRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
+import supportRoutes from './routes/supportRoutes.js';
 
 // Client routes
 import appointments from './routes/appointmentRoutes.js';
+import calendarOAuthRoutes from './routes/calendar.routes.js';
 import calendarEventRoutes from './routes/calendarEventRoutes.js';
 import authRoutes from './routes/client/authRoutes.js';
 import coeditRouter from './routes/client/coedit.js';
@@ -102,7 +106,7 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With', 'Accept']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'X-Requested-With', 'Accept', 'X-Timezone', 'x-timezone']
 }));
 
 // CSRF
@@ -139,6 +143,9 @@ const csrfExcludedRoutes = [
   '/api/v1/attorney/requests',
   '/api/v1/auth/google',
   '/api/v1/auth/google/login',
+  // Calendar OAuth handshake must not be blocked by CSRF
+  '/api/calendar/google/auth',
+  '/api/calendar/google/callback',
   '/api/lawyers',
   '/api/lawyers/',
   '/socket.io'
@@ -281,6 +288,17 @@ io.on('connection', socket => {
   socket.on('joinEmployeeRoom', id => socket.join(`employee_${id}`));
   socket.on('leaveEmployeeRoom', id => socket.leave(`employee_${id}`));
 
+  // Auto-join user-specific room if authenticated
+  try {
+    if (socket.user?._id) {
+      const uid = String(socket.user._id);
+      socket.join(`employee_${uid}`);
+      socket.join(`lawyer_${uid}`);
+    }
+  } catch (e) {
+    console.warn('Failed to auto-join rooms:', e?.message);
+  }
+
   socket.on('createEvent', async data => {
     try {
       const EventModel = (await import('./models/modal.Event.js')).default;
@@ -316,6 +334,54 @@ io.on('connection', socket => {
 
   socketRcsHandler(io, socket);
 });
+
+// Reminder scheduler: every minute, emit notifications 10 minutes before event start
+async function runReminderSweep() {
+  try {
+    const now = new Date();
+    const in10min = new Date(now.getTime() + 10 * 60 * 1000);
+
+    // Window: events starting between 10:00 and 11:00 minutes from now to avoid double fire
+    const in11min = new Date(now.getTime() + 11 * 60 * 1000);
+
+    const dueEvents = await CalendarEvent.find({
+      startTime: { $gte: in10min, $lt: in11min },
+      reminder10Sent: { $ne: true }
+    }).lean();
+
+    for (const ev of dueEvents) {
+      try {
+        const title = `Reminder: ${ev.title}`;
+        const msg = `Your event starts at ${new Date(ev.startTime).toLocaleTimeString()}`;
+
+        // Persist as Notification (target by lawyerId = user_id)
+        const notif = await Notification.create({
+          lawyerId: ev.user_id,
+          firmId: ev.firmId || undefined,
+          title,
+          message: msg,
+          type: 'reminder',
+          status: 'pending',
+          sentAt: new Date()
+        });
+
+        // Emit to both employee_ and lawyer_ rooms for that user id
+        const uid = String(ev.user_id);
+        io.to(`employee_${uid}`).emit('calendar:reminder', { ...notif.toObject(), event: ev });
+        io.to(`lawyer_${uid}`).emit('calendar:reminder', { ...notif.toObject(), event: ev });
+
+        // Mark as sent
+        await CalendarEvent.updateOne({ _id: ev._id }, { $set: { reminder10Sent: true } });
+      } catch (inner) {
+        console.warn('Reminder send failed for event', ev?._id, inner?.message);
+      }
+    }
+  } catch (err) {
+    console.warn('Reminder sweep error:', err?.message);
+  }
+}
+
+setInterval(runReminderSweep, 60 * 1000);
 
 // Mount routes
 app.use('/api/v1/calendar', calendarRoutesV1);
@@ -353,6 +419,7 @@ app.use('/api/v1/tasks', taskRoutes);
 app.use('/api/v1', inviteemployeeRoutes);
 app.use('/api/v1/attorney', attorneyRequestsRouter);
 app.use('/api/phone', phoneVerificationRoutes);
+app.use('/api/support', supportRoutes);
 
 // Client routes
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
@@ -367,6 +434,8 @@ app.use('/api/folders', foldersRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/rules', rulesRouter);
 app.use('/api', shareableLinks);
+// Mount Google Calendar OAuth handshake
+app.use('/api/calendar', calendarOAuthRoutes);
 app.use('/api/documents/coedit', coeditRouter);
 
 // Chatbot route

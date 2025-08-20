@@ -40,6 +40,33 @@ router.post('/requests', verifyJwt, requireRoles('client'), async (req, res) => 
     });
 
     await appointmentRequest.save();
+
+    // Emit real-time event to the target lawyer's room so their dashboard updates immediately
+    try {
+      // Build a client display name
+      let clientName = 'A client';
+      if (req.user) {
+        const f = (req.user.firstName || '').trim();
+        const l = (req.user.lastName || '').trim();
+        if (f || l) clientName = `${f} ${l}`.trim();
+        else if (req.user.name?.trim()) clientName = req.user.name.trim();
+        else if (req.user.email) clientName = req.user.email;
+      }
+
+      const payload = {
+        _id: appointmentRequest._id,
+        clientName,
+        clientEmail: req.user?.email || 'No email',
+        time: appointmentRequest.time,
+        type: appointmentRequest.type,
+        status: appointmentRequest.status,
+        createdAt: appointmentRequest.createdAt
+      };
+      // Use req.io injected by app.js
+      req.io?.to(`lawyer_${lawyer}`).emit('attorney:request:new', payload);
+    } catch (emitErr) {
+      console.warn('Failed to emit attorney:request:new', emitErr?.message);
+    }
     
     console.log('Appointment request created successfully:', appointmentRequest);
     

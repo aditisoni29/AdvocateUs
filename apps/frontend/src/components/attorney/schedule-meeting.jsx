@@ -5,25 +5,24 @@ import enUS from 'date-fns/locale/en-US';
 import parse from 'date-fns/parse';
 import startOfWeek from 'date-fns/startOfWeek';
 import dayjs from 'dayjs';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calendar, dateFnsLocalizer } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import {
-  FaArrowLeft, 
+  FaArrowLeft,
   FaCalendarTimes,
+  FaCheck,
   FaChevronDown,
+  FaClock,
+  FaInfoCircle,
+  FaMapMarkerAlt,
   FaPlusCircle,
   FaTrash,
-  FaClock,
-  FaMapMarkerAlt,
-  FaVideo,
-  FaInfoCircle,
-  FaSave,
-  FaCheck
+  FaVideo
 } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 import { useAuth } from '../../context/client/AuthContext';
 
@@ -776,6 +775,111 @@ const SecondaryButton = styled(Button)`
   }
 `;
 
+// Google-styled animated button for opening Calendar (icon, shimmer, ripple)
+const shimmer = keyframes`
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+`;
+
+const glowPulse = keyframes`
+  0% { box-shadow: 0 0 0 0 rgba(66,133,244,.25); }
+  70% { box-shadow: 0 0 0 10px rgba(66,133,244,0); }
+  100% { box-shadow: 0 0 0 0 rgba(66,133,244,0); }
+`;
+
+const GoogleCalendarButton = styled(SecondaryButton)`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #4285F4, #34A853, #FBBC05, #EA4335) border-box;
+  border: 1px solid transparent;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+
+  .gc-icon {
+    position: relative;
+    width: 22px; height: 22px;
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 1px 1px rgba(0,0,0,.06);
+  }
+
+  .gc-label {
+    font-weight: 700;
+    color: #1f2937;
+    letter-spacing: .2px;
+  }
+
+  // moving highlight sheen
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 40%;
+    background: linear-gradient(120deg, transparent 0%, rgba(66,133,244,.10) 35%, rgba(52,168,83,.10) 50%, rgba(251,188,5,.10) 65%, rgba(234,67,53,.10) 80%, transparent 100%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    animation: ${shimmer} 1.4s ease;
+  }
+
+  // underline grow on hover
+  &::after {
+    content: "";
+    position: absolute;
+    left: 10px; right: 10px; bottom: 6px;
+    height: 2px;
+    background: linear-gradient(90deg, #4285F4, #34A853, #FBBC05, #EA4335);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s ease;
+  }
+
+  &:hover::after { transform: scaleX(1); }
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(66,133,244, .16);
+    border-color: rgba(66,133,244,.35);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(66,133,244, .18) inset;
+  }
+
+  &:focus-visible {
+    outline: none;
+    animation: ${glowPulse} 1.8s ease-out;
+  }
+
+  // basic center ripple
+  .ripple {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(80px 80px at center, rgba(66,133,244,.12), transparent 60%);
+    opacity: 0;
+    transition: opacity .35s ease;
+    pointer-events: none;
+  }
+
+  &:active .ripple { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &::before, &::after { animation: none; transition: none; }
+  }
+`;
+
 const Spinner = styled.span`
   display: inline-block;
   width: 1rem;
@@ -815,6 +919,7 @@ const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales
 // Component
 const ScheduleMeeting = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser } = useAuth();
   const lawyerId = currentUser?._id || localStorage.getItem('lawyerId');
   const BACKEND_URL = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
@@ -856,6 +961,11 @@ const ScheduleMeeting = () => {
   const [appointments, setAppointments] = useState([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  // Calendar connect state
+  const [connectLoading, setConnectLoading] = useState(false);
+  const [connectError, setConnectError] = useState('');
+  const [isCalendarConnected, setIsCalendarConnected] = useState(false);
+  const API_BASE = (process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/v1').replace(/\/+$/, '');
 
   // Fetch "cases" (unchanged)
   useEffect(() => {
@@ -962,6 +1072,60 @@ const ScheduleMeeting = () => {
     resource: appt
   }));
 
+  const handleConnectGoogleCalendar = async () => {
+    setConnectError('');
+    setConnectLoading(true);
+    try {
+      // Pass JWT in state so backend can associate callback with the user
+      const res = await axios.get(`${API_BASE}/api/calendar/google/auth`, {
+        headers: { Authorization: `Bearer ${token}` }
+      , params: { state: token } });
+      const url = res?.data?.url;
+      if (url) {
+        window.location.href = url;
+      } else {
+        setConnectError('Failed to get Google consent URL.');
+      }
+    } catch (e) {
+      setConnectError(e?.response?.data?.error || e.message || 'Failed to start Google OAuth.');
+    } finally {
+      setConnectLoading(false);
+    }
+  };
+
+  // Detect successful OAuth callback
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('calendar') === 'connected') {
+      setIsCalendarConnected(true);
+      setSuccess('Google Calendar connected successfully.');
+      // Clean the query string to avoid repeated banners on refresh
+      navigate('/schedule-meeting', { replace: true });
+    }
+  }, [location.search, navigate]);
+
+  // On mount, fetch current user to persist calendar connected state
+  useEffect(() => {
+    const fetchMe = async () => {
+      try {
+        if (!token) return;
+        const me = await axios.get(`${API_BASE}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const linked = me?.data?.user?.calendar_linked && me?.data?.user?.calendar_provider === 'google';
+        setIsCalendarConnected(!!linked);
+      } catch (e) {
+        // ignore
+      }
+    };
+    fetchMe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const openGoogleCalendar = () => {
+    window.open('https://calendar.google.com/calendar/u/0/r', '_blank', 'noopener');
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prevState => ({
@@ -1015,7 +1179,7 @@ const ScheduleMeeting = () => {
       
       const updatedSlots = [...dayAvail.available_slots, ...newSlots];
 
-      await axios.post(`${BACKEND_URL}/availability/lawyer`, {
+      await axios.post(`${BACKEND_URL}/v1/availability/lawyer`, {
         lawyer_id: lawyerId,
         day_of_week: dayIdx,
         available_slots: updatedSlots,
@@ -1057,7 +1221,7 @@ const ScheduleMeeting = () => {
       const dayAvail = availability[dayIdx];
       const updatedSlots = dayAvail.available_slots.filter((_, i) => i !== slotIdx);
       
-      await axios.post(`${BACKEND_URL}/availability/lawyer`, {
+      await axios.post(`${BACKEND_URL}/v1/availability/lawyer`, {
         lawyer_id: lawyerId,
         day_of_week: dayIdx,
         available_slots: updatedSlots,
@@ -1138,24 +1302,19 @@ const ScheduleMeeting = () => {
     }
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const calendarEvent = {
-        title: formData.title,
+      // Map form data to backend booking payload
+      const bookingPayload = {
+        lawyer_id: lawyerId,
         date: formData.date,
         time: formData.time,
-        duration: formData.duration,
-        location: formData.location,
-        description: formData.description,
-        participants: formData.participants.split(',').map(p => p.trim()),
-        relatedCase: formData.relatedCase
+        mode: (formData.meetingType === 'video' || formData.meetingType === 'Video Call') ? 'video' : 'in-person',
+        notes: formData.description || ''
       };
 
-      console.log('📤 Posting payload:', calendarEvent);
+      console.log('📤 Booking appointment:', bookingPayload);
       const response = await axios.post(
-        `${BACKEND_URL}/appointments`,
-        calendarEvent,
+        `${BACKEND_URL}/appointments/book`,
+        bookingPayload,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('📥 Response from backend:', response.data);
@@ -1170,6 +1329,12 @@ const ScheduleMeeting = () => {
       };
 
       setSuccess('Meeting scheduled successfully! Redirecting...');
+      // Recheck calendar link status in case it changed
+      try {
+        const me = await axios.get(`${API_BASE}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+        const linked = me?.data?.user?.calendar_linked && me?.data?.user?.calendar_provider === 'google';
+        setIsCalendarConnected(!!linked);
+      } catch {}
       setTimeout(() => {
         navigate('/dashboard', { 
           state: { 
@@ -1408,11 +1573,44 @@ const ScheduleMeeting = () => {
       
       {/* Calendar View Section */}
       <ScheduleMeetingCard style={{ background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
-        <MeetingHeader>
-          <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
+        <MeetingHeader style={{ textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: 0, letterSpacing: '-1px' }}>
             Calendar View (Week)
           </h2>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+      {isCalendarConnected ? (
+              <>
+                <GoogleCalendarButton type="button" onClick={openGoogleCalendar} title="Open Google Calendar in a new tab">
+                  <span className="gc-icon" aria-hidden>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="3" y="4" width="18" height="18" rx="3.2" fill="#fff" stroke="#CBD5E1"/>
+                      <rect x="3" y="8" width="18" height="2.4" fill="#4285F4"/>
+                      <rect x="6.5" y="12" width="11" height="7" rx="1.4" fill="#4285F4"/>
+                      <path d="M6 6h2" stroke="#EA4335" strokeWidth="2" strokeLinecap="round"/>
+                      <path d="M10 6h2" stroke="#FBBC05" strokeWidth="2" strokeLinecap="round"/>
+                      <path d="M14 6h2" stroke="#34A853" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                  </span>
+                  <span className="gc-label">Open Google Calendar</span>
+                  <span className="ripple" />
+        </GoogleCalendarButton>
+                <span style={{ color: '#16a34a', fontWeight: 600, fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <FaCheck /> Connected
+                </span>
+              </>
+            ) : (
+              <SecondaryButton type="button" onClick={handleConnectGoogleCalendar} disabled={connectLoading} title="Connect your Google Calendar to sync appointments">
+                {connectLoading ? <Spinner /> : null}
+                {connectLoading ? 'Connecting...' : 'Connect Google Calendar'}
+              </SecondaryButton>
+            )}
+          </div>
         </MeetingHeader>
+        {connectError ? (
+          <div style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', padding: '0.5rem 0.75rem', borderRadius: 8, marginBottom: '0.75rem' }}>
+            {connectError}
+          </div>
+        ) : null}
         <div style={{ minHeight: 400, background: '#fff', borderRadius: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '2rem' }}>
           <Calendar
             localizer={localizer}

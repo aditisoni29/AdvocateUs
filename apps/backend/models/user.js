@@ -74,6 +74,14 @@ const userSchema = new mongoose.Schema({
   isDeleted: { type: Boolean, default: false },
   passwordResetToken: { type: String },
   passwordResetExpires: { type: Date },
+  // Calendar integration fields
+  calendar_linked: { type: Boolean, default: false },
+  calendar_provider: { type: String, enum: ['google', 'outlook', 'apple', 'none'], default: 'none' },
+  calendar_credentials: {
+    access_token: { type: String },
+    refresh_token: { type: String },
+    expiry_date: { type: Number } // milliseconds since epoch as returned by Google
+  },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 }, {

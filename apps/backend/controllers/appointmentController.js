@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 import tz from 'dayjs/plugin/timezone.js';
 import utc from 'dayjs/plugin/utc.js';
 import mongoose from 'mongoose';
@@ -6,17 +7,29 @@ import { io } from "../app.js"; // if using Socket.IO
 import Appointment from "../models/Appointment.js";
 import LawyerAvailability from "../models/legal/LawyerAvailability.js";
 import User from "../models/user.js";
-import { sendEmail } from "../services/emailService.js";
-import { sendWhatsAppMessage } from "../services/twilioService.js";
+import { createCalendarEvent, deleteCalendarEvent, updateCalendarEvent } from "../services/googleCalendarService.js";
 import { asyncHandler } from '../utils/legal/asyncHandler.js';
 
 // extend dayjs for timezone handling
 dayjs.extend(utc);
 dayjs.extend(tz);
+dayjs.extend(customParseFormat);
 
-// Utility: build JS Date from date string, time string, and timezone
-const makeDateTime = (dateISO, timeStr, timeZone) => {
-  return dayjs.tz(`${dateISO}T${timeStr}`, timeZone).toDate();
+// Utility: robustly build a Dayjs in a specific timezone from date and time strings
+const parseZonedDateTime = (dateISO, timeStr, timeZone) => {
+  const tz = timeZone || 'Asia/Kolkata';
+  const trimmed = (timeStr || '').toString().trim();
+  const candidates = [
+    'H:mm', 'HH:mm', 'H:mm:ss', 'HH:mm:ss',
+    'h:mm A', 'hh:mm A', 'h:mmA', 'hh:mmA'
+  ];
+  for (const fmt of candidates) {
+    const dj = dayjs.tz(`${dateISO} ${trimmed}`, `YYYY-MM-DD ${fmt}`, tz, true);
+    if (dj.isValid()) return dj;
+  }
+  // Fallback: try plain combine assuming HH:mm
+  const fallback = dayjs.tz(`${dateISO}T${trimmed}`, tz);
+  return fallback.isValid() ? fallback : dayjs.tz(dateISO, tz).hour(9).minute(0).second(0); // default 09:00
 };
 
 // Helper: check if a slot is still free (no overlap)
@@ -121,6 +134,123 @@ export const getAppointmentById = async (req, res) => {
 // };
 
 
+  try {
+  // Load lawyer for timezone and calendar info
+  const lawyer = await User.findById(lawyer_id);
+    if (!lawyer) {
+      return res.status(404).json({ error: "Lawyer not found" });
+    }
+
+    // Build start and end datetimes
+    const effectiveTz = lawyer?.timezone || req.user?.timezone || 'Asia/Kolkata';
+    const startDayjs = parseZonedDateTime(date, time, effectiveTz);
+    const endDayjs = startDayjs.add(30, 'minute');
+  const startDt = startDayjs.toDate();
+  const endDt = endDayjs.toDate();
+    console.log('[Calendar Sync] Time build:', {
+      effectiveTz,
+      input: { date, time },
+      startLocal: startDayjs.format('YYYY-MM-DD HH:mm:ss'),
+      endLocal: endDayjs.format('YYYY-MM-DD HH:mm:ss')
+    });
+
+    // 1. Validate: slot is within lawyer's availability
+    const dayOfWeek = dayjs(startDt).day();
+    const availability = await LawyerAvailability.findOne({ lawyer_id, day_of_week: dayOfWeek });
+    const slotKey = `${time}|${mode}`;
+    if (!availability || !availability.available_slots.includes(slotKey)) {
+      return res.status(400).json({ error: "Selected time not in available slots" });
+    }
+
+    // 2. Check if slot still free
+    const free = await isSlotAvailable(lawyer_id, startDt, endDt);
+    if (!free) {
+      return res.status(409).json({ error: "Slot just got booked" });
+    }
+
+    // 3. Create Appointment
+    const appointment = new Appointment({
+      client_id,
+      lawyer_id,
+      start_datetime: startDt,
+      end_datetime: endDt,
+      mode,
+      notes: notes || "",
+      status: "confirmed"
+    });
+
+    // 4. Optional: create calendar event
+    try {
+      // Prefer creating on the lawyer's calendar; if not linked, fall back to the current user's linked calendar
+      const creatorUser = await User.findById(req.user._id).lean();
+      const targetCredentials = (lawyer.calendar_linked && lawyer.calendar_provider === 'google')
+        ? lawyer.calendar_credentials
+        : (creatorUser?.calendar_linked && creatorUser?.calendar_provider === 'google')
+          ? creatorUser.calendar_credentials
+          : null;
+
+      if (targetCredentials) {
+        const attendees = [req.user?.email, lawyer?.contact_email]
+          .filter(Boolean)
+          .map(e => ({ email: e }));
+
+    const event = await createCalendarEvent(
+          targetCredentials,
+          {
+            summary: `Appointment`,
+            description: `Mode: ${mode}\nNotes: ${notes || '—'}`,
+      // Pass local time string with explicit IANA timezone to avoid UTC shifts in Google
+      start: { dateTime: startDayjs.format('YYYY-MM-DDTHH:mm:ss'), timeZone: effectiveTz },
+      end: { dateTime: endDayjs.format('YYYY-MM-DDTHH:mm:ss'), timeZone: effectiveTz },
+            attendees
+          }
+        );
+        appointment.calendar_event_id = event.id;
+        console.log('[Calendar Sync] Created Google event:', { eventId: event.id, start: startDt.toISOString(), end: endDt.toISOString() });
+      } else {
+        console.log('[Calendar Sync] Skipped: Neither lawyer nor current user has a linked Google Calendar');
+      }
+    } catch (calErr) {
+      console.error('[Calendar Sync] Failed to create Google event:', calErr?.response?.data || calErr.message);
+      // Do not block booking on calendar errors
+    }
+
+    await appointment.save();
+
+    // 5. Notify client & lawyer
+    // const client = await User.findById(client_id);
+    // sendEmail(client.contact_email, "Appointment Confirmed", `
+    //   Hi ${client.name},
+    //   Your appointment with ${lawyer.name} on ${date} at ${time} is confirmed.
+    //   Mode: ${mode}.
+    // `);
+    // sendEmail(lawyer.contact_email, "New Appointment Booked", `
+    //   You have a new appointment with ${client.name} on ${date} at ${time}.
+    // `);
+
+    // if (client.contact_phone) {
+    //   sendWhatsAppMessage(client.contact_phone,
+    //     `Your appointment w/ ${lawyer.name} is confirmed for ${date} ${time}.`
+    //   );
+    // }
+    // if (lawyer.contact_phone) {
+    //   sendWhatsAppMessage(lawyer.contact_phone,
+    //     `New appointment w/ ${client.name} on ${date} ${time}.`
+    //   );
+    // }
+
+    // 6. Emit real-time update
+    io.to(`lawyer_${lawyer_id}`).emit("slotBooked", {
+      start: startDt.toISOString(),
+      end: endDt.toISOString()
+    });
+
+    return res.status(201).json({ appointment });
+  } catch (err) {
+    console.error("Failed to book appointment:", err);
+    return res.status(500).json({ error: "Failed to book appointment" });
+  }
+};
 
 export const getAppointmentsForLawyer = async (req, res) => {
   const lawyer_id = req.user._id || req.user.id;
@@ -194,8 +324,11 @@ export const updateAppointmentStatus = async (req, res) => {
     // Reschedule
     if (status === "rescheduled" && newDate && newTime) {
       const lawyer = await User.findById(appt.lawyer_id);
-      const newStart = makeDateTime(newDate, newTime, lawyer.timezone);
-      const newEnd = dayjs(newStart).add(30, 'minute').toDate();
+  const effectiveTz = lawyer?.timezone || req.user?.timezone || 'Asia/Kolkata';
+  const newStartJ = parseZonedDateTime(newDate, newTime, effectiveTz);
+  const newEndJ = newStartJ.add(30, 'minute');
+  const newStart = newStartJ.toDate();
+  const newEnd = newEndJ.toDate();
 
       // Check availability
       const free = await isSlotAvailable(appt.lawyer_id, newStart, newEnd);
@@ -203,11 +336,11 @@ export const updateAppointmentStatus = async (req, res) => {
 
       // Update calendar
       if (appt.calendar_event_id && lawyer.calendar_provider === "google") {
-        await updateCalendarEvent(
+    await updateCalendarEvent(
           appt.calendar_event_id,
           {
-            start: { dateTime: newStart.toISOString(), timeZone: lawyer.timezone },
-            end: { dateTime: newEnd.toISOString(), timeZone: lawyer.timezone }
+      start: { dateTime: newStartJ.format('YYYY-MM-DDTHH:mm:ss'), timeZone: effectiveTz },
+      end: { dateTime: newEndJ.format('YYYY-MM-DDTHH:mm:ss'), timeZone: effectiveTz }
           },
           lawyer.calendar_credentials
         );

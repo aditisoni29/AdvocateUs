@@ -3,7 +3,7 @@ import { handleApiError } from '../utils/client/errorHandler';
 
 // Create axios instance with default config
 const api = axios.create({
-  baseURL: 'http://localhost:5001/api', // Updated to match client auth routes
+  baseURL: (process.env.REACT_APP_API_URL || 'http://localhost:5001/api').replace(/\/+$/, ''),
   timeout: 10000,
   withCredentials: true,
   headers: {
@@ -33,11 +33,10 @@ const getCsrfToken = async () => {
 // Request interceptor
 api.interceptors.request.use(
   (config) => {
-    // Always get token from localStorage 'token' only
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    // Guard against invalid tokens
+    const raw = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    const token = raw && raw !== 'null' && raw !== 'undefined' ? raw : '';
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
   (error) => {

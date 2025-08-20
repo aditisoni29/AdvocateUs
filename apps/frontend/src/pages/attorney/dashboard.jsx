@@ -847,6 +847,7 @@ const [timeRecords, setTimeRecords] = useState(() => {
 const [tasks, setTasks] = useState([]);
 const [tasksLoading, setTasksLoading] = useState(true);
 const [inviteNotifications, setInviteNotifications] = useState([]);
+  const [reminderNotifications, setReminderNotifications] = useState([]);
   const [notifModalOpen, setNotifModalOpen] = useState(false);
   const [notifLoading, setNotifLoading] = useState(false);
   const [notifError, setNotifError] = useState('');
@@ -864,6 +865,23 @@ const [inviteNotifications, setInviteNotifications] = useState([]);
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser, loading: authLoading } = useAuth(); // Add authLoading from useAuth
+  // Initial fetch of attorney requests to power My Requests card and modal
+  useEffect(() => {
+    if (!currentUser?._id) return;
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    fetch('http://localhost:5001/api/v1/attorney/requests', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+      .then(res => res.json())
+      .then(data => {
+        const arr = Array.isArray(data) ? data : [];
+        setRequests(arr);
+        const pendingCount = arr.filter(r => r.status === 'Pending').length;
+        setUserData(prev => ({ ...prev, pendingRequests: pendingCount }));
+      })
+      .catch(err => console.error('Failed to fetch attorney requests', err));
+  }, [currentUser?._id]);
+
 
   // Real-time invite notification updates
   useEffect(() => {
@@ -881,12 +899,27 @@ const [inviteNotifications, setInviteNotifications] = useState([]);
           return [notification, ...prev];
         });
       };
+      // Listen for calendar reminders
+      const handleCalendarReminder = (notification) => {
+        console.log('Received calendar:reminder:', notification);
+        setReminderNotifications(prev => {
+          if (!notification) return prev;
+          const id = notification._id || notification.id;
+          if (id && prev.some(n => String(n._id || n.id) === String(id))) return prev;
+          // Keep reminders at the top
+          return [notification, ...prev];
+        });
+        // Optionally open the modal when a reminder arrives
+        // setNotifModalOpen(true);
+      };
       socket.on('newInviteNotification', handleNewInviteNotification);
+      socket.on('calendar:reminder', handleCalendarReminder);
       // Cleanup on unmount
       return () => {
         try {
           socket.emit('leaveLawyerRoom', currentUser._id);
           socket.off('newInviteNotification', handleNewInviteNotification);
+          socket.off('calendar:reminder', handleCalendarReminder);
         } catch (error) {
           console.error('Error cleaning up socket listeners:', error);
         }
@@ -1026,6 +1059,28 @@ const handleTaskToggle = (taskId, currentStatus) => {
       socket.on('reconnect', handleReconnect);
       socket.on('connect_error', handleConnectError);
 
+      // Listen for new appointment requests pushed from backend
+      const handleNewAttorneyRequest = (payload) => {
+        try {
+          // Only append if not duplicate
+          setRequests(prev => {
+            const exists = prev.some(r => String(r._id) === String(payload._id));
+            if (exists) return prev;
+            return [payload, ...prev];
+          });
+          // Bump the visible "My Requests" count if present in userData
+          setUserData(prev => ({
+            ...prev,
+            pendingRequests: (prev?.pendingRequests || 0) + 1
+          }));
+          // Optionally pop open the modal to inform the lawyer
+          // setRequestsModalOpen(true);
+        } catch (e) {
+          console.error('Error handling attorney:request:new', e);
+        }
+      };
+      socket.on('attorney:request:new', handleNewAttorneyRequest);
+
       // On window/tab close, emit offline
       const handleBeforeUnload = () => {
         console.log('Emitting lawyerOffline', currentUser._id);
@@ -1044,6 +1099,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
           socket.off('connect', handleConnect);
           socket.off('reconnect', handleReconnect);
           socket.off('connect_error', handleConnectError);
+          socket.off('attorney:request:new', handleNewAttorneyRequest);
         } catch (error) {
           console.error('Error cleaning up socket event listeners:', error);
         }
@@ -1209,6 +1265,21 @@ const handleTaskToggle = (taskId, currentStatus) => {
       .finally(() => setNotifLoading(false));
   }, [currentUser?._id]);
 
+  // Fetch existing reminder notifications for this lawyer
+  useEffect(() => {
+    if (!currentUser?._id) return;
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/notifications`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+      .then(res => res.json())
+      .then(data => {
+        const arr = Array.isArray(data) ? data : [];
+        setReminderNotifications(arr.filter(n => n.type === 'reminder'));
+      })
+      .catch(err => console.error('Failed to load reminder notifications', err));
+  }, [currentUser?._id]);
+
   // Handle Accept/Reject
   const handleInviteResponse = async (notificationId, status) => {
     setNotifLoading(true);
@@ -1370,7 +1441,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
-    <StatItem as={Link} to="/404">
+  <StatItem style={{ cursor: 'pointer' }} onClick={() => handleRequestsCardClick(requests)}>
       <StatIcon type="request">
         <FaEnvelopeOpenText />
       </StatIcon>
@@ -1380,13 +1451,18 @@ const handleTaskToggle = (taskId, currentStatus) => {
       </StatInfo>
     </StatItem>
 
+    {(() => {
+      const pendingInviteCount = inviteNotifications.filter(n => n.status === 'pending').length;
+      const pendingReminderCount = reminderNotifications.filter(n => n.status === 'pending').length;
+      const pendingTotal = pendingInviteCount + pendingReminderCount;
+      return (
     <StatItem 
       style={{ cursor: 'pointer', position: 'relative' }} 
       onClick={() => setNotifModalOpen(true)}
     >
       <StatIcon type="notification">
         <FaBell />
-        {inviteNotifications.filter(n => n.status === 'pending').length > 0 && (
+        {pendingTotal > 0 && (
           <span style={{
             position: 'absolute',
             top: 6,
@@ -1399,15 +1475,17 @@ const handleTaskToggle = (taskId, currentStatus) => {
             fontWeight: 700,
             zIndex: 2
           }}>
-            {inviteNotifications.filter(n => n.status === 'pending').length}
+            {pendingTotal}
           </span>
         )}
       </StatIcon>
       <StatInfo>
-        <h4>{inviteNotifications.filter(n => n.status === 'pending').length}</h4>
+        <h4>{pendingTotal}</h4>
         <p>Notifications</p>
       </StatInfo>
     </StatItem>
+      );
+    })()}
   </StatsGrid>
 </StatsCard>
 
@@ -1480,7 +1558,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
             <TaskProgress>
               <ProgressInfo>
                 <span>Priority Tasks Progress</span>
-                <span>9
+                <span>
                   {tasks.length
                     ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
                     : '0%'}
@@ -1678,11 +1756,46 @@ const handleTaskToggle = (taskId, currentStatus) => {
               <div style={{ textAlign: 'center', padding: 24, color: '#2563eb', fontWeight: 600, fontSize: 18 }}>Loading...</div>
             ) : notifError ? (
               <div style={{ color: '#dc2626', marginBottom: 12, textAlign: 'center', fontWeight: 600 }}>{notifError}</div>
-            ) : inviteNotifications.filter(n => n.status === 'pending').length === 0 ? (
-              <div style={{ color: '#64748b', textAlign: 'center', fontSize: 18, fontWeight: 500 }}>No pending notifications.</div>
-            ) : (
+            ) : (() => {
+              const pendingInvites = inviteNotifications.filter(n => n.status === 'pending');
+              const pendingReminders = reminderNotifications.filter(n => n.status === 'pending');
+              if (pendingInvites.length === 0 && pendingReminders.length === 0) {
+                return (<div style={{ color: '#64748b', textAlign: 'center', fontSize: 18, fontWeight: 500 }}>No pending notifications.</div>);
+              }
+              return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {inviteNotifications.filter(n => n.status === 'pending').map(n => (
+                {pendingReminders.length > 0 && (
+                  <div>
+                    <div style={{ fontWeight: 800, color: '#1e3a8a', marginBottom: 8 }}>Reminders</div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                      {pendingReminders.map(n => (
+                        <div
+                          key={n._id}
+                          style={{
+                            border: '1.5px solid #93c5fd',
+                            borderRadius: 14,
+                            padding: '14px 12px',
+                            background: '#eff6ff',
+                            boxShadow: '0 2px 8px #93c5fd22',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 6,
+                          }}
+                        >
+                          <div style={{ fontWeight: 700, color: '#1e40af', fontSize: 16 }}>{n.title || 'Upcoming event'}</div>
+                          <div style={{ color: '#334155', fontSize: 14 }}>{n.message}</div>
+                          {n.event?.startTime && (
+                            <div style={{ color: '#64748b', fontSize: 12 }}>Starts: {new Date(n.event.startTime).toLocaleString()}</div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {pendingInvites.length > 0 && (
+                <div>
+                  <div style={{ fontWeight: 800, color: '#1e3a8a', margin: '8px 0' }}>Invites</div>
+                  {pendingInvites.map(n => (
                   <div
                     key={n._id}
                     style={{
@@ -1745,8 +1858,11 @@ const handleTaskToggle = (taskId, currentStatus) => {
                     </div>
                   </div>
                 ))}
+                </div>
+                )}
               </div>
-            )}
+              );
+            })()}
           </div>
           <style>{`
             @media (max-width: 600px) {

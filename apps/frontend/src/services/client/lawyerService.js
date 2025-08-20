@@ -11,8 +11,21 @@ class LawyerService {
    */
   async getLawyers(filters = {}) {
     try {
-      const response = await api.get('/lawyers', { params: filters });
-      return response.data;
+      // Primary: client route
+      try {
+        const response = await api.get('/lawyers', { params: filters });
+        const data = response.data;
+        if (Array.isArray(data)) return { lawyers: data, total: data.length };
+        if (data && typeof data === 'object') return { lawyers: data.lawyers || [], total: data.total || (data.lawyers?.length || 0) };
+        return { lawyers: [], total: 0 };
+      } catch (primaryError) {
+        // Fallback: v1 legal route (requires auth)
+        const fallback = await api.get('/v1/lawyers', { params: filters });
+        const fdata = fallback.data;
+        if (Array.isArray(fdata)) return { lawyers: fdata, total: fdata.length };
+        if (fdata && typeof fdata === 'object') return { lawyers: fdata.lawyers || [], total: fdata.total || (fdata.lawyers?.length || 0) };
+        return { lawyers: [], total: 0 };
+      }
     } catch (error) {
       throw this.handleError(error);
     }

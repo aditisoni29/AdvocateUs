@@ -40,9 +40,13 @@ const DocumentView = lazy(() => import("./pages/admin/DocumentView"));
 const Generate = lazy(() => import("./pages/admin/gen"));
 const ToDoList = lazy(() => import("./pages/attorney/ToDoList"));
 
+// Public Pages
 const Home = lazy(() => import("./pages/client/static/Home"));
 const LandingPage = lazy(() => import("./pages/client/static/LandingPage"));
 const ServicesPage = lazy(() => import("./pages/client/static/ServicesPage"));
+const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
+const TermsOfService = lazy(() => import("./pages/public/TermsOfService"));
+const Accessibility = lazy(() => import("./pages/public/Accessibility"));
 const NotFoundPage = lazy(() => import("./pages/client/errors/NotFoundPage"));
 const ProfilePage = lazy(() => import("./pages/client/profile/ProfilePage"));
 const SettingsPage = lazy(() => import("./pages/client/profile/SettingsPage"));
@@ -200,6 +204,9 @@ function App() {
                   <Route path="/" element={<RootRedirect />} />
                   <Route path="/home" element={<MainLayout><Home /></MainLayout>} />
                   <Route path="/services" element={<MainLayout><ServicesPage /></MainLayout>} />
+                  <Route path="/privacy" element={<MainLayout><PrivacyPolicy /></MainLayout>} />
+                  <Route path="/terms" element={<MainLayout><TermsOfService /></MainLayout>} />
+                  <Route path="/accessibility" element={<MainLayout><Accessibility /></MainLayout>} />
 
                   <Route path="/verify-email/:token" element={<VerifyEmail />} />
 
@@ -680,7 +687,7 @@ function App() {
                   <Route
                     path="/attorney/new-case-component"
                     element={
-                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
+                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee","client"]}>
                         <DashboardLayout><AttorneyNewCase /></DashboardLayout>
                       </ProtectedRoute>
                     }
