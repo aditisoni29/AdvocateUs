@@ -66,8 +66,6 @@ const BookAppointment = () => {
       if (!selectedDate) return;
 
       try {
-        // This would be your actual API call
-        const response = await fetch(`/api/v1/lawyers/${lawyerId}/availability?date=${selectedDate}`);
         // Use v1 availability route which expects lawyerId param
         const response = await fetch(`/api/v1/availability/${lawyerId}?date=${selectedDate}`);
         const data = await response.json();

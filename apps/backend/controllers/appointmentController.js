@@ -133,10 +133,16 @@ export const getAppointmentById = async (req, res) => {
 //   }
 // };
 
+// Removed stray top-level try/catch and code. All booking logic is inside the exported bookAppointment function below.
 
+// Fixed: Exported async function for booking an appointment
+export const bookAppointment = async (req, res) => {
   try {
-  // Load lawyer for timezone and calendar info
-  const lawyer = await User.findById(lawyer_id);
+    const { lawyer_id, date, time, mode, notes } = req.body;
+    const client_id = req.user?._id;
+
+    // Load lawyer for timezone and calendar info
+    const lawyer = await User.findById(lawyer_id);
     if (!lawyer) {
       return res.status(404).json({ error: "Lawyer not found" });
     }
@@ -145,8 +151,8 @@ export const getAppointmentById = async (req, res) => {
     const effectiveTz = lawyer?.timezone || req.user?.timezone || 'Asia/Kolkata';
     const startDayjs = parseZonedDateTime(date, time, effectiveTz);
     const endDayjs = startDayjs.add(30, 'minute');
-  const startDt = startDayjs.toDate();
-  const endDt = endDayjs.toDate();
+    const startDt = startDayjs.toDate();
+    const endDt = endDayjs.toDate();
     console.log('[Calendar Sync] Time build:', {
       effectiveTz,
       input: { date, time },
@@ -181,7 +187,6 @@ export const getAppointmentById = async (req, res) => {
 
     // 4. Optional: create calendar event
     try {
-      // Prefer creating on the lawyer's calendar; if not linked, fall back to the current user's linked calendar
       const creatorUser = await User.findById(req.user._id).lean();
       const targetCredentials = (lawyer.calendar_linked && lawyer.calendar_provider === 'google')
         ? lawyer.calendar_credentials
@@ -194,14 +199,13 @@ export const getAppointmentById = async (req, res) => {
           .filter(Boolean)
           .map(e => ({ email: e }));
 
-    const event = await createCalendarEvent(
+        const event = await createCalendarEvent(
           targetCredentials,
           {
             summary: `Appointment`,
             description: `Mode: ${mode}\nNotes: ${notes || '—'}`,
-      // Pass local time string with explicit IANA timezone to avoid UTC shifts in Google
-      start: { dateTime: startDayjs.format('YYYY-MM-DDTHH:mm:ss'), timeZone: effectiveTz },
-      end: { dateTime: endDayjs.format('YYYY-MM-DDTHH:mm:ss'), timeZone: effectiveTz },
+            start: { dateTime: startDayjs.format('YYYY-MM-DDTHH:mm:ss'), timeZone: effectiveTz },
+            end: { dateTime: endDayjs.format('YYYY-MM-DDTHH:mm:ss'), timeZone: effectiveTz },
             attendees
           }
         );
@@ -216,28 +220,6 @@ export const getAppointmentById = async (req, res) => {
     }
 
     await appointment.save();
-
-    // 5. Notify client & lawyer
-    // const client = await User.findById(client_id);
-    // sendEmail(client.contact_email, "Appointment Confirmed", `
-    //   Hi ${client.name},
-    //   Your appointment with ${lawyer.name} on ${date} at ${time} is confirmed.
-    //   Mode: ${mode}.
-    // `);
-    // sendEmail(lawyer.contact_email, "New Appointment Booked", `
-    //   You have a new appointment with ${client.name} on ${date} at ${time}.
-    // `);
-
-    // if (client.contact_phone) {
-    //   sendWhatsAppMessage(client.contact_phone,
-    //     `Your appointment w/ ${lawyer.name} is confirmed for ${date} ${time}.`
-    //   );
-    // }
-    // if (lawyer.contact_phone) {
-    //   sendWhatsAppMessage(lawyer.contact_phone,
-    //     `New appointment w/ ${client.name} on ${date} ${time}.`
-    //   );
-    // }
 
     // 6. Emit real-time update
     io.to(`lawyer_${lawyer_id}`).emit("slotBooked", {

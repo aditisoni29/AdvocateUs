@@ -30,7 +30,7 @@ const SignupLawFirmStep2 = ({
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     
-    setLawFirmData(prev => ({
+    setFormData(prev => ({
       ...prev,
       [name]: value
     }));
