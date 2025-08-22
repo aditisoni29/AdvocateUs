@@ -375,7 +375,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="dashboard-card payment-history">
+          <div className="dashboard-card payment-history full-width">
             <div className="card-header">
               <h3>
                 <FaMoneyBillWave /> Recent Payments
