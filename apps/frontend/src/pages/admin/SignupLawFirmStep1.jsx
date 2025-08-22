@@ -237,6 +237,14 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
               </button>
             )}
           </div>
+          <input
+            className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleInputChange}
+            placeholder="you@example.com"
+          />
           {errors.email && (
             <div className="signup-error-main" style={{ 
               color: '#dc2626', 
