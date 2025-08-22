@@ -19,7 +19,7 @@ import {
   FaChevronLeft
 } from 'react-icons/fa';
 import { useAuth } from '../../context/client/AuthContext';
-import logo from '../../assets/images/logo.png';
+import AU_logo from "../../assets/client assets/images/AU-Logo.png";
 import './ClientSidebar.css';
 
 const isMobile = () => window.innerWidth <= 768;
@@ -215,19 +215,44 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
       >
         {/* Sidebar Header - Fixed at top */}
         <div className="sidebar-header">
-          <Link to="/dashboard" className="sidebar-logo" tabIndex={0} aria-label="Go to dashboard">
-            <img src={logo} alt="AdvocateUs Logo" />
-            <span>AdvocateUs</span>
-          </Link>
-          <button 
-            className="sidebar-toggle" 
-            onClick={onToggle} 
-            aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'} 
-            tabIndex={0}
-          >
-            <FaChevronLeft />
-          </button>
-        </div>
+  <Link 
+    to="/dashboard" 
+    className="sidebar-logo" 
+    tabIndex={0} 
+    aria-label="Go to dashboard"
+  >
+    <img
+      src={AU_logo}
+      alt="AdvocateUs Logo"
+      style={{
+        width: '40px',
+        height: '40px',
+        marginRight: '0.5rem',
+        verticalAlign: 'middle',
+      }}
+    />
+    <h2 style={{
+      fontFamily: "'Cormorant Garamond', serif",
+      fontWeight: 700,
+      fontSize: '1.8rem',
+      color: 'var(--primary-dark)',
+      margin: 0,
+      letterSpacing: '-0.5px',
+    }}>
+      AdvocateUs
+    </h2>
+  </Link>
+  <button 
+    className="sidebar-toggle" 
+    onClick={onToggle} 
+    aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'} 
+    tabIndex={0}
+  >
+    <FaChevronLeft />
+  </button>
+</div>
+
+
 
         {/* User Profile Section - Fixed below header */}
         <div className="sidebar-user-profile">

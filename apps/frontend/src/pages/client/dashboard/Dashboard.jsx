@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   FaBell,
   FaCalendarCheck,
@@ -127,14 +128,12 @@ const Dashboard = () => {
     }
   };
 
-  const handleChatClick = () => {
-    if (lawyerId) {
-      console.log('Opening chat with lawyer ID:', lawyerId);
-      setIsChatOpen(true);
-    } else {
-      alert('No lawyer associated with your account. Please contact support.');
-    }
-  };
+ const navigate = useNavigate();
+
+const handleChatClick = () => {
+  navigate('/dashboard/messages');
+};
+
 
   const unreadCount = notifications.filter(n => !n.read).length;
 
