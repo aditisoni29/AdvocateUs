@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaChevronDown, FaCircle, FaEnvelope, FaLinkedinIn, FaTwitter } from 'react-icons/fa';
+import { FaChevronDown, FaCircle, FaEnvelope, FaLinkedinIn, FaTwitter,FaUserPlus } from 'react-icons/fa';
 import styled, { createGlobalStyle } from 'styled-components';
 import image from '../../assets/images/law-office.jpg';
 import NotificationsTab from '../../components/admin/NotificationsTab.jsx';
@@ -8,7 +8,10 @@ import ProfileTab from '../../components/admin/ProfileTab.jsx';
 import TasksTab from '../../components/admin/TasksTab.jsx';
 import { useSocket } from '../../context/SocketContext';
 import api from '../../services/legal/axios.js';
+import { Link } from "react-router-dom";
+// import { FaChevronDown, FaCircle, FaUserPlus } from "react-icons/fa"; 
 const GlobalStyle = createGlobalStyle`
+
   body {
     margin: 0;
     padding: 0;
@@ -1102,84 +1105,148 @@ const   OurAttorneys = () => {
         <AttorneysContainer>
           {/* only show filters + status when no card is selected */}
           {!selectedLawyer && (
-            <>
-              <FilterControls>
-                <FilterGroup ref={sortRef}>
-                  <FilterLabel>Sort by:</FilterLabel>
-                  <FilterSelect>
-                    <FilterHeader onClick={() => setSortDropdownOpen(o => !o)}>
-                      {{
-                        'name-asc': 'Name A–Z',
-                        'name-desc': 'Name Z–A',
-                        'exp-high': 'Experience High→Low',
-                        'exp-low': 'Experience Low→High'
-                      }[sortBy]}
-                      <FaChevronDown/>
-                    </FilterHeader>
-                    <DropdownMenu $isOpen={sortDropdownOpen}>
-                      {[
-                        ['name-asc','Name (A–Z)'],
-                        ['name-desc','Name (Z–A)'],
-                        ['exp-high','Experience (High→Low)'],
-                        ['exp-low','Experience (Low→High)'],
-                      ].map(([val,label]) => (
-                        <DropdownItem
-                          key={val}
-                          className={sortBy === val ? 'active' : ''}
-                          onClick={() => { setSortBy(val); setSortDropdownOpen(false); }}
-                        >
-                          {label}
-                        </DropdownItem>
-                      ))}
-                    </DropdownMenu>
-                  </FilterSelect>
-                </FilterGroup>
 
-                <FilterGroup ref={filterRef}>
-                  <FilterLabel>Filter by:</FilterLabel>
-                  <FilterSelect>
-                    <FilterHeader onClick={() => setFilterDropdownOpen(o => !o)}>
-                      {{
-                        all: 'All Attorneys',
-                        online: 'Online',
-                        offline: 'Offline',
-                        senior: 'Senior (≥10)',
-                        junior: 'Junior (<10)'
-                      }[filterBy]}
-                      <FaChevronDown/>
-                    </FilterHeader>
-                    <DropdownMenu $isOpen={filterDropdownOpen}>
-                      {[
-                        ['all','All Attorneys'],
-                        ['online','Online'],
-                        ['offline','Offline'],
-                        ['senior','Senior (≥10 yrs)'],
-                        ['junior','Junior (<10 yrs)'],
-                      ].map(([val,label]) => (
-                        <DropdownItem
-                          key={val}
-                          className={filterBy === val ? 'active' : ''}
-                          onClick={() => { setFilterBy(val); setFilterDropdownOpen(false); }}
-                        >
-                          {label}
-                        </DropdownItem>
-                      ))}
-                    </DropdownMenu>
-                  </FilterSelect>
-                </FilterGroup>
-              </FilterControls>
+// FaUserPlus is optional, just for icon
 
-              <StatusIndicator>
-                <span>Availability:</span>
-                <OnlineStatus className="online">
-                  <FaCircle/> {onlineCount} Online
-                </OnlineStatus>
-                <span>•</span>
-                <OnlineStatus className="offline">
-                  <FaCircle/> {lawyers.length - onlineCount} Offline
-                </OnlineStatus>
-              </StatusIndicator>
-            </>
+<>
+  <FilterControls
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "16px", // ✅ consistent spacing between groups
+      flexWrap: "wrap",
+    }}
+  >
+    {/* 🔹 Sort By */}
+    <FilterGroup ref={sortRef}>
+      <FilterLabel>Sort by:</FilterLabel>
+      <FilterSelect>
+        <FilterHeader onClick={() => setSortDropdownOpen(o => !o)}>
+          {{
+            "name-asc": "Name A–Z",
+            "name-desc": "Name Z–A",
+            "exp-high": "Experience High→Low",
+            "exp-low": "Experience Low→High",
+          }[sortBy]}
+          <FaChevronDown />
+        </FilterHeader>
+        <DropdownMenu $isOpen={sortDropdownOpen}>
+          {[
+            ["name-asc", "Name (A–Z)"],
+            ["name-desc", "Name (Z–A)"],
+            ["exp-high", "Experience (High→Low)"],
+            ["exp-low", "Experience (Low→High)"],
+          ].map(([val, label]) => (
+            <DropdownItem
+              key={val}
+              className={sortBy === val ? "active" : ""}
+              onClick={() => {
+                setSortBy(val);
+                setSortDropdownOpen(false);
+              }}
+            >
+              {label}
+            </DropdownItem>
+          ))}
+        </DropdownMenu>
+      </FilterSelect>
+    </FilterGroup>
+
+    {/* 🔹 Filter By */}
+    <FilterGroup ref={filterRef}>
+      <FilterLabel>Filter by:</FilterLabel>
+      <FilterSelect>
+        <FilterHeader onClick={() => setFilterDropdownOpen(o => !o)}>
+          {{
+            all: "All Attorneys",
+            online: "Online",
+            offline: "Offline",
+            senior: "Senior (≥10)",
+            junior: "Junior (<10)",
+          }[filterBy]}
+          <FaChevronDown />
+        </FilterHeader>
+        <DropdownMenu $isOpen={filterDropdownOpen}>
+          {[
+            ["all", "All Attorneys"],
+            ["online", "Online"],
+            ["offline", "Offline"],
+            ["senior", "Senior (≥10 yrs)"],
+            ["junior", "Junior (<10 yrs)"],
+          ].map(([val, label]) => (
+            <DropdownItem
+              key={val}
+              className={filterBy === val ? "active" : ""}
+              onClick={() => {
+                setFilterBy(val);
+                setFilterDropdownOpen(false);
+              }}
+            >
+              {label}
+            </DropdownItem>
+          ))}
+        </DropdownMenu>
+      </FilterSelect>
+    </FilterGroup>
+
+    {/* 🔹 Invite Employee */}
+    <FilterGroup>
+      <Link
+        to="/admin/invite-employee"
+        className="invite-btn"
+        style={{
+          marginTop: "24px", // ✅ aligns with dropdowns
+          marginLeft: "88px", // ✅ pushes to right
+          display: "inline-flex",
+          alignItems: "center",
+          height: "40px",
+          gap: "6px",
+          padding: "6px 12px", // ✅ same vertical rhythm as dropdowns
+          background: "#2563eb",
+          color: "#fff",
+          borderRadius: "6px",
+          textDecoration: "none",
+          fontWeight: "500",
+          fontSize: "14px",
+          whiteSpace: "nowrap",
+          lineHeight: "1.2",
+          boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+          transition: "background 0.2s ease",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.background = "#1d4ed8";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.background = "#2563eb";
+        }}
+      >
+        <FaUserPlus size={14} /> Invite Employee
+      </Link>
+    </FilterGroup>
+  </FilterControls>
+
+  {/* 🔹 Availability Status */}
+  <StatusIndicator
+    style={{
+      marginTop: "12px", // ✅ clear spacing from filters
+      display: "flex",
+      alignItems: "center",
+      gap: "8px",
+      fontSize: "14px",
+      color: "#374151",
+    }}
+  >
+    <span>Availability:</span>
+    <OnlineStatus className="online">
+      <FaCircle /> {onlineCount} Online
+    </OnlineStatus>
+    <span>•</span>
+    <OnlineStatus className="offline">
+      <FaCircle /> {lawyers.length - onlineCount} Offline
+    </OnlineStatus>
+  </StatusIndicator>
+</>
+
           )}
 
           {/* grid vs detail */}

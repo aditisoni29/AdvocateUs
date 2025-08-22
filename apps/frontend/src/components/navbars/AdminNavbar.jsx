@@ -17,7 +17,7 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const navLinks = [
     { to: '/admin-dashboard', label: 'Dashboard' },
     { to: '/admin/clients', label: 'Client Management' },
-    { to: '/admin/invite-employee', label: 'Invite Employee' },
+    // { to: '/admin/invite-employee', label: 'Invite Employee' },
     { to: '/admin/elibrary', label: 'E-Library' },
     { to: '/admin/reports', label: 'Reports' },
     { to: '/admin/lmd', label: 'Lawyer Management Dashboard' }
