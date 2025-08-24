@@ -338,9 +338,9 @@ body {
 /* Dashboard Grid */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: 1fr 1fr; /* Always two columns, 50:50 */
   gap: 1.5rem;
-  align-items: start;
+  align-items: stretch; /* Make all children stretch to same height */
 }
 
 /* Full width card that spans all columns */
@@ -355,6 +355,9 @@ body {
   overflow: hidden;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   border: 1px solid #e9ecef;
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Make cards fill the grid row height */
 }
 
 .dashboard-card:hover {
@@ -641,7 +644,7 @@ body {
   }
   
   .dashboard-grid {
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    grid-template-columns: 1fr; /* Stack on smaller screens */
   }
 }
 
