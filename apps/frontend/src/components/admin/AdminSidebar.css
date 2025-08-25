@@ -93,7 +93,7 @@
   display: flex;
   align-items: center;
   text-decoration: none;
-  color: #111827;
+  color: #e6e8ed;
   font-weight: 700;
   font-size: 1rem !important;
   gap: 0.5rem;
@@ -118,6 +118,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 1rem !important;
+  font-family: 'Cormorant Garamond, serif';
 }
 
 .admin-sidebar .sidebar-toggle {

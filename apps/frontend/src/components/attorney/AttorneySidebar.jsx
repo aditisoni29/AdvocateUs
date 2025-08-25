@@ -144,22 +144,29 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
       {mobile && isOpen && <div className="sidebar-backdrop" onClick={handleBackdrop} aria-label="Close sidebar" tabIndex={-1} />}
       <nav className={sidebarClass} aria-label="Attorney sidebar navigation" role="navigation">
       <div className="sidebar-header">
-  <Link to="/attorney-dashboard" className="sidebar-logo">
-    <img 
-      src={logo} 
-      alt="AdvocateUs Logo" 
-      style={{ height: '2rem', width: 'auto' }} 
-    />
-    <span className="sidebar-logo-text">AdvocateUs</span>
-  </Link>
-  <button 
-    className="sidebar-toggle" 
-    onClick={onToggle} 
-    aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'} 
-    tabIndex={0}
-  >
-    <FaChevronRight />
-  </button>
+  <Link to="/attorney-dashboard" className="sidebar-logo">     
+  <img        
+    src={logo}        
+    alt="AdvocateUs Logo"        
+    style={{ height: '2rem', width: 'auto' }}      
+  />     
+  <span className="sidebar-logo-text" style={{
+    fontSize: '1.25rem',
+    fontWeight: 700,
+    color: '#1f2937',
+    fontFamily: 'Cormorant Garamond, serif'
+  }}>
+    AdvocateUs
+  </span>   
+</Link>   
+<button      
+  className="sidebar-toggle"      
+  onClick={onToggle}      
+  aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}      
+  tabIndex={0}   
+>     
+  <FaChevronRight />   
+</button>
 </div>
 
 
