@@ -123,13 +123,13 @@ const AdminSidebar = ({ isOpen, onToggle }) => {
         { label: 'Reports', icon: <FaChartBar />, path: '/admin/reports' }
       ]
     },
-    {
-      title: 'System Administration',
+      /*{
+    title: 'System Administration',
       items: [
         { label: 'Firm Settings', icon: <FaBuilding />, path: '/admin/firm-settings' },
         { label: 'System Settings', icon: <FaCogs />, path: '/admin/settings' }
       ]
-    }
+    }*/
   ];
 
   // Avatar fallback: initials

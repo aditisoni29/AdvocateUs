@@ -29,9 +29,9 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
   // Ensure navbar is always visible with proper styling
   return (
-    <nav className="navbar" style={{ 
-      display: 'block', 
-      visibility: 'visible', 
+    <nav className="navbar" style={{
+      display: 'block',
+      visibility: 'visible',
       opacity: 1,
       position: 'sticky',
       top: 0,
@@ -42,7 +42,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
       width: '100%',
       minHeight: '64px'
     }}>
-      <div className="navbar-container" style={{ 
+      <div className="navbar-container" style={{
         maxWidth: '1280px',
         margin: '0 auto',
         padding: '0 1.5rem',
@@ -104,13 +104,16 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
             marginRight: '2.5rem',
             marginLeft: 0
           }}>
-            <img src={logo} alt="AdvocateUs Logo" style={{ height: '2rem', width: 'auto' }} />
-            <span className="navbar-logo-text" style={{
-              fontSize: '1.25rem',
-              fontWeight: 700,
-              color: '#1f2937',
-              fontFamily: 'Cormorant Garamond, serif'
-            }}>AdvocateUs</span>
+            <img
+              src={logo}
+              alt="AdvocateUs Logo"
+              style={{ height: '2rem', width: 'auto' }}
+            />
+            <span
+              className="sidebar-logo-text"
+            >
+              AdvocateUs
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
