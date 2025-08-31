@@ -1,99 +1,138 @@
-import styled, { css, keyframes } from 'styled-components';
+import styled, { keyframes, css, createGlobalStyle } from 'styled-components';
 
-const flexCenter = css`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-`;
-
-const bounceAnimation = keyframes`
-  0%, 80%, 100% {
-    transform: scale(0);
-    opacity: 0.7;
-  }
-  40% {
-    transform: scale(1.0);
-    opacity: 1;
+// Global Styles for the body and root container
+export const GlobalChatStyles = createGlobalStyle`
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f0f2f5;
   }
 `;
 
+// Keyframes
+const fadeIn = keyframes`
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
+
+const bounce = keyframes`
+  0%, 100% { transform: scale(1.0); }
+  50% { transform: scale(1.2); }
+`;
+
+const dotBounce = keyframes`
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-5px); }
+`;
+
+// Shared Styles
+const theme = {
+  primary: '#0d6efd',
+  secondary: '#6c757d',
+  accent: '#28a745',
+  light: '#ffffff',
+  dark: '#343a40',
+  gray: '#f0f2f5',
+  lightGray: '#e9ecef',
+  mediumGray: '#adb5bd',
+  bubble: '#e9ecef',
+  bubbleMine: '#0d6efd',
+  text: '#212529',
+  textLight: '#495057',
+};
+
+// Main Container
 export const ChatContainer = styled.div`
   display: flex;
-  min-width: 800px; /* Increased width */
-  min-height: 600px; /* Increased height */
-  height: 70vh; /* Responsive height */
-  max-height: 800px; /* Max height limit */
-  background: #f8f9fa; /* Lighter background for the entire chat area */
-  border-radius: 18px; /* Slightly more rounded corners */
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12); /* More pronounced shadow */
+  height: 85vh;
+  width: 100%;
+  border-radius: 1rem;
   overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  background-color: ${theme.light};
 `;
 
+// Sidebar
 export const Sidebar = styled.div`
-  width: 300px; /* Slightly wider sidebar */
-  border-right: 1px solid #e0e0e0; /* Softer border */
-  background: #ffffff;
+  width: 350px;
+  min-width: 300px;
+  background-color: ${theme.lightGray};
+  border-right: 1px solid ${theme.mediumGray};
   display: flex;
   flex-direction: column;
-  border-top-left-radius: 18px;
-  border-bottom-left-radius: 18px;
+  padding: 1rem;
+  overflow-y: hidden;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    border-right: none;
+  }
 `;
 
 export const SearchContainer = styled.div`
   position: relative;
-  padding: 15px; /* More padding */
-  border-bottom: 1px solid #f0f0f0;
-
+  margin-bottom: 1rem;
   .search-icon {
     position: absolute;
-    left: 25px;
+    left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: #9e9e9e;
-    font-size: 16px;
+    color: ${theme.mediumGray};
   }
 `;
 
 export const SearchInput = styled.input`
   width: 100%;
-  padding: 10px 10px 10px 40px; /* Adjust padding for icon */
-  border-radius: 25px; /* Pill-shaped search input */
-  border: 1px solid #e0e0e0;
-  font-size: 15px;
+  padding: 0.75rem 1rem 0.75rem 2.5rem;
+  border: 1px solid ${theme.mediumGray};
+  border-radius: 2rem;
+  background-color: ${theme.light};
   outline: none;
-  background: #f5f5f5;
-  transition: all 0.2s ease-in-out;
-
+  transition: all 0.2s ease;
   &:focus {
-    border-color: #6a1b9a; /* Deep purple focus */
-    box-shadow: 0 0 0 2px rgba(106, 27, 154, 0.1);
-    background: #fff;
+    border-color: ${theme.primary};
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
   }
-`;
-
-export const SidebarSection = styled.div`
-  font-weight: 600; /* Slightly less bold */
-  padding: 12px 18px;
-  background: #f0f4f8; /* Light grey-blue background */
-  color: #333; /* Darker text */
-  border-bottom: 1px solid #e0e0e0;
-  margin-top: 0; /* Remove top margin for cleaner look */
-  font-size: 0.95em;
 `;
 
 export const ThreadItem = styled.div`
   display: flex;
   align-items: center;
-  padding: 14px 18px; /* More vertical padding */
+  padding: 1rem;
+  gap: 1rem;
   cursor: pointer;
-  background: ${props => (props.active ? '#e8eaf6' : 'transparent')}; /* Lighter active state */
-  font-weight: ${props => (props.active ? 600 : 400)};
-  border-bottom: 1px solid #f5f5f5; /* Very light border */
-  transition: background 0.2s ease-in-out, transform 0.1s ease-out;
+  border-radius: 0.75rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  background-color: ${(props) => (props.active ? theme.bubble : 'transparent')};
+  position: relative;
+  overflow: hidden;
 
   &:hover {
-    background: ${props => (props.active ? '#e8eaf6' : '#f8f8f8')}; /* Consistent hover */
-    transform: translateY(-1px); /* Subtle lift effect */
+    background-color: ${theme.bubble};
+  }
+`;
+
+export const AvatarContainer = styled.div`
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: ${theme.primary};
+  color: ${theme.light};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
   }
 `;
 
@@ -101,243 +140,208 @@ export const ThreadMeta = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 3px; /* Slightly more space */
-  margin-left: 12px; /* Space between avatar and text */
-
-  .thread-id-suffix {
-    font-size: 11px;
-    color: #a0a0a0; /* Softer grey */
-  }
+  overflow: hidden;
 `;
 
 export const ThreadName = styled.span`
-  font-size: 16px;
-  color: #333;
+  font-weight: 600;
+  font-size: 1rem;
+  color: ${theme.text};
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;
 
-export const OnlineStatus = styled.span`
-  width: 9px; /* Slightly smaller */
-  height: 9px;
+export const OnlineStatus = styled.div`
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: ${props => (props.isOnline ? '#4caf50' : '#bdbdbd')}; /* Green for online, grey for offline */
-  border: 1.5px solid #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  transition: background 0.2s;
-  margin-left: auto; /* Push to the right */
+  background-color: ${(props) => (props.isOnline ? theme.accent : theme.mediumGray)};
+  border: 2px solid ${theme.light};
+  flex-shrink: 0;
+  position: absolute;
+  top: 15px;
+  left: 45px;
 `;
 
+// Main Chat Window
 export const MainChat = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: #ffffff; /* White background for chat area */
-  border-top-right-radius: 18px;
-  border-bottom-right-radius: 18px;
+  background-color: ${theme.gray};
+  position: relative;
 `;
 
 export const ChatHeader = styled.div`
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: space-between; /* Space out details and actions */
-  padding: 15px 25px;
-  background: #f0f4f8; /* Light background for header */
-  border-bottom: 1px solid #e0e0e0;
-  font-weight: 600;
-  font-size: 1.1em;
-  color: #333;
-  gap: 12px;
-  min-height: 60px; /* Ensure a consistent height */
+  padding: 1rem 1.5rem;
+  background-color: ${theme.light};
+  border-bottom: 1px solid ${theme.lightGray};
+  position: sticky;
+  top: 0;
+  z-index: 10;
 `;
 
 export const ChatHeaderDetails = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 1.1em;
+  gap: 1rem;
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: ${theme.text};
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
 `;
 
 export const ChatHeaderActions = styled.div`
   display: flex;
-  align-items: center;
-  gap: 10px;
-`;
-
-export const MessagesList = styled.div`
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px 25px; /* Adjusted padding */
-  display: flex;
-  flex-direction: column;
-  gap: 10px; /* Slightly less gap between messages */
-  background: #fdfdfd; /* Very light background for messages area */
-
-  &::-webkit-scrollbar {
-    width: 7px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background-color: #e0e0e0;
-    border-radius: 4px;
-  }
-  &::-webkit-scrollbar-track {
-    background-color: #f0f0f0;
-  }
-`;
-
-export const MessageBubble = styled.div`
-  display: flex;
-  align-items: flex-end; /* Align bubbles to the bottom of the avatar */
-  gap: 8px;
-  max-width: 80%; /* Max width for message bubble */
-
-  ${props => props.isMine && css`
-    flex-direction: row-reverse;
-    align-self: flex-end; /* Push my messages to the right */
-  `}
-`;
-
-export const MessageContent = styled.div`
-  background: ${props => (props.isMine ? '#8e24aa' : '#e0e0e0')}; /* Deep purple for me, light grey for others */
-  color: ${props => (props.isMine ? '#ffffff' : '#333333')};
-  border-radius: 18px; /* More rounded corners for bubbles */
-  padding: 10px 15px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* More subtle shadow */
-  max-width: 100%; /* Ensures it respects parent max-width */
-  word-break: break-word;
-  font-size: 15px;
-  display: flex;
-  flex-direction: column;
-
-  .sender-name {
-    font-size: 11px; /* Smaller sender name */
-    font-weight: 600;
-    color: ${props => (props.isMine ? '#e1bee7' : '#6a1b9a')}; /* Lighter purple for my name, deep purple for others' */
-    margin-bottom: 2px;
-  }
-`;
-
-export const MessageTimestamp = styled.div`
-  font-size: 10px; /* Smaller timestamp */
-  color: ${props => (props.isMine ? '#e1bee7' : '#757575')}; /* Lighter timestamp for me, darker for others */
-  margin-top: 5px;
-  text-align: ${props => (props.isMine ? 'right' : 'left')};
-`;
-
-export const InputBar = styled.form`
-  display: flex;
-  align-items: center;
-  padding: 15px 25px; /* Consistent padding */
-  background: #f0f4f8; /* Light background for input area */
-  border-top: 1px solid #e0e0e0;
-  border-bottom-right-radius: 18px;
-  gap: 10px; /* Slightly more gap */
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05); /* Soft shadow on top */
-
-  input {
-    flex: 1;
-    border-radius: 20px; /* Rounded input field */
-    border: 1px solid #e0e0e0;
-    padding: 10px 15px;
-    font-size: 15px;
-    outline: none;
-    background: #ffffff;
-    transition: all 0.2s ease-in-out;
-
-    &:focus {
-      border-color: #8e24aa;
-      box-shadow: 0 0 0 2px rgba(142, 36, 170, 0.15);
-    }
-  }
+  gap: 0.5rem;
 `;
 
 export const IconButton = styled.button`
   background: none;
   border: none;
-  font-size: 20px;
-  color: #8e24aa; /* Deep purple for icons */
   cursor: pointer;
-  padding: 8px;
-  transition: color 0.2s, transform 0.2s;
-
+  font-size: 1.25rem;
+  color: ${theme.mediumGray};
+  transition: color 0.2s ease, transform 0.2s ease;
   &:hover {
-    color: #6a1b9a; /* Darker purple on hover */
+    color: ${theme.primary};
     transform: scale(1.1);
-  }
-
-  &:disabled {
-    color: #bdbdbd;
-    cursor: not-allowed;
   }
 `;
 
-export const SendButton = styled(IconButton)`
-  font-size: 20px;
-  background: #8e24aa; /* Deep purple button */
-  color: #fff;
-  border-radius: 20px; /* Rounded button */
-  padding: 10px 18px;
-  box-shadow: 0 4px 12px rgba(142, 36, 170, 0.2); /* Subtle shadow for the button */
-  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+export const MessagesList = styled.div`
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+`;
 
-  &:hover {
-    background: #6a1b9a; /* Darker purple on hover */
-    transform: scale(1.05) translateY(-1px);
-    box-shadow: 0 6px 16px rgba(142, 36, 170, 0.25);
+export const MessageBubble = styled.div`
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: 70%;
+  animation: ${fadeIn} 0.3s ease-out;
+  ${(props) => props.isMine && css`
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  `}
+`;
+
+export const MessageContent = styled.div`
+  padding: 0.75rem 1rem;
+  border-radius: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  word-break: break-word;
+  color: ${(props) => (props.isMine ? theme.light : theme.text)};
+  background-color: ${(props) => (props.isMine ? theme.primary : theme.bubble)};
+  position: relative;
+
+  .sender-name {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: ${theme.textLight};
+    margin-bottom: 0.25rem;
+    display: block;
+    ${(props) => props.isMine && css`
+      display: none;
+    `}
   }
+`;
 
+export const MessageTimestamp = styled.span`
+  font-size: 0.75rem;
+  color: ${(props) => (props.isMine ? 'rgba(255, 255, 255, 0.7)' : theme.textLight)};
+  display: block;
+  margin-top: 0.25rem;
+  text-align: ${(props) => (props.isMine ? 'right' : 'left')};
+`;
+
+export const InputBar = styled.form`
+  display: flex;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background-color: ${theme.light};
+  border-top: 1px solid ${theme.lightGray};
+`;
+
+export const SendButton = styled.button`
+  background-color: ${theme.primary};
+  color: ${theme.light};
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-left: 0.5rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  &:hover {
+    background-color: #0b5ed7;
+  }
   &:disabled {
-    background: #cccccc;
+    background-color: ${theme.mediumGray};
     cursor: not-allowed;
-    box-shadow: none;
-    transform: none;
   }
 `;
 
 export const TypingIndicator = styled.div`
-  font-style: italic;
-  color: #9e9e9e; /* Softer grey for typing indicator */
-  margin: 5px 0 0 10px;
   display: flex;
   align-items: center;
-  gap: 8px; /* Spacing between dots and text */
-  font-size: 0.9em;
+  color: ${theme.textLight};
+  font-style: italic;
+  font-size: 0.9rem;
 `;
 
-export const TypingDotsStyled = styled.span`
+export const TypingDotsStyled = styled.div`
   display: inline-flex;
-  align-items: center;
-  gap: 4px; /* Space between dots */
-  
-  &:before, &:nth-child(2), &:after { /* Target each dot */
+  gap: 4px;
+  &::before, &::after, & {
     content: '';
-    display: inline-block;
+    display: block;
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #8e24aa; /* Deep purple dots */
-    animation: ${bounceAnimation} 1.4s infinite ease-in-out both;
+    background: ${theme.mediumGray};
   }
-
-  &:before { animation-delay: -0.32s; } /* Stagger animation */
-  &:nth-child(2) { animation-delay: -0.16s; }
-  &:after { animation-delay: 0s; }
+  &::before {
+    animation: ${dotBounce} 1.4s ease-in-out infinite;
+    animation-delay: -0.32s;
+  }
+  & {
+    animation: ${dotBounce} 1.4s ease-in-out infinite;
+    animation-delay: -0.16s;
+  }
+  &::after {
+    animation: ${dotBounce} 1.4s ease-in-out infinite;
+  }
 `;
 
-export const AvatarContainer = styled.div`
-  width: 44px; /* Slightly larger avatars */
-  height: 44px;
-  border-radius: 50%;
-  background: #ab47bc; /* A different shade of purple for avatars */
-  color: #fff;
-  ${flexCenter};
-  font-weight: 600; /* Slightly less bold */
-  font-size: 18px;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* Subtle shadow */
-  overflow: hidden; /* Ensure image fits */
-  
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+export const EmptyChatState = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: ${theme.mediumGray};
+  font-size: 1.1rem;
+  & > p {
+    margin-top: 1rem;
   }
 `;

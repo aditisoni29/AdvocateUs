@@ -15,6 +15,7 @@ import DocumentVault from './DocumentVault';
 import TagManager from './TagManager';
 import TimelineView from './TimelineView';
 
+
 const ClientDetails = ({
   client,
   onEdit,
@@ -36,6 +37,8 @@ const ClientDetails = ({
       console.log('ATTORNEY: Viewing client', client._id, client.name, client.email, 'userId:', client.userId);
     }
   }, [client]);
+
+ 
 
   // Function to find client's User ID by email
   const findClientUserId = async (clientEmail) => {
@@ -108,6 +111,7 @@ const ClientDetails = ({
     setSaving(false);
   }
 };
+
 
   return (
     <>
@@ -673,12 +677,13 @@ const ClientDetails = ({
                 >
                   <FaCalendarPlus /> Book Appointment
                 </button>
-                <button 
-                  className="btn-base btn-info" 
-                  onClick={handleChatClick}
-                >
-                  <FaComments /> Start Chat
-                </button>
+<button 
+  className="btn-base btn-info" 
+  onClick={() => navigate("/admin/rcs-chat")}
+>
+  <FaComments /> Open RCS Chat
+</button>
+
                 <button 
                   className="btn-base btn-danger" 
                   onClick={() => alert('Send Invoice clicked!')}
