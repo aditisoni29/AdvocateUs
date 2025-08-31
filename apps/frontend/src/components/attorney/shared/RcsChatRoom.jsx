@@ -66,7 +66,8 @@ function TypingDots() {
 const MainWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
   padding-top: 80px; /* Adjust this value to the height of your navbar */
   box-sizing: border-box; /* Ensures padding is included in the element's total height and width */
 `;
