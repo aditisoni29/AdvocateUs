@@ -292,7 +292,7 @@ console.log('Logged in user ID:', userData?.id);
             <h3>Sign In</h3>
 
             {(errors.general || authError) && (
-              <div className="error-message general" role="alert">
+              <div className="error-message general" role="alert" aria-live="polite">
                 {errors.general || authError}
               </div>
             )}
@@ -301,7 +301,7 @@ console.log('Logged in user ID:', userData?.id);
               <div className="form-group">
                 <label htmlFor="email">Email Address</label>
                 <div className="input-group">
-                  <span className="input-icon">
+                  <span className="input-icon" aria-hidden="true">
                     <FaEnvelope />
                   </span>
                   <input
@@ -316,10 +316,12 @@ console.log('Logged in user ID:', userData?.id);
                     aria-describedby={errors.email ? 'email-error' : undefined}
                     autoComplete="email"
                     required
+                    autoCapitalize="none"
+                    spellCheck="false"
                   />
                 </div>
                 {errors.email && (
-                  <div className="error-message" id="email-error" role="alert">
+                  <div className="error-message" id="email-error" role="alert" aria-live="polite">
                     {errors.email}
                   </div>
                 )}
@@ -333,7 +335,7 @@ console.log('Logged in user ID:', userData?.id);
                   </Link>
                 </div>
                 <div className="input-group">
-                  <span className="input-icon">
+                  <span className="input-icon" aria-hidden="true">
                     <FaLock />
                   </span>
                   <input
@@ -348,33 +350,36 @@ console.log('Logged in user ID:', userData?.id);
                     aria-describedby={errors.password ? 'password-error' : undefined}
                     autoComplete="current-password"
                     required
+                    autoCapitalize="none"
+                    spellCheck="false"
                   />
                   <button
                     type="button"
                     className="toggle-password"
                     onClick={togglePasswordVisibility}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
                   >
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
                   </button>
                 </div>
                 {errors.password && (
-                  <div className="error-message" id="password-error" role="alert">
+                  <div className="error-message" id="password-error" role="alert" aria-live="polite">
                     {errors.password}
                   </div>
                 )}
               </div>
 
               <div className="remember-me">
-                <input
-                  type="checkbox"
-                  id="rememberMe"
-                  name="rememberMe"
-                  checked={formData.rememberMe}
-                  onChange={handleChange}
-                />
                 <label htmlFor="rememberMe" style={{ marginLeft: '0.5rem', cursor: 'pointer' }}>
-                  Remember me
+                  <input
+                    type="checkbox"
+                    id="rememberMe"
+                    name="rememberMe"
+                    checked={formData.rememberMe}
+                    onChange={handleChange}
+                  />
+                  <span>Remember me</span>
                 </label>
               </div>
 
@@ -383,10 +388,17 @@ console.log('Logged in user ID:', userData?.id);
                 className="btn btn-primary btn-full"
                 disabled={isLoading || loginAttempts >= 5}
                 aria-busy={isLoading}
+                aria-describedby={loginAttempts >= 5 ? 'login-attempts-error' : undefined}
               >
-                {isLoading && <span className="spinner"></span>}
-                {isLoading ? 'Signing In...' : 'Sign In'}
+                {isLoading && <span className="spinner" aria-hidden="true"></span>}
+                <span>{isLoading ? 'Signing In...' : 'Sign In'}</span>
               </button>
+              
+              {loginAttempts >= 5 && (
+                <div id="login-attempts-error" className="error-message" role="alert" aria-live="polite">
+                  Too many login attempts. Please try again after 15 minutes.
+                </div>
+              )}
             </form>
 
             <div className="auth-divider">
