@@ -110,7 +110,13 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               style={{ height: '2rem', width: 'auto' }}
             />
             <span
-              className="sidebar-logo-text"
+              className="navbar-logo-text"
+              style={{
+                fontSize: '1.25rem',
+                fontWeight: 700,
+                color: '#1f2937',
+                fontFamily: 'Cormorant Garamond, serif'
+              }}
             >
               AdvocateUs
             </span>

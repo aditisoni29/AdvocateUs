@@ -18,7 +18,7 @@ import {
   FaUsers
 } from 'react-icons/fa';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import logo from '../../assets/images/logo.png';
+import logo from '../../assets/client assets/images/AU-Logo.png';
 import { useAuth } from '../../context/client/AuthContext';
 import './AttorneySidebar.css';
 
@@ -150,9 +150,16 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
     alt="AdvocateUs Logo"        
     style={{ height: '2rem', width: 'auto' }}      
   />     
-  <span className="sidebar-logo-text">
-  AdvocateUs
-</span>
+  <h2 style={{
+    fontFamily: "'Cormorant Garamond', serif",
+    fontWeight: 700,
+    fontSize: '1.8rem',
+    color: '#ffffff',
+    margin: 0,
+    letterSpacing: '-0.5px',
+  }}>
+    AdvocateUs
+  </h2>
    
 </Link>   
 <button      

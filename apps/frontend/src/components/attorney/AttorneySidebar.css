@@ -1,3 +1,8 @@
+/* CSS Variables */
+:root {
+  --primary-dark: #0f2942;
+}
+
 /* --- Sidebar Overlay for Mobile --- */
 .attorney-sidebar.mobile-overlay {
   position: fixed;
@@ -82,13 +87,7 @@
   border-radius: 0;      /* Navbar me rounded nahi hai */
   box-shadow: none;      /* Navbar me shadow nahi hai */
 }
-.attorney-sidebar .sidebar-logo-text {
-  font-size: 1.25rem !important;
-  font-weight: 700 !important;
-  color: #ffffff !important;   /* match navbar text color */
-  font-family: 'Cormorant Garamond', serif !important;
-  transition: opacity 0.3s ease, visibility 0.3s ease; /* match navbar transition */
-}
+/* Logo text styling is now handled by inline styles in the component */
 
 
 .attorney-sidebar .sidebar-logo span {

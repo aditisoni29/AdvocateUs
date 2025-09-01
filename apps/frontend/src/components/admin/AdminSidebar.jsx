@@ -25,7 +25,7 @@ import {
   FaCogs
 } from 'react-icons/fa';
 import { useAuth } from '../../context/client/AuthContext';
-import logo from '../../assets/images/logo.png';
+import logo from '../../assets/client assets/images/AU-Logo.png';
 import './AdminSidebar.css';
 
 const isMobile = () => window.innerWidth <= 768;
@@ -159,7 +159,16 @@ const AdminSidebar = ({ isOpen, onToggle }) => {
         <div className="sidebar-header">
           <Link to="/admin-dashboard" className="sidebar-logo" tabIndex={0} aria-label="Go to dashboard">
             <img src={logo} alt="AdvocateUs Logo" />
-            <span>AdvocateUs</span>
+            <h2 style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontWeight: 700,
+              fontSize: '1.8rem',
+              color: '#ffffff',
+              margin: 0,
+              letterSpacing: '-0.5px',
+            }}>
+              AdvocateUs
+            </h2>
           </Link>
           <button className="sidebar-toggle" onClick={onToggle} aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'} tabIndex={0}>
             <FaChevronRight />
