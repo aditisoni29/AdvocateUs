@@ -154,7 +154,7 @@ const LoginPage = () => {
       console.log('🔍 Login successful, user data:', user);
       console.log('🔍 User role:', user.role);
 
-      // Role-based redirect
+      // Role-based redirect section
       const roleToDashboardPath = {
         client: '/dashboard',
         lawyer: '/attorney-dashboard',

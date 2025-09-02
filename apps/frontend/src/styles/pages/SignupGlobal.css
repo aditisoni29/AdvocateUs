@@ -311,7 +311,7 @@ body {
   border-bottom-right-radius: 8px;
 }
 
-/* Scrollbar styling for dropdown */
+/* Scrollbar styling for dropdown menu */
 .city-state-dropdown-list::-webkit-scrollbar {
   width: 6px;
 }
