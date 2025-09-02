@@ -3,7 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import useAuth from '../../hooks/client/useAuth';
 import '../../styles/pages/auth.css';
 
-// Utility to map roles to dashboard paths
+// Utility to map roles to the dashboard paths
 const roleToDashboardPath = {
   client: '/dashboard',
   lawyer: '/attorney-dashboard',
