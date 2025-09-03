@@ -57,52 +57,52 @@ const ServicesPage = () => {
               <div className="category-grid">
                 <div className="service-item">
                   <h4><FaCopyright style={{ marginRight: '0.5rem' }} />Trademark Services</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Trademark Registration & Search</p>
                     <p>• Trademark Opposition & Objection Response</p>
                     <p>• Well Known Trademark Applications</p>
                     <p>• Trademark Renewal & Transfer</p>
                     <p>• International Trademark Protection</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#trademark-services" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaCopyright style={{ marginRight: '0.5rem' }} />Copyright Services</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Copyright Registration & Protection</p>
                     <p>• Copyright Objection Handling</p>
                     <p>• Music & Creative Work Copyright</p>
                     <p>• Digital Content Protection</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#copyright-services" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaLightbulb style={{ marginRight: '0.5rem' }} />Patent Services</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Patent Registration & Search</p>
                     <p>• Indian Patent Applications</p>
                     <p>• Provisional Patent Applications</p>
                     <p>• Patent Portfolio Management</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#patent-services" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaPaintBrush style={{ marginRight: '0.5rem' }} />Design Protection</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Industrial Design Registration</p>
                     <p>• Logo Design & Protection</p>
                     <p>• Creative Design Rights</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#design-protection" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
@@ -119,53 +119,53 @@ const ServicesPage = () => {
               <div className="category-grid">
                 <div className="service-item">
                   <h4><FaHome style={{ marginRight: '0.5rem' }} />Personal & Property Agreements</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Will Preparation & Estate Planning</p>
                     <p>• Power of Attorney Documents</p>
                     <p>• Rental & Lease Agreements</p>
                     <p>• Property Sale Deeds</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#personal-property-agreements" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaBuilding style={{ marginRight: '0.5rem' }} />Commercial & Corporate Agreements</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Service Level Agreements</p>
                     <p>• Master Service Agreements</p>
                     <p>• Franchise Agreements</p>
                     <p>• Marketing & Performance Contracts</p>
                     <p>• Production Agreements</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#commercial-corporate-agreements" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaEye style={{ marginRight: '0.5rem' }} />Confidentiality & NDAs</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Unilateral & Bilateral NDAs</p>
                     <p>• Multilateral NDAs</p>
                     <p>• Non-Compete Agreements</p>
                     <p>• Confidentiality Agreements</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#confidentiality-ndas" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaLightbulb style={{ marginRight: '0.5rem' }} />IP Assignment Agreements</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Invention Assignment Agreements</p>
                     <p>• Technology Transfer Agreements</p>
                     <p>• Copyright License Agreements</p>
                     <p>• Trademark Assignment Agreements</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#ip-assignment-agreements" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
@@ -182,40 +182,40 @@ const ServicesPage = () => {
               <div className="category-grid">
                 <div className="service-item">
                   <h4><FaHandshake style={{ marginRight: '0.5rem' }} />Business Formation & Partnerships</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Partnership Deed Preparation</p>
                     <p>• Company Formation Documents</p>
                     <p>• Shareholders Agreements</p>
                     <p>• Joint Venture Agreements</p>
                     <p>• Articles of Association</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#business-formation-partnerships" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaBriefcase style={{ marginRight: '0.5rem' }} />Employment & Contracts</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Employment Agreement Contracts</p>
                     <p>• Independent Contractor Agreements</p>
                     <p>• Consultant Agreements</p>
                     <p>• Offer Letters & Terms</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#employment-contracts" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaFileAlt style={{ marginRight: '0.5rem' }} />Investment & Funding</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Investment Agreements</p>
                     <p>• Funding Agreements</p>
                     <p>• Memorandum of Understanding</p>
                     <p>• Memorandum of Association</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#investment-funding" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
@@ -232,27 +232,27 @@ const ServicesPage = () => {
               <div className="category-grid">
                 <div className="service-item">
                   <h4><FaBell style={{ marginRight: '0.5rem' }} />Legal Notices</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Legal Notice Drafting</p>
                     <p>• Recovery of Dues Notices</p>
                     <p>• Cheque Bounce Notices</p>
                     <p>• Reply to Legal Notices</p>
                     <p>• Legal Disclaimers</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#legal-notices-sub" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>
                 </div>
                 <div className="service-item">
                   <h4><FaExclamationTriangle style={{ marginRight: '0.5rem' }} />Infringement Actions</h4>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-content">
                     <p>• Copyright Infringement Cases</p>
                     <p>• Patent Infringement Actions</p>
                     <p>• Trademark Infringement Notices</p>
                     <p>• Design Objection Handling</p>
                   </div>
-                  <div style={{ marginTop: '1rem' }}>
+                  <div className="service-item-buttons">
                     <Link to="/services#infringement-actions" className="learn-more">Learn More <span>→</span></Link>
                     <button className="btn btn-secondary">Book This Service</button>
                   </div>

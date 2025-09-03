@@ -95,6 +95,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 1;
 }
 
 @media (min-width: 768px) {
@@ -102,7 +105,8 @@
     flex-direction: row;
     justify-content: space-between;
     text-align: left;
-    align-items: center;
+    align-items: flex-start;
+    gap: 2rem;
   }
 }
 
@@ -113,12 +117,15 @@
   font-weight: 700;
   position: relative;
   flex-shrink: 0;
+  line-height: 1.2;
 }
 
 @media (min-width: 768px) {
   .dashboard-header h1 {
     margin-bottom: 0;
-    margin-right: 2rem;
+    margin-right: 0;
+    flex: 0 0 auto;
+    max-width: 40%;
   }
 }
 
@@ -134,23 +141,32 @@
   border-radius: 0;
 }
 
+@media (min-width: 768px) {
+  .dashboard-header h1::after {
+    left: 0;
+    transform: translateX(0%);
+  }
+}
+
 .dashboard-header p {
   font-size: 1.2rem;
   color: var(--text-light);
   margin: 0 auto;
   line-height: 1.7;
   font-weight: 400;
+  max-width: 100%;
 }
 
 @media (min-width: 768px) {
   .dashboard-header p {
     margin: 0;
     text-align: left;
-    max-width: none;
+    max-width: 60%;
+    flex: 1;
   }
 }
 
-/* Service Categories */
+/* Ensure service categories don't interfere with header */
 .service-categories {
   padding: 2rem 1.5rem;
   max-width: 1200px;
@@ -162,6 +178,7 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--gray-medium);
+  clear: both;
 }
 
 .service-categories::before {
@@ -207,9 +224,10 @@
   margin-bottom: 0;
 }
 
+/* Service item styles with improved padding and button layout */
 .service-item {
   background: white;
-  padding: 1.5rem;
+  padding: 2rem; /* Increased from 1.5rem for better breathing room */
   border-radius: 10px;
   border-left: none;
   transition: var(--transition);
@@ -218,6 +236,10 @@
   overflow: hidden;
   box-shadow: var(--shadow);
   border: 1px solid var(--gray-medium);
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Ensure consistent height */
+  min-height: 280px; /* Minimum height for consistency */
 }
 
 .service-item::before {
@@ -238,7 +260,7 @@
 .service-item h4 {
   color: var(--primary-dark);
   font-size: 1.4rem;
-  margin-bottom: 0.8rem;
+  margin-bottom: 1.5rem; /* Increased from 0.8rem for better spacing */
   font-weight: 600;
   position: relative;
   z-index: 1;
@@ -249,7 +271,7 @@
 .service-item p {
   color: var(--text);
   font-size: 1rem;
-  margin: 0.6rem 0;
+  margin: 0.8rem 0; /* Increased from 0.6rem for better line spacing */
   line-height: 1.6;
   position: relative;
   z-index: 1;
@@ -259,6 +281,115 @@
 
 .service-item:hover p {
   color: var(--text);
+}
+
+/* Service item content wrapper for better organization */
+.service-item-content {
+  flex: 1;
+  margin-bottom: 2rem; /* Consistent spacing before buttons */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Button container with proper spacing and alignment */
+.service-item-buttons {
+  display: flex;
+  gap: 1rem; /* Consistent gap between buttons */
+  justify-content: flex-start; /* Align buttons to the left */
+  align-items: center;
+  margin-top: auto; /* Push buttons to bottom of card */
+  flex-wrap: wrap; /* Allow wrapping on smaller screens */
+  padding-top: 0.5rem; /* Small padding above buttons */
+}
+
+/* Individual button styling within service items */
+.service-item .learn-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem; /* Increased padding for better touch targets */
+  font-size: 0.95rem;
+  min-width: 130px; /* Slightly larger for better proportions */
+  font-weight: 600;
+  border: none;
+  border-radius: 6px; /* Slightly more rounded */
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+  font-family: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
+  background-color: var(--secondary);
+  color: white;
+  flex: 1; /* Allow buttons to grow equally */
+  max-width: 150px; /* Prevent buttons from becoming too wide */
+}
+
+.service-item .learn-more:hover {
+  background-color: var(--secondary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.service-item .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem; /* Increased padding for better touch targets */
+  font-size: 0.95rem;
+  min-width: 130px; /* Slightly larger for better proportions */
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+  border-radius: 6px; /* Slightly more rounded */
+  font-family: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
+  background-color: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  box-shadow: none;
+  flex: 1; /* Allow buttons to grow equally */
+  max-width: 150px; /* Prevent buttons from becoming too wide */
+}
+
+.service-item .btn-secondary:hover {
+  background-color: var(--primary);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Remove old button positioning styles */
+.service-item .btn-secondary, .service-item .learn-more {
+  margin-top: 0; /* Remove old margin */
+}
+
+.service-item .learn-more {
+  margin-right: 0; /* Remove old margin */
+}
+
+.service-item div:last-child {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0; /* Remove old margin */
+  justify-content: flex-start; /* Align to left */
+}
+
+/* Ensure consistent button spacing in service items */
+.service-item .service-item-buttons {
+  margin-top: auto; /* Push buttons to bottom */
+  padding-top: 1rem; /* Consistent spacing above buttons */
+}
+
+.service-item .service-item-buttons .learn-more,
+.service-item .service-item-buttons .btn-secondary {
+  flex: 1;
+  min-width: 130px;
+  max-width: 150px;
 }
 
 /* Special Sections */
@@ -528,82 +659,6 @@
   background-color: var(--primary-dark);
 }
 
-.service-item .btn-secondary, .service-item .learn-more {
-  margin-top: 1rem;
-}
-
-.service-item .learn-more {
-  margin-right: 1rem;
-}
-
-.service-item div:last-child {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-  justify-content: center;
-}
-
-/* Style for 'Learn More' button within service items */
-.service-item .learn-more {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.6rem 1.4rem; /* Smaller size */
-  font-size: 0.9rem; /* Smaller size */
-  min-width: 120px; /* Smaller size */
-  font-weight: 600;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: var(--transition);
-  box-shadow: var(--shadow-md);
-  font-family: inherit;
-  line-height: 1;
-  white-space: nowrap;
-  text-align: center;
-  /* Matching home page primary button colors */
-  background-color: var(--secondary);
-  color: white;
-}
-
-.service-item .learn-more:hover {
-  background-color: var(--secondary-light);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
-}
-
-/* Style for 'Book This Service' button within service items */
-.service-item .btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.6rem 1.4rem; /* Smaller size */
-  font-size: 0.9rem; /* Smaller size */
-  min-width: 120px; /* Smaller size */
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  transition: var(--transition);
-  border-radius: 4px;
-  font-family: inherit;
-  line-height: 1;
-  white-space: nowrap;
-  text-align: center;
-  /* Matching home page secondary button colors */
-  background-color: transparent;
-  color: var(--primary);
-  border: 2px solid var(--primary);
-  box-shadow: none;
-}
-
-.service-item .btn-secondary:hover {
-  background-color: var(--primary);
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
 /* Animations */
 @keyframes fadeInUp {
   from {
@@ -696,10 +751,29 @@
   
   .service-item {
     padding: 1.5rem;
+    min-height: 260px;
   }
   
   .service-item h4 {
     font-size: 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+  
+  .service-item-content {
+    margin-bottom: 1.5rem;
+  }
+  
+  .service-item-buttons {
+    gap: 0.75rem;
+    justify-content: center; /* Center buttons on mobile */
+  }
+  
+  .service-item .learn-more,
+  .service-item .btn-secondary {
+    padding: 0.7rem 1.3rem;
+    font-size: 0.9rem;
+    min-width: 120px;
+    max-width: 140px;
   }
   
   .services-cta {
@@ -775,7 +849,31 @@
   }
   
   .service-item {
-    padding: 1rem;
+    padding: 1.25rem;
+    min-height: 240px;
+  }
+  
+  .service-item h4 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+  }
+  
+  .service-item-content {
+    margin-bottom: 1.25rem;
+  }
+  
+  .service-item-buttons {
+    flex-direction: column; /* Stack buttons vertically on very small screens */
+    gap: 0.75rem;
+    align-items: stretch; /* Make buttons full width */
+  }
+  
+  .service-item .learn-more,
+  .service-item .btn-secondary {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    min-width: 100%;
+    max-width: 100%;
   }
   
   .category-title {
@@ -1278,3 +1376,193 @@
   background: rgba(74, 144, 164, 0.2);
   color: #1a365d;
 }
+
+/* -------------------------------------------------------------
+   Responsive Typography & Buttons (Fluid with clamp())
+   These overrides make all text and buttons scale smoothly
+   across screen sizes while remaining scoped to Services page
+-------------------------------------------------------------- */
+
+/* Hero typography */
+.services-page .services-hero h1 {
+  font-size: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+}
+
+.services-page .services-hero p {
+  font-size: clamp(1rem, 0.9rem + 0.6vw, 1.3rem);
+}
+
+/* Section headers and descriptions */
+.services-page .dashboard-header h1,
+.services-page .section-header h2 {
+  font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
+  line-height: 1.2;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.services-page .dashboard-header p,
+.services-page .section-header p {
+  font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.2rem);
+  line-height: 1.6;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Category titles */
+.services-page .category-title {
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+}
+
+/* Cards and items headings */
+.services-page .service-content h3 {
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.4rem);
+}
+
+.services-page .service-item h4 {
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.4rem);
+}
+
+/* Body copy */
+.services-page .service-item p,
+.services-page .service-content p {
+  font-size: clamp(0.9rem, 0.85rem + 0.4vw, 1rem);
+}
+
+/* Links inside cards */
+.services-page .learn-more {
+  font-size: clamp(0.9rem, 0.85rem + 0.3vw, 1rem);
+}
+
+/* Base button sizing - fluid */
+.services-page .btn,
+.service-card .btn,
+.service-details .btn {
+  font-size: clamp(0.9rem, 0.85rem + 0.3vw, 1rem);
+  padding: clamp(0.5rem, 0.4rem + 0.4vw, 0.75rem)
+           clamp(1rem, 0.8rem + 0.6vw, 1.5rem);
+  min-width: clamp(120px, 90px + 10vw, 180px);
+}
+
+/* Specific buttons within service items */
+.services-page .service-item .learn-more {
+  font-size: clamp(0.9rem, 0.85rem + 0.3vw, 1rem);
+  padding: clamp(0.5rem, 0.45rem + 0.35vw, 0.7rem)
+           clamp(1rem, 0.9rem + 0.5vw, 1.4rem);
+  min-width: clamp(120px, 95px + 8vw, 170px);
+}
+
+.services-page .service-item .btn-secondary {
+  font-size: clamp(0.9rem, 0.85rem + 0.3vw, 1rem);
+  padding: clamp(0.5rem, 0.45rem + 0.35vw, 0.7rem)
+           clamp(1rem, 0.9rem + 0.5vw, 1.4rem);
+  min-width: clamp(120px, 95px + 8vw, 170px);
+}
+
+/* Additional responsive fixes for dashboard header */
+@media (max-width: 767px) {
+  .dashboard-header {
+    margin-bottom: 2rem;
+    padding: 0 1rem;
+  }
+  
+  .dashboard-header h1 {
+    margin-bottom: 1rem;
+    text-align: center;
+    width: 100%;
+  }
+  
+  .dashboard-header p {
+    text-align: center;
+    margin: 0 auto;
+    max-width: 100%;
+    padding: 0 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-header {
+    margin-bottom: 1.5rem;
+    padding: 0 0.5rem;
+  }
+  
+  .dashboard-header h1 {
+    font-size: clamp(1.8rem, 1.5rem + 1vw, 2.2rem);
+    margin-bottom: 0.8rem;
+  }
+  
+  .dashboard-header p {
+    font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.1rem);
+    line-height: 1.6;
+    padding: 0;
+  }
+}
+
+/* Ensure proper spacing between header and service categories */
+.service-categories {
+  margin-top: 2rem;
+  clear: both;
+  position: relative;
+  z-index: 0;
+}
+
+/* Fix for very small screens */
+@media (max-width: 320px) {
+  .dashboard-header {
+    margin-bottom: 1rem;
+  }
+  
+  .dashboard-header h1 {
+    font-size: 1.6rem;
+    margin-bottom: 0.6rem;
+  }
+  
+  .dashboard-header p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  
+  .service-categories {
+    margin-top: 1rem;
+  }
+}
+
+/* Enhanced service grid layouts for better visual balance */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-bottom: 0;
+  align-items: stretch; /* Ensure all cards have equal height */
+}
+
+/* Specific styling for learn more button */
+.service-item .learn-more {
+  background-color: var(--secondary);
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+
+.service-item .learn-more:hover {
+  background-color: var(--secondary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Specific styling for secondary button */
+.service-item .btn-secondary {
+  background-color: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  box-shadow: none;
+}
+
+.service-item .btn-secondary:hover {
+  background-color: var(--primary);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+
