@@ -36,7 +36,14 @@ const PublicNavbar = () => {
           {/* Logo */}
           <Link to="/home" className="public-navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />
-            <span className="public-navbar-logo-text">AdvocateUs</span>
+            <span className="public-navbar-logo-text" style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontWeight: 700,
+              fontSize: '1.8rem',
+              color: 'var(--primary-dark)',
+              margin: 0,
+              letterSpacing: '-0.5px',
+            }}>AdvocateUs</span>
           </Link>
 
           {/* Desktop Navigation */}
