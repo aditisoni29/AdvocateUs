@@ -29,34 +29,9 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
   // Ensure navbar is always visible with proper styling
   return (
-    <nav className="navbar" style={{
-      display: 'block',
-      visibility: 'visible',
-      opacity: 1,
-      position: 'sticky',
-      top: 0,
-      zIndex: 9999,
-      background: 'white',
-      borderBottom: '1px solid #e5e7eb',
-      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-      width: '100%',
-      minHeight: '64px'
-    }}>
-      <div className="navbar-container" style={{
-        maxWidth: '1280px',
-        margin: '0 auto',
-        padding: '0 1.5rem',
-        position: 'relative'
-      }}>
-        <div className="navbar-content" style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '0.75rem 0',
-          minHeight: '64px',
-          gap: '2.5rem',
-          paddingLeft: '3rem'
-        }}>
+    <nav className="navbar">
+      <div className="navbar-container">
+        <div className="navbar-content">
           {/* Sidebar Toggle Button - Only show on dashboard pages */}
           {isDashboardPage && (
             <button
@@ -64,23 +39,6 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               onClick={onSidebarToggle}
               aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
               title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: '#ffffff',
-                border: '1px solid #e5e7eb',
-                color: '#6b7280',
-                cursor: 'pointer',
-                padding: '0.5rem',
-                borderRadius: '8px',
-                marginRight: '1rem',
-                minWidth: '40px',
-                minHeight: '40px',
-                position: 'absolute',
-                left: 0,
-                zIndex: 10
-              }}
             >
               {sidebarOpen ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -95,54 +53,25 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           )}
 
           {/* Logo */}
-          <Link to="/attorney-dashboard" className="navbar-logo" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            textDecoration: 'none',
-            color: 'inherit',
-            marginRight: '2.5rem',
-            marginLeft: 0
-          }}>
+          <Link to="/attorney-dashboard" className="navbar-logo">
             <img
               src={logo}
               alt="AdvocateUs Logo"
-              style={{ height: '2rem', width: 'auto' }}
             />
             <span
               className="navbar-logo-text"
-              style={{
-                fontSize: '1.25rem',
-                fontWeight: 700,
-                color: '#1f2937',
-                fontFamily: 'Cormorant Garamond, serif'
-              }}
             >
               AdvocateUs
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="navbar-links" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '2rem',
-            listStyle: 'none',
-            margin: 0,
-            padding: 0
-          }}>
+          <ul className="navbar-links">
             {navLinks.map((link) => (
               <li key={link.to}>
                 <Link
                   to={link.to}
                   className={`navbar-link ${isActive(link.to) ? 'active' : ''}`}
-                  style={{
-                    color: isActive(link.to) ? '#2563eb' : '#374151',
-                    textDecoration: 'none',
-                    fontWeight: isActive(link.to) ? 600 : 500,
-                    fontSize: '0.875rem',
-                    padding: '0.5rem 0'
-                  }}
                 >
                   {link.label}
                 </Link>
@@ -151,26 +80,11 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           </ul>
 
           {/* User Menu */}
-          <div className="navbar-user" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '1rem'
-          }}>
+          <div className="navbar-user">
             <div className="navbar-user-menu" style={{ position: 'relative' }}>
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className="navbar-user-button"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '0.5rem',
-                  borderRadius: '0.375rem',
-                  transition: 'background-color 0.2s ease'
-                }}
               >
                 <div className={`navbar-user-avatar attorney`} style={{
                   width: '2rem',
@@ -275,13 +189,6 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
             className="navbar-mobile-button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
-            style={{
-              display: 'none',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '0.5rem'
-            }}
           >
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '1.5rem', height: '1.5rem' }}>
               {mobileMenuOpen ? (
@@ -295,16 +202,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="navbar-mobile-menu" style={{
-            position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: 0,
-            backgroundColor: 'white',
-            borderTop: '1px solid #e5e7eb',
-            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-            zIndex: 50
-          }}>
+          <div className="navbar-mobile-menu">
             <ul className="navbar-mobile-links" style={{
               listStyle: 'none',
               margin: 0,
