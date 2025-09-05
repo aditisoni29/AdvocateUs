@@ -36,10 +36,26 @@ const SignupLawFirm = (props) => {
 
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
-    ...initialStep1,
-    ...initialStep2,
-    ...initialStep3,
-  });
+  // Step 1 fields
+  fullName: '',
+  email: '',
+  phone: '',
+  password: '',
+  confirmPassword: '',
+  userType: 'firm',
+  // Step 2 fields
+  firmName: '',
+  firmAddress: '',
+  regNumber: '',
+  cityState: '',
+  website: '',
+  // Step 3 fields
+  years: '',
+  specialization: '',
+  barIdFile: null,
+  idProof: null,
+});
+
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 

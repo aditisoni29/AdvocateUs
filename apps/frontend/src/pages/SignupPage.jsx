@@ -9,22 +9,21 @@ import SignupLawFirmStep3 from './admin/SignupLawFirmStep3';
 import SignupLawyer from './attorney/SignupLawyer';
 import SignupClient from './client/SignupClient';
 import FacebookLogin from '../components/auth/FacebookLogin';
+import { useAuth } from '../context/client/AuthContext'; // Import AuthContext
 
 import '../styles/pages/SignupGlobal.css';
 
 const SignupPage = () => {
-  const { accountType } = useParams(); // "client" | "lawyer" | "lawfirm"
+  const { accountType } = useParams();
   const navigate = useNavigate();
-  
-  // Add loading state for Google OAuth
+  const { signup } = useAuth();
+
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isFacebookLoading, setIsFacebookLoading] = useState(false);
-
-  // track steps for multi-step roles
   const [lawyerStep, setLawyerStep] = useState(1);
   const [lawFirmStep, setLawFirmStep] = useState(1);
 
-  // LIFTED STATE: Always define hooks at the top level!
+  // Updated lawFirmData state with all required fields
   const [lawFirmData, setLawFirmData] = useState({
     fullName: '',
     email: '',
@@ -41,13 +40,12 @@ const SignupPage = () => {
     years: '',
     specialization: '',
     idProof: null,
+    barIdFile: null // Added barIdFile field
   });
 
-  // Prefill state for Google autofill
   const [clientGooglePrefill, setClientGooglePrefill] = useState(null);
   const [lawyerGooglePrefill, setLawyerGooglePrefill] = useState(null);
 
-  // reset step counters whenever the role changes
   useEffect(() => {
     setLawyerStep(1);
     setLawFirmStep(1);
@@ -56,6 +54,128 @@ const SignupPage = () => {
   const handleBackToTypeSelection = () => {
     navigate('/signup');
   };
+  // Handle law firm submission to MongoDB
+  const handleLawFirmSubmit = async () => {
+    try {
+      // Validate required fields except files
+      const requiredFields = [
+        'fullName',
+        'email',
+        'phone',
+        'password',
+        'firmName',
+        'firmAddress',
+        'regNumber',
+        'cityState',
+        'years',
+        'specialization'
+      ];
+
+      const missingFields = requiredFields.filter(field => !lawFirmData[field]);
+      if (missingFields.length > 0) {
+        throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+      }
+
+      // Log the complete form data for debugging
+      console.log('Complete form data:', {
+        ...lawFirmData,
+        password: '[HIDDEN]',
+        confirmPassword: '[HIDDEN]'
+      });
+
+      const payload = new FormData();
+
+      // Basic info with validation
+      if (!lawFirmData.fullName?.trim()) {
+        throw new Error('Full name is required');
+      }
+      const parts = lawFirmData.fullName.trim().split(/\s+/);
+      const firstName = parts[0];
+      const lastName = parts.length > 1 ? parts.slice(1).join(' ') : '';
+
+      // Append basic info
+      payload.append('fullName', lawFirmData.fullName.trim());
+      payload.append('firstName', firstName);
+      payload.append('lastName', lastName);
+      payload.append('email', lawFirmData.email.trim());
+      payload.append('password', lawFirmData.password);
+      payload.append('phone', lawFirmData.phone.trim());
+      payload.append('userType', 'firm');
+
+      // Firm info
+      payload.append('firmName', lawFirmData.firmName.trim());
+      payload.append('firmAddress', lawFirmData.firmAddress.trim());
+      payload.append('regNumber', lawFirmData.regNumber.trim());
+      payload.append('cityState', lawFirmData.cityState.trim());
+      payload.append('website', (lawFirmData.website || '').trim());
+
+      // Professional info
+      // Generate a temporary barId if not provided
+      const tempBarId = `TEMP-${new Date().getTime()}-${Math.random().toString(36).substr(2, 9)}`;
+      payload.append('barId', lawFirmData.barId?.trim() || tempBarId);
+      payload.append('years', lawFirmData.years.toString());
+      payload.append('specialization', lawFirmData.specialization.trim());
+
+      // File handling - only append if they exist
+      if (lawFirmData.idProof instanceof File) {
+        payload.append('idProof', lawFirmData.idProof);
+        console.log('Appending idProof file:', lawFirmData.idProof.name);
+      }
+      
+      if (lawFirmData.barIdFile instanceof File) {
+        payload.append('barIdFile', lawFirmData.barIdFile);
+        console.log('Appending barIdFile:', lawFirmData.barIdFile.name);
+      }
+
+      // Log the FormData entries for debugging
+      console.log('FormData contents:');
+      for (let [key, value] of payload.entries()) {
+        if (key === 'password') {
+          console.log(`${key}: [HIDDEN]`);
+        } else if (value instanceof File) {
+          console.log(`${key}: File - ${value.name} (${value.type})`);
+        } else {
+          console.log(`${key}: ${value}`);
+        }
+      }
+
+      // Attempt signup
+      const user = await signup(payload);
+      console.log('Law firm registration response:', user);
+      
+      if (!user) {
+        throw new Error('No response received from server');
+      }
+
+      alert('Registration successful! Redirecting to dashboard...');
+      navigate('/admin-dashboard');
+    } catch (error) {
+      // Enhanced error logging
+      console.error('Law firm registration failed:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+        stack: error.stack
+      });
+      
+      // Show a more user-friendly error message
+      let errorMessage = 'Registration failed: ';
+      if (error.response?.data?.message) {
+        errorMessage += error.response.data.message;
+      } else if (error.message) {
+        errorMessage += error.message;
+      } else {
+        errorMessage += 'Please try again and ensure all required fields are filled.';
+      }
+      
+      alert(errorMessage);
+    }
+  };
+
+  // Keep existing OAuth handlers...
+
+
+
 
   // Google OAuth Success Handler for prefill only
   const handleGoogleSuccess = (credentialResponse) => {
@@ -63,7 +183,7 @@ const SignupPage = () => {
       try {
         const base64Url = token.split('.')[1];
         const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
           return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
         }).join(''));
         return JSON.parse(jsonPayload);
@@ -99,7 +219,10 @@ const SignupPage = () => {
       fullName: facebookData.name,
       email: facebookData.email
     };
-    
+    let formContent = null;
+    let progressIndicator = null;
+    let pageTitle = "Create Your Account";
+
     switch (accountType) {
       case 'client':
         setClientGooglePrefill(userInfo);
@@ -108,12 +231,64 @@ const SignupPage = () => {
         setLawyerGooglePrefill(userInfo);
         break;
       case 'lawfirm':
-        setLawFirmData(prev => ({ 
-          ...prev, 
-          fullName: userInfo.fullName || prev.fullName, 
-          email: userInfo.email || prev.email 
-        }));
+        pageTitle = "Create Your Business Account (Law Firm)";
+        if (lawFirmStep === 1) {
+          progressIndicator = "Step 1 of 3";
+          formContent = (
+            <SignupLawFirmStep1
+              formData={lawFirmData}
+              setFormData={setLawFirmData}
+              onNext={() => {
+                const step1Fields = ['fullName', 'email', 'phone', 'password', 'confirmPassword'];
+                const missingFields = step1Fields.filter(field => !lawFirmData[field]);
+                if (missingFields.length > 0) {
+                  alert(`Please fill in all required fields: ${missingFields.join(', ')}`);
+                  return;
+                }
+                setLawFirmStep(2);
+              }}
+              googlePrefill={lawFirmData.fullName && lawFirmData.email ? { fullName: lawFirmData.fullName, email: lawFirmData.email } : null}
+            />
+          );
+        } else if (lawFirmStep === 2) {
+          progressIndicator = "Step 2 of 3";
+          formContent = (
+            <SignupLawFirmStep2
+              formData={lawFirmData}
+              setFormData={setLawFirmData}
+              onNext={() => {
+                const step2Fields = ['firmName', 'firmAddress', 'regNumber', 'cityState'];
+                const missingFields = step2Fields.filter(field => !lawFirmData[field]);
+                if (missingFields.length > 0) {
+                  alert(`Please fill in all required fields: ${missingFields.join(', ')}`);
+                  return;
+                }
+                setLawFirmStep(3);
+              }}
+              onBack={() => setLawFirmStep(1)}
+            />
+          );
+        } else {
+          progressIndicator = "Step 3 of 3";
+          formContent = (
+            <SignupLawFirmStep3
+              formData={lawFirmData}
+              setFormData={setLawFirmData}
+              onBack={() => setLawFirmStep(2)}
+              onSubmit={() => {
+                const step3Fields = ['barId', 'years', 'specialization'];
+                const missingFields = step3Fields.filter(field => !lawFirmData[field]);
+                if (missingFields.length > 0) {
+                  alert(`Please fill in all required fields: ${missingFields.join(', ')}`);
+                  return;
+                }
+                handleLawFirmSubmit();
+              }}
+            />
+          );
+        }
         break;
+
       default:
         break;
     }
@@ -157,8 +332,8 @@ const SignupPage = () => {
         progressIndicator = "Step 1 of 3";
         formContent = (
           <SignupLawFirmStep1
-            lawFirmData={lawFirmData}
-            setLawFirmData={setLawFirmData}
+            formData={lawFirmData}
+            setFormData={setLawFirmData}
             onNext={() => setLawFirmStep(2)}
             googlePrefill={lawFirmData.fullName && lawFirmData.email ? { fullName: lawFirmData.fullName, email: lawFirmData.email } : null}
           />
@@ -167,8 +342,8 @@ const SignupPage = () => {
         progressIndicator = "Step 2 of 3";
         formContent = (
           <SignupLawFirmStep2
-            lawFirmData={lawFirmData}
-            setLawFirmData={setLawFirmData}
+            formData={lawFirmData}
+            setFormData={setLawFirmData}
             onNext={() => setLawFirmStep(3)}
             onBack={() => setLawFirmStep(1)}
           />
@@ -177,10 +352,10 @@ const SignupPage = () => {
         progressIndicator = "Step 3 of 3";
         formContent = (
           <SignupLawFirmStep3
-            lawFirmData={lawFirmData}
-            setLawFirmData={setLawFirmData}
+            formData={lawFirmData}
+            setFormData={setLawFirmData}
             onBack={() => setLawFirmStep(2)}
-            onSuccess={() => navigate('/admin-dashboard')}
+            onSubmit={handleLawFirmSubmit}  // Changed to use the new handler
           />
         );
       }

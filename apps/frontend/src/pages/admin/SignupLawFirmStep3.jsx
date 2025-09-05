@@ -1,88 +1,118 @@
 // src/pages/admin/SignupLawFirmStep3.jsx
 
-import React from 'react';
+import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
 import { LAW_FIRM_STEP3_VALIDATION_RULES, validateForm } from '../../utils/validation';
 
 const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
-const SignupLawFirmStep3 = ({ formData = {}, setFormData, errors = {}, setErrors, isSubmitting, onSubmit, onBack }) => {
-  
-  // DEBUG: Log all props
-  console.log('=== STEP 3 PROPS DEBUG ===');
-  console.log('onSubmit type:', typeof onSubmit);
-  console.log('onSubmit value:', onSubmit);
-  console.log('onBack type:', typeof onBack);
-  console.log('formData:', formData);
-  const lawFirmData = formData; // Define lawFirmData as an alias for formData
-  console.log('lawFirmData:', lawFirmData);
-  console.log('errors:', errors);
-  console.log('isSubmitting:', isSubmitting);
-  console.log('========================');
-  
+
+function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors, isSubmitting, onSubmit, onBack }) {
+  const [fileNames, setFileNames] = useState({
+    barIdFile: '',
+    idProof: ''
+  });
+
   const handleInputChange = (e) => {
-  const { name, value, type, files } = e.target;
-  
-  if (type === 'file') {
-    setFormData(prev => ({          // ← Changed
-      ...prev,
-      [name]: files[0]
-    }));
-  } else {
-    setFormData(prev => ({          // ← Changed
-      ...prev,
-      [name]: value
-    }));
-  }
-  
-  // Real-time validation for non-file fields
-  if (name !== 'barIdFile' && name !== 'idProof') {
-    if (errors[name]) {
-      setErrors(prev => ({
+    const { name, value, type, files } = e.target;
+
+    if (type === 'file') {
+      const file = files[0];
+      if (file) {
+        // Validate file type
+        const validTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+        if (!validTypes.includes(file.type)) {
+          setErrors(prev => ({
+            ...prev,
+            [name]: 'Invalid file type. Please upload a JPG, PNG or PDF file.'
+          }));
+          return;
+        }
+
+        // Validate file size (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          setErrors(prev => ({
+            ...prev,
+            [name]: 'File is too large. Maximum size is 5MB.'
+          }));
+          return;
+        }
+
+        setFormData(prev => ({
+          ...prev,
+          [name]: file
+        }));
+        setFileNames(prev => ({
+          ...prev,
+          [name]: file.name
+        }));
+
+        // Clear any previous errors
+        if (errors[name]) {
+          setErrors(prev => ({
+            ...prev,
+            [name]: ''
+          }));
+        }
+      }
+    } else {
+      setFormData(prev => ({
         ...prev,
-        [name]: ''
-      }));
-    }
-  }
-};
-
-  const handleBlur = (e) => {
-    const { name } = e.target;
-    if (!LAW_FIRM_STEP3_VALIDATION_RULES[name]) return;
-
-    const fieldErrors = validateForm(
-      { [name]: formData[name] || '' },
-      { [name]: LAW_FIRM_STEP3_VALIDATION_RULES[name] }
-    );
-
-    if (fieldErrors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: fieldErrors[name]
+        [name]: value
       }));
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // DEBUG: Check onSubmit before calling
-    console.log('=== HANDLE SUBMIT DEBUG ===');
-    console.log('About to call onSubmit');
-    console.log('onSubmit type:', typeof onSubmit);
-    console.log('onSubmit exists:', !!onSubmit);
+    // Validate required fields
+    const requiredFields = ['years', 'specialization'];
+    const missingFields = requiredFields.filter(field => !formData[field]);
     
-    if (typeof onSubmit !== 'function') {
-      console.error('ERROR: onSubmit is not a function!');
-      console.error('Received onSubmit:', onSubmit);
+    // Validate files
+    if (!formData.barIdFile) {
+      missingFields.push('barIdFile');
+    }
+    if (!formData.idProof) {
+      missingFields.push('idProof');
+    }
+
+    if (missingFields.length > 0) {
+      setErrors(prev => ({
+        ...prev,
+        ...missingFields.reduce((acc, field) => ({
+          ...acc,
+          [field]: 'This field is required'
+        }), {})
+      }));
       return;
     }
-    
-    onSubmit();
+
+    // Create FormData object
+    const formDataToSend = new FormData();
+    Object.keys(formData).forEach(key => {
+      if (key === 'barIdFile' || key === 'idProof') {
+        if (formData[key] instanceof File) {
+          formDataToSend.append(key, formData[key]);
+        }
+      } else {
+        formDataToSend.append(key, formData[key]);
+      }
+    });
+
+    try {
+      await onSubmit(formDataToSend);
+    } catch (error) {
+      console.error('Form submission error:', error);
+      setErrors(prev => ({
+        ...prev,
+        submit: error.message || 'An error occurred during submission'
+      }));
+    }
   };
 
-  // Rest of your component JSX stays the same...
   return (
     <div className="signup-form-outer-center">
       <div className="signup-form-wrapper">
@@ -94,20 +124,27 @@ const SignupLawFirmStep3 = ({ formData = {}, setFormData, errors = {}, setErrors
         </p>
 
         <form onSubmit={handleSubmit} className="signup-form-main">
-          
           {/* Bar Council ID File Upload */}
           <div>
             <label className="signup-label-main">
               Upload Bar Council ID <span style={{ color: 'red' }}>*</span>
             </label>
-            <input
-              className="signup-input-main"
-              type="file"
-              name="barIdFile"
-              accept="image/jpeg,image/png,application/pdf"
-              onChange={handleInputChange}
-              required
-            />
+            <div className="file-input-wrapper">
+              <input
+                type="file"
+                name="barIdFile"
+                onChange={handleInputChange}
+                accept="image/jpeg,image/png,application/pdf"
+                style={{ display: 'none' }}
+                id="barIdFile"
+              />
+              <label 
+                htmlFor="barIdFile" 
+                className="signup-input-main file-input-label"
+              >
+                {fileNames.barIdFile || 'Choose Bar ID File'}
+              </label>
+            </div>
             {errors.barIdFile && <div className="signup-error-main">{errors.barIdFile}</div>}
           </div>
 
@@ -124,8 +161,6 @@ const SignupLawFirmStep3 = ({ formData = {}, setFormData, errors = {}, setErrors
               max="50"
               value={formData.years}
               onChange={handleInputChange}
-              onBlur={handleBlur}
-              placeholder="Enter years of experience"
               required
             />
             {errors.years && <div className="signup-error-main">{errors.years}</div>}
@@ -141,7 +176,6 @@ const SignupLawFirmStep3 = ({ formData = {}, setFormData, errors = {}, setErrors
               name="specialization"
               value={formData.specialization}
               onChange={handleInputChange}
-              onBlur={handleBlur}
               required
             >
               <option value="">Select specialization</option>
@@ -157,14 +191,22 @@ const SignupLawFirmStep3 = ({ formData = {}, setFormData, errors = {}, setErrors
             <label className="signup-label-main">
               Upload ID Proof <span style={{ color: 'red' }}>*</span>
             </label>
-            <input
-              className="signup-input-main"
-              type="file"
-              name="idProof"
-              accept="image/jpeg,image/png,application/pdf"
-              onChange={handleInputChange}
-              required
-            />
+            <div className="file-input-wrapper">
+              <input
+                type="file"
+                name="idProof"
+                onChange={handleInputChange}
+                accept="image/jpeg,image/png,application/pdf"
+                style={{ display: 'none' }}
+                id="idProof"
+              />
+              <label 
+                htmlFor="idProof" 
+                className="signup-input-main file-input-label"
+              >
+                {fileNames.idProof || 'Choose ID Proof File'}
+              </label>
+            </div>
             {errors.idProof && <div className="signup-error-main">{errors.idProof}</div>}
           </div>
 
@@ -189,6 +231,26 @@ const SignupLawFirmStep3 = ({ formData = {}, setFormData, errors = {}, setErrors
       </div>
     </div>
   );
-};
+}
 
 export default SignupLawFirmStep3;
+
+// In your AuthContext.js or wherever your signup function is defined
+const signup = async (formData) => {
+  try {
+    const response = await fetch('/api/auth/register', {
+      method: 'POST',
+      body: formData, // Don't set Content-Type header, browser will set it with boundary
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Registration failed');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Signup error:', error);
+    throw error;
+  }
+};

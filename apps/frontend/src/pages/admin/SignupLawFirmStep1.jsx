@@ -18,43 +18,31 @@ const LawFirmIcon = () => (
   </svg>
 );
 
-const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill }) => {
-  
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
-    userType: 'firm',
-  });
-
+const SignupLawFirmStep1 = ({ formData, setFormData, onNext, googlePrefill }) => {
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isFacebookLoading, setIsFacebookLoading] = useState(false);
-  // Email Verification (OTP)
-  const [emailVerificationStep, setEmailVerificationStep] = useState('input'); // 'input' | 'otp' | 'verified'
+  const [emailVerificationStep, setEmailVerificationStep] = useState('input');
   const [emailOtp, setEmailOtp] = useState('');
   const [isSendingEmailOtp, setIsSendingEmailOtp] = useState(false);
   const [isVerifyingEmailOtp, setIsVerifyingEmailOtp] = useState(false);
   const [emailVerificationError, setEmailVerificationError] = useState('');
   const [emailVerificationInfo, setEmailVerificationInfo] = useState('');
 
+  // ✅ FIX 1: Remove setFormData from dependencies to prevent infinite loop
+ // src/components/client/features/auth/SignupLawFirmStep1.jsx
 
- 
-
-  // Watch for Google prefill data
-  useEffect(() => {
-    if (googlePrefill) {
-      setFormData(prev => ({
-        ...prev,
-        fullName: googlePrefill.fullName || prev.fullName,
-        email: googlePrefill.email || prev.email
-      }));
-    }
-  }, [googlePrefill]);
+useEffect(() => {
+  if (googlePrefill && googlePrefill.fullName && googlePrefill.email) {
+    setFormData(prev => ({
+      ...prev,
+      fullName: googlePrefill.fullName || prev.fullName,
+      email: googlePrefill.email || prev.email
+    }));
+  }
+}, [googlePrefill]); // <-- CORRECT: Only depend on the data that triggers the effect. // ← Only depend on googlePrefill, not setFormData
 
   const handleInputChange = e => {
     const { name, value } = e.target;
@@ -84,8 +72,8 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
       return;
     }
 
-    // ✅ Fix: merge instead of overwrite
-    setLawFirmData((prev) => ({
+    // ✅ FIX 2: Use correct function name
+    setFormData((prev) => ({
       ...prev,
       ...formData,
     }));
@@ -203,7 +191,7 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
           )}
         </div>
 
-        {/* Email */}
+        {/* ✅ FIX 3: Fixed Email section - removed duplicate input */}
         <div>
           <label className="signup-label-main">Email</label>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -237,14 +225,7 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
               </button>
             )}
           </div>
-          <input
-            className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleInputChange}
-            placeholder="you@example.com"
-          />
+          {/* ✅ REMOVED: Duplicate email input field */}
           {errors.email && (
             <div className="signup-error-main" style={{ 
               color: '#dc2626', 
@@ -422,15 +403,15 @@ const SignupLawFirmStep1 = ({ lawFirmData, setLawFirmData, onNext, googlePrefill
       <div style={{ textAlign: 'center', marginTop: 24 }}>
         <div style={{ color: '#64748b', fontSize: '14px', marginBottom: 16 }}>or continue with</div>
         
-                 {/* Google OAuth Button */}
-         <div style={{ marginBottom: 12 }}>
-           <GoogleLogin 
-             onSuccess={handleGoogleSuccess} 
-             onError={handleGoogleError}
-             isLoading={isGoogleLoading}
-             setIsLoading={setIsGoogleLoading}
-           />
-         </div>
+        {/* Google OAuth Button */}
+        <div style={{ marginBottom: 12 }}>
+          <GoogleLogin 
+            onSuccess={handleGoogleSuccess} 
+            onError={handleGoogleError}
+            isLoading={isGoogleLoading}
+            setIsLoading={setIsGoogleLoading}
+          />
+        </div>
         
         {/* Facebook OAuth Button */}
         <div style={{ marginBottom: 16 }}>
