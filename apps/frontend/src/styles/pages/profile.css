@@ -242,7 +242,7 @@ body, .profile-page {
 }
 
 .appointment-status.Confirmed {
-  background: #4caf50; /* Green */
+  background: #4caf50; /* Green color */
 }
 
 .appointment-status.Pending {
