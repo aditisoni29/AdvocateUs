@@ -1,4 +1,4 @@
-/* profile.css */
+/* profile.css - Responsive Version */
 
 body, .profile-page {
   font-family: 'Segoe UI', sans-serif;
@@ -200,92 +200,6 @@ body, .profile-page {
 }
 
 .appointment-card {
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-  padding: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.appointment-info {
-  flex: 1;
-}
-
-.appointment-primary h4 {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #222;
-}
-
-.appointment-lawyer {
-  color: #666;
-  font-size: 0.95rem;
-}
-
-.appointment-details p {
-  margin: 4px 0;
-  font-size: 0.9rem;
-  color: #444;
-}
-
-.appointment-status {
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-transform: capitalize;
-  background: #ccc;
-  color: #fff;
-}
-
-.appointment-status.Confirmed {
-  background: #4caf50; /* Green color */
-}
-
-.appointment-status.Pending {
-  background: #f0ad4e;
-}
-
-.btn {
-  padding: 8px 16px;
-  border: none;
-  font-weight: 600;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: background 0.3s ease;
-}
-
-.btn-primary {
-  background: #0077ff;
-  color: white;
-}
-
-.btn-primary:hover {
-  background: #005edc;
-}
-
-.btn-secondary {
-  background: #ddd;
-  color: #222;
-}
-
-.btn-secondary:hover {
-  background: #bbb;
-}
-
-.empty-state {
-  padding: 20px;
-  text-align: center;
-  background: #f2f2f2;
-  border-radius: 12px;
-  color: #666;
-}
-
-.appointment-card {
   background: #ffffff;
   border-radius: 16px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
@@ -339,6 +253,14 @@ body, .profile-page {
   color: #333;
 }
 
+.appointment-status.Confirmed {
+  background: #4caf50; /* Green color */
+}
+
+.appointment-status.Pending {
+  background: #f0ad4e;
+}
+
 .appointment-status.confirmed {
   background-color: #d4f5dc;
   color: #2e7d32;
@@ -355,4 +277,389 @@ body, .profile-page {
   background-color: #f8d7da;
   color: #721c24;
   box-shadow: inset 0 0 0 2px #721c24;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.3s ease;
+}
+
+.btn-primary {
+  background: #0077ff;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #005edc;
+}
+
+.btn-secondary {
+  background: #ddd;
+  color: #222;
+}
+
+.btn-secondary:hover {
+  background: #bbb;
+}
+
+.empty-state {
+  padding: 20px;
+  text-align: center;
+  background: #f2f2f2;
+  border-radius: 12px;
+  color: #666;
+}
+
+/* RESPONSIVE MEDIA QUERIES */
+
+/* Large Screens (1200px and up) */
+@media (min-width: 1200px) {
+  .profile-content {
+    padding: 40px 20px;
+  }
+  
+  .upper-box {
+    gap: 40px;
+  }
+}
+
+/* Medium to Large Screens (992px to 1199px) */
+@media (max-width: 1199px) {
+  .profile-content {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  
+  .upper-box {
+    max-width: 960px;
+  }
+}
+
+/* Medium Screens (768px to 991px) */
+@media (max-width: 991px) {
+  .profile-header h1 {
+    font-size: 2.2rem;
+  }
+  
+  .profile-content {
+    gap: 25px;
+    padding: 25px 15px;
+  }
+  
+  .upper-box {
+    gap: 25px;
+    flex-direction: column;
+  }
+  
+  .profile-sidebar,
+  .profile-info-card {
+    min-width: unset;
+    width: 100%;
+  }
+  
+  .appointment-card {
+    padding: 18px 20px;
+  }
+  
+  .section-header h3 {
+    font-size: 1.4rem;
+  }
+}
+
+/* Small to Medium Screens (576px to 767px) */
+@media (max-width: 767px) {
+  .profile-header {
+    padding: 30px 15px 15px;
+  }
+  
+  .profile-header h1 {
+    font-size: 2rem;
+  }
+  
+  .profile-header p {
+    font-size: 0.95rem;
+  }
+  
+  .profile-content {
+    gap: 20px;
+    padding: 20px 15px;
+  }
+  
+  .upper-box {
+    gap: 20px;
+  }
+  
+  .profile-sidebar,
+  .profile-info-card {
+    padding: 20px;
+    border-radius: 14px;
+  }
+  
+  .profile-info-card h3 {
+    font-size: 1.2rem;
+  }
+  
+  .header-user-name {
+    font-size: 1.3rem;
+  }
+  
+  .appointment-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 16px 18px;
+  }
+  
+  .appointment-info {
+    width: 100%;
+  }
+  
+  .appointment-status {
+    align-self: flex-end;
+    margin-top: 10px;
+  }
+  
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .section-header h3 {
+    font-size: 1.3rem;
+  }
+  
+  .edit-button {
+    float: none;
+    margin-top: 10px;
+    align-self: flex-start;
+  }
+  
+  .profile-details-list li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .profile-details-list input {
+    width: 100%;
+  }
+}
+
+/* Extra Small Screens (480px to 575px) */
+@media (max-width: 575px) {
+  .profile-header {
+    padding: 25px 10px 10px;
+  }
+  
+  .profile-header h1 {
+    font-size: 1.8rem;
+  }
+  
+  .profile-content {
+    padding: 15px 10px;
+    gap: 15px;
+  }
+  
+  .upper-box {
+    gap: 15px;
+  }
+  
+  .profile-sidebar,
+  .profile-info-card {
+    padding: 18px;
+    border-radius: 12px;
+  }
+  
+  .profile-avatar {
+    width: 70px !important;
+    height: 70px !important;
+    max-width: 70px !important;
+    max-height: 70px !important;
+    min-width: 70px !important;
+    min-height: 70px !important;
+    font-size: 1.1rem;
+  }
+  
+  .profile-avatar-image {
+    max-width: 70px !important;
+    max-height: 70px !important;
+  }
+  
+  .profile-avatar-fallback {
+    width: 70px;
+    height: 70px;
+    font-size: 1.1rem;
+  }
+  
+  .header-user-name {
+    font-size: 1.2rem;
+  }
+  
+  .appointment-card {
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+  
+  .appointment-primary h4 {
+    font-size: 1.1rem;
+  }
+  
+  .appointment-details p,
+  .appointment-lawyer {
+    font-size: 0.85rem;
+  }
+  
+  .appointment-status {
+    font-size: 0.85rem;
+    padding: 6px 12px;
+  }
+  
+  .btn {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+  }
+}
+
+/* Very Small Screens (up to 479px) */
+@media (max-width: 479px) {
+  .profile-header h1 {
+    font-size: 1.6rem;
+  }
+  
+  .profile-header p {
+    font-size: 0.9rem;
+  }
+  
+  .profile-content {
+    padding: 10px 8px;
+  }
+  
+  .profile-sidebar,
+  .profile-info-card {
+    padding: 16px;
+  }
+  
+  .profile-avatar {
+    width: 60px !important;
+    height: 60px !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
+    min-width: 60px !important;
+    min-height: 60px !important;
+    font-size: 1rem;
+  }
+  
+  .profile-avatar-image {
+    max-width: 60px !important;
+    max-height: 60px !important;
+  }
+  
+  .profile-avatar-fallback {
+    width: 60px;
+    height: 60px;
+    font-size: 1rem;
+  }
+  
+  .header-user-name {
+    font-size: 1.1rem;
+  }
+  
+  .member-since {
+    font-size: 0.85rem;
+  }
+  
+  .profile-info-card h3 {
+    font-size: 1.1rem;
+  }
+  
+  .section-header h3 {
+    font-size: 1.2rem;
+  }
+  
+  .appointment-card {
+    padding: 12px 14px;
+  }
+  
+  .appointment-primary h4 {
+    font-size: 1rem;
+  }
+  
+  .appointment-details p,
+  .appointment-lawyer {
+    font-size: 0.8rem;
+  }
+  
+  .appointment-status {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+  }
+}
+
+/* Landscape orientation adjustments for mobile devices */
+@media (max-height: 500px) and (orientation: landscape) {
+  .profile-header {
+    padding: 15px 10px 10px;
+  }
+  
+  .profile-header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .profile-content {
+    padding: 10px;
+  }
+  
+  .profile-sidebar,
+  .profile-info-card {
+    padding: 15px;
+  }
+  
+  .profile-avatar {
+    width: 50px !important;
+    height: 50px !important;
+    max-width: 50px !important;
+    max-height: 50px !important;
+    min-width: 50px !important;
+    min-height: 50px !important;
+    font-size: 0.9rem;
+  }
+  
+  .profile-avatar-image {
+    max-width: 50px !important;
+    max-height: 50px !important;
+  }
+  
+  .profile-avatar-fallback {
+    width: 50px;
+    height: 50px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Hover effects adjustments for touch devices */
+@media (hover: none) {
+  .profile-sidebar:hover,
+  .profile-info-card:hover,
+  .appointment-card:hover {
+    transform: none;
+  }
+  
+  .edit-button:hover {
+    background: #f0f0f0;
+    color: #333;
+  }
+  
+  .btn-primary:hover {
+    background: #0077ff;
+  }
+  
+  .btn-secondary:hover {
+    background: #ddd;
+  }
 }
