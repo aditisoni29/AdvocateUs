@@ -4,7 +4,7 @@ import logo from '../../assets/images/logo.png';
 import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
-const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
+const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
@@ -12,14 +12,14 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
   const isActive = (path) => location.pathname === path;
 
-  const isDashboardPage = location.pathname.startsWith('/attorney-dashboard');
+  const isDashboardPage = location.pathname.startsWith('/dashboard');
 
   const navLinks = [
-    { to: '/attorney-dashboard', label: 'Dashboard' },
-    { to: '/attorney/clients', label: 'My Clients' },
-    { to: '/attorney/cases', label: 'Cases' },
-    { to: '/attorney/elibrary', label: 'E-Library' },
-    { to: '/attorney/causelist', label: 'Cause List' },
+    { to: '/dashboard', label: 'Dashboard' },
+    { to: '/dashboard/cases', label: 'My Cases' },
+    { to: '/dashboard/appointments', label: 'Appointments' },
+    { to: '/dashboard/messages', label: 'Messages' },
+    { to: '/dashboard/documents', label: 'Documents' },
   ];
 
   const handleLogout = () => {
@@ -53,7 +53,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           )}
 
           {/* Logo */}
-          <Link to="/attorney-dashboard" className="navbar-logo">
+          <Link to="/dashboard" className="navbar-logo">
             <img
               src={logo}
               alt="AdvocateUs Logo"
@@ -86,11 +86,11 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className="navbar-user-button"
               >
-                <div className={`navbar-user-avatar attorney`} style={{
+                <div className={`navbar-user-avatar client`} style={{
                   width: '2rem',
                   height: '2rem',
                   borderRadius: '50%',
-                  backgroundColor: '#059669',
+                  backgroundColor: '#8b4513',
                   color: 'white',
                   display: 'flex',
                   alignItems: 'center',
@@ -98,9 +98,9 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   fontWeight: 600,
                   fontSize: '0.875rem'
                 }}>
-                  {currentUser?.fullName?.charAt(0) || currentUser?.firstName?.charAt(0) || currentUser?.name?.charAt(0) || 'A'}
+                  {currentUser?.fullName?.charAt(0) || currentUser?.firstName?.charAt(0) || currentUser?.name?.charAt(0) || 'C'}
                 </div>
-                <span className="navbar-user-name">{(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'U')}</span>
+                <span className="navbar-user-name">{(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'Client')}</span>
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
@@ -120,7 +120,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   minWidth: '12rem'
                 }}>
                   <Link
-                    to="/attorney/profile"
+                    to="/dashboard/profile"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                     style={{
@@ -134,7 +134,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     Profile
                   </Link>
                   <Link
-                    to="/attorney/settings"
+                    to="/dashboard/settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                     style={{
@@ -148,7 +148,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     Settings
                   </Link>
                   <Link
-                    to="/attorney/availability"
+                    to="/dashboard/billing"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                     style={{
@@ -159,7 +159,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                       fontSize: '0.875rem'
                     }}
                   >
-                    Availability
+                    Billing
                   </Link>
                   <button
                     onClick={handleLogout}
@@ -233,7 +233,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               padding: '1rem'
             }}>
               <Link
-                to="/attorney/profile"
+                to="/dashboard/profile"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
                 style={{
@@ -248,7 +248,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 Profile
               </Link>
               <Link
-                to="/attorney/settings"
+                to="/dashboard/settings"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
                 style={{
@@ -263,7 +263,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 Settings
               </Link>
               <Link
-                to="/attorney/availability"
+                to="/dashboard/billing"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
                 style={{
@@ -275,7 +275,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   fontSize: '1rem'
                 }}
               >
-                Availability
+                Billing
               </Link>
               <button
                 onClick={handleLogout}
@@ -304,4 +304,4 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   );
 };
 
-export default AttorneyNavbar; 
+export default ClientNavbar; 

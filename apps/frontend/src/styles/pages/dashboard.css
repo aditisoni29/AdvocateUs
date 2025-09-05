@@ -44,42 +44,39 @@ body {
   margin: 0 auto;
 }
 
-/* Dashboard Header - Fixed spacing */
+/* Dashboard Header - Unified responsive container */
 .dashboard-header {
   background: white;
   border-radius: 16px; 
-  padding: 2rem;
-  margin-bottom: 2rem;
+  padding: 2.5rem 2rem;
+  margin-bottom: 2.5rem;
   margin-top: 1.5rem;
-  padding: 2.5rem 2rem; /* Increased top/bottom padding */
-  margin-bottom: 2.5rem; /* Increased margin */
-  padding: 4.5rem 4rem; /* Increased top/bottom padding */
-  margin-bottom: 4.5rem; /* Increased margin */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   border: 1px solid #e9ecef;
-  position: relative; /* Add relative positioning */
-  z-index: 10; /* Lower than dropdown but higher than content */
+  position: relative;
+  z-index: 10;
 }
 
 .header-content {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 2rem;
+  width: 100%;
 }
 
 .welcome-section {
   flex: 1;
-  min-width: 0; /* Allow text to wrap properly */
+  min-width: 0;
 }
 
 .welcome-section h1 {
   font-size: 2.25rem;
   font-weight: 700;
   color: #2c3e50;
-  margin: 0 0 1rem 0; /* Increased bottom margin */
+  margin: 0 0 0.5rem 0;
   line-height: 1.2;
-  white-space: nowrap; /* Keep name on one line */
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -95,7 +92,7 @@ body {
   display: flex;
   align-items: center;
   gap: 1rem;
-  flex-shrink: 0; /* Prevent shrinking */
+  flex-shrink: 0;
 }
 
 /* Notification Styles - Fixed z-index */
@@ -648,29 +645,64 @@ body {
   }
 }
 
+@media (max-width: 992px) {
+  .dashboard-header {
+    padding: 2rem 1.75rem;
+  }
+  
+  .header-content {
+    gap: 1.5rem;
+  }
+  
+  .welcome-section h1 {
+    font-size: 2rem;
+  }
+  
+  .welcome-section p {
+    font-size: 1.05rem;
+  }
+}
+
 @media (max-width: 768px) {
   .dashboard-container {
     padding: 1rem;
   }
   
   .dashboard-header {
-    padding: 2rem 1.5rem; /* Maintain adequate padding on mobile */
+    padding: 1.5rem;
     margin-bottom: 2rem;
   }
   
   .header-content {
     flex-direction: column;
-    gap: 1.5rem;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+  
+  .welcome-section {
+    width: 100%;
   }
   
   .welcome-section h1 {
-    font-size: 1.875rem;
-    white-space: normal; /* Allow wrapping on mobile if needed */
+    font-size: 1.75rem;
+    white-space: normal;
+    margin-bottom: 0.5rem;
+  }
+  
+  .welcome-section p {
+    font-size: 0.95rem;
   }
   
   .header-actions {
     width: 100%;
-    justify-content: space-between;
+    justify-content: center;
+  }
+  
+  .chat-btn {
+    width: 100%;
+    max-width: 200px;
+    margin: 0 auto;
+    justify-content: center;
   }
   
   .quick-stats {
@@ -726,26 +758,34 @@ body {
   }
   
   .dashboard-header {
-    padding: 1.5rem 1rem;
+    padding: 1.25rem 1rem;
+  }
+  
+  .header-content {
+    gap: 1rem;
   }
   
   .welcome-section h1 {
     font-size: 1.5rem;
+    margin-bottom: 0.5rem;
   }
   
   .welcome-section p {
-    font-size: 1rem;
+    font-size: 0.9rem;
   }
   
   .header-actions {
-    flex-direction: column;
-    width: 100%;
-    gap: 0.75rem;
-  }
-  
-  .btn {
     width: 100%;
     justify-content: center;
+  }
+  
+  .chat-btn {
+    width: 100%;
+    max-width: 180px;
+    margin: 0 auto;
+    justify-content: center;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9rem;
   }
   
   .card-content {
@@ -764,6 +804,27 @@ body {
   
   .quick-links-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Extra small screens (iPhone SE, etc.) */
+@media (max-width: 375px) {
+  .dashboard-header {
+    padding: 1rem 0.75rem;
+  }
+  
+  .welcome-section h1 {
+    font-size: 1.375rem;
+  }
+  
+  .welcome-section p {
+    font-size: 0.85rem;
+  }
+  
+  .chat-btn {
+    max-width: 160px;
+    padding: 0.625rem 1rem;
+    font-size: 0.85rem;
   }
 }
 
