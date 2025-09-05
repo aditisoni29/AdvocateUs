@@ -1,3 +1,8 @@
+/* 1. Global box-sizing for consistent sizing */
+* {
+  box-sizing: border-box;
+}
+
 /* Calendar Page Styles */
 .calendar-page {
     padding: 2rem;
@@ -1082,5 +1087,79 @@
   .btn-hide-all {
     padding: 0.5rem 1.1rem;
     font-size: 1rem;
+  }
+}
+
+/* 2. Ensure all cards and containers have padding on all sides */
+.calendar-header, .calendar-header-content, .calendar-controls, .calendar-grid, .calendar-details, .immersive-header, .immersive-calendar-grid, .immersive-sidebar, .calendar-legend-card, .event-card, .drawer-form, .modal-content, .calendar-events-table {
+  padding: 1.2rem;
+}
+
+/* 3. Responsive modal and drawer improvements */
+@media (max-width: 576px) {
+  .drawer-form, .modal-content {
+    padding: 1rem 0.5rem !important;
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+    border-radius: 0 !important;
+  }
+  .modal-content {
+    min-width: 0 !important;
+    max-width: 100vw !important;
+    width: 100vw !important;
+    overflow-x: auto;
+  }
+}
+
+/* 4. Ensure sidebar and details have padding and scroll on mobile */
+@media (max-width: 576px) {
+  .calendar-details, .immersive-sidebar {
+    padding: 1rem 0.5rem !important;
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+    border-radius: 0 !important;
+    overflow-x: auto;
+  }
+}
+
+/* 5. Table responsiveness: horizontal scroll on mobile */
+@media (max-width: 768px) {
+  .calendar-events-table, .calendar-events-table-wrapper {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    padding: 0.5rem 0.2rem;
+  }
+  .calendar-events-table th, .calendar-events-table td {
+    white-space: nowrap;
+    padding: 0.6rem 0.4rem;
+  }
+}
+
+/* 6. Ensure all cards have padding and don't overflow */
+.event-card, .calendar-legend-card, .timeline-item {
+  padding: 1rem;
+  word-break: break-word;
+}
+
+@media (max-width: 576px) {
+  .event-card, .calendar-legend-card, .timeline-item {
+    padding: 0.7rem 0.4rem;
+  }
+}
+
+/* 7. Prevent overflow for .calendar-page and .calendar-container */
+.calendar-page, .calendar-container {
+  overflow-x: auto;
+}
+
+/* 8. Ensure .fab is always visible and not cut off */
+@media (max-width: 576px) {
+  .fab {
+    right: 12px !important;
+    bottom: 12px !important;
+    width: 56px !important;
+    height: 56px !important;
+    font-size: 1.7rem !important;
   }
 }
