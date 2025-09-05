@@ -196,7 +196,10 @@ router.get('/csrf-token', csrfProtection, (req, res) => {
 });
 
 // Signup route (using MongoDB)
-router.post('/signup', upload.single('idProof'), async (req, res) => {
+router.post('/signup', upload.fields([
+  { name: 'idProof', maxCount: 1 },
+  { name: 'barIdFile', maxCount: 1 }
+]), async (req, res) => {
   console.log('=== SIGNUP ROUTE HIT ===');
   console.log('Request body:', req.body);
   console.log('Request file:', req.file);
@@ -257,8 +260,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         firstName: firstName,
         lastName: lastName,
         fullName: req.body.name.trim(), // Add fullName field
-        phone: cleanPhone,
-        idProof: req.file ? req.file.filename : undefined,
+        phone: cleanPhone,idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined,
         isEmailVerified: !!wasEmailVerified
       });
     } else if (userType === 'lawyer' || userType === 'attorney') {
@@ -289,8 +291,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         contact_phone: req.body.contact_phone,
         barNumber: req.body.barNumber,
         yearsOfExperience: req.body.yearsOfExperience,
-        specialties: JSON.parse(req.body.specialties),
-        idProof: req.file ? req.file.filename : undefined,
+        specialties: JSON.parse(req.body.specialties),idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined,
         isEmailVerified: !!wasEmailVerified
       });
       console.log('Lawyer user object created successfully');
@@ -319,8 +320,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         website: req.body.website,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined,
+        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined,
         isEmailVerified: !!wasEmailVerified
       });
     } else {

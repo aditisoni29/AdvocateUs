@@ -10,16 +10,19 @@ const router = express.Router();
 router.post('/register', (req, res, next) => {
   console.log('[REGISTER ROUTE] Incoming request');
   next();
-}, upload.single('idProof'), (req, res, next) => {
+}, upload.fields([
+  { name: 'idProof', maxCount: 1 },
+  { name: 'barIdFile', maxCount: 1 }
+]), (req, res, next) => {
   console.log('[REGISTER ROUTE] After multer:', {
     body: req.body,
-    file: req.file
+    files: req.files  // Changed from 'file' to 'files'
   });
   next();
 }, register);
 
 // Add POST /api/v1/auth/signup for user registration
-router.post('/signup', register);
+router.post('/signup', upload.any(), register);
 
 // Google OAuth routes
 router.post('/google', googleSignup);

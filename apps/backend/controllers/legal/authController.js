@@ -182,8 +182,11 @@ export const googleSignup = async (req, res) => {
         cityState: null,
         barNumber: null,
         yearsOfExperience: null,
-        specialties: []
-      });
+        specialties: [],
+        idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined,
+    barIdFile: req.files && req.files.barIdFile ? req.files.barIdFile[0].filename : undefined
+  });
+      
     } else {
       return res.status(400).json({ message: 'Invalid role' });
     }
@@ -320,6 +323,13 @@ export const googleLogin = async (req, res) => {
 
 // Register new user
 export const register = async (req, res) => {
+
+    console.log('=== REGISTER DEBUG ===');
+  console.log('req.body:', Object.keys(req.body));
+  console.log('req.file:', req.file);
+  console.log('req.files:', req.files);
+  console.log('userType:', req.body.userType);
+  console.log('===================');
   try {
     const { userType } = req.body;
     let user;
@@ -341,8 +351,8 @@ export const register = async (req, res) => {
         role: 'client',
         firstName: firstName,
         lastName: lastName,
-        phone: req.body.phone,
-        idProof: req.file ? req.file.filename : undefined
+        phone: req.body.phone,idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
+
       });
     } else if (userType === 'attorney' || userType === 'lawyer') {
       if (!req.body.firstName || !req.body.lastName || !req.body.phone || !req.body.email || !req.body.password || !req.body.barId || !req.body.years || !req.body.specialization) {
@@ -364,8 +374,7 @@ export const register = async (req, res) => {
         contact_phone: req.body.phone,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined
+        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
       });
     } else if (userType === 'firm') {
       if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
@@ -396,8 +405,7 @@ export const register = async (req, res) => {
         website: req.body.website,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined
+        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
       });
     } else {
       return res.status(400).json({ message: 'Invalid user type.' });
