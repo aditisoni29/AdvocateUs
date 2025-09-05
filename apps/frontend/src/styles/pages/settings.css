@@ -3,46 +3,54 @@
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;
+  min-height: 100vh;
+  background: #f8f9fa;
 }
 
 .settings-header {
   margin-bottom: 30px;
+  text-align: center;
 }
 
 .settings-header h1 {
-  font-size: 28px;
+  font-size: clamp(24px, 5vw, 32px);
   font-weight: 600;
   margin-bottom: 8px;
+  color: #1a1a1a;
 }
 
 .settings-header p {
   color: #666;
-  font-size: 16px;
+  font-size: clamp(14px, 3vw, 16px);
+  line-height: 1.5;
 }
 
 .settings-sections {
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 24px;
 }
 
 .settings-section h2 {
-  font-size: 20px;
+  font-size: clamp(18px, 4vw, 22px);
   font-weight: 600;
   margin-bottom: 15px;
+  color: #1a1a1a;
 }
 
 .settings-card {
   background: white;
   border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  padding: clamp(16px, 4vw, 24px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border: 1px solid #e9ecef;
 }
 
 .settings-card h3 {
-  font-size: 16px;
+  font-size: clamp(14px, 3vw, 16px);
   font-weight: 600;
   margin-bottom: 16px;
+  color: #1a1a1a;
 }
 
 /* Form Elements */
@@ -67,6 +75,8 @@
   align-items: center;
   cursor: pointer;
   user-select: none;
+  padding: 8px 0;
+  min-height: 44px; /* Touch-friendly minimum height */
 }
 
 .toggle-switch {
@@ -77,6 +87,7 @@
   border-radius: 12px;
   margin-right: 12px;
   transition: background-color 0.2s;
+  flex-shrink: 0;
 }
 
 .toggle-thumb {
@@ -88,6 +99,7 @@
   top: 2px;
   left: 2px;
   transition: transform 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .toggle-thumb-active {
@@ -99,7 +111,9 @@ input:checked + .toggle-switch {
 }
 
 .toggle-label {
-  font-size: 15px;
+  font-size: clamp(14px, 3vw, 15px);
+  line-height: 1.4;
+  flex: 1;
 }
 
 /* Radio Buttons */
@@ -117,6 +131,8 @@ input:checked + .toggle-switch {
   display: flex;
   align-items: center;
   cursor: pointer;
+  padding: 8px 0;
+  min-height: 44px; /* Touch-friendly minimum height */
 }
 
 .radio-button {
@@ -126,6 +142,8 @@ input:checked + .toggle-switch {
   border: 2px solid #ccc;
   border-radius: 50%;
   margin-right: 12px;
+  flex-shrink: 0;
+  transition: border-color 0.2s;
 }
 
 .radio-dot {
@@ -139,12 +157,18 @@ input:checked + .toggle-switch {
   display: none;
 }
 
+input:checked + .radio-button {
+  border-color: #007AFF;
+}
+
 input:checked + .radio-button .radio-dot {
   display: block;
 }
 
 .radio-label {
-  font-size: 15px;
+  font-size: clamp(14px, 3vw, 15px);
+  line-height: 1.4;
+  flex: 1;
 }
 
 /* Skin Tone Options */
@@ -207,6 +231,7 @@ input:checked + .radio-button .radio-dot {
   align-items: center;
   padding: 12px 0;
   border-bottom: 1px solid #f0f0f0;
+  gap: 12px;
 }
 
 .recovery-option:last-child {
@@ -217,16 +242,20 @@ input:checked + .radio-button .radio-dot {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: 1;
+  min-width: 0; /* Allow text to wrap */
 }
 
 .recovery-title {
   font-weight: 500;
   margin-bottom: 2px;
+  font-size: clamp(14px, 3vw, 15px);
 }
 
 .recovery-value {
-  font-size: 14px;
+  font-size: clamp(12px, 2.5vw, 14px);
   color: #666;
+  word-break: break-all;
 }
 
 .section-header {
@@ -234,6 +263,8 @@ input:checked + .radio-button .radio-dot {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .login-history {
@@ -246,6 +277,7 @@ input:checked + .radio-button .radio-dot {
   align-items: center;
   padding: 12px 0;
   border-bottom: 1px solid #f0f0f0;
+  gap: 12px;
 }
 
 .login-history-item:last-child {
@@ -256,15 +288,18 @@ input:checked + .radio-button .radio-dot {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: 1;
+  min-width: 0;
 }
 
 .device-name {
   font-weight: 500;
   margin-bottom: 2px;
+  font-size: clamp(14px, 3vw, 15px);
 }
 
 .device-details {
-  font-size: 14px;
+  font-size: clamp(12px, 2.5vw, 14px);
   color: #666;
 }
 
@@ -287,6 +322,7 @@ input:checked + .radio-button .radio-dot {
   align-items: center;
   padding: 16px 0;
   border-bottom: 1px solid #f0f0f0;
+  gap: 12px;
 }
 
 .payment-method-item:last-child {
@@ -297,15 +333,18 @@ input:checked + .radio-button .radio-dot {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: 1;
+  min-width: 0;
 }
 
 .payment-title {
   font-weight: 500;
   margin-bottom: 2px;
+  font-size: clamp(14px, 3vw, 15px);
 }
 
 .payment-details {
-  font-size: 14px;
+  font-size: clamp(12px, 2.5vw, 14px);
   color: #666;
 }
 
@@ -314,17 +353,20 @@ input:checked + .radio-button .radio-dot {
   color: #007AFF;
   padding: 4px 8px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: clamp(10px, 2vw, 12px);
   margin-left: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .payment-actions {
   display: flex;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .btn {
-  padding: 8px 16px;
+  padding: clamp(8px, 2vw, 12px) clamp(12px, 3vw, 16px);
   border-radius: 8px;
   font-weight: 500;
   cursor: pointer;
@@ -333,6 +375,11 @@ input:checked + .radio-button .radio-dot {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-size: clamp(13px, 2.5vw, 14px);
+  text-align: center;
+  justify-content: center;
+  min-height: 44px; /* Touch-friendly minimum height */
+  white-space: nowrap;
 }
 
 .btn-primary {
@@ -340,14 +387,27 @@ input:checked + .radio-button .radio-dot {
   color: white;
 }
 
+.btn-primary:hover {
+  background: #0056b3;
+}
+
 .btn-secondary {
   background: #f0f0f0;
   color: #333;
 }
 
+.btn-secondary:hover {
+  background: #e0e0e0;
+}
+
 .btn-text {
   background: transparent;
   color: #007AFF;
+  padding: 8px 12px;
+}
+
+.btn-text:hover {
+  background: #f0f8ff;
 }
 
 .btn-danger {
@@ -355,13 +415,19 @@ input:checked + .radio-button .radio-dot {
   color: #ff3b30;
 }
 
+.btn-danger:hover {
+  background: #fff5f5;
+}
+
 .btn-icon {
   padding: 8px;
+  min-width: 44px;
 }
 
 .btn-large {
-  padding: 12px 24px;
-  font-size: 16px;
+  padding: clamp(12px, 3vw, 16px) clamp(20px, 4vw, 24px);
+  font-size: clamp(14px, 3vw, 16px);
+  min-height: 48px;
 }
 
 .settings-actions {
@@ -389,14 +455,115 @@ input:checked + .radio-button .radio-dot {
   border: 0;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
+/* Focus styles for accessibility */
+.btn:focus,
+.form-input:focus,
+.form-select:focus,
+.toggle-option input:focus + .toggle-switch,
+.radio-option input:focus + .radio-button {
+  outline: 2px solid #007AFF;
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .settings-card {
+    border: 2px solid #000;
+  }
+  
+  .btn {
+    border: 2px solid currentColor;
+  }
+  
+  .toggle-switch {
+    border: 2px solid #000;
+  }
+  
+  .radio-button {
+    border-width: 3px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .toggle-thumb,
+  .btn,
+  .toggle-switch {
+    transition: none;
+  }
+}
+
+/* Print styles */
+@media print {
   .settings-page {
-    padding: 15px;
+    background: white;
+    padding: 0;
   }
   
   .settings-card {
-    padding: 20px;
+    box-shadow: none;
+    border: 1px solid #000;
+    break-inside: avoid;
+  }
+  
+  .btn {
+    display: none;
+  }
+  
+  .modal-overlay {
+    display: none;
+  }
+}
+
+/* Responsive Design */
+
+/* Large screens (1200px and up) */
+@media (min-width: 1200px) {
+  .settings-page {
+    max-width: 900px;
+    padding: 40px;
+  }
+  
+  .settings-sections {
+    gap: 32px;
+  }
+  
+  .settings-card {
+    padding: 32px;
+  }
+}
+
+/* Medium screens (768px to 1199px) */
+@media (max-width: 1199px) and (min-width: 768px) {
+  .settings-page {
+    padding: 24px;
+  }
+  
+  .settings-sections {
+    gap: 28px;
+  }
+}
+
+/* Small screens (480px to 767px) */
+@media (max-width: 767px) {
+  .settings-page {
+    padding: 16px;
+    background: white;
+  }
+  
+  .settings-header {
+    text-align: left;
+    margin-bottom: 24px;
+  }
+  
+  .settings-sections {
+    gap: 20px;
+  }
+  
+  .settings-card {
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
   }
   
   .recovery-option,
@@ -409,11 +576,76 @@ input:checked + .radio-button .radio-dot {
   
   .payment-actions {
     align-self: flex-end;
+    width: 100%;
+    justify-content: flex-end;
   }
   
   .btn-large {
     width: 100%;
     justify-content: center;
+  }
+  
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .section-header button {
+    align-self: flex-start;
+  }
+}
+
+/* Extra small screens (320px to 479px) */
+@media (max-width: 479px) {
+  .settings-page {
+    padding: 12px;
+  }
+  
+  .settings-card {
+    padding: 12px;
+    border-radius: 6px;
+  }
+  
+  .settings-sections {
+    gap: 16px;
+  }
+  
+  .toggle-option label,
+  .radio-option label {
+    min-height: 48px;
+    padding: 12px 0;
+  }
+  
+  .btn {
+    min-height: 48px;
+    font-size: 14px;
+  }
+  
+  .btn-icon {
+    min-width: 48px;
+  }
+  
+  .payment-actions {
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  
+  .payment-actions .btn {
+    width: 100%;
+  }
+  
+  .recovery-option,
+  .login-history-item {
+    padding: 16px 0;
+  }
+  
+  .recovery-info,
+  .login-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 }
 
@@ -429,6 +661,7 @@ input:checked + .radio-button .radio-dot {
   justify-content: center;
   align-items: center;
   z-index: 1000;
+  padding: 20px;
 }
 
 .modal {
@@ -438,46 +671,54 @@ input:checked + .radio-button .radio-dot {
   max-width: 500px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   overflow: hidden;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
+  padding: clamp(16px, 4vw, 20px);
   border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
 }
 
 .modal-header h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: clamp(16px, 4vw, 18px);
+  font-weight: 600;
 }
 
 .modal-body {
-  padding: 20px;
+  padding: clamp(16px, 4vw, 20px);
 }
 
 .modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  padding: 20px;
+  padding: clamp(16px, 4vw, 20px);
   border-top: 1px solid #f0f0f0;
+  flex-shrink: 0;
 }
 
 /* Form Styles */
 .form-select, .form-input {
   width: 100%;
-  padding: 12px;
+  padding: clamp(10px, 2.5vw, 12px);
   border: 1px solid #ddd;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: clamp(14px, 3vw, 15px);
   margin-top: 8px;
+  min-height: 44px; /* Touch-friendly minimum height */
+  box-sizing: border-box;
 }
 
 .form-select:focus, .form-input:focus {
   outline: none;
   border-color: #007AFF;
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
 }
 
 .form-row {
@@ -491,13 +732,43 @@ input:checked + .radio-button .radio-dot {
 
 /* Responsive Modal */
 @media (max-width: 600px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+  
   .modal {
-    margin: 20px;
-    width: calc(100% - 40px);
+    width: 100%;
+    max-height: 95vh;
   }
   
   .form-row {
     flex-direction: column;
     gap: 0;
+  }
+  
+  .modal-footer {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .modal-footer .btn {
+    width: 100%;
+  }
+}
+
+/* Extra small modal adjustments */
+@media (max-width: 479px) {
+  .modal-overlay {
+    padding: 8px;
+  }
+  
+  .modal {
+    border-radius: 8px;
+  }
+  
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 12px;
   }
 }
