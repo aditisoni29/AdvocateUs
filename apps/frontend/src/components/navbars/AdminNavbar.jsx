@@ -108,26 +108,12 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="navbar-links" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '2rem',
-            listStyle: 'none',
-            margin: 0,
-            padding: 0
-          }}>
+          <ul className="navbar-links">
             {navLinks.map((link) => (
               <li key={link.to}>
                 <Link
                   to={link.to}
                   className={`navbar-link ${isActive(link.to) ? 'active' : ''}`}
-                  style={{
-                    color: isActive(link.to) ? '#2563eb' : '#374151',
-                    textDecoration: 'none',
-                    fontWeight: isActive(link.to) ? 600 : 500,
-                    fontSize: '0.875rem',
-                    padding: '0.5rem 0'
-                  }}
                 >
                   {link.label}
                 </Link>
@@ -136,46 +122,16 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           </ul>
 
           {/* User Menu */}
-          <div className="navbar-user" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '1rem'
-          }}>
-            <div className="navbar-user-menu" style={{ position: 'relative' }}>
+          <div className="navbar-user">
+            <div className="navbar-user-menu">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className="navbar-user-button"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  padding: '0.5rem',
-                  borderRadius: '0.375rem',
-                  transition: 'background-color 0.2s ease'
-                }}
               >
-                <div className={`navbar-user-avatar admin`} style={{
-                  width: '2rem',
-                  height: '2rem',
-                  borderRadius: '50%',
-                  backgroundColor: '#dc2626',
-                  color: 'white',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 600,
-                  fontSize: '0.875rem'
-                }}>
+                <div className={`navbar-user-avatar admin`}>
                   {currentUser?.fullName?.charAt(0) || currentUser?.firstName?.charAt(0) || currentUser?.name?.charAt(0) || 'A'}
                 </div>
-                <span className="navbar-user-name" style={{
-                  color: '#374151',
-                  fontWeight: 500,
-                  fontSize: '0.875rem'
-                }}>
+                <span className="navbar-user-name">
                   {(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'Admin')}
                 </span>
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '1rem', height: '1rem' }}>
@@ -184,29 +140,11 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               </button>
 
               {userMenuOpen && (
-                <div className="navbar-user-dropdown" style={{
-                  position: 'absolute',
-                  top: '100%',
-                  right: 0,
-                  marginTop: '0.5rem',
-                  backgroundColor: 'white',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '0.375rem',
-                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                  zIndex: 50,
-                  minWidth: '12rem'
-                }}>
+                <div className="navbar-user-dropdown">
                   <Link
                     to="/admin/profile"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem'
-                    }}
                   >
                     Profile
                   </Link>
@@ -214,13 +152,6 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     to="/admin/settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem'
-                    }}
                   >
                     Settings
                   </Link>
@@ -228,13 +159,6 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     to="/admin/firm-settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem'
-                    }}
                   >
                     Firm Settings
                   </Link>
@@ -242,31 +166,12 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     to="/admin/invoice-billing"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem'
-                    }}
                   >
                     Billing
                   </Link>
                   <button
                     onClick={handleLogout}
                     className="navbar-dropdown-item"
-                    style={{
-                      display: 'block',
-                      width: '100%',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
                   >
                     Logout
                   </button>
@@ -280,13 +185,6 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
             className="navbar-mobile-button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
-            style={{
-              display: 'none',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '0.5rem'
-            }}
           >
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '1.5rem', height: '1.5rem' }}>
               {mobileMenuOpen ? (
@@ -300,57 +198,25 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="navbar-mobile-menu" style={{
-            position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: 0,
-            backgroundColor: 'white',
-            borderTop: '1px solid #e5e7eb',
-            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-            zIndex: 50
-          }}>
-            <ul className="navbar-mobile-links" style={{
-              listStyle: 'none',
-              margin: 0,
-              padding: '1rem'
-            }}>
+          <div className="navbar-mobile-menu">
+            <ul className="navbar-mobile-links">
               {navLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
                     className={`navbar-mobile-link ${isActive(link.to) ? 'active' : ''}`}
                     onClick={() => setMobileMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 0',
-                      color: isActive(link.to) ? '#2563eb' : '#374151',
-                      textDecoration: 'none',
-                      fontWeight: isActive(link.to) ? 600 : 500,
-                      fontSize: '1rem'
-                    }}
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="navbar-mobile-auth" style={{
-              borderTop: '1px solid #e5e7eb',
-              padding: '1rem'
-            }}>
+            <div className="navbar-mobile-auth">
               <Link
                 to="/admin/profile"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem'
-                }}
               >
                 Profile
               </Link>
@@ -358,14 +224,6 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 to="/admin/settings"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem'
-                }}
               >
                 Settings
               </Link>
@@ -373,14 +231,6 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 to="/admin/firm-settings"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem'
-                }}
               >
                 Firm Settings
               </Link>
@@ -388,33 +238,12 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 to="/admin/invoice-billing"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem'
-                }}
               >
                 Billing
               </Link>
               <button
                 onClick={handleLogout}
                 className="navbar-mobile-auth-link"
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  textAlign: 'left'
-                }}
               >
                 Logout
               </button>
