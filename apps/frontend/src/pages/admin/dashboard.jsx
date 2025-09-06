@@ -71,6 +71,7 @@ const DashboardPage = styled.div`
   margin: 0 auto;
   min-height: calc(100vh - 80px);
   background-color: #f8fafc;
+  overflow-y: auto;
 `;
 
 const DashboardLoading = styled.div`
@@ -95,15 +96,22 @@ const SpinnerLarge = styled.div`
 const DashboardHeader = styled.header`
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 3rem;
   flex-wrap: wrap;
   gap: 1.5rem;
 
   @media (max-width: 768px) {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
     margin-bottom: 2rem;
+    gap: 2rem;
+  }
+
+  @media (max-width: 480px) {
+    padding: 0 1rem;
+    margin-bottom: 1.5rem;
   }
 `;
 
@@ -119,6 +127,20 @@ const WelcomeContainer = styled.div`
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
+
+  @media (max-width: 768px) {
+    text-align: center;
+    
+    h1 {
+      font-size: 2rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    h1 {
+      font-size: 1.75rem;
+    }
+  }
 `;
 
 const DashboardSubtitle = styled.p`
@@ -131,10 +153,14 @@ const DashboardSubtitle = styled.p`
 const QuickActions = styled.div`
   display: flex;
   gap: 0.75rem;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
 
   .btn {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     padding: 0.65rem 1rem;
     font-size: 0.9rem;
@@ -142,6 +168,9 @@ const QuickActions = styled.div`
     font-weight: 600;
     transition: all 0.2s ease;
     border: 1px solid transparent;
+    flex: 1;
+    min-width: 140px;
+    white-space: nowrap;
 
     &.btn-primary {
       background-color: #1e3a8a;
@@ -150,6 +179,8 @@ const QuickActions = styled.div`
 
       &:hover {
         background-color: #1e40af;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(30, 58, 138, 0.2);
       }
     }
 
@@ -161,15 +192,62 @@ const QuickActions = styled.div`
       &:hover {
         background-color: #f3f4f6;
         border-color: #cbd5e1;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
       }
     }
   }
 
+  /* Large screens - buttons distribute evenly */
+  @media (min-width: 1200px) {
+    justify-content: space-between;
+    max-width: 800px;
+    
+    .btn {
+      flex: 1;
+      max-width: 180px;
+    }
+  }
+
+  /* Medium screens - buttons with equal spacing */
+  @media (min-width: 769px) and (max-width: 1199px) {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    
+    .btn {
+      flex: 1;
+      min-width: 120px;
+      max-width: 160px;
+    }
+  }
+
+  /* Small screens - vertical stacking with centering */
   @media (max-width: 768px) {
     flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    
     .btn {
       width: 100%;
+      max-width: 280px;
+      min-width: unset;
       justify-content: center;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.95rem;
+    }
+  }
+
+  /* Extra small screens - ensure proper spacing */
+  @media (max-width: 480px) {
+    padding: 0 1rem;
+    
+    .btn {
+      padding: 0.7rem 1rem;
+      font-size: 0.9rem;
     }
   }
 `;
@@ -198,7 +276,6 @@ const DashboardCard = styled.div`
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
   position: relative;
-  overflow: hidden;
   animation: ${fadeInUp} 0.5s ease forwards;
   opacity: 0;
   
@@ -297,6 +374,14 @@ const StatItem = styled.div`
     transform: translateY(-3px);
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
     border-color: #c7d2fe; 
+  }
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+    padding: 1rem 0.5rem;
   }
 `;
 
@@ -826,6 +911,100 @@ const BillingCard = styled(DashboardCard)`
   & .invoice-history-section {
     /* If BillingInvoicePage already has sufficient internal padding, these might not be needed or need slight adjustment */
     padding: 1.5rem; /* Example: to match a common inner padding */
+  }
+`;
+
+// Add this styled component for the Client Management Card
+const ClientManagementCard = styled(DashboardCard)`
+  grid-column: span 4;
+  animation-delay: 0.1s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem 1.5rem;
+
+  @media (max-width: 1400px) {
+    grid-column: span 6;
+  }
+  @media (max-width: 992px) {
+    grid-column: span 1;
+  }
+  @media (max-width: 600px) {
+    padding: 1.25rem 0.75rem;
+  }
+`;
+
+const ClientCardContent = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1rem;
+  gap: 1rem;
+
+  @media (max-width: 600px) {
+    padding: 1rem 0.25rem;
+    gap: 0.75rem;
+  }
+`;
+
+const ClientCardIcon = styled.div`
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 2rem;
+  margin-bottom: 1rem;
+
+  @media (max-width: 600px) {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+`;
+
+const ClientCardTitle = styled.h4`
+  margin: 0 0 0.5rem;
+  color: #1e293b;
+  font-size: 1.1rem;
+  font-weight: 700;
+  @media (max-width: 600px) {
+    font-size: 1rem;
+  }
+`;
+
+const ClientCardDesc = styled.p`
+  margin: 0 0 1.5rem;
+  color: #64748b;
+  font-size: 0.9rem;
+  @media (max-width: 600px) {
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+`;
+
+const ClientCardButton = styled.button`
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 1rem;
+  width: 100%;
+  max-width: 260px;
+
+  @media (max-width: 600px) {
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
+    max-width: 100%;
   }
 `;
 
@@ -1365,51 +1544,24 @@ const handleClockToggle = () => {
     </StatsCard>
 
     {/* Client Management Quick Access Card */}
-    <DashboardCard style={{ gridColumn: 'span 4', animationDelay: '0.1s' }}>
+    <ClientManagementCard>
       <CardHeader>
         <h3><FaUsers /> Client Management</h3>
         <ViewAll to="/admin/clients">
           View All <FaChevronRight />
         </ViewAll>
       </CardHeader>
-      <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
-        <div style={{ 
-          width: '80px', 
-          height: '80px', 
-          borderRadius: '50%', 
-          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          margin: '0 auto 1rem',
-          color: 'white',
-          fontSize: '2rem'
-        }}>
+      <ClientCardContent>
+        <ClientCardIcon>
           <FaUsers />
-        </div>
-        <h4 style={{ margin: '0 0 0.5rem', color: '#1e293b', fontSize: '1.1rem' }}>
-          Manage Clients
-        </h4>
-        <p style={{ margin: '0 0 1.5rem', color: '#64748b', fontSize: '0.9rem' }}>
-          Add, edit, and manage client information
-        </p>
-        <button 
-          onClick={() => navigate('/admin/clients')}
-          style={{
-            backgroundColor: 'var(--primary)',
-            color: 'white',
-            border: 'none',
-            padding: '0.75rem 1.5rem',
-            borderRadius: '8px',
-            fontWeight: '600',
-            cursor: 'pointer',
-            transition: 'all 0.2s ease'
-          }}
-        >
+        </ClientCardIcon>
+        <ClientCardTitle>Manage Clients</ClientCardTitle>
+        <ClientCardDesc>Add, edit, and manage client information</ClientCardDesc>
+        <ClientCardButton onClick={() => navigate('/admin/clients')}>
           Open Client Management
-        </button>
-      </div>
-    </DashboardCard>
+        </ClientCardButton>
+      </ClientCardContent>
+    </ClientManagementCard>
 
         <ActivityCard>
           <CardHeader>
