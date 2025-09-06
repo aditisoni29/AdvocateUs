@@ -124,12 +124,12 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
         </p>
 
         <form onSubmit={handleSubmit} className="signup-form-main">
-          {/* Bar Council ID File Upload */}
-          <div>
+          {/* Bar Council ID File Upload - Updated UI */}
+          <div className="file-upload-field">
             <label className="signup-label-main">
               Upload Bar Council ID <span style={{ color: 'red' }}>*</span>
             </label>
-            <div className="file-input-wrapper">
+            <div className="file-input-container">
               <input
                 type="file"
                 name="barIdFile"
@@ -138,14 +138,26 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
                 style={{ display: 'none' }}
                 id="barIdFile"
               />
-              <label 
-                htmlFor="barIdFile" 
-                className="signup-input-main file-input-label"
-              >
-                {fileNames.barIdFile || 'Choose Bar ID File'}
+              <label htmlFor="barIdFile" className="file-upload-button">
+                <div className="file-upload-content">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span className="file-name">
+                    {fileNames.barIdFile || 'Choose Bar ID File'}
+                  </span>
+                </div>
               </label>
+              {fileNames.barIdFile && (
+                <div className="file-preview">
+                  <span className="file-selected">✓ File selected:</span> {fileNames.barIdFile}
+                </div>
+              )}
             </div>
             {errors.barIdFile && <div className="signup-error-main">{errors.barIdFile}</div>}
+            <div className="file-format-hint">
+              Accepted formats: JPG, PNG, PDF (max 5MB)
+            </div>
           </div>
 
           {/* Years of Experience */}
@@ -186,12 +198,12 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
             {errors.specialization && <div className="signup-error-main">{errors.specialization}</div>}
           </div>
 
-          {/* ID Proof Upload */}
-          <div>
+          {/* ID Proof Upload - Updated UI */}
+          <div className="file-upload-field">
             <label className="signup-label-main">
               Upload ID Proof <span style={{ color: 'red' }}>*</span>
             </label>
-            <div className="file-input-wrapper">
+            <div className="file-input-container">
               <input
                 type="file"
                 name="idProof"
@@ -200,16 +212,29 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
                 style={{ display: 'none' }}
                 id="idProof"
               />
-              <label 
-                htmlFor="idProof" 
-                className="signup-input-main file-input-label"
-              >
-                {fileNames.idProof || 'Choose ID Proof File'}
+              <label htmlFor="idProof" className="file-upload-button">
+                <div className="file-upload-content">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span className="file-name">
+                    {fileNames.idProof || 'Choose ID Proof File'}
+                  </span>
+                </div>
               </label>
+              {fileNames.idProof && (
+                <div className="file-preview">
+                  <span className="file-selected">✓ File selected:</span> {fileNames.idProof}
+                </div>
+              )}
             </div>
             {errors.idProof && <div className="signup-error-main">{errors.idProof}</div>}
+            <div className="file-format-hint">
+              Accepted formats: JPG, PNG, PDF (max 5MB)
+            </div>
           </div>
 
+          {/* Submit buttons remain the same */}
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}>
             <button
               type="button"
@@ -224,7 +249,14 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
               className="btn btn-primary btn-large"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Creating Account...' : 'Complete Registration'}
+              {isSubmitting ? (
+                <span>
+                  Creating Account...
+                  {/* Optional: Add a loading spinner here */}
+                </span>
+              ) : (
+                'Complete Registration'
+              )}
             </button>
           </div>
         </form>
@@ -232,8 +264,6 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
     </div>
   );
 }
-
-export default SignupLawFirmStep3;
 
 // In your AuthContext.js or wherever your signup function is defined
 const signup = async (formData) => {
@@ -254,3 +284,106 @@ const signup = async (formData) => {
     throw error;
   }
 };
+
+// Add these styles to your SignupGlobal.css
+const styles = `
+.file-upload-field {
+  margin-bottom: 1.5rem;
+}
+
+.file-input-container {
+  width: 100%;
+}
+
+.file-upload-button {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: #ffffff;
+  border: 2px dashed #d1d5db;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.file-upload-button:hover {
+  border-color: #3b82f6;
+  background-color: #f8fafc;
+}
+
+.file-upload-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.upload-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #6b7280;
+}
+
+.file-name {
+  color: #4b5563;
+  font-size: 0.875rem;
+}
+
+.file-preview {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background-color: #f3f4f6;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.file-selected {
+  color: #059669;
+  font-weight: 500;
+}
+
+.file-format-hint {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* Add these styles to your existing button styles */
+.btn-primary {
+  background-color: #3b82f6;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.375rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: #2563eb;
+}
+
+.btn-secondary {
+  background-color: #9ca3af;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.375rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-secondary:hover {
+  background-color: #6b7280;
+}
+
+.btn-large {
+  min-width: 120px;
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+`;
+
+export default SignupLawFirmStep3;

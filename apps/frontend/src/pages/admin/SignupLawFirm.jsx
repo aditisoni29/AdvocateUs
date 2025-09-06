@@ -70,50 +70,37 @@ const SignupLawFirm = (props) => {
     try {
       const parts = formData.fullName.trim().split(/\s+/);
       const firstName = parts[0];
-      const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+      const lastName = parts.slice(1).join(' ');
+      
+      // Create FormData object
+      const formDataToSend = new FormData();
+      
+      // Add all form fields to FormData
+      Object.keys(formData).forEach(key => {
+        if (key === 'barIdFile' || key === 'idProof') {
+          if (formData[key] instanceof File) {
+            formDataToSend.append(key, formData[key]);
+          }
+        } else {
+          formDataToSend.append(key, formData[key]);
+        }
+      });
 
-      const payload = new FormData();
-      payload.append('firstName', firstName);
-      payload.append('lastName', lastName);
-      payload.append('email', formData.email);
-      payload.append('password', formData.password);
-      payload.append('userType', 'firm');
-      payload.append('contact_phone', formData.phone);
+      // Add split name fields
+      formDataToSend.append('firstName', firstName);
+      formDataToSend.append('lastName', lastName || '');
 
-      payload.append('firmName', formData.firmName);
-      payload.append('firmAddress', formData.firmAddress);
-      payload.append('regNumber', formData.regNumber);
-      payload.append('cityState', formData.cityState);
-      if (formData.website) payload.append('website', formData.website);
-
-payload.append('yearsOfExperience', formData.years);
-payload.append('practiceAreas', JSON.stringify([formData.specialization]));
-
-// Add both files
-if (formData.barIdFile) {
-  payload.append('barIdFile', formData.barIdFile);  // Bar Council ID file
-}
-if (formData.idProof) {
-  payload.append('idProof', formData.idProof);      // ID Proof file
-}
-      const user = await signup(payload); // get user from signup
-      // Redirect based on role
-      if (user.role === 'lawfirm' || user.role === 'firm') {
-        navigate('/lawfirm-dashboard');
-      } else if (user.role === 'lawyer' || user.role === 'attorney') {
-        navigate('/attorney-dashboard');
-      } else if (user.role === 'client') {
-        navigate('/dashboard');
-      } else if (user.role === 'employee') {
-        navigate('/employee-dashboard');
-      } else {
-        navigate('/');
-      }
-      console.log('[SignupLawFirm] Registration successful');
-    } catch (err) {
-      setErrors({ general: err.message });
+      await signup(formDataToSend);
+      // If successful, navigate to the next page or show success message
+      navigate('/dashboard');
+    } catch (error) {
+      console.error('Submission error:', error);
+      setErrors(prev => ({
+        ...prev,
+        general: error.message || 'An error occurred during registration'
+      }));
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false); // Make sure to reset isSubmitting state
     }
   };
 
