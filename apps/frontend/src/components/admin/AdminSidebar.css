@@ -34,7 +34,17 @@
   background: rgba(0, 0, 0, 0.4);
   z-index: 1999;
   transition: opacity 0.2s;
-  backdrop-filter: blur(4px);
+  /* Completely disable backdrop-filter to prevent blur */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Ensure no blur effects on mobile devices */
+@media (max-width: 768px) {
+  .sidebar-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
 /* --- Sidebar Core --- */
@@ -692,6 +702,21 @@
   
   .admin-sidebar .sidebar-footer {
     padding: 0.75rem !important;
+  }
+}
+
+/* Prevent any blur effects on body when sidebar is open on mobile */
+@media (max-width: 768px) {
+  body.sidebar-open {
+    filter: none !important;
+    -webkit-filter: none !important;
+  }
+  
+  body.sidebar-open * {
+    filter: none !important;
+    -webkit-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
 
