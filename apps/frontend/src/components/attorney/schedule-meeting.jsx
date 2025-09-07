@@ -434,6 +434,39 @@ const HolidayItem = styled.div`
   color: #374151;
 `;
 
+// Responsive table wrapper to prevent overflow on small screens
+const ResponsiveTableWrapper = styled.div`
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+`;
+
+const StyledTable = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  min-width: 700px; /* force horizontal scroll on very small screens */
+
+  thead tr {
+    background: #f1f5f9;
+    color: #334155;
+  }
+
+  th, td {
+    padding: 0.75rem;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+  }
+`;
+
 const SaveIndicator = styled.div`
   display: flex;
   align-items: center;
@@ -1632,8 +1665,8 @@ const ScheduleMeeting = () => {
             Appointment Management
           </h2>
         </MeetingHeader>
-        <div style={{ background: '#fff', borderRadius: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '2rem' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '1rem' }}>
+        <ResponsiveTableWrapper style={{ padding: '2rem' }}>
+          <StyledTable>
             <thead>
               <tr style={{ background: '#f1f5f9', color: '#334155' }}>
                 <th style={{ padding: '0.75rem', textAlign: 'left' }}>Date</th>
@@ -1732,8 +1765,8 @@ const ScheduleMeeting = () => {
                 </tr>
               )))}
             </tbody>
-          </table>
-        </div>
+          </StyledTable>
+        </ResponsiveTableWrapper>
       </ScheduleMeetingCard>
     </ScheduleMeetingContainer>
   );

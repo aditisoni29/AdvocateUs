@@ -15,6 +15,17 @@ const ScheduleMeetingContainer = styled.div`
   margin: 0 auto;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #2d3748;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+
+  @media (max-width: 768px) {
+    padding: 1.5rem 1rem;
+  }
+
+  @media (max-width: 480px) {
+    padding: 1rem 0.75rem;
+  }
 `;
 
 const BackButton = styled.button`
@@ -47,7 +58,11 @@ const ScheduleMeetingCard = styled.div`
   padding: 2.5rem;
   margin: 0 auto;
   max-width: 800px;
+  width: 100%;
   border: 1px solid #edf2f7;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 
   @media (max-width: 768px) {
     padding: 1.75rem;
@@ -56,6 +71,10 @@ const ScheduleMeetingCard = styled.div`
   @media (max-width: 480px) {
     padding: 1.25rem;
     border-radius: 8px;
+  }
+
+  @media (max-width: 360px) {
+    padding: 1rem;
   }
 `;
 
@@ -69,6 +88,7 @@ const MeetingHeader = styled.div`
     font-size: 1.875rem;
     font-weight: 700;
     letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
 
     @media (max-width: 480px) {
       font-size: 1.5rem;
@@ -79,6 +99,7 @@ const MeetingHeader = styled.div`
     color: #718096;
     margin: 0;
     font-size: 1.125rem;
+    overflow-wrap: anywhere;
 
     @media (max-width: 480px) {
       font-size: 1rem;
