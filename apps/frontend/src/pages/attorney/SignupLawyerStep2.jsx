@@ -7,24 +7,24 @@ const specializations = [
   'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
 ];
 
-const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitting, onSubmit }) => {
+const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitting, onSubmit, onBack }) => {
   const handleInputChange = (e) => {
-  const { name, value, type, files } = e.target;
-  
-  if (type === 'file') {
-    setFormData(prev => ({
-      ...prev,
-      [name]: files[0]
-    }));
-  } else {
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  }
+    const { name, value, type, files } = e.target;
+    
+    if (type === 'file') {
+      setFormData(prev => ({
+        ...prev,
+        [name]: files[0]
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: value
+      }));
+    }
 
     // Real-time validation for non-file fields
-    if (name !== 'barIdFile') {
+    if (type !== 'file') {
       if (errors[name]) {
         setErrors(prev => ({
           ...prev,
@@ -48,15 +48,30 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSubmit();
+    
+    try {
+      // Validate Step 2 form
+      const validationErrors = validateForm(formData, LAWYER_STEP2_VALIDATION_RULES);
+      if (Object.keys(validationErrors).length) {
+        setErrors(validationErrors);
+        return;
+      }
+      
+      setErrors({});
+      await onSubmit(e);
+    } catch (error) {
+      console.error('Step 2 submit error:', error);
+    }
   };
 
   return (
     <div className="signup-form-outer-center">
       <div className="signup-form-wrapper">
-        <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 8, fontWeight: 700, fontSize: 28 }}>Lawyer/Attorney Registration - Step 2</h2>
+        <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 8, fontWeight: 700, fontSize: 28 }}>
+          Lawyer/Attorney Registration - Step 2
+        </h2>
         <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#6b7280', fontWeight: 500, fontSize: 16 }}>
           Enter your professional details to complete your registration.
         </p>
@@ -127,18 +142,30 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
               name="idProof"
               accept="image/jpeg,image/png,application/pdf" 
               onChange={handleInputChange}
+              required
             />
             {errors.idProof && <div className="signup-error-main">{errors.idProof}</div>}
           </div>
           
-          <button 
-            type="submit" 
-            className="btn btn-primary btn-large"
-            style={{ marginTop: 16 }}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Creating Account...' : 'Sign Up'}
-          </button>
+          <div style={{ display: 'flex', gap: '12px', marginTop: 16 }}>
+            <button 
+              type="button" 
+              onClick={onBack}
+              className="btn btn-secondary"
+              style={{ flex: 1 }}
+              disabled={isSubmitting}
+            >
+              Back
+            </button>
+            <button 
+              type="submit" 
+              className="btn btn-primary"
+              style={{ flex: 2 }}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Creating Account...' : 'Create Account'}
+            </button>
+          </div>
         </form>
       </div>
     </div>

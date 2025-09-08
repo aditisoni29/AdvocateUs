@@ -1,5 +1,3 @@
-// src/pages/admin/SignupLawyer.jsx
-
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
@@ -22,9 +20,9 @@ const initialStep1 = {
   password: '',
   confirmPassword: '',
   userType: 'attorney',
+  barId: '', // Move barId to step 1
 };
 const initialStep2 = {
-  barId: '',
   years: '',
   specialization: '',
   cityState: '',
@@ -80,22 +78,22 @@ const SignupLawyer = (props) => {
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setIsSubmitting(true);
-    // Step-2 validation
-    const validationErrors = validateForm(formData, LAWYER_STEP2_VALIDATION_RULES);
-    if (Object.keys(validationErrors).length) {
-      setErrors(validationErrors);
-      return;
-    }
-
-    setErrors({});
-
+    
     try {
+      // Step-2 validation
+      const validationErrors = validateForm(formData, LAWYER_STEP2_VALIDATION_RULES);
+      if (Object.keys(validationErrors).length) {
+        setErrors(validationErrors);
+        return;
+      }
+
+      setErrors({});
+
       // Split fullName into firstName & lastName (fallback to firstName)
       const parts = formData.fullName.trim().split(/\s+/);
       const firstName = parts[0];
       const lastName = parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
 
-      // Build FormData
       // Build FormData
       const payload = new FormData();
       payload.append('firstName', firstName);
@@ -108,6 +106,11 @@ const SignupLawyer = (props) => {
       payload.append('yearsOfExperience', formData.years);
       payload.append('specialties', JSON.stringify([formData.specialization]));
 
+      // Add cityState if present
+      if (formData.cityState) {
+        payload.append('cityState', formData.cityState);
+      }
+
       // Add both files
       if (formData.barIdFile) {
         payload.append('barIdFile', formData.barIdFile); // Bar Council ID file
@@ -116,7 +119,22 @@ const SignupLawyer = (props) => {
         payload.append('idProof', formData.idProof); // Profile picture
       }
 
+      console.log('Submitting payload:', {
+        firstName,
+        lastName,
+        email: formData.email,
+        userType: formData.userType,
+        contact_phone: formData.phone,
+        barNumber: formData.barId,
+        yearsOfExperience: formData.years,
+        specialties: formData.specialization,
+        cityState: formData.cityState,
+        hasBarIdFile: !!formData.barIdFile,
+        hasIdProof: !!formData.idProof
+      });
+
       const user = await signup(payload); // get user from signup
+      
       // Redirect based on role
       if (user.role === 'lawyer' || user.role === 'attorney') {
         navigate('/attorney-dashboard');
@@ -131,6 +149,8 @@ const SignupLawyer = (props) => {
       }
       console.log('[SignupLawyer] Registration successful');
     } catch (error) {
+      console.error('Registration error:', error);
+      
       // Handle different types of errors
       let errorMessage = 'Registration failed. Please try again.';
 
@@ -193,6 +213,13 @@ const SignupLawyer = (props) => {
       // Find the form and insert the error at the top
       const form = document.querySelector('.signup-form-main');
       if (form) {
+        // Remove any existing error messages first
+        const existingErrors = form.querySelectorAll('.signup-error-main');
+        existingErrors.forEach(el => {
+          if (el.parentNode === form) {
+            form.removeChild(el);
+          }
+        });
         form.insertBefore(errorDiv, form.firstChild);
       }
     } finally {
@@ -235,7 +262,6 @@ const SignupLawyer = (props) => {
 
   return (
     <div>
-      {/* Remove GoogleLogin button from the form */}
       {step === 1 ? (
         <SignupLawyerStep1
           formData={formData}

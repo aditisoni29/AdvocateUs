@@ -63,14 +63,6 @@ const SignupLawyerStep1 = ({
     }
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    setFormData(prev => ({
-      ...prev,
-      barCouncilId: file
-    }));
-  };
-
   const handleBlur = (e) => {
     const { name } = e.target;
     const fieldErrors = validateForm(formData, { [name]: LAWYER_REGISTRATION_VALIDATION_RULES[name] });
@@ -237,16 +229,6 @@ const SignupLawyerStep1 = ({
               </button>
             )}
           </div>
-          <input
-            className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleInputChange}
-            onBlur={handleBlur}
-            required
-            placeholder="you@email.com"
-          />
           {errors.email && (
             <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
               {errors.email}
@@ -336,7 +318,25 @@ const SignupLawyerStep1 = ({
           )}
         </div>
 
-     
+        {/* Add Bar ID field to Step 1 */}
+        <div>
+          <label className="signup-label-main">Bar Number <span style={{color:'red'}}>*</span></label>
+          <input
+            className={`signup-input-main ${errors.barId ? 'signup-input-error' : ''}`}
+            type="text"
+            name="barId"
+            value={formData.barId}
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            required
+            placeholder="Enter your bar number"
+          />
+          {errors.barId && (
+            <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
+              {errors.barId}
+            </div>
+          )}
+        </div>
 
         <div>
           <label className="signup-label-main">Password</label>
@@ -410,9 +410,8 @@ const SignupLawyerStep1 = ({
           {errors.confirmPassword && <div className="signup-error-main">{errors.confirmPassword}</div>}
         </div>
 
-
         <button type="submit" className="btn btn-primary btn-large" disabled={isSubmitting}>
-          {isSubmitting ? 'Registering...' : 'Register'}
+          {isSubmitting ? 'Processing...' : 'Next Step'}
         </button>
       </form>
      
