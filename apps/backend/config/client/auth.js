@@ -208,7 +208,7 @@ router.post('/login', async (req, res) => {
     const user = await User.findOne({ email });
 
     if (!user) {
-      return res.status(401).json({ message: 'Invalid email or password.' });
+      return res.status(401).json({ message: 'User not registered. Please sign up!' });
     }
 
     // Compare password using the method defined in the User model

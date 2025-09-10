@@ -28,7 +28,7 @@ export const loginUser = async (req, res) => {
     res.json({ token });
   } catch (err) {
     console.error("Login Error:", err);
-    res.status(401).json({ error: "Invalid credentials" });
+    res.status(401).json({ error: err.message || "User not registered. Please sign up!" });
   }
 };
 

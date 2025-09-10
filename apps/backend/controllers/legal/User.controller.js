@@ -116,12 +116,12 @@ const loginUser = asyncHandler(async (req, res) => {
   const user = await User.findOne({ email }).select("+password");
 
   if (!user) {
-    throw new ApiError(404, "User does not exist");
+    throw new ApiError(404, "User not registered. Please sign up!");
   }
 
   const valid = await user.comparePassword(password);
   if (!valid) {
-    throw new ApiError(401, "Invalid credentials");
+    throw new ApiError(401, "Invalid email or password.");
   }
 
   // ✅ Email verification check

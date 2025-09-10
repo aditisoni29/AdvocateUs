@@ -456,7 +456,7 @@ export const login = async (req, res) => {
     const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
 
     if (!user) {
-      return res.status(401).json({ message: 'Invalid email or password.' });
+      return res.status(401).json({ message: 'User not registered. Please sign up!' });
     }
 
     // Check if user is active and not deleted

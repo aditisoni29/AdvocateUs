@@ -379,7 +379,7 @@ router.post('/login', async (req, res) => {
 
     if (!user) {
       console.log('[LOGIN DEBUG] User not found in database');
-      return res.status(401).json({ message: 'Invalid email or password.' });
+      return res.status(401).json({ message: 'User not registered. Please sign up!' });
     }
 
     // Compare password using the method defined in the User model

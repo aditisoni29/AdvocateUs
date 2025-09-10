@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }) => {
           navigate('/');
       }
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Login failed';
+      const errorMessage = err.response?.data?.message || 'User not registered. Please sign up!';
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {

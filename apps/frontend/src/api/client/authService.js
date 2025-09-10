@@ -126,7 +126,7 @@ class AuthService {
         return response.data;
       }
       console.error('Login failed: No token in response data.', response.data);
-      throw new Error('Login failed');
+      throw new Error('User not registered. Please sign up!');
     } catch (error) {
       console.error('Login process error:', error);
       // Check if the error is from checkLoginAttempts or API

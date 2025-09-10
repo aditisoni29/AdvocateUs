@@ -100,7 +100,7 @@ console.log('Logged in user ID:', userData?.id);
     } catch (error) {
       setLoginAttempts(prev => prev + 1);
       setErrors({
-        general: error.message || 'Invalid credentials. Please try again.'
+        general: error.message || 'User not registered. Please sign up!'
       });
     } finally {
       setIsLoading(false);

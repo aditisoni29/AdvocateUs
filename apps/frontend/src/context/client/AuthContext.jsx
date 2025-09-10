@@ -180,7 +180,7 @@ export const AuthProvider = ({ children }) => {
       setToken(token);
       return user;
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Invalid email or password';
+      const msg = err.response?.data?.message || err.message || 'User not registered. Please sign up!';
       setError(msg);
       
       // Create a proper error object that preserves the original error
