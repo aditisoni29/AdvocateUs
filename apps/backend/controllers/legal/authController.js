@@ -458,6 +458,13 @@ export const login = async (req, res) => {
     if (!user) {
       return res.status(401).json({ message: 'User not registered. Please sign up!' });
     }
+    // fixed code
+if (!user) {
+  console.log("User not found, sending 404");
+  return res.status(404).json({ message: 'User not found. Please sign up first.' });
+}
+
+
 
     // Check if user is active and not deleted
     if (!user.isActive || user.isDeleted) {
@@ -745,10 +752,13 @@ export const facebookLogin = async (req, res) => {
     }
 
     // Find user by email
-    const user = await User.findOne({ email: facebookUser.email });
-    if (!user) {
-      return res.status(404).json({ error: 'User not found. Please sign up first.' });
-    }
+    // Find user by email
+const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+
+if (!user) {
+  return res.status(404).json({ message: 'User not found. Please sign up first.' });
+}
+
 
     // Update Facebook ID and avatar if not set
     let updated = false;

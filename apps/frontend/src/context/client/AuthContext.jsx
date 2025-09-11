@@ -21,7 +21,6 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [initialized, setInitialized] = useState(false);
   const [error, setError] = useState('');
-  // Add token state, initialized from localStorage
   const [token, setToken] = useState(() => localStorage.getItem('token'));
 
   // Create axios instance
@@ -56,14 +55,12 @@ export const AuthProvider = ({ children }) => {
 
   // Logout helper
   const logout = () => {
-    // Clear all authentication-related localStorage items
     localStorage.removeItem('token');
     localStorage.removeItem('authToken');
     localStorage.removeItem('userData');
     localStorage.removeItem('rememberedEmail');
     localStorage.removeItem('csrfToken');
-    
-    // Clear any login attempt tracking
+
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
@@ -72,7 +69,7 @@ export const AuthProvider = ({ children }) => {
       }
     }
     keysToRemove.forEach(key => localStorage.removeItem(key));
-    
+
     setCurrentUser(null);
     setToken(null);
     setError('');
@@ -81,45 +78,26 @@ export const AuthProvider = ({ children }) => {
   // Verify token on initial mount
   useEffect(() => {
     const initializeAuth = async () => {
-      console.log('=== AUTH INITIALIZATION ===');
       setLoading(true);
       const token = localStorage.getItem('token');
-      console.log('Token from localStorage:', token ? 'exists' : 'missing');
       setToken(token);
       if (token) {
         try {
-          console.log('Making /auth/verify API call...');
           const resp = await api.get('/auth/verify');
-          console.log('Verify response:', resp.data);
-          // resp.data may contain { user } or nested data
           const payload = resp.data.user || resp.data.data?.user || resp.data.data;
-          console.log('Extracted payload:', payload);
-          if (!payload) {
-            throw new Error('Invalid verify response');
-          }
-                 console.log('Setting currentUser:', payload);
-       setCurrentUser(payload);
-       localStorage.setItem('userData', JSON.stringify(payload));
-       console.log('✅ User data saved to localStorage');
-     } catch (err) {
-       console.error('Auth verification failed:', err);
-       logout();
-       setError('Session expired. Please log in again.');
-     }
-   } else {
-     console.log('No token found, setting currentUser to null');
-     setCurrentUser(null);
-   }
-   
-   try {
-     console.log('Setting loading to false...');
-     setLoading(false);
-     console.log('Setting initialized to true...');
-     setInitialized(true);
-     console.log('=== AUTH INITIALIZATION COMPLETE ===');
-   } catch (error) {
-     console.error('Error in final auth setup:', error);
-   }
+          if (!payload) throw new Error('Invalid verify response');
+          setCurrentUser(payload);
+          localStorage.setItem('userData', JSON.stringify(payload));
+        } catch (err) {
+          logout();
+          setError('Session expired. Please log in again.');
+        }
+      } else {
+        setCurrentUser(null);
+      }
+
+      setLoading(false);
+      setInitialized(true);
     };
     initializeAuth();
   }, [api]);
@@ -135,7 +113,7 @@ export const AuthProvider = ({ children }) => {
       if (!token || !user) {
         throw new Error('Invalid signup response');
       }
-      localStorage.setItem('token', token); // Standardized
+      localStorage.setItem('token', token);
       localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
@@ -147,14 +125,13 @@ export const AuthProvider = ({ children }) => {
         else msg = err.response.data.message || msg;
       }
       setError(msg);
-      
-      // Preserve the original error structure
+
       const enhancedError = new Error(err.response?.data?.message || 'An unexpected error occurred');
       enhancedError.response = err.response;
       enhancedError.status = err.response?.status;
       enhancedError.data = err.response?.data;
       enhancedError.originalError = err;
-      
+
       throw enhancedError;
     } finally {
       setLoading(false);
@@ -167,10 +144,10 @@ export const AuthProvider = ({ children }) => {
     setError('');
     try {
       const resp = await api.post('/auth/login', { email, password });
-      
+
       const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
-      
+
       if (!token || !user) {
         throw new Error('Invalid login response');
       }
@@ -180,10 +157,26 @@ export const AuthProvider = ({ children }) => {
       setToken(token);
       return user;
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'User not registered. Please sign up!';
+      let msg = err.response?.data?.message || err.message || 'User not registered. Please sign up!';
+
+      msg = 'Invalid email or password';
+
+      if (err.response) {
+        const backendMsg = err.response.data?.message || '';
+
+        if (err.response.status === 404 || backendMsg.toLowerCase().includes('not found')) {
+          msg = 'Please sign up first.';
+        } else if (err.response.status === 401) {
+          msg = 'Invalid password.';
+        } else {
+          msg = backendMsg || msg;
+        }
+      } else {
+        msg = err.message || msg;
+      }
+
       setError(msg);
-      
-      // Create a proper error object that preserves the original error
+
       const loginError = new Error(msg);
       loginError.response = err.response;
       loginError.status = err.response?.status;
@@ -205,44 +198,34 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Refresh authentication state by verifying token
+  // Refresh authentication state
   const refreshAuth = async () => {
-    console.log('=== REFRESH AUTH CALLED ===');
     const token = localStorage.getItem('token');
-    console.log('Token for refresh:', token ? 'exists' : 'missing');
     setToken(token);
     if (token) {
       try {
-        console.log('Making refresh /auth/verify API call...');
         const resp = await api.get('/auth/verify');
-        console.log('Refresh verify response:', resp.data);
         const payload = resp.data.user || resp.data.data?.user || resp.data.data;
-        console.log('Refresh extracted payload:', payload);
         if (!payload) throw new Error('Invalid verify response');
-        console.log('Setting currentUser in refresh:', payload);
         setCurrentUser(payload);
         localStorage.setItem('userData', JSON.stringify(payload));
       } catch (err) {
-        console.error('Refresh auth verification failed:', err);
         logout();
         setError('Session expired. Please log in again.');
       }
     } else {
-      console.log('No token for refresh, setting currentUser to null');
       setCurrentUser(null);
     }
   };
 
-  // placeholders
-  const requestPasswordReset = async email => {};
-  const resetPassword = async (t, p) => {};
+  const requestPasswordReset = async email => { };
+  const resetPassword = async (t, p) => { };
 
   // Facebook Login/Signup
   const facebookLogin = async (facebookData) => {
     setLoading(true);
     setError("");
     try {
-      // Try login first
       const loginResp = await api.post("/auth/facebook/login", {
         accessToken: facebookData.accessToken,
       });
@@ -255,7 +238,6 @@ export const AuthProvider = ({ children }) => {
       setToken(token);
       return user;
     } catch (loginErr) {
-      // If user not found, try signup
       if (loginErr.response && loginErr.response.status === 404) {
         try {
           const signupResp = await api.post("/auth/facebook", {
@@ -283,7 +265,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Don't render children until auth is initialized
   if (!initialized) {
     return null;
   }
@@ -305,8 +286,8 @@ export const AuthProvider = ({ children }) => {
         token,
         setToken,
         setUserData,
-        refreshAuth, // Expose refreshAuth
-        facebookLogin // Expose facebookLogin
+        refreshAuth,
+        facebookLogin
       }}
     >
       {!loading && children}

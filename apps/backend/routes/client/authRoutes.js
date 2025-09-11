@@ -135,6 +135,39 @@ router.post('/verify-email-otp', async (req, res) => {
   }
 });
 
+// Check if email exists endpoint - for login page "Please sign up first" feature
+router.post('/check-email', async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required.' });
+    }
+
+    console.log('[CHECK-EMAIL] Checking if email exists:', email);
+
+    // Check if user exists in database (case-insensitive)
+    const user = await User.findOne({ 
+      email: new RegExp('^' + email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') 
+    });
+    
+    const exists = !!user;
+    console.log('[CHECK-EMAIL] Email exists:', exists);
+    
+    res.json({ 
+      exists: exists,
+      email: email.toLowerCase()
+    });
+  } catch (err) {
+    console.error('Check email error:', err);
+    // On error, default to saying email exists to prevent enumeration attacks
+    res.status(200).json({ 
+      exists: true,
+      email: email ? email.toLowerCase() : ''
+    });
+  }
+});
+
 const googleClient = new OAuth2Client('993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com');
 
 // Middleware to verify JWT token

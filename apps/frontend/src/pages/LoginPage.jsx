@@ -61,11 +61,24 @@ const LoginPage = () => {
     }
   };
 
-    const handleSubmit = async e => {
+  // Helper function to check if email exists in the system
+  const checkEmailExists = async (email) => {
+    try {
+      const response = await api.post('/v1/auth/check-email', { email });
+      return response.data.exists;
+    } catch (error) {
+      // If endpoint doesn't exist or fails, fallback to original behavior
+      console.warn('Email check endpoint not available:', error);
+      return true; // Assume email exists to show original error
+    }
+  };
+
+  const handleSubmit = async e => {
     e?.preventDefault();
     e?.stopPropagation();
     
     setIsSubmitting(true);
+    setErrors({}); // Clear previous errors
 
     const validationErrors = validateForm(formData, LOGIN_VALIDATION_RULES);
     if (Object.keys(validationErrors).length > 0) {
@@ -88,7 +101,31 @@ const LoginPage = () => {
       const dashboardPath = roleToDashboardPath[user.role] || '/home';
       navigate(dashboardPath);
     } catch (apiError) {
-      // AuthContext already handles error display
+      // Check if this is an authentication error
+      const errorMessage = apiError.message || apiError.response?.data?.message || 'Login failed';
+      
+      // If it's an invalid credentials error, check if email exists
+      if (errorMessage.toLowerCase().includes('invalid') || 
+          errorMessage.toLowerCase().includes('incorrect') ||
+          errorMessage.toLowerCase().includes('not found') ||
+          apiError.response?.status === 401) {
+        
+        try {
+          const emailExists = await checkEmailExists(formData.email);
+          
+          if (!emailExists) {
+            setErrors({ general: 'Please sign up first' });
+          } else {
+            setErrors({ general: 'Invalid email or password' });
+          }
+        } catch (checkError) {
+          // Fallback to original error if email check fails
+          setErrors({ general: 'Invalid email or password' });
+        }
+      } else {
+        // For other types of errors, show the original message
+        setErrors({ general: errorMessage });
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -196,11 +233,11 @@ const LoginPage = () => {
               Welcome back! Please log in to your account.
             </p>
 
-                           {(errors.general || authError) && (
-               <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 16, color: '#dc2626', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' }}>
-                 {authError || errors.general}
-               </div>
-             )}
+            {(errors.general || authError) && (
+              <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 16, color: '#dc2626', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' }}>
+                {authError || errors.general}
+              </div>
+            )}
 
             {/* Google OAuth Button */}
             <div style={{ marginBottom: 24 }}>
@@ -290,17 +327,17 @@ const LoginPage = () => {
               </Link>
             </div>
 
-                           {/* Login button */}
-             <motion.button
-               type="button"
-               onClick={handleSubmit}
-               className="btn btn-primary btn-large"
-               disabled={isSubmitting || isGoogleLoading}
-               whileHover={{ scale: 1.03 }}
-               whileTap={{ scale: 0.98 }}
-             >
-               {isSubmitting ? 'Signing In...' : 'Login'}
-             </motion.button>
+            {/* Login button */}
+            <motion.button
+              type="button"
+              onClick={handleSubmit}
+              className="btn btn-primary btn-large"
+              disabled={isSubmitting || isGoogleLoading}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              {isSubmitting ? 'Signing In...' : 'Login'}
+            </motion.button>
 
             <div className="signup-login-link">
               Don&apos;t have an account? <Link to="/auth/signup-type">Sign up</Link>

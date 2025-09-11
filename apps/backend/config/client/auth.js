@@ -121,8 +121,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         role: 'client',
         firstName: firstName,
         lastName: lastName,
-        phone: req.body.phone,
-        idProof: req.file ? req.file.filename : undefined
+        phone: req.body.phone,idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
       });
     } else if (userType === 'lawyer') {
       if (!req.body.firstName || !req.body.lastName || !req.body.phone || !req.body.email || !req.body.password || !req.body.barId || !req.body.years || !req.body.specialization) {
@@ -137,8 +136,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         contact_phone: req.body.phone,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined
+        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
       });
     } else if (userType === 'firm') {
       if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
@@ -162,8 +160,7 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         website: req.body.website,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],
-        idProof: req.file ? req.file.filename : undefined
+        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
       });
     } else {
       return res.status(400).json({ message: 'Invalid user type.' });
@@ -209,12 +206,13 @@ router.post('/login', async (req, res) => {
 
     if (!user) {
       return res.status(401).json({ message: 'User not registered. Please sign up!' });
+      return res.status(401).json({ message: 'Please Signup' });
     }
 
     // Compare password using the method defined in the User model
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
-      return res.status(401).json({ message: 'Invalid email or password.' });
+      return res.status(401).json({ message: 'Please Signup ' });
     }
 
     const token = jwt.sign(

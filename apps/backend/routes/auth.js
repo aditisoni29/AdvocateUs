@@ -2,11 +2,31 @@ import express from 'express';
 import { getProfile, googleLogin, googleSignup, listAllUsers, login, logout, register, facebookSignup, facebookLogin } from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import { upload } from '../middlewares/legal/multer.middleware.js';
+import User from '../models/User.js'; // adjust path if needed
 
 
 const router = express.Router();
 
+
+// Check if email exists
+router.post('/check-email', async (req, res) => {
+  const { email } = req.body;
+  try {
+    const user = await User.findOne({ email });
+    if (user) {
+      return res.json({ exists: true });
+    } else {
+      return res.json({ exists: false });
+    }
+  } catch (error) {
+    console.error('[CHECK EMAIL ERROR]', error);
+    return res.status(500).json({ exists: false });
+  }
+});
+
+
 // Public routes
+
 router.post('/register', (req, res, next) => {
   console.log('[REGISTER ROUTE] Incoming request');
   next();
