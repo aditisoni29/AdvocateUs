@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
+import ProgressBarComponent from '../../components/common/ProgressBar';
 import SignupLawFirmStep1 from './SignupLawFirmStep1';
 import SignupLawFirmStep2 from './SignupLawFirmStep2';
 import SignupLawFirmStep3 from './SignupLawFirmStep3';
@@ -28,6 +29,9 @@ const initialStep3 = {
   barIdFile: null,
   idProof: null,
 };
+
+// Progress bar steps configuration
+const LAW_FIRM_STEPS = ['Basic Information', 'Firm Details', 'Professional Info'];
 
 const SignupLawFirm = (props) => {
   const { accountType } = useParams();
@@ -148,9 +152,16 @@ console.log('formData:', formData);
 console.log('==============================');
 
   return (
-    <div>
-      {/* Google OAuth Button */}
-      {step === 1 && (
+    <div className="auth-page with-progress">
+      <ProgressBarComponent 
+        steps={LAW_FIRM_STEPS}
+        currentStep={step}
+        title="Law Firm Signup"
+        showPercentage={true}
+      />
+      <div style={{ marginTop: '120px' }}>
+        {/* Google OAuth Button */}
+        {step === 1 && (
         <SignupLawFirmStep1
           onNext={handleNext}
           formData={formData}
@@ -182,11 +193,13 @@ console.log('==============================');
     setErrors={setErrors}
     isSubmitting={isSubmitting}
   />
-)}   {errors.general && (
-        <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 12 }}>
-          {errors.general}
-        </div>
-      )}
+)}
+        {errors.general && (
+          <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 12 }}>
+            {errors.general}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -164,9 +164,7 @@ const SignupLawyerStep1 = ({
   return (
     <div>
       <LawIcon />
-      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>
-        Lawyer/Attorney Registration
-      </h2>
+      
       <p
         className="signup-desc"
         style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}

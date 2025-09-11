@@ -69,9 +69,7 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
   return (
     <div className="signup-form-outer-center">
       <div className="signup-form-wrapper">
-        <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 8, fontWeight: 700, fontSize: 28 }}>
-          Lawyer/Attorney Registration - Step 2
-        </h2>
+        
         <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#6b7280', fontWeight: 500, fontSize: 16 }}>
           Enter your professional details to complete your registration.
         </p>

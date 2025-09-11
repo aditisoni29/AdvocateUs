@@ -160,9 +160,6 @@ useEffect(() => {
 
   return (
     <div>
-      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>
-        Step 1 of 3: Contact Details
-      </h2>
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24 }}>
         Please provide your contact information to begin your law firm registration.
       </p>

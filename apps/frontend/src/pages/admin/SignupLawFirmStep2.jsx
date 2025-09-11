@@ -94,9 +94,7 @@ const SignupLawFirmStep2 = ({
 
   return (
     <div>
-      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>
-        Step 2 of 3: Law Firm Details
-      </h2>
+      
       <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
         Please provide your law firm's details. This information will appear on your professional profile.
       </p>

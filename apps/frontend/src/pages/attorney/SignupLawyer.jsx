@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/client/AuthContext';
+import ProgressBarComponent from '../../components/common/ProgressBar';
 import '../../styles/pages/SignupGlobal.css';
 import {
   LAWYER_REGISTRATION_VALIDATION_RULES,
@@ -12,6 +13,9 @@ import SignupLawyerStep2 from './SignupLawyerStep2';
 
 // Global variable to store error message
 let globalError = '';
+
+// Progress bar steps configuration
+const LAWYER_STEPS = ['Basic Information', 'Professional Details'];
 
 const initialStep1 = {
   fullName: '',
@@ -263,28 +267,46 @@ const SignupLawyer = (props) => {
   return (
     <div>
       {step === 1 ? (
-        <SignupLawyerStep1
-          formData={formData}
-          setFormData={setFormData}
-          errors={errors}
-          setErrors={setErrors}
-          isSubmitting={isSubmitting}
-          showPassword={showPassword}
-          setShowPassword={setShowPassword}
-          showConfirmPassword={showConfirmPassword}
-          setShowConfirmPassword={setShowConfirmPassword}
-          onNext={handleNext}
-        />
+        <div>
+          <ProgressBarComponent 
+            steps={LAWYER_STEPS}
+            currentStep={step}
+            title="Lawyer Signup"
+            showPercentage={true}
+            inline={true}
+          />
+          <SignupLawyerStep1
+            formData={formData}
+            setFormData={setFormData}
+            errors={errors}
+            setErrors={setErrors}
+            isSubmitting={isSubmitting}
+            showPassword={showPassword}
+            setShowPassword={setShowPassword}
+            showConfirmPassword={showConfirmPassword}
+            setShowConfirmPassword={setShowConfirmPassword}
+            onNext={handleNext}
+          />
+        </div>
       ) : (
-        <SignupLawyerStep2
-          formData={formData}
-          setFormData={setFormData}
-          errors={errors}
-          setErrors={setErrors}
-          isSubmitting={isSubmitting}
-          onSubmit={handleSubmit}
-          onBack={() => setStep(1)}
-        />
+        <div>
+          <ProgressBarComponent 
+            steps={LAWYER_STEPS}
+            currentStep={step}
+            title="Lawyer Signup"
+            showPercentage={true}
+            inline={true}
+          />
+          <SignupLawyerStep2
+            formData={formData}
+            setFormData={setFormData}
+            errors={errors}
+            setErrors={setErrors}
+            isSubmitting={isSubmitting}
+            onSubmit={handleSubmit}
+            onBack={() => setStep(1)}
+          />
+        </div>
       )}
 
       {/* General Error Display */}

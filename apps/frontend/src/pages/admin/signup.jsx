@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '../AuthContext';
-import CityStateDropdown from '../components/common/CityStateDropdown';
+import { useAuth } from '../../context/client/AuthContext';
+import CityStateDropdown from '../../components/common/CityStateDropdown';
+import ProgressBarComponent from '../../components/common/ProgressBar';
 import { ADMIN_SIGNUP_VALIDATION_RULES, validateForm } from '../utils/validation';
 
 // Legal practice areas
@@ -40,6 +41,9 @@ const US_STATES = [
 
 // Simplified firm sizes for checkbox groups
 const FIRM_SIZES_SIMPLE = ['Solo', '2-5', '6-10', '11-50', '51-100', '100+'];
+
+// Progress bar steps configuration
+const SIGNUP_STEPS = ['Basic Information', 'Firm Details'];
 
 const Signup = () => {
   const { register } = useAuth();
@@ -543,7 +547,13 @@ const Signup = () => {
   );
 
   return (
-    <div className="auth-page signup-page">
+    <div className="auth-page signup-page with-progress">
+      <ProgressBarComponent 
+        steps={SIGNUP_STEPS}
+        currentStep={step}
+        title="Admin Signup"
+        showPercentage={true}
+      />
       <motion.div 
         className="auth-container"
         initial={{ opacity: 0, y: 20 }}
@@ -789,7 +799,7 @@ const UserTypeOption = ({ value, label, icon, checked, onChange }) => {
         type="radio"
         name="userType"
         value={value}
-        checked={checked}
+        checked={checked}a
         onChange={onChange}
       />
       <div className="option-content">

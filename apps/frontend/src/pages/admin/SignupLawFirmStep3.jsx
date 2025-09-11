@@ -116,9 +116,7 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
   return (
     <div className="signup-form-outer-center">
       <div className="signup-form-wrapper">
-        <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 8, fontWeight: 700, fontSize: 28 }}>
-          Law Firm Registration - Step 3
-        </h2>
+        
         <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#6b7280', fontWeight: 500, fontSize: 16 }}>
           Enter professional details to complete your law firm registration.
         </p>

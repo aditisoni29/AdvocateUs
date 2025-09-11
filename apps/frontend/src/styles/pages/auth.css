@@ -9,7 +9,21 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   padding: 20px;
   width: 100%; /* Make it take full width to center the content properly */
- }
+}
+
+/* Progress bar spacing for auth pages */
+.auth-page {
+  position: relative;
+}
+
+.auth-page.with-progress {
+  padding-top: 0;
+}
+
+.auth-page.with-progress .auth-container {
+  min-height: calc(100vh - 120px);
+  padding-top: 0;
+}
  
  /* Auth loading state styles */
  .auth-loading {

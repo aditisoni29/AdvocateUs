@@ -10,6 +10,7 @@ import SignupLawyer from './attorney/SignupLawyer';
 import SignupClient from './client/SignupClient';
 import FacebookLogin from '../components/auth/FacebookLogin';
 import { useAuth } from '../context/client/AuthContext'; // Import AuthContext
+import ProgressBarComponent from '../components/common/ProgressBar';
 
 import '../styles/pages/SignupGlobal.css';
 
@@ -22,6 +23,9 @@ const SignupPage = () => {
   const [isFacebookLoading, setIsFacebookLoading] = useState(false);
   const [lawyerStep, setLawyerStep] = useState(1);
   const [lawFirmStep, setLawFirmStep] = useState(1);
+
+  // Progress bar steps for law firm (admin) flow
+  const LAW_FIRM_STEPS = ['Basic Information', 'Firm Details', 'Professional Info'];
 
   // Updated lawFirmData state with all required fields
   const [lawFirmData, setLawFirmData] = useState({
@@ -375,9 +379,15 @@ const SignupPage = () => {
         <div className="signup-form-outer-center">
           <h2 className="signup-heading">{pageTitle}</h2>
 
-          {progressIndicator && (
-            <div style={{ marginBottom: 16, fontWeight: 500 }}>
-              {progressIndicator}
+          {accountType === 'lawfirm' && (
+            <div style={{ marginBottom: 16 }}>
+              <ProgressBarComponent
+                steps={LAW_FIRM_STEPS}
+                currentStep={lawFirmStep}
+                title="Law Firm Signup"
+                showPercentage={true}
+                inline={true}
+              />
             </div>
           )}
 
