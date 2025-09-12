@@ -458,11 +458,6 @@ export const login = async (req, res) => {
     if (!user) {
       return res.status(401).json({ message: 'User not registered. Please sign up!' });
     }
-    // fixed code
-if (!user) {
-  console.log("User not found, sending 404");
-  return res.status(404).json({ message: 'User not found. Please sign up first.' });
-}
 
 
 

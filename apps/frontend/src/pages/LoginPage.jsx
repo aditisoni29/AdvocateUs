@@ -101,27 +101,17 @@ const LoginPage = () => {
       const dashboardPath = roleToDashboardPath[user.role] || '/home';
       navigate(dashboardPath);
     } catch (apiError) {
-      // Check if this is an authentication error
+      // Get the error message from the backend
       const errorMessage = apiError.message || apiError.response?.data?.message || 'Login failed';
       
-      // If it's an invalid credentials error, check if email exists
-      if (errorMessage.toLowerCase().includes('invalid') || 
-          errorMessage.toLowerCase().includes('incorrect') ||
-          errorMessage.toLowerCase().includes('not found') ||
-          apiError.response?.status === 401) {
-        
-        try {
-          const emailExists = await checkEmailExists(formData.email);
-          
-          if (!emailExists) {
-            setErrors({ general: 'Please sign up first' });
-          } else {
-            setErrors({ general: 'Invalid email or password' });
-          }
-        } catch (checkError) {
-          // Fallback to original error if email check fails
-          setErrors({ general: 'Invalid email or password' });
-        }
+      if (errorMessage.toLowerCase().includes('user not registered') || 
+          errorMessage.toLowerCase().includes('please sign up')) {
+        setErrors({ general: 'User not registered. Please sign up!' });
+      } else if (errorMessage.toLowerCase().includes('invalid') || 
+                 errorMessage.toLowerCase().includes('incorrect') ||
+                 errorMessage.toLowerCase().includes('not found') ||
+                 apiError.response?.status === 401) {
+        setErrors({ general: 'Invalid email or password' });
       } else {
         // For other types of errors, show the original message
         setErrors({ general: errorMessage });

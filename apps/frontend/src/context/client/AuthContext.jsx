@@ -159,15 +159,20 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       let msg = err.response?.data?.message || err.message || 'User not registered. Please sign up!';
 
-      msg = 'Invalid email or password';
-
       if (err.response) {
         const backendMsg = err.response.data?.message || '';
 
-        if (err.response.status === 404 || backendMsg.toLowerCase().includes('not found')) {
-          msg = 'Please sign up first.';
+        // Check if backend message contains "User not registered" or similar
+        if (backendMsg.toLowerCase().includes('user not registered') || 
+            backendMsg.toLowerCase().includes('please sign up')) {
+          msg = 'User not registered. Please sign up!';
+        } else if (err.response.status === 404 || backendMsg.toLowerCase().includes('not found')) {
+          msg = 'User not registered. Please sign up!';
         } else if (err.response.status === 401) {
-          msg = 'Invalid password.';
+          // Only show "Invalid email or password" if it's not a "user not registered" case
+          msg = backendMsg.toLowerCase().includes('user not registered') ? 
+                'User not registered. Please sign up!' : 
+                'Invalid email or password.';
         } else {
           msg = backendMsg || msg;
         }
