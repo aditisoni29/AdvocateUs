@@ -145,6 +145,55 @@ body {
   }
 }
 
+
+@media (max-width: 768px) {
+  
+  .invoice-billing-system {
+    overflow-x: hidden;
+  }
+  
+  
+  .invoice-form-input,
+  .invoice-create-btn,
+  .invoice-cancel-btn,
+  .invoice-submit-btn,
+  .invoice-add-service-btn {
+    min-height: 44px; 
+  }
+  
+  
+  .invoice-form-section-header {
+    flex-direction: column; 
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .invoice-form-section-title {
+    font-size: 1.125rem; 
+  }
+}
+
+@media (max-width: 480px) {
+  
+  .invoice-form-section-title {
+    font-size: 1rem; 
+  }
+  
+  .invoice-total-amount-display {
+    flex-direction: column; 
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .invoice-total-amount-label {
+    font-size: 1.125rem; 
+  }
+  
+  .invoice-total-amount-value {
+    font-size: 1.5rem; 
+  }
+}
+
 /* Notifications */
 .invoice-notifications-container {
   position: fixed;
@@ -167,6 +216,37 @@ body {
   font-weight: 500;
   min-width: 250px; /* Ensure a minimum width for better appearance */
   animation: slideIn 0.3s ease-out forwards; /* Simple slide-in animation */
+}
+
+
+@media (max-width: 768px) {
+  .invoice-notifications-container {
+    top: 1rem; 
+    right: 1rem; 
+    left: 1rem; 
+  }
+  
+  .invoice-notification {
+    min-width: auto; 
+    width: 100%; 
+    padding: 0.875rem 1rem; 
+    border-radius: 0.5rem; 
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-notifications-container {
+    top: 0.75rem;
+    right: 0.75rem;
+    left: 0.75rem;
+  }
+  
+  .invoice-notification {
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+  }
 }
 
 @keyframes slideIn {
@@ -214,19 +294,47 @@ body {
   z-index: 999;
   backdrop-filter: blur(4px); /* Subtle backdrop blur for modern effect */
   -webkit-backdrop-filter: blur(4px); /* For Safari */
+  padding: 1rem; /* Add padding for mobile */
 }
 
 .invoice-modal-content {
   background-color: var(--bg-card);
   border-radius: 1rem; /* More rounded */
   box-shadow: var(--shadow-lg); /* Larger shadow */
-  width: 90%;
+  width: 100%;
   max-width: 850px; /* Slightly wider modal */
-  max-height: 90vh;
+  max-height: calc(100vh - 2rem); /* Account for padding */
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   animation: fadeInScale 0.3s ease-out forwards; /* Fade in and slight scale */
+}
+
+
+@media (max-width: 768px) {
+  .invoice-modal-overlay {
+    padding: 0.5rem;
+    align-items: flex-start;
+    padding-top: 2rem; 
+  }
+  
+  .invoice-modal-content {
+    max-height: calc(100vh - 1rem);
+    border-radius: 0.75rem;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-modal-overlay {
+    padding: 0.25rem;
+    padding-top: 1rem;
+  }
+  
+  .invoice-modal-content {
+    max-height: calc(100vh - 0.5rem);
+    border-radius: 0.5rem;
+  }
 }
 
 @keyframes fadeInScale {
@@ -270,6 +378,35 @@ body {
   transform: rotate(90deg); /* Rotate effect */
 }
 
+
+@media (max-width: 768px) {
+  .invoice-modal-header {
+    padding: 1.25rem 1.5rem; 
+  }
+  
+  .invoice-modal-title {
+    font-size: 1.375rem; 
+  }
+  
+  .invoice-modal-close-btn {
+    padding: 0.75rem; 
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-modal-header {
+    padding: 1rem 1.25rem;
+  }
+  
+  .invoice-modal-title {
+    font-size: 1.25rem; 
+  }
+  
+  .invoice-modal-close-btn {
+    padding: 0.875rem;
+  }
+}
+
 /* Form Styling */
 .invoice-form {
   padding: 2rem; /* Increased padding */
@@ -287,6 +424,29 @@ body {
 @media (min-width: 640px) {
   .invoice-form-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .invoice-form {
+    padding: 1.5rem; 
+    gap: 1.5rem;
+  }
+  
+  .invoice-form-grid {
+    gap: 1rem; 
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-form {
+    padding: 1.25rem;
+    gap: 1.25rem; 
+  }
+  
+  .invoice-form-grid {
+    gap: 0.875rem; 
   }
 }
 
@@ -317,6 +477,33 @@ body {
 
 .invoice-form-input::placeholder {
   color: #94a3b8;
+}
+
+
+@media (max-width: 768px) {
+  .invoice-form-label {
+    font-size: 0.875rem; 
+    margin-bottom: 0.5rem;
+  }
+  
+  .invoice-form-input {
+    padding: 1rem 1.25rem;
+    font-size: 1rem; 
+    border-radius: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-form-label {
+    font-size: 0.8125rem; 
+    margin-bottom: 0.375rem; 
+  }
+  
+  .invoice-form-input {
+    padding: 1.125rem 1.375rem; 
+    font-size: 1rem; 
+    border-radius: 0.375rem; 
+  }
 }
 
 .invoice-form-section-header {
@@ -357,6 +544,23 @@ body {
     transform: translateY(0);
 }
 
+
+@media (max-width: 768px) {
+  .invoice-add-service-btn {
+    padding: 0.875rem 1.5rem;
+    font-size: 0.9375rem; 
+    border-radius: 0.375rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-add-service-btn {
+    padding: 1rem 1.5rem;
+    font-size: 0.875rem; 
+    border-radius: 0.25rem;
+  }
+}
+
 .invoice-services-list {
   display: flex;
   flex-direction: column;
@@ -378,6 +582,24 @@ body {
   .invoice-service-item {
     grid-template-columns: 2fr 1fr 1fr 1.5fr auto; /* Added auto for remove button column */
     align-items: flex-end;
+  }
+}
+
+/* Responsive service items */
+@media (max-width: 768px) {
+  .invoice-service-item {
+    grid-template-columns: 1fr; /* Stack all fields vertically on mobile */
+    gap: 1rem; /* Reduced gap */
+    padding: 1rem; /* Reduced padding */
+    border-radius: 0.5rem; /* Less rounded */
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-service-item {
+    gap: 0.875rem; /* Further reduced gap */
+    padding: 0.875rem; /* Further reduced padding */
+    border-radius: 0.375rem; /* Even less rounded */
   }
 }
 
@@ -403,6 +625,26 @@ body {
     align-items: flex-end;
     flex-direction: column;
     gap: 0.25rem;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .invoice-service-total-section {
+    grid-column: span 1;
+    padding-top: 0.5rem;
+    flex-direction: row; 
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-service-total-section {
+    padding-top: 0.375rem; 
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
 }
 
@@ -441,6 +683,26 @@ body {
     position: static;
     margin-left: 1rem;
     padding: 0.5rem; /* Adjust padding for static position */
+  }
+}
+
+
+@media (max-width: 768px) {
+  .invoice-remove-service-btn {
+    position: absolute; 
+    top: 0.5rem; 
+    right: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-remove-service-btn {
+    top: 0.375rem; 
+    right: 0.375rem; 
+    padding: 0.75rem;
+    border-radius: 0.375rem;
   }
 }
 
@@ -514,6 +776,36 @@ body {
 }
 .invoice-submit-btn:active {
     transform: translateY(0);
+}
+
+
+@media (max-width: 768px) {
+  .invoice-form-actions {
+    flex-direction: column; 
+    gap: 0.75rem; 
+    padding-top: 1.25rem;
+  }
+  
+  .invoice-cancel-btn,
+  .invoice-submit-btn {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-form-actions {
+    gap: 0.625rem;
+    padding-top: 1rem;
+  }
+  
+  .invoice-cancel-btn,
+  .invoice-submit-btn {
+    padding: 1.125rem 1.5rem;
+    font-size: 1rem;
+  }
 }
 
 /* Invoice Detail Modal */
