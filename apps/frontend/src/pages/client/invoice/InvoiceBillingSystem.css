@@ -819,17 +819,61 @@ color: #6b7280;
 .invoice-header-content {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 16px;
 }
 
 .invoice-create-btn {
     width: 100%;
     justify-content: center;
+    padding: 12px 20px;
+    font-size: 16px;
+}
+
+.invoice-logo-section {
+    width: 100%;
+}
+
+.invoice-subtitle h1 {
+    font-size: 24px;
+    margin: 0;
 }
 
 .invoice-modal-content {
     padding: 20px;
     margin: 20px; /* Add some margin on smaller screens */
+}
+
+/* Additional mobile breakpoint for very small screens */
+@media (max-width: 480px) {
+    .invoice-billing-system {
+        padding: 16px;
+    }
+    
+    .invoice-header-content {
+        gap: 12px;
+    }
+    
+    .invoice-create-btn {
+        padding: 14px 20px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .invoice-subtitle h1 {
+        font-size: 22px;
+    }
+}
+
+/* Tablet breakpoint for better transition */
+@media (min-width: 481px) and (max-width: 768px) {
+    .invoice-header-content {
+        gap: 14px;
+    }
+    
+    .invoice-create-btn {
+        padding: 11px 18px;
+        font-size: 15px;
+    }
 }
 
 .invoice-form-grid {

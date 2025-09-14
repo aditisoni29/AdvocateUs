@@ -686,26 +686,49 @@ const TaskDue = styled.span`
 const DocumentCard = styled(DashboardCard)`
   grid-column: span 12;
   animation-delay: 0.5s;
-  padding: 2rem;
+  padding: clamp(1rem, 4vw, 2rem);
 
   .document-header {
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
+    margin-bottom: clamp(1.5rem, 4vw, 2rem);
+    padding-bottom: clamp(1rem, 3vw, 1.5rem);
     border-bottom: 1px solid #e2e8f0;
 
     h3 {
-      font-size: 1.5rem;
-      margin-bottom: 0.5rem;
+      font-size: clamp(1.25rem, 3vw, 1.5rem);
+      margin-bottom: clamp(0.375rem, 1.5vw, 0.5rem);
       color: #1e293b;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: clamp(0.5rem, 2vw, 0.75rem);
+      line-height: 1.3;
+      word-wrap: break-word;
+      hyphens: auto;
     }
 
     p {
       color: #64748b;
-      font-size: 0.95rem;
+      font-size: clamp(0.875rem, 2vw, 0.95rem);
       margin: 0;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+    
+    @media (max-width: 480px) {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      
+      h3 {
+        font-size: 1.25rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+    }
+    
+    @media (min-width: 481px) and (max-width: 768px) {
+      h3 {
+        font-size: 1.35rem;
+      }
     }
   }
 
@@ -713,26 +736,31 @@ const DocumentCard = styled(DashboardCard)`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 2rem;
-    gap: 1rem;
-    flex-wrap: wrap; /* Allow wrapping on small screens */
+    margin-bottom: clamp(1.5rem, 4vw, 2rem);
+    gap: clamp(0.75rem, 2vw, 1rem);
+    flex-wrap: wrap;
+    width: 100%;
 
     label {
       font-weight: 500;
       color: #475569;
-      white-space: nowrap; /* Prevent label from wrapping */
+      white-space: nowrap;
+      font-size: clamp(0.875rem, 2vw, 1rem);
+      flex-shrink: 0;
     }
 
     select {
       flex: 1;
-      max-width: 400px; /* Limit max width for select box */
-      padding: 0.75rem 1rem;
+      min-width: 200px;
+      max-width: 100%;
+      padding: clamp(0.625rem, 2vw, 0.75rem) clamp(0.75rem, 2vw, 1rem);
       border-radius: 8px;
       border: 1px solid #e2e8f0;
       background-color: white;
-      font-size: 0.95rem;
+      font-size: clamp(0.875rem, 2vw, 0.95rem);
       color: #1e293b;
       transition: all 0.2s ease;
+      width: 100%;
 
       &:focus {
         outline: none;
@@ -740,13 +768,83 @@ const DocumentCard = styled(DashboardCard)`
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
       }
     }
+    
+    @media (max-width: 480px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      
+      label {
+        font-size: 0.875rem;
+        margin-bottom: 0.25rem;
+      }
+      
+      select {
+        width: 100%;
+        min-width: unset;
+        font-size: 0.875rem;
+        padding: 0.75rem;
+      }
+    }
+    
+    @media (min-width: 481px) and (max-width: 768px) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      
+      label {
+        font-size: 0.9rem;
+      }
+      
+      select {
+        width: 100%;
+        min-width: unset;
+        font-size: 0.9rem;
+      }
+    }
+    
+    @media (min-width: 769px) {
+      flex-direction: row;
+      align-items: center;
+      
+      select {
+        max-width: 400px;
+      }
+    }
   }
 
   .features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: clamp(1rem, 3vw, 1.5rem);
     margin-bottom: 2rem;
+    width: 100%;
+    
+    /* Mobile-first responsive grid */
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    
+    @media (min-width: 481px) and (max-width: 768px) {
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    
+    @media (min-width: 769px) and (max-width: 1024px) {
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    
+    @media (min-width: 1025px) and (max-width: 1400px) {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    @media (min-width: 1401px) {
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.75rem;
+    }
   }
 
   .version-history {

@@ -52,6 +52,8 @@ body {
   align-items: center;
   max-width: 1200px;
   margin: 0 auto;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .invoice-logo-section {
@@ -99,6 +101,48 @@ body {
 }
 .invoice-create-btn:active {
     transform: translateY(0); /* Press down effect */
+}
+
+/* Responsive adjustments for invoice header */
+@media (max-width: 768px) {
+  .invoice-header {
+    padding: 1rem;
+  }
+  
+  .invoice-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .invoice-create-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.875rem 1.5rem;
+  }
+  
+  .invoice-logo-section {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-header {
+    padding: 0.75rem;
+  }
+  
+  .invoice-header-content {
+    gap: 0.75rem;
+  }
+  
+  .invoice-create-btn {
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+  }
+  
+  .invoice-subtitle {
+    font-size: 1rem;
+  }
 }
 
 /* Notifications */

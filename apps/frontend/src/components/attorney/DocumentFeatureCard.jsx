@@ -74,18 +74,20 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled
           border-radius: 18px;
           box-shadow: 0 4px 18px rgba(30, 64, 175, 0.10), 0 1.5px 6px rgba(0,0,0,0.04);
           border: 1.5px solid #e5e7eb;
-          padding: 32px 28px 24px 28px;
+          padding: clamp(1.5rem, 4vw, 2rem) clamp(1rem, 3vw, 1.75rem) clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.75rem);
           display: flex;
           flex-direction: column;
           align-items: flex-start;
           justify-content: space-between;
-          min-height: 220px;
+          min-height: clamp(200px, 25vw, 220px);
           transition: box-shadow 0.18s, transform 0.18s, border-color 0.18s;
           cursor: ${disabled ? 'not-allowed' : 'pointer'};
           position: relative;
           outline: none;
           opacity: ${disabled ? 0.6 : 1};
           pointer-events: ${disabled ? 'none' : 'auto'};
+          width: 100%;
+          box-sizing: border-box;
         }
         .docfeature-card:focus {
           border-color: #2563eb;
@@ -99,42 +101,55 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled
           transform: scale(0.98);
         }
         .docfeature-icon {
-          font-size: 2.2rem;
-          margin-bottom: 10px;
+          font-size: clamp(1.8rem, 4vw, 2.2rem);
+          margin-bottom: clamp(0.5rem, 2vw, 0.625rem);
           transition: transform 0.25s cubic-bezier(.4,2,.6,1), color 0.18s;
+          flex-shrink: 0;
         }
         .docfeature-card:hover .docfeature-icon {
           transform: scale(1.18) rotate(-8deg);
           filter: brightness(1.2);
         }
         .docfeature-title {
-          font-size: 1.35rem;
+          font-size: clamp(1rem, 2.5vw, 1.35rem);
           font-weight: 800;
           color: #1e293b;
-          margin-bottom: 8px;
+          margin-bottom: clamp(0.375rem, 1.5vw, 0.5rem);
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: clamp(0.5rem, 2vw, 0.625rem);
+          line-height: 1.3;
+          word-wrap: break-word;
+          hyphens: auto;
         }
         .docfeature-desc {
           color: #475569;
-          font-size: 1.05rem;
-          margin-bottom: 18px;
+          font-size: clamp(0.875rem, 2vw, 1.05rem);
+          margin-bottom: clamp(0.75rem, 3vw, 1.125rem);
+          line-height: 1.5;
+          word-wrap: break-word;
+          hyphens: auto;
+          flex-grow: 1;
         }
         .docfeature-btn {
           margin-top: auto;
-          padding: 10px 22px;
+          padding: clamp(0.625rem, 2vw, 0.75rem) clamp(1rem, 3vw, 1.375rem);
           background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
           color: #fff;
           border-radius: 8px;
           font-weight: 700;
-          font-size: 1rem;
+          font-size: clamp(0.875rem, 2vw, 1rem);
           border: none;
           box-shadow: 0 1.5px 6px rgba(37,99,235,0.10);
           cursor: ${disabled ? 'not-allowed' : 'pointer'};
           transition: background 0.18s, box-shadow 0.18s, transform 0.15s;
           opacity: ${disabled ? 0.6 : 1};
           pointer-events: ${disabled ? 'none' : 'auto'};
+          width: 100%;
+          text-align: center;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
         .docfeature-btn:hover {
           background: #1e40af;
@@ -159,9 +174,94 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled
             opacity: 0;
           }
         }
-        @media (max-width: 900px) {
-          .docfeature-card { padding: 22px 12px 16px 12px; min-height: 180px; }
-          .docfeature-title { font-size: 1.1rem; }
+        
+        /* Mobile First Responsive Design */
+        @media (max-width: 480px) {
+          .docfeature-card { 
+            padding: 1rem 0.75rem 0.75rem 0.75rem; 
+            min-height: 160px;
+            border-radius: 12px;
+          }
+          .docfeature-title { 
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+          }
+          .docfeature-desc {
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+          }
+          .docfeature-btn {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+          }
+          .docfeature-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+          }
+        }
+        
+        @media (min-width: 481px) and (max-width: 768px) {
+          .docfeature-card { 
+            padding: 1.25rem 1rem 1rem 1rem; 
+            min-height: 180px;
+          }
+          .docfeature-title { 
+            font-size: 1.1rem;
+          }
+          .docfeature-desc {
+            font-size: 0.95rem;
+          }
+          .docfeature-btn {
+            padding: 0.625rem 1rem;
+            font-size: 0.9rem;
+          }
+        }
+        
+        @media (min-width: 769px) and (max-width: 1024px) {
+          .docfeature-card { 
+            padding: 1.5rem 1.25rem 1.25rem 1.25rem; 
+            min-height: 200px;
+          }
+          .docfeature-title { 
+            font-size: 1.2rem;
+          }
+          .docfeature-desc {
+            font-size: 1rem;
+          }
+          .docfeature-btn {
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+          }
+        }
+        
+        @media (min-width: 1025px) {
+          .docfeature-card { 
+            padding: 2rem 1.75rem 1.5rem 1.75rem; 
+            min-height: 220px;
+          }
+          .docfeature-title { 
+            font-size: 1.35rem;
+          }
+          .docfeature-desc {
+            font-size: 1.05rem;
+          }
+          .docfeature-btn {
+            padding: 0.75rem 1.375rem;
+            font-size: 1rem;
+          }
+        }
+        
+        /* Large screens optimization */
+        @media (min-width: 1400px) {
+          .docfeature-card {
+            min-height: 240px;
+          }
+          .docfeature-title {
+            font-size: 1.4rem;
+          }
+          .docfeature-desc {
+            font-size: 1.1rem;
+          }
         }
       `}</style>
       <div
