@@ -1,7 +1,7 @@
 // controllers/client/lawyerController.js
 import LawyerAvailability from "../../models/legal/LawyerAvailability.js";
 import Appointment from "../../models/Appointment.js";
-import User from "../../models/User.js";
+import User from "../../models/user.js";
 import moment from "moment";
 
 // ✅ Book Appointment
@@ -12,11 +12,16 @@ export async function bookAppointment(req, res) {
     const clientId = req.user?._id?.toString() || req.body.clientId;
     const date = req.body.date;
     const time = req.body.time || req.body.slot; // "10:00"
-    const typeInput = req.body.type;             // "in-person" or "inperson"
-    const original = req.body.original;          // optional "HH:mm|in-person"
+    const typeInput = req.body.type; // "in-person" or "inperson"
+    const original = req.body.original; // optional "HH:mm|in-person"
     const notes = req.body.notes || "";
 
-    if (!lawyerId || !date || (!original && (!time || !typeInput)) || !clientId) {
+    if (
+      !lawyerId ||
+      !date ||
+      (!original && (!time || !typeInput)) ||
+      !clientId
+    ) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
@@ -34,7 +39,9 @@ export async function bookAppointment(req, res) {
     });
 
     if (!availability || !Array.isArray(availability.available_slots)) {
-      return res.status(404).json({ message: "No availability found for this date" });
+      return res
+        .status(404)
+        .json({ message: "No availability found for this date" });
     }
 
     // Build the exact slot key as stored in DB
