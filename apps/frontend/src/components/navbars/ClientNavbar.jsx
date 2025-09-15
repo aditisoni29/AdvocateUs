@@ -20,6 +20,7 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
     { to: '/dashboard/appointments', label: 'Appointments' },
     { to: '/dashboard/messages', label: 'Messages' },
     { to: '/dashboard/documents', label: 'Documents' },
+    { to: '/find-lawyers', label: 'Find Lawyers' },
   ];
 
   const handleLogout = () => {
@@ -120,7 +121,7 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   minWidth: '12rem'
                 }}>
                   <Link
-                    to="/dashboard/profile"
+                    to="/profile"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
                     style={{
@@ -233,7 +234,7 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               padding: '1rem'
             }}>
               <Link
-                to="/dashboard/profile"
+                to="/profile"
                 className="navbar-mobile-auth-link"
                 onClick={() => setMobileMenuOpen(false)}
                 style={{
