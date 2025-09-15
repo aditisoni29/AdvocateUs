@@ -1,16 +1,23 @@
-FROM node:22-alpine
 
+FROM node:22-alpine AS base
 WORKDIR /app
 
+
+FROM base AS dependencies
 COPY package*.json ./
 
 RUN npm ci --only=production
-# RUN npm install --production
+
+
+FROM base AS production
+ENV NODE_ENV=production
+
+COPY --from=dependencies /app/node_modules ./node_modules
 
 COPY . .
 
-ENV NODE_ENV=production
+# Expose the port your app runs on
+EXPOSE 5000
 
-EXPOSE 3000
 
-CMD ["node", "index.js"]
+CMD ["node", "index.js"]  
