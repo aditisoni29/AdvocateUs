@@ -528,15 +528,20 @@ app.post("/api/chatbot/query", async (req, res) => {
 });
 
 // Serve frontend
-// if (process.env.NODE_ENV === "production") {
-//   const frontendPath = path.join(process.cwd(), "frontend", "build");
-//   app.use(express.static(frontendPath));
-//   app.get("*", (req, res) => {
-//     const indexFile = path.join(frontendPath, "index.html");
-//     if (fs.existsSync(indexFile)) res.sendFile(indexFile);
-//     else res.status(404).send("React build not found.");
-//   });
-// }
+if (process.env.NODE_ENV === "production") {
+  const frontendPath = path.join(process.cwd(), "frontend", "build");
+  app.use(express.static(frontendPath));
+
+  app.get(/.*/, (req, res) => {
+    const indexFile = path.join(frontendPath, "index.html");
+    if (fs.existsSync(indexFile)) {
+      res.sendFile(indexFile);
+    } else {
+      res.status(404).send("React build not found.");
+    }
+  });
+}
+
 
 // ---- Global error handler ----
 app.use((err, req, res, next) => {
