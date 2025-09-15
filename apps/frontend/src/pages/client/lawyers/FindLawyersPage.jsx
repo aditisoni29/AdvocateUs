@@ -197,6 +197,12 @@ const FindLawyers = () => {
   //booking button  handler
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+
+    if (name === 'searchTerm') {
+      setSearchTerm(value);
+      return;
+    }
+
     setFilters(prev => ({ ...prev, [name]: value }));
 
     if (name === "location") {
@@ -290,27 +296,28 @@ const FindLawyers = () => {
         <p>Connect with qualified legal professionals for your specific needs.</p>
       </div>
       <div className="search-filter-container">
-        <div className="search-bar">
-          <FaSearch className="search-icon" />
+        <div className="search-bar flex items-center gap-3 md:gap-4">
+          <FaSearch className="search-icon flex-shrink-0" />
           <input
             type="text"
             name="searchTerm"
             value={searchTerm}
             onChange={handleInputChange}
             placeholder="Search by name, specialization, or location..."
+            className="flex-1 min-w-0 md:min-w-[620px] lg:min-w-[820px] xl:min-w-[1000px] 2xl:min-w-[1120px] placeholder:text-gray-400"
           />
 
-          <div className="search-actions">
+          <div className="search-actions flex items-center gap-2 md:gap-3 flex-shrink-0">
             <button
-              className="filter-toggle"
+              className="filter-toggle px-3 py-2 text-sm font-medium whitespace-nowrap"
               onClick={() => setShowFilters(!showFilters)}
             >
-              <FaFilter /> {showFilters ? 'Hide Filters' : 'Show Filters'}
+              <FaFilter className="inline mr-1" /> {showFilters ? 'Hide' : 'Filters'}
             </button>
 
-            <div className="sort-by">
-              <label>Sort By</label>
-              <select name="sort" value={filters.sort} onChange={handleInputChange}>
+            <div className="sort-by flex items-center gap-1">
+              <label className="text-sm font-medium text-gray-700 whitespace-nowrap">Sort:</label>
+              <select name="sort" value={filters.sort} onChange={handleInputChange} className="text-sm px-2 py-1 border rounded">
                 <option value="">Default</option>
                 <option value="rating-desc">Rating: High to Low</option>
                 <option value="rating-asc">Rating: Low to High</option>
