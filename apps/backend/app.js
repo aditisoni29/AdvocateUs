@@ -542,7 +542,6 @@ if (process.env.NODE_ENV === "production") {
   });
 }
 
-
 // ---- Global error handler ----
 app.use((err, req, res, next) => {
   console.error("[GLOBAL ERROR HANDLER]", {

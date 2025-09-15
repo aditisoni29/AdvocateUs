@@ -17,7 +17,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 
 # Expose the port your app runs on
-EXPOSE 5000
+EXPOSE 5001
 
 
 CMD ["node", "index.js"]  
