@@ -28,7 +28,8 @@ build-backend:
     - echo "Building backend Docker image..."
     - cd apps/backend
     
-    - export IMAGE_NAME="$REGISTRY_URL/$CI_PROJECT_PATH/backend"
+    # - export IMAGE_NAME="$REGISTRY_URL/$CI_PROJECT_PATH/backend"
+    - export IMAGE_NAME=$(echo "$REGISTRY_URL/$CI_PROJECT_PATH/backend" | tr '[:upper:]' '[:lower:]')
    
     - docker build -t "$IMAGE_NAME:$TAG" -t "$IMAGE_NAME:latest" .
     - echo "Pushing backend image to registry..."
@@ -49,7 +50,8 @@ build-frontend:
   script:
     - echo "Building frontend Docker image..."
     - cd apps/frontend
-    - export IMAGE_NAME="$REGISTRY_URL/$CI_PROJECT_PATH/frontend"
+    # - export IMAGE_NAME="$REGISTRY_URL/$CI_PROJECT_PATH/frontend"
+    - export IMAGE_NAME=$(echo "$REGISTRY_URL/$CI_PROJECT_PATH/frontend" | tr '[:upper:]' '[:lower:]')
     - docker build -t "$IMAGE_NAME:$TAG" -t "$IMAGE_NAME:latest" .
     - echo "Pushing frontend image to registry..."
     - docker push --all-tags "$IMAGE_NAME"
