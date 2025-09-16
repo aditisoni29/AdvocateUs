@@ -3,7 +3,7 @@ name: Build and Push Docker Images
 on:
   push:
     branches:
-      - devops    # Runs on push to devops
+      - devops    # Runs on push to devop
   workflow_dispatch: # Allows manual run
 
 env:
