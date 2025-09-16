@@ -162,6 +162,20 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   >
                     Billing
                   </Link>
+                   <Link
+                    to="/dashboard/feedback"
+                    className="navbar-dropdown-item"
+                    onClick={() => setUserMenuOpen(false)}
+                    style={{
+                      display: 'block',
+                      padding: '0.5rem 1rem',
+                      color: '#374151',
+                      textDecoration: 'none',
+                      fontSize: '0.875rem'
+                    }}
+                  >
+                    Feedback
+                  </Link>
                   <button
                     onClick={handleLogout}
                     className="navbar-dropdown-item"
@@ -277,6 +291,20 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 }}
               >
                 Billing
+              </Link>
+               <Link
+                to="/dashboard/feedback"
+                className="navbar-dropdown-item"
+                onClick={() => setUserMenuOpen(false)}
+                style={{
+                  display: 'block',
+                  padding: '0.5rem 1rem',
+                  color: '#374151',
+                  textDecoration: 'none',
+                  fontSize: '0.875rem'
+                }}
+              >
+                Feedback
               </Link>
               <button
                 onClick={handleLogout}
