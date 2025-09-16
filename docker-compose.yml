@@ -36,7 +36,7 @@ services:
       - prometheus
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.53.0
+    image: bitnami/cadvisor:0.53.0-debian-12-r9
     container_name: cadvisor
     privileged: true
     ports:
@@ -46,7 +46,6 @@ services:
       - /var/run:/var/run:rw
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
-      - /dev/disk/:/dev/disk:ro
     restart: unless-stopped
 
   node-exporter:
