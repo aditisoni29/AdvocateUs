@@ -385,7 +385,7 @@ const SignupPage = () => {
                 steps={LAW_FIRM_STEPS}
                 currentStep={lawFirmStep}
                 title="Law Firm Signup"
-                showPercentage={true}
+                showPercentage={false}
                 inline={true}
               />
             </div>

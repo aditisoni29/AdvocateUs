@@ -552,7 +552,7 @@ const Signup = () => {
         steps={SIGNUP_STEPS}
         currentStep={step}
         title="Admin Signup"
-        showPercentage={true}
+        showPercentage={false}
       />
       <motion.div 
         className="auth-container"

@@ -272,7 +272,7 @@ const SignupLawyer = (props) => {
             steps={LAWYER_STEPS}
             currentStep={step}
             title="Lawyer Signup"
-            showPercentage={true}
+            showPercentage={false}
             inline={true}
           />
           <SignupLawyerStep1
@@ -294,7 +294,7 @@ const SignupLawyer = (props) => {
             steps={LAWYER_STEPS}
             currentStep={step}
             title="Lawyer Signup"
-            showPercentage={true}
+            showPercentage={false}
             inline={true}
           />
           <SignupLawyerStep2
