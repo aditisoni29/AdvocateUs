@@ -33,7 +33,7 @@ jobs:
       - name: Build and push backend image
         working-directory: ./apps/backend
         run: |
-          IMAGE_NAME="${REGISTRY_URL}/backend"
+          IMAGE_NAME="${REGISTRY_URL}/${REGISTRY_USERNAME}/backend"
           IMAGE_NAME_LOWER=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
           docker build -t "$IMAGE_NAME_LOWER:$TAG" -t "$IMAGE_NAME_LOWER:latest" .
           docker push "$IMAGE_NAME_LOWER:$TAG"
@@ -60,7 +60,7 @@ jobs:
       - name: Build and push frontend image
         working-directory: ./apps/frontend
         run: |
-          IMAGE_NAME="${REGISTRY_URL}/frontend"
+          IMAGE_NAME="${REGISTRY_URL}/${REGISTRY_USERNAME}/frontend"
           IMAGE_NAME_LOWER=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
           docker build -t "$IMAGE_NAME_LOWER:$TAG" -t "$IMAGE_NAME_LOWER:latest" .
           docker push "$IMAGE_NAME_LOWER:$TAG"
