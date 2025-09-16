@@ -38,6 +38,7 @@ services:
   cadvisor:
     image: bitnami/cadvisor:0.53.0-debian-12-r9
     container_name: cadvisor
+    user: root
     privileged: true
     ports:
       - "8081:8080"
