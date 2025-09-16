@@ -7,7 +7,7 @@ on:
   workflow_dispatch: # Allows manual run
 
 env:
-  REGISTRY_URL: ${{ secrets.REGISTRY_URL }} # e.g., Docker Hub or GitHub Container Registry
+  REGISTRY_URL: docker.io
   REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
   REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
   TAG: ${{ github.sha }} 
