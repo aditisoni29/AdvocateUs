@@ -3,10 +3,11 @@ name: Docker Build & Push
 on:
   push:
     branches:
-      - main   # Run on main branch
+      - devops   
   pull_request:
     branches:
-      - main   # Run on PRs to main branch
+      - devops  
+  workflow_dispatch:
 
 env:
   REGISTRY_URL: ${{ secrets.CI_REGISTRY }}
