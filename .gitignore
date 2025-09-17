@@ -8,6 +8,7 @@
 .pnp.js
 /apps/backend/uploads/
 /apps/backend/routes/uploads/
+WARP.md
 
 # testing
 /coverage
