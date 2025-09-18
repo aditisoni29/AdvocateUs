@@ -15,10 +15,15 @@ import Lawyer from '../../models/user/Lawyer.js';
 
 const router = express.Router();
 
-const UPLOADS_DIR = path.join(path.dirname(new URL(import.meta.url).pathname), '../uploads');
+const UPLOADS_DIR = path.join(
+  path.dirname(new URL(import.meta.url).pathname),
+  '../uploads'
+);
 const JWT_SECRET = process.env.JWT_SECRET;
 
-const googleClient = new OAuth2Client('993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com');
+const googleClient = new OAuth2Client(
+  '993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com'
+);
 
 // Ensure uploads directory exists
 if (!fs.existsSync(UPLOADS_DIR)) {
@@ -31,9 +36,9 @@ const storage = multer.diskStorage({
     cb(null, UPLOADS_DIR);
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
     cb(null, uniqueSuffix + '-' + file.originalname);
-  }
+  },
 });
 
 const fileFilter = (req, file, cb) => {
@@ -41,23 +46,30 @@ const fileFilter = (req, file, cb) => {
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Invalid file type. Only JPEG, PNG and PDF files are allowed.'), false);
+    cb(
+      new Error('Invalid file type. Only JPEG, PNG and PDF files are allowed.'),
+      false
+    );
   }
 };
 
-const upload = multer({ 
+const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB limit
-  }
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
 });
 
 // Middleware to verify JWT token
 const verifyToken = (req, res, next) => {
-  const token = req.cookies?.accessToken || req.header("Authorization")?.replace(/^Bearer\s+/, "").trim();
+  const token =
+    req.cookies?.accessToken ||
+    req
+      .header('Authorization')
+      ?.replace(/^Bearer\s+/, '')
+      .trim();
 
-  
   if (!token) {
     return res.status(401).json({ message: 'No token provided.' });
   }
@@ -76,7 +88,7 @@ router.get('/verify', verifyToken, async (req, res) => {
   try {
     // Find user by ID in MongoDB
     const user = await User.findById(req.user.id).select('-password'); // Exclude password
-    
+
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });
     }
@@ -84,7 +96,9 @@ router.get('/verify', verifyToken, async (req, res) => {
     res.json({ user });
   } catch (err) {
     console.error('Token verification error:', err);
-    res.status(500).json({ message: 'Server error during token verification.' });
+    res
+      .status(500)
+      .json({ message: 'Server error during token verification.' });
   }
 });
 
@@ -105,27 +119,50 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
     let user;
 
     if (userType === 'client') {
-      if (!(req.body.fullName || req.body.name) || !req.body.email || !req.body.phone || !req.body.password) {
-        return res.status(400).json({ message: 'All required fields are missing for client.' });
+      if (
+        !(req.body.fullName || req.body.name) ||
+        !req.body.email ||
+        !req.body.phone ||
+        !req.body.password
+      ) {
+        return res
+          .status(400)
+          .json({ message: 'All required fields are missing for client.' });
       }
-      
+
       // Split name into firstName and lastName
       const fullName = req.body.fullName || req.body.name;
       const nameParts = fullName.trim().split(/\s+/);
       const firstName = nameParts[0];
-      const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
-      
+      const lastName =
+        nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
+
       user = new Client({
         email: req.body.email,
         password: req.body.password,
         role: 'client',
         firstName: firstName,
         lastName: lastName,
-        phone: req.body.phone,idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
+        phone: req.body.phone,
+        idProof:
+          req.files && req.files.idProof
+            ? req.files.idProof[0].filename
+            : undefined,
       });
     } else if (userType === 'lawyer') {
-      if (!req.body.firstName || !req.body.lastName || !req.body.phone || !req.body.email || !req.body.password || !req.body.barId || !req.body.years || !req.body.specialization) {
-        return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
+      if (
+        !req.body.firstName ||
+        !req.body.lastName ||
+        !req.body.phone ||
+        !req.body.email ||
+        !req.body.password ||
+        !req.body.barId ||
+        !req.body.years ||
+        !req.body.specialization
+      ) {
+        return res
+          .status(400)
+          .json({ message: 'All required fields are missing for lawyer.' });
       }
       user = new Lawyer({
         email: req.body.email,
@@ -136,11 +173,29 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         contact_phone: req.body.phone,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
+        specialties: [req.body.specialization],
+        idProof:
+          req.files && req.files.idProof
+            ? req.files.idProof[0].filename
+            : undefined,
       });
     } else if (userType === 'firm') {
-      if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
-        return res.status(400).json({ message: 'All required fields are missing for law firm.' });
+      if (
+        !req.body.fullName ||
+        !req.body.email ||
+        !req.body.phone ||
+        !req.body.password ||
+        !req.body.firmName ||
+        !req.body.firmAddress ||
+        !req.body.regNumber ||
+        !req.body.cityState ||
+        !req.body.barId ||
+        !req.body.years ||
+        !req.body.specialization
+      ) {
+        return res
+          .status(400)
+          .json({ message: 'All required fields are missing for law firm.' });
       }
       // Split fullName into firstName and lastName for contact person
       const nameParts = (req.body.fullName || '').trim().split(' ');
@@ -160,7 +215,11 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
         website: req.body.website,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
+        specialties: [req.body.specialization],
+        idProof:
+          req.files && req.files.idProof
+            ? req.files.idProof[0].filename
+            : undefined,
       });
     } else {
       return res.status(400).json({ message: 'Invalid user type.' });
@@ -176,18 +235,24 @@ router.post('/signup', upload.single('idProof'), async (req, res) => {
 
     res.status(201).json({
       token,
-      user: { ...user.toJSON(), password: undefined }
+      user: { ...user.toJSON(), password: undefined },
     });
   } catch (err) {
     console.error('Signup error:', err);
     if (err.name === 'ValidationError') {
-      const messages = Object.values(err.errors).map(val => val.message);
+      const messages = Object.values(err.errors).map((val) => val.message);
       return res.status(400).json({ message: messages.join(', ') });
     }
     if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ message: 'File size too large. Maximum size is 5MB.' });
+      return res
+        .status(400)
+        .json({ message: 'File size too large. Maximum size is 5MB.' });
     }
-    res.status(500).json({ message: 'Server error during signup.', error: err.message, stack: err.stack });
+    res.status(500).json({
+      message: 'Server error during signup.',
+      error: err.message,
+      stack: err.stack,
+    });
   }
 });
 
@@ -198,14 +263,18 @@ router.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required.' });
+      return res
+        .status(400)
+        .json({ message: 'Email and password are required.' });
     }
 
     // Find user by email
     const user = await User.findOne({ email });
 
     if (!user) {
-      return res.status(401).json({ message: 'User not registered. Please sign up!' });
+      return res
+        .status(401)
+        .json({ message: 'User not registered. Please sign up!' });
       return res.status(401).json({ message: 'Please Signup' });
     }
 
@@ -223,11 +292,15 @@ router.post('/login', async (req, res) => {
 
     res.json({
       token,
-      user: { ...user.toJSON(), password: undefined } // Return user object without password
+      user: { ...user.toJSON(), password: undefined }, // Return user object without password
     });
   } catch (err) {
     console.error('Login error:', err);
-    res.status(500).json({ message: 'Server error during login.', error: err.message, stack: err.stack });
+    res.status(500).json({
+      message: 'Server error during login.',
+      error: err.message,
+      stack: err.stack,
+    });
   }
 });
 
@@ -237,13 +310,16 @@ router.post('/google', async (req, res) => {
   try {
     const ticket = await googleClient.verifyIdToken({
       idToken: token,
-      audience: '993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com',
+      audience:
+        '993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com',
     });
     const payload = ticket.getPayload();
-    
+
     // Find user by googleId or email
-    let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email: payload.email }] });
-    
+    let user = await User.findOne({
+      $or: [{ googleId: payload.sub }, { email: payload.email }],
+    });
+
     if (!user) {
       // Create new user if doesn't exist
       user = new User({
@@ -252,7 +328,7 @@ router.post('/google', async (req, res) => {
         picture: payload.picture,
         role: 'client', // Default to client for Google signups
         googleId: payload.sub,
-        createdAt: new Date()
+        createdAt: new Date(),
       });
       await user.save();
     } else {
@@ -272,7 +348,7 @@ router.post('/google', async (req, res) => {
 
     res.json({
       token: authToken,
-      user: { ...user.toJSON(), password: undefined } // Return user object without password
+      user: { ...user.toJSON(), password: undefined }, // Return user object without password
     });
   } catch (error) {
     console.error('Google auth error:', error);
@@ -284,7 +360,10 @@ router.post('/google', async (req, res) => {
 const passwordResetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 3, // 3 attempts per window
-  message: { message: 'Too many password reset attempts. Please try again after 15 minutes.' },
+  message: {
+    message:
+      'Too many password reset attempts. Please try again after 15 minutes.',
+  },
   standardHeaders: true,
   legacyHeaders: false,
 });
@@ -294,8 +373,8 @@ const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
     user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
+    pass: process.env.EMAIL_PASS,
+  },
 });
 
 // Password reset token storage (in production, use Redis or a database)
@@ -305,7 +384,7 @@ const passwordResetTokens = new Map();
 router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
   try {
     const { email } = req.body;
-    
+
     if (!email) {
       return res.status(400).json({ message: 'Email is required.' });
     }
@@ -314,7 +393,10 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
 
     if (!user) {
       // Send a success response even if user not found to prevent email enumeration
-      return res.status(200).json({ message: 'If a user with that email exists, a password reset link has been sent.' });
+      return res.status(200).json({
+        message:
+          'If a user with that email exists, a password reset link has been sent.',
+      });
     }
 
     // Generate a reset token (using crypto built-in module)
@@ -353,11 +435,17 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
     // };
     // await transporter.sendMail(mailOptions);
 
-    res.status(200).json({ message: 'If a user with that email exists, a password reset link has been sent.' });
-
+    res.status(200).json({
+      message:
+        'If a user with that email exists, a password reset link has been sent.',
+    });
   } catch (err) {
     console.error('Forgot password error:', err);
-    res.status(500).json({ message: 'Server error during password reset request.', error: err.message, stack: err.stack });
+    res.status(500).json({
+      message: 'Server error during password reset request.',
+      error: err.message,
+      stack: err.stack,
+    });
   }
 });
 
@@ -367,23 +455,31 @@ router.post('/reset-password', passwordResetLimiter, async (req, res) => {
     const { token, password } = req.body;
 
     if (!token || !password) {
-      return res.status(400).json({ message: 'Token and new password are required.' });
+      return res
+        .status(400)
+        .json({ message: 'Token and new password are required.' });
     }
 
     // Validate token
     const tokenData = passwordResetTokens.get(token);
     if (!tokenData || tokenData.expiry < Date.now()) {
       passwordResetTokens.delete(token);
-      return res.status(400).json({ message: 'Invalid or expired reset token.' });
+      return res
+        .status(400)
+        .json({ message: 'Invalid or expired reset token.' });
     }
 
     // Password strength validation
     if (password.length < 8) {
-      return res.status(400).json({ message: 'Password must be at least 8 characters long.' });
+      return res
+        .status(400)
+        .json({ message: 'Password must be at least 8 characters long.' });
     }
 
     const users = await User.find();
-    const userIndex = users.findIndex(u => u.passwordResetToken === tokenData.token);
+    const userIndex = users.findIndex(
+      (u) => u.passwordResetToken === tokenData.token
+    );
 
     if (userIndex === -1) {
       return res.status(404).json({ message: 'User not found.' });
@@ -394,7 +490,7 @@ router.post('/reset-password', passwordResetLimiter, async (req, res) => {
     await User.findByIdAndUpdate(users[userIndex]._id, {
       password: hashedPassword,
       passwordResetToken: undefined,
-      passwordResetExpires: undefined
+      passwordResetExpires: undefined,
     });
 
     // Remove used token
@@ -403,7 +499,11 @@ router.post('/reset-password', passwordResetLimiter, async (req, res) => {
     res.json({ message: 'Password has been reset successfully.' });
   } catch (err) {
     console.error('Password reset error:', err);
-    res.status(500).json({ message: 'Error resetting password.', error: err.message, stack: err.stack });
+    res.status(500).json({
+      message: 'Error resetting password.',
+      error: err.message,
+      stack: err.stack,
+    });
   }
 });
 
@@ -446,26 +546,34 @@ router.patch('/me', upload.single('idProof'), async (req, res) => {
     }
 
     // Find and update the user
-    const user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password'); // Return updated doc and run schema validators
+    const user = await User.findByIdAndUpdate(userId, updates, {
+      new: true,
+      runValidators: true,
+    }).select('-password'); // Return updated doc and run schema validators
 
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });
     }
 
     res.json({ message: 'Profile updated successfully.', user });
-
   } catch (err) {
     console.error('Update user profile error:', err);
     // Handle Mongoose validation errors
     if (err.name === 'ValidationError') {
-      const messages = Object.values(err.errors).map(val => val.message);
+      const messages = Object.values(err.errors).map((val) => val.message);
       return res.status(400).json({ message: messages.join(', ') });
     }
     if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ message: 'File size too large. Maximum size is 5MB.' });
+      return res
+        .status(400)
+        .json({ message: 'File size too large. Maximum size is 5MB.' });
     }
-    res.status(500).json({ message: 'Server error updating user profile.', error: err.message, stack: err.stack });
+    res.status(500).json({
+      message: 'Server error updating user profile.',
+      error: err.message,
+      stack: err.stack,
+    });
   }
 });
 
-export default router; 
+export default router;

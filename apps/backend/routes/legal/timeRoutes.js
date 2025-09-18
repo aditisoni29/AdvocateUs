@@ -18,15 +18,22 @@ router.post('/clock-in', async (req, res) => {
     }
 
     // Check if already clocked in
-    const existingEntry = await WorkTime.findOne({ employeeId, clockOut: null });
+    const existingEntry = await WorkTime.findOne({
+      employeeId,
+      clockOut: null,
+    });
     if (existingEntry) {
-      return res.status(400).json({ message: 'Already clocked in. Please clock out first.' });
+      return res
+        .status(400)
+        .json({ message: 'Already clocked in. Please clock out first.' });
     }
 
     const today = new Date();
     const newEntry = new WorkTime({ employeeId, clockIn: today });
     await newEntry.save();
-    res.status(200).json({ message: 'Clocked in successfully', entry: newEntry });
+    res
+      .status(200)
+      .json({ message: 'Clocked in successfully', entry: newEntry });
   } catch (error) {
     console.error('[CLOCK-IN ERROR]', error);
     res.status(500).json({ message: 'Failed to clock in' });
@@ -41,7 +48,9 @@ router.post('/clock-out', async (req, res) => {
       return res.status(400).json({ message: 'Employee ID is required' });
     }
 
-    const entry = await WorkTime.findOne({ employeeId, clockOut: null }).sort({ clockIn: -1 });
+    const entry = await WorkTime.findOne({ employeeId, clockOut: null }).sort({
+      clockIn: -1,
+    });
     if (!entry) {
       return res.status(400).json({ message: 'No active clock-in found' });
     }
@@ -63,12 +72,15 @@ router.get('/clock-status', async (req, res) => {
       return res.status(400).json({ message: 'Employee ID is required' });
     }
 
-    const openEntry = await WorkTime.findOne({ employeeId, clockOut: null }).sort({ clockIn: -1 });
+    const openEntry = await WorkTime.findOne({
+      employeeId,
+      clockOut: null,
+    }).sort({ clockIn: -1 });
     if (openEntry) {
       return res.json({
         isClockedIn: true,
         clockInTime: openEntry.clockIn,
-        entryId: openEntry._id
+        entryId: openEntry._id,
       });
     }
     res.json({ isClockedIn: false });
@@ -102,7 +114,9 @@ router.get('/leave-requests', async (req, res) => {
       return res.status(400).json({ message: 'Employee ID is required' });
     }
 
-    const leaveRequests = await LeaveRequest.find({ employeeId }).sort({ startDate: -1 });
+    const leaveRequests = await LeaveRequest.find({ employeeId }).sort({
+      startDate: -1,
+    });
     res.status(200).json(leaveRequests);
   } catch (error) {
     console.error('[LEAVE-REQUESTS ERROR]', error);
@@ -114,20 +128,22 @@ router.get('/leave-requests', async (req, res) => {
 router.post('/leave-request', async (req, res) => {
   try {
     const { employeeId, startDate, endDate, leaveType, reason } = req.body;
-    
+
     if (!employeeId || !startDate || !endDate || !leaveType || !reason) {
       return res.status(400).json({ message: 'All fields are required' });
     }
 
-    const leave = new LeaveRequest({ 
-      employeeId, 
-      startDate, 
-      endDate, 
-      leaveType, 
-      reason 
+    const leave = new LeaveRequest({
+      employeeId,
+      startDate,
+      endDate,
+      leaveType,
+      reason,
     });
     await leave.save();
-    res.status(200).json({ message: 'Leave request submitted successfully', entry: leave });
+    res
+      .status(200)
+      .json({ message: 'Leave request submitted successfully', entry: leave });
   } catch (error) {
     console.error('[LEAVE-REQUEST ERROR]', error);
     res.status(500).json({ message: 'Failed to submit leave request' });
@@ -151,12 +167,15 @@ router.get('/admin/employee/:id/work-times', async (req, res) => {
 router.get('/status/:employeeId', async (req, res) => {
   try {
     const { employeeId } = req.params;
-    const openEntry = await WorkTime.findOne({ employeeId, clockOut: null }).sort({ clockIn: -1 });
+    const openEntry = await WorkTime.findOne({
+      employeeId,
+      clockOut: null,
+    }).sort({ clockIn: -1 });
     if (openEntry) {
       return res.json({
         isClockedIn: true,
         clockInTime: openEntry.clockIn,
-        entryId: openEntry._id
+        entryId: openEntry._id,
       });
     }
     res.json({ isClockedIn: false });

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { 
-  Clock, 
-  Bell, 
-  CreditCard, 
-  Shield, 
+import {
+  Clock,
+  Bell,
+  CreditCard,
+  Shield,
   Check,
   Eye,
   EyeOff,
@@ -16,10 +16,9 @@ import {
   Mail,
   X,
   Plus,
-  Trash2
+  Trash2,
 } from 'lucide-react';
 import styles from '../../styles/pages/settingsat.module.css';
-
 
 const AttorneySettings = () => {
   const [settings, setSettings] = useState({
@@ -29,42 +28,78 @@ const AttorneySettings = () => {
     availableForConsultations: true,
     syncGoogleCalendar: true,
     syncOutlookCalendar: false,
-    
+
     // Notification Settings
     newCaseAlerts: true,
     statusChangeAlerts: true,
     deadlineAlerts: true,
     clientMessageAlerts: true,
     caseUpdateAlerts: true,
-    
+
     // Billing & Payments
     defaultPaymentMethod: 'visa-4242',
     invoicePreferences: 'client-facing',
-    
+
     // Security Settings
     twoFA: false,
-    showLoginHistory: false
+    showLoginHistory: false,
   });
 
   // Payment Methods
   const [paymentMethods, setPaymentMethods] = useState([
-    { id: 'visa-4242', type: 'Visa', last4: '4242', expiry: '12/25', isDefault: true },
-    { id: 'mastercard-8888', type: 'Mastercard', last4: '8888', expiry: '03/26', isDefault: false }
+    {
+      id: 'visa-4242',
+      type: 'Visa',
+      last4: '4242',
+      expiry: '12/25',
+      isDefault: true,
+    },
+    {
+      id: 'mastercard-8888',
+      type: 'Mastercard',
+      last4: '8888',
+      expiry: '03/26',
+      isDefault: false,
+    },
   ]);
 
   // Login History (mock data)
   const loginHistory = [
-    { id: 1, device: 'Chrome on Windows', location: 'New York, NY', time: '2 hours ago', current: true },
-    { id: 2, device: 'Safari on iPhone', location: 'New York, NY', time: '1 day ago', current: false },
-    { id: 3, device: 'Firefox on MacOS', location: 'Boston, MA', time: '3 days ago', current: false },
-    { id: 4, device: 'Edge on Windows', location: 'Chicago, IL', time: '1 week ago', current: false }
+    {
+      id: 1,
+      device: 'Chrome on Windows',
+      location: 'New York, NY',
+      time: '2 hours ago',
+      current: true,
+    },
+    {
+      id: 2,
+      device: 'Safari on iPhone',
+      location: 'New York, NY',
+      time: '1 day ago',
+      current: false,
+    },
+    {
+      id: 3,
+      device: 'Firefox on MacOS',
+      location: 'Boston, MA',
+      time: '3 days ago',
+      current: false,
+    },
+    {
+      id: 4,
+      device: 'Edge on Windows',
+      location: 'Chicago, IL',
+      time: '1 week ago',
+      current: false,
+    },
   ];
 
   // Password change state
   const [passwordChange, setPasswordChange] = useState({
     currentPassword: '',
     newPassword: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
 
   // UI States
@@ -73,21 +108,21 @@ const AttorneySettings = () => {
   const [saveStatus, setSaveStatus] = useState('idle'); // 'idle', 'saving', 'saved', 'error'
 
   const handleToggle = (key) => {
-    setSettings(prev => ({ ...prev, [key]: !prev[key] }));
+    setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleInputChange = (key, value) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
+    setSettings((prev) => ({ ...prev, [key]: value }));
   };
 
   const handlePasswordChange = (field, value) => {
-    setPasswordChange(prev => ({ ...prev, [field]: value }));
+    setPasswordChange((prev) => ({ ...prev, [field]: value }));
   };
 
   const removePaymentMethod = (id) => {
-    setPaymentMethods(prev => prev.filter(method => method.id !== id));
+    setPaymentMethods((prev) => prev.filter((method) => method.id !== id));
     if (settings.defaultPaymentMethod === id) {
-      const remaining = paymentMethods.filter(method => method.id !== id);
+      const remaining = paymentMethods.filter((method) => method.id !== id);
       if (remaining.length > 0) {
         handleInputChange('defaultPaymentMethod', remaining[0].id);
       }
@@ -95,19 +130,21 @@ const AttorneySettings = () => {
   };
 
   const setDefaultPaymentMethod = (id) => {
-    setPaymentMethods(prev => prev.map(method => ({
-      ...method,
-      isDefault: method.id === id
-    })));
+    setPaymentMethods((prev) =>
+      prev.map((method) => ({
+        ...method,
+        isDefault: method.id === id,
+      }))
+    );
     handleInputChange('defaultPaymentMethod', id);
   };
 
   const handleSaveSettings = async () => {
     setSaveStatus('saving');
-    
+
     // Simulate API call
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise((resolve) => setTimeout(resolve, 1500));
       setSaveStatus('saved');
       setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (error) {
@@ -130,7 +167,7 @@ const AttorneySettings = () => {
     setPasswordChange({
       currentPassword: '',
       newPassword: '',
-      confirmPassword: ''
+      confirmPassword: '',
     });
     setShowPasswordFields(false);
   };
@@ -139,18 +176,22 @@ const AttorneySettings = () => {
   const ToggleOption = ({ label, checked, onChange, description }) => (
     <div className={styles.toggleOption}>
       <label className={styles.toggleLabel}>
-        <input 
-          type="checkbox" 
-          checked={checked} 
-          onChange={onChange} 
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={onChange}
           className={styles.visuallyHidden}
         />
         <span className={styles.toggleSwitch}>
-          <span className={`${styles.toggleThumb} ${checked ? styles.toggleThumbActive : ''}`} />
+          <span
+            className={`${styles.toggleThumb} ${checked ? styles.toggleThumbActive : ''}`}
+          />
         </span>
         <div className={styles.toggleContent}>
           <span className={styles.toggleText}>{label}</span>
-          {description && <span className={styles.toggleDescription}>{description}</span>}
+          {description && (
+            <span className={styles.toggleDescription}>{description}</span>
+          )}
         </div>
       </label>
     </div>
@@ -159,11 +200,11 @@ const AttorneySettings = () => {
   const RadioOption = ({ label, checked, onChange, name, description }) => (
     <div className={styles.radioOption}>
       <label className={styles.radioLabel}>
-        <input 
-          type="radio" 
-          name={name} 
-          checked={checked} 
-          onChange={onChange} 
+        <input
+          type="radio"
+          name={name}
+          checked={checked}
+          onChange={onChange}
           className={styles.visuallyHidden}
         />
         <span className={styles.radioButton}>
@@ -171,7 +212,9 @@ const AttorneySettings = () => {
         </span>
         <div className={styles.radioContent}>
           <span className={styles.radioText}>{label}</span>
-          {description && <span className={styles.radioDescription}>{description}</span>}
+          {description && (
+            <span className={styles.radioDescription}>{description}</span>
+          )}
         </div>
       </label>
     </div>
@@ -180,8 +223,11 @@ const AttorneySettings = () => {
   return (
     <div className={styles.settingsPage}>
       <div className={styles.settingsHeader}>
-      <h1>Attorney Settings</h1>
-        <p>Manage your availability, notifications, billing, and security preferences</p>
+        <h1>Attorney Settings</h1>
+        <p>
+          Manage your availability, notifications, billing, and security
+          preferences
+        </p>
       </div>
 
       <div className={styles.settingsSections}>
@@ -200,7 +246,9 @@ const AttorneySettings = () => {
                   <input
                     type="time"
                     value={settings.officeHoursStart}
-                    onChange={(e) => handleInputChange('officeHoursStart', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('officeHoursStart', e.target.value)
+                    }
                     className={styles.formInput}
                   />
                 </div>
@@ -209,7 +257,9 @@ const AttorneySettings = () => {
                   <input
                     type="time"
                     value={settings.officeHoursEnd}
-                    onChange={(e) => handleInputChange('officeHoursEnd', e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange('officeHoursEnd', e.target.value)
+                    }
                     className={styles.formInput}
                   />
                 </div>
@@ -290,7 +340,7 @@ const AttorneySettings = () => {
           <div className={styles.settingsCard}>
             <div className={styles.sectionHeader}>
               <h3>Payment Methods</h3>
-              <button 
+              <button
                 className={styles.btnPrimary}
                 onClick={() => setShowAddMethodModal(true)}
               >
@@ -298,7 +348,7 @@ const AttorneySettings = () => {
                 Add Method
               </button>
             </div>
-            
+
             <div className={styles.paymentMethods}>
               {paymentMethods.map((method) => (
                 <div key={method.id} className={styles.paymentMethodItem}>
@@ -308,7 +358,9 @@ const AttorneySettings = () => {
                       <p className={styles.paymentTitle}>
                         {method.type} ending in {method.last4}
                       </p>
-                      <p className={styles.paymentDetails}>Expires {method.expiry}</p>
+                      <p className={styles.paymentDetails}>
+                        Expires {method.expiry}
+                      </p>
                     </div>
                     {method.isDefault && (
                       <span className={styles.defaultBadge}>Default</span>
@@ -342,14 +394,18 @@ const AttorneySettings = () => {
                 <RadioOption
                   label="Client-facing invoices"
                   checked={settings.invoicePreferences === 'client-facing'}
-                  onChange={() => handleInputChange('invoicePreferences', 'client-facing')}
+                  onChange={() =>
+                    handleInputChange('invoicePreferences', 'client-facing')
+                  }
                   name="invoicePreferences"
                   description="Invoices will be visible to clients in their portal"
                 />
                 <RadioOption
                   label="Internal only"
                   checked={settings.invoicePreferences === 'internal-only'}
-                  onChange={() => handleInputChange('invoicePreferences', 'internal-only')}
+                  onChange={() =>
+                    handleInputChange('invoicePreferences', 'internal-only')
+                  }
                   name="invoicePreferences"
                   description="Invoices will only be visible to firm members"
                 />
@@ -386,7 +442,11 @@ const AttorneySettings = () => {
                 onClick={() => handleToggle('showLoginHistory')}
                 className={styles.btnText}
               >
-                {settings.showLoginHistory ? <EyeOff size={16} /> : <Eye size={16} />}
+                {settings.showLoginHistory ? (
+                  <EyeOff size={16} />
+                ) : (
+                  <Eye size={16} />
+                )}
                 {settings.showLoginHistory ? 'Hide' : 'Show'} History
               </button>
             </div>
@@ -398,14 +458,20 @@ const AttorneySettings = () => {
                       <Smartphone className={styles.deviceIcon} size={16} />
                       <div>
                         <p className={styles.deviceName}>{login.device}</p>
-                        <p className={styles.deviceDetails}>{login.location} • {login.time}</p>
+                        <p className={styles.deviceDetails}>
+                          {login.location} • {login.time}
+                        </p>
                       </div>
                     </div>
                     <div className={styles.loginActions}>
                       {login.current ? (
-                        <span className={styles.currentSessionBadge}>Current Session</span>
+                        <span className={styles.currentSessionBadge}>
+                          Current Session
+                        </span>
                       ) : (
-                        <button className={styles.btnDangerText}>End Session</button>
+                        <button className={styles.btnDangerText}>
+                          End Session
+                        </button>
                       )}
                     </div>
                   </div>
@@ -431,7 +497,9 @@ const AttorneySettings = () => {
                   <input
                     type="password"
                     value={passwordChange.currentPassword}
-                    onChange={(e) => handlePasswordChange('currentPassword', e.target.value)}
+                    onChange={(e) =>
+                      handlePasswordChange('currentPassword', e.target.value)
+                    }
                     className={styles.formInput}
                     placeholder="Enter current password"
                   />
@@ -441,7 +509,9 @@ const AttorneySettings = () => {
                   <input
                     type="password"
                     value={passwordChange.newPassword}
-                    onChange={(e) => handlePasswordChange('newPassword', e.target.value)}
+                    onChange={(e) =>
+                      handlePasswordChange('newPassword', e.target.value)
+                    }
                     className={styles.formInput}
                     placeholder="Enter new password"
                   />
@@ -451,12 +521,14 @@ const AttorneySettings = () => {
                   <input
                     type="password"
                     value={passwordChange.confirmPassword}
-                    onChange={(e) => handlePasswordChange('confirmPassword', e.target.value)}
+                    onChange={(e) =>
+                      handlePasswordChange('confirmPassword', e.target.value)
+                    }
                     className={styles.formInput}
                     placeholder="Confirm new password"
                   />
                 </div>
-                <button 
+                <button
                   onClick={handlePasswordUpdate}
                   className={styles.btnPrimary}
                 >
@@ -488,7 +560,7 @@ const AttorneySettings = () => {
             Error saving settings. Please try again.
           </div>
         )}
-        <button 
+        <button
           className={styles.btnPrimary}
           onClick={handleSaveSettings}
           disabled={saveStatus === 'saving'}
@@ -504,14 +576,14 @@ const AttorneySettings = () => {
           <div className={styles.modal}>
             <div className={styles.modalHeader}>
               <h3>Add Payment Method</h3>
-              <button 
+              <button
                 className={styles.btnIcon}
                 onClick={() => setShowAddMethodModal(false)}
               >
                 <X size={20} />
               </button>
             </div>
-            
+
             <div className={styles.modalBody}>
               <div className={styles.formGroup}>
                 <label>Card Type</label>
@@ -522,7 +594,7 @@ const AttorneySettings = () => {
                   <option value="Discover">Discover</option>
                 </select>
               </div>
-              
+
               <div className={styles.formGroup}>
                 <label>Card Number</label>
                 <input
@@ -531,7 +603,7 @@ const AttorneySettings = () => {
                   className={styles.formInput}
                 />
               </div>
-              
+
               <div className={styles.formRow}>
                 <div className={styles.formGroup}>
                   <label>Expiry Date</label>
@@ -541,7 +613,7 @@ const AttorneySettings = () => {
                     className={styles.formInput}
                   />
                 </div>
-                
+
                 <div className={styles.formGroup}>
                   <label>CVV</label>
                   <input
@@ -552,17 +624,15 @@ const AttorneySettings = () => {
                 </div>
               </div>
             </div>
-            
+
             <div className={styles.modalFooter}>
-              <button 
+              <button
                 className={styles.btnSecondary}
                 onClick={() => setShowAddMethodModal(false)}
               >
                 Cancel
               </button>
-              <button className={styles.btnPrimary}>
-                Add Payment Method
-              </button>
+              <button className={styles.btnPrimary}>Add Payment Method</button>
             </div>
           </div>
         </div>
@@ -571,4 +641,4 @@ const AttorneySettings = () => {
   );
 };
 
-export default AttorneySettings; 
+export default AttorneySettings;

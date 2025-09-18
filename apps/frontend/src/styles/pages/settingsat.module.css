@@ -98,7 +98,7 @@
 
 .formInput:focus,
 .formSelect:focus {
-  border-color: #007AFF;
+  border-color: #007aff;
   box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
 }
 
@@ -322,7 +322,7 @@ input:checked + .radioButton .radioDot {
 .settingsPage .btnText,
 .settingsPage button.btnText {
   background: transparent !important;
-  color: #007AFF !important;
+  color: #007aff !important;
   padding: 8px 12px;
   border: none !important;
 }
@@ -386,7 +386,7 @@ input:checked + .radioButton .radioDot {
 }
 
 .paymentIcon {
-  color: #007AFF;
+  color: #007aff;
 }
 
 .paymentTitle {
@@ -458,7 +458,7 @@ input:checked + .radioButton .radioDot {
 }
 
 .deviceIcon {
-  color: #007AFF;
+  color: #007aff;
 }
 
 .deviceName {
@@ -512,14 +512,18 @@ input:checked + .radioButton .radioDot {
   width: 16px;
   height: 16px;
   border: 2px solid #e1e5e9;
-  border-top: 2px solid #007AFF;
+  border-top: 2px solid #007aff;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Modal Styles */
@@ -618,46 +622,46 @@ input:checked + .radioButton .radioDot {
   .settingsPage {
     padding: 15px;
   }
-  
+
   .settingsHeader h1 {
     font-size: 2rem;
   }
-  
+
   .settingsCard {
     padding: 20px;
   }
-  
+
   .timeInputs {
     flex-direction: column;
     gap: 16px;
   }
-  
+
   .paymentMethodItem,
   .loginHistoryItem {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
   }
-  
+
   .paymentActions {
     align-self: flex-end;
   }
-  
+
   .modal {
     margin: 20px;
     width: calc(100% - 40px);
   }
-  
+
   .formRow {
     flex-direction: column;
     gap: 0;
   }
-  
+
   .settingsActions {
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .settingsPage .btn,
   .settingsPage button.btn {
     justify-content: center;
@@ -668,23 +672,23 @@ input:checked + .radioButton .radioDot {
   .settingsHeader h1 {
     font-size: 1.8rem;
   }
-  
+
   .settingsCard {
     padding: 16px;
   }
-  
+
   .modalHeader,
   .modalBody,
   .modalFooter {
     padding: 16px;
   }
-} 
+}
 /* Enhanced Button Styles - Fixed for Billing & Payments */
 
 /* Base button styles with higher specificity */
 .settingsPage .btn,
 .settingsPage button.btn,
-button[class*="btn"],
+button[class*='btn'],
 .btn,
 button {
   padding: 10px 20px;
@@ -709,7 +713,7 @@ button {
 /* Primary buttons (Add Method, Default badge) */
 .settingsPage .btnPrimary,
 .settingsPage button.btnPrimary,
-button[class*="btnPrimary"],
+button[class*='btnPrimary'],
 .btnPrimary,
 button.primary,
 .primary-button {
@@ -721,7 +725,7 @@ button.primary,
 
 .settingsPage .btnPrimary:hover,
 .settingsPage button.btnPrimary:hover,
-button[class*="btnPrimary"]:hover,
+button[class*='btnPrimary']:hover,
 .btnPrimary:hover,
 button.primary:hover,
 .primary-button:hover {
@@ -733,7 +737,7 @@ button.primary:hover,
 /* Secondary buttons (Set Default) */
 .settingsPage .btnSecondary,
 .settingsPage button.btnSecondary,
-button[class*="btnSecondary"],
+button[class*='btnSecondary'],
 .btnSecondary,
 button.secondary,
 .secondary-button {
@@ -744,7 +748,7 @@ button.secondary,
 
 .settingsPage .btnSecondary:hover,
 .settingsPage button.btnSecondary:hover,
-button[class*="btnSecondary"]:hover,
+button[class*='btnSecondary']:hover,
 .btnSecondary:hover,
 button.secondary:hover,
 .secondary-button:hover {
@@ -756,7 +760,7 @@ button.secondary:hover,
 /* Icon buttons (Delete/Remove) */
 .settingsPage .btnIcon,
 .settingsPage button.btnIcon,
-button[class*="btnIcon"],
+button[class*='btnIcon'],
 .btnIcon,
 button.icon,
 .icon-button {
@@ -771,7 +775,7 @@ button.icon,
 
 .settingsPage .btnIcon:hover,
 .settingsPage button.btnIcon:hover,
-button[class*="btnIcon"]:hover,
+button[class*='btnIcon']:hover,
 .btnIcon:hover,
 button.icon:hover,
 .icon-button:hover {
@@ -782,19 +786,19 @@ button.icon:hover,
 /* Text buttons */
 .settingsPage .btnText,
 .settingsPage button.btnText,
-button[class*="btnText"],
+button[class*='btnText'],
 .btnText,
 button.text,
 .text-button {
   background: transparent !important;
-  color: #007AFF !important;
+  color: #007aff !important;
   padding: 8px 12px;
   border: none !important;
 }
 
 .settingsPage .btnText:hover,
 .settingsPage button.btnText:hover,
-button[class*="btnText"]:hover,
+button[class*='btnText']:hover,
 .btnText:hover,
 button.text:hover,
 .text-button:hover {
@@ -805,7 +809,7 @@ button.text:hover,
 /* Danger/Delete buttons */
 .settingsPage .btnDanger,
 .settingsPage button.btnDanger,
-button[class*="btnDanger"],
+button[class*='btnDanger'],
 .btnDanger,
 button.danger,
 .danger-button {
@@ -816,7 +820,7 @@ button.danger,
 
 .settingsPage .btnDanger:hover,
 .settingsPage button.btnDanger:hover,
-button[class*="btnDanger"]:hover,
+button[class*='btnDanger']:hover,
 .btnDanger:hover,
 button.danger:hover,
 .danger-button:hover {
@@ -826,7 +830,7 @@ button.danger:hover,
 
 .settingsPage .btnDangerText,
 .settingsPage button.btnDangerText,
-button[class*="btnDangerText"],
+button[class*='btnDangerText'],
 .btnDangerText,
 button.danger-text,
 .danger-text-button {
@@ -838,7 +842,7 @@ button.danger-text,
 
 .settingsPage .btnDangerText:hover,
 .settingsPage button.btnDangerText:hover,
-button[class*="btnDangerText"]:hover,
+button[class*='btnDangerText']:hover,
 .btnDangerText:hover,
 button.danger-text:hover,
 .danger-text-button:hover {
@@ -849,7 +853,7 @@ button.danger-text:hover,
 /* Disabled states */
 .settingsPage .btn:disabled,
 .settingsPage button.btn:disabled,
-button[class*="btn"]:disabled,
+button[class*='btn']:disabled,
 .btn:disabled,
 button:disabled {
   opacity: 0.6;
@@ -860,7 +864,7 @@ button:disabled {
 
 .settingsPage .btnPrimary:disabled,
 .settingsPage button.btnPrimary:disabled,
-button[class*="btnPrimary"]:disabled,
+button[class*='btnPrimary']:disabled,
 .btnPrimary:disabled {
   background: linear-gradient(135deg, #a0a0a0 0%, #808080 100%) !important;
 }
@@ -900,7 +904,7 @@ button[class*="btnPrimary"]:disabled,
 }
 
 .paymentIcon {
-  color: #007AFF;
+  color: #007aff;
 }
 
 .paymentTitle {
@@ -998,14 +1002,14 @@ button[class*="btnPrimary"]:disabled,
     align-items: flex-start;
     gap: 16px;
   }
-  
+
   .paymentActions {
     align-self: flex-end;
   }
-  
+
   .settingsPage .btn,
   .settingsPage button.btn,
-  button[class*="btn"],
+  button[class*='btn'],
   .btn,
   button {
     justify-content: center;

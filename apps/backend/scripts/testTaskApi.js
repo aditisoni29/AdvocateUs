@@ -6,9 +6,9 @@ const AUTH_TOKEN = 'your-jwt-token-here'; // Replace with actual token
 const api = axios.create({
   baseURL: BASE_URL,
   headers: {
-    'Authorization': `Bearer ${AUTH_TOKEN}`,
-    'Content-Type': 'application/json'
-  }
+    Authorization: `Bearer ${AUTH_TOKEN}`,
+    'Content-Type': 'application/json',
+  },
 });
 
 const testTaskApi = async () => {
@@ -22,7 +22,7 @@ const testTaskApi = async () => {
       description: 'This is a test task for API testing',
       priority: 'medium',
       dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
-      tags: ['test', 'api']
+      tags: ['test', 'api'],
     };
 
     const createResponse = await api.post('/tasks', newTask);
@@ -33,7 +33,11 @@ const testTaskApi = async () => {
     // Test 2: Get all tasks
     console.log('\n2. Getting all tasks...');
     const getTasksResponse = await api.get('/tasks');
-    console.log('✅ Tasks retrieved:', getTasksResponse.data.data.length, 'tasks');
+    console.log(
+      '✅ Tasks retrieved:',
+      getTasksResponse.data.data.length,
+      'tasks'
+    );
 
     // Test 3: Get task by ID
     console.log('\n3. Getting task by ID...');
@@ -45,7 +49,7 @@ const testTaskApi = async () => {
     const updateData = {
       title: 'Updated Test Task',
       description: 'This task has been updated',
-      priority: 'high'
+      priority: 'high',
     };
 
     const updateResponse = await api.put(`/tasks/${taskId}`, updateData);
@@ -69,8 +73,8 @@ const testTaskApi = async () => {
         status: 'completed',
         priority: 'high',
         sortBy: 'createdAt',
-        sortOrder: 'desc'
-      }
+        sortOrder: 'desc',
+      },
     });
     console.log('✅ Search results:', searchResponse.data.data.length, 'tasks');
 
@@ -80,10 +84,9 @@ const testTaskApi = async () => {
     console.log('✅ Task deleted successfully');
 
     console.log('\n🎉 All tests passed! Task API is working correctly.');
-
   } catch (error) {
     console.error('❌ Test failed:', error.response?.data || error.message);
-    
+
     if (error.response) {
       console.error('Status:', error.response.status);
       console.error('Data:', error.response.data);
@@ -92,4 +95,4 @@ const testTaskApi = async () => {
 };
 
 // Run the tests
-testTaskApi(); 
+testTaskApi();

@@ -5,6 +5,7 @@ This document describes the complete ToDo list backend integration for the Advoc
 ## 🏗️ Architecture Overview
 
 The ToDo list system is built with:
+
 - **Backend**: Express.js with MongoDB/Mongoose
 - **Authentication**: JWT-based with role-based access control
 - **API**: RESTful endpoints with comprehensive filtering and search
@@ -64,10 +65,12 @@ apps/frontend/src/
 ```
 
 ### Virtual Fields
+
 - `isOverdue`: Boolean - Checks if task is overdue
 - `daysUntilDue`: Number - Days until due date
 
 ### Indexes
+
 - `{ assignedTo: 1, status: 1 }` - For user task queries
 - `{ dueDate: 1 }` - For date-based queries
 - `{ priority: 1 }` - For priority filtering
@@ -77,19 +80,20 @@ apps/frontend/src/
 
 ### Base URL: `/api/v1/tasks`
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/` | Get all tasks with filters | ✅ |
-| GET | `/stats` | Get task statistics | ✅ |
-| GET | `/:id` | Get single task | ✅ |
-| POST | `/` | Create new task | ✅ |
-| PUT | `/:id` | Update task | ✅ |
-| PATCH | `/:id/toggle` | Toggle completion status | ✅ |
-| DELETE | `/:id` | Delete task | ✅ |
+| Method | Endpoint      | Description                | Auth Required |
+| ------ | ------------- | -------------------------- | ------------- |
+| GET    | `/`           | Get all tasks with filters | ✅            |
+| GET    | `/stats`      | Get task statistics        | ✅            |
+| GET    | `/:id`        | Get single task            | ✅            |
+| POST   | `/`           | Create new task            | ✅            |
+| PUT    | `/:id`        | Update task                | ✅            |
+| PATCH  | `/:id/toggle` | Toggle completion status   | ✅            |
+| DELETE | `/:id`        | Delete task                | ✅            |
 
 ### Query Parameters
 
 #### GET `/api/v1/tasks`
+
 ```javascript
 {
   search: String,        // Search in title, description, tags
@@ -126,18 +130,20 @@ apps/frontend/src/
 
 ### Role-Based Access Control
 
-| Role | Can View | Can Create | Can Edit | Can Delete |
-|------|----------|------------|----------|------------|
-| Admin/Firm | All tasks | Any user | Any task | Any task |
-| Lawyer/Employee | Assigned + Created | Self only | Assigned + Created | Created only |
-| Client | Assigned only | Self only | Assigned only | Created only |
+| Role            | Can View           | Can Create | Can Edit           | Can Delete   |
+| --------------- | ------------------ | ---------- | ------------------ | ------------ |
+| Admin/Firm      | All tasks          | Any user   | Any task           | Any task     |
+| Lawyer/Employee | Assigned + Created | Self only  | Assigned + Created | Created only |
+| Client          | Assigned only      | Self only  | Assigned only      | Created only |
 
 ### Authentication Middleware
+
 All endpoints require JWT authentication via `verifyJwt` middleware.
 
 ## 🎯 Features
 
 ### ✅ Core Features
+
 - **CRUD Operations**: Create, read, update, delete tasks
 - **Status Management**: Toggle completion status
 - **Priority Levels**: Low, medium, high, urgent
@@ -146,6 +152,7 @@ All endpoints require JWT authentication via `verifyJwt` middleware.
 - **Assignments**: Assign tasks to users
 
 ### 🔍 Advanced Features
+
 - **Search**: Full-text search across title, description, tags
 - **Filtering**: Filter by status, priority, assigned user, creator
 - **Sorting**: Sort by any field in ascending/descending order
@@ -154,6 +161,7 @@ All endpoints require JWT authentication via `verifyJwt` middleware.
 - **Overdue Detection**: Automatic overdue task identification
 
 ### 📱 Frontend Integration
+
 - **Responsive Design**: Works on desktop and mobile
 - **Real-time Updates**: Immediate UI updates after API calls
 - **Error Handling**: Comprehensive error handling and user feedback
@@ -163,32 +171,35 @@ All endpoints require JWT authentication via `verifyJwt` middleware.
 ## 🚀 Usage Examples
 
 ### Creating a Task
+
 ```javascript
 const newTask = {
-  title: "Review legal documents",
-  description: "Review and approve client contracts",
-  priority: "high",
-  dueDate: "2024-01-15",
-  tags: ["legal", "review", "urgent"]
+  title: 'Review legal documents',
+  description: 'Review and approve client contracts',
+  priority: 'high',
+  dueDate: '2024-01-15',
+  tags: ['legal', 'review', 'urgent'],
 };
 
 const response = await taskApi.createTask(newTask);
 ```
 
 ### Getting Tasks with Filters
+
 ```javascript
 const filters = {
-  search: "legal",
-  status: "pending",
-  priority: "high",
-  sortBy: "dueDate",
-  sortOrder: "asc"
+  search: 'legal',
+  status: 'pending',
+  priority: 'high',
+  sortBy: 'dueDate',
+  sortOrder: 'asc',
 };
 
 const response = await taskApi.getTasks(filters);
 ```
 
 ### Toggling Task Status
+
 ```javascript
 const response = await taskApi.toggleTaskStatus(taskId);
 ```
@@ -196,14 +207,18 @@ const response = await taskApi.toggleTaskStatus(taskId);
 ## 🧪 Testing
 
 ### Manual Testing
+
 Use the provided test script:
+
 ```bash
 cd apps/backend
 node scripts/testTaskApi.js
 ```
 
 ### API Testing
+
 Test all endpoints with the provided test script. Make sure to:
+
 1. Replace `AUTH_TOKEN` with a valid JWT token
 2. Ensure the backend server is running
 3. Check MongoDB connection
@@ -211,36 +226,43 @@ Test all endpoints with the provided test script. Make sure to:
 ## 🔧 Configuration
 
 ### Environment Variables
+
 No additional environment variables required. Uses existing MongoDB connection.
 
 ### Database Setup
+
 The Task model will be automatically created when the application starts.
 
 ## 📊 Performance Considerations
 
 ### Indexes
+
 - Optimized indexes for common query patterns
 - Compound indexes for multi-field queries
 - Text indexes for search functionality
 
 ### Pagination
+
 - Default limit of 20 items per page
 - Configurable page size
 - Efficient skip/limit queries
 
 ### Caching
+
 - Consider implementing Redis caching for frequently accessed data
 - Cache task statistics and user-specific data
 
 ## 🔄 Integration Points
 
 ### Existing Systems
+
 - **User System**: Integrates with existing user authentication
 - **Role System**: Uses existing role-based permissions
 - **Notification System**: Can be extended to send task notifications
 - **Calendar System**: Can be integrated with appointment scheduling
 
 ### Future Enhancements
+
 - **File Attachments**: Support for file uploads
 - **Comments**: Task comments and discussions
 - **Time Tracking**: Built-in time tracking for tasks
@@ -268,11 +290,13 @@ The Task model will be automatically created when the application starts.
    - Verify date formats
 
 ### Debug Mode
+
 Enable debug logging in the controller for detailed error information.
 
 ## 📝 API Documentation
 
 For complete API documentation, see the individual controller and route files:
+
 - `controllers/taskController.js` - Business logic
 - `routes/taskRoutes.js` - Route definitions
 - `models/Task.js` - Data model
@@ -291,7 +315,8 @@ When adding new features to the ToDo system:
 ## 📞 Support
 
 For questions or issues with the ToDo integration:
+
 1. Check the troubleshooting section
 2. Review the API documentation
 3. Test with the provided test script
-4. Check server logs for detailed error information 
+4. Check server logs for detailed error information

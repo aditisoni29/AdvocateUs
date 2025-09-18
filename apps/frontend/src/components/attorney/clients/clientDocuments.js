@@ -16,7 +16,7 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => {
     const unique = `${Date.now()}_${file.originalname}`;
     cb(null, unique);
-  }
+  },
 });
 
 const upload = multer({ storage });

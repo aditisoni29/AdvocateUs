@@ -20,7 +20,7 @@ import {
   FaMapMarkerAlt,
   FaPlusCircle,
   FaTrash,
-  FaVideo
+  FaVideo,
 } from 'react-icons/fa';
 import { useLocation, useNavigate } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
@@ -31,7 +31,11 @@ const ScheduleMeetingContainer = styled.div`
   padding: 2rem 1rem;
   max-width: 1200px;
   margin: 0 auto;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   color: #2d3748;
 `;
 
@@ -61,7 +65,9 @@ const BackButton = styled.button`
 const ScheduleMeetingCard = styled.div`
   background: white;
   border-radius: 16px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.05),
+    0 10px 10px -5px rgba(0, 0, 0, 0.02);
   padding: 2.5rem;
   margin: 0 auto 2rem auto;
   max-width: 100%;
@@ -149,7 +155,7 @@ const SettingSelect = styled.select`
   font-size: 0.875rem;
   background: white;
   min-width: 80px;
-  
+
   &:focus {
     outline: none;
     border-color: #3b82f6;
@@ -196,8 +202,8 @@ const DayName = styled.h3`
 `;
 
 const DayToggle = styled.button`
-  background: ${props => props.$active ? '#10b981' : '#e5e7eb'};
-  color: ${props => props.$active ? 'white' : '#6b7280'};
+  background: ${(props) => (props.$active ? '#10b981' : '#e5e7eb')};
+  color: ${(props) => (props.$active ? 'white' : '#6b7280')};
   border: none;
   border-radius: 20px;
   padding: 0.25rem 0.75rem;
@@ -209,7 +215,7 @@ const DayToggle = styled.button`
   letter-spacing: 0.05em;
 
   &:hover {
-    background: ${props => props.$active ? '#059669' : '#d1d5db'};
+    background: ${(props) => (props.$active ? '#059669' : '#d1d5db')};
   }
 `;
 
@@ -268,7 +274,7 @@ const ModeSelect = styled.select`
   background: white;
   color: #374151;
   min-width: 120px;
-  
+
   &:focus {
     outline: none;
     border-color: #3b82f6;
@@ -441,7 +447,7 @@ const ResponsiveTableWrapper = styled.div`
   -webkit-overflow-scrolling: touch;
   border-radius: 10px;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 `;
 
 const StyledTable = styled.table`
@@ -455,7 +461,8 @@ const StyledTable = styled.table`
     color: #334155;
   }
 
-  th, td {
+  th,
+  td {
     padding: 0.75rem;
     text-align: left;
     vertical-align: middle;
@@ -471,7 +478,7 @@ const SaveIndicator = styled.div`
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: ${props => props.$saving ? '#f59e0b' : '#10b981'};
+  color: ${(props) => (props.$saving ? '#f59e0b' : '#10b981')};
   font-size: 0.875rem;
   font-weight: 500;
 `;
@@ -481,7 +488,7 @@ const InfoTooltip = styled.div`
   display: inline-flex;
   align-items: center;
   cursor: help;
-  
+
   &:hover::after {
     content: attr(data-tooltip);
     position: absolute;
@@ -539,11 +546,13 @@ const FormGroup = styled.div`
   gap: 0.5rem;
   position: relative;
 
-  ${props => props.$active && css`
-    label {
-      color: #0f2942;
-    }
-  `}
+  ${(props) =>
+    props.$active &&
+    css`
+      label {
+        color: #0f2942;
+      }
+    `}
 `;
 
 const Label = styled.label`
@@ -707,7 +716,7 @@ const CheckboxCustom = styled.span`
   }
 
   &:after {
-    content: "";
+    content: '';
     position: absolute;
     display: none;
     left: 7px;
@@ -829,33 +838,49 @@ const GoogleCalendarButton = styled(SecondaryButton)`
   border-radius: 12px;
   padding: 0.8rem 1.1rem;
   border: 1px solid #e2e8f0;
-  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #4285F4, #34A853, #FBBC05, #EA4335) border-box;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, #4285f4, #34a853, #fbbc05, #ea4335) border-box;
   border: 1px solid transparent;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
 
   .gc-icon {
     position: relative;
-    width: 22px; height: 22px;
+    width: 22px;
+    height: 22px;
     display: inline-flex;
-    align-items: center; justify-content: center;
+    align-items: center;
+    justify-content: center;
     border-radius: 6px;
     background: #fff;
-    box-shadow: 0 1px 1px rgba(0,0,0,.06);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
   }
 
   .gc-label {
     font-weight: 700;
     color: #1f2937;
-    letter-spacing: .2px;
+    letter-spacing: 0.2px;
   }
 
   // moving highlight sheen
   &::before {
-    content: "";
+    content: '';
     position: absolute;
-    top: 0; bottom: 0;
+    top: 0;
+    bottom: 0;
     width: 40%;
-    background: linear-gradient(120deg, transparent 0%, rgba(66,133,244,.10) 35%, rgba(52,168,83,.10) 50%, rgba(251,188,5,.10) 65%, rgba(234,67,53,.10) 80%, transparent 100%);
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(66, 133, 244, 0.1) 35%,
+      rgba(52, 168, 83, 0.1) 50%,
+      rgba(251, 188, 5, 0.1) 65%,
+      rgba(234, 67, 53, 0.1) 80%,
+      transparent 100%
+    );
     transform: translateX(-120%);
     pointer-events: none;
   }
@@ -866,27 +891,31 @@ const GoogleCalendarButton = styled(SecondaryButton)`
 
   // underline grow on hover
   &::after {
-    content: "";
+    content: '';
     position: absolute;
-    left: 10px; right: 10px; bottom: 6px;
+    left: 10px;
+    right: 10px;
+    bottom: 6px;
     height: 2px;
-    background: linear-gradient(90deg, #4285F4, #34A853, #FBBC05, #EA4335);
+    background: linear-gradient(90deg, #4285f4, #34a853, #fbbc05, #ea4335);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform .25s ease;
+    transition: transform 0.25s ease;
   }
 
-  &:hover::after { transform: scaleX(1); }
+  &:hover::after {
+    transform: scaleX(1);
+  }
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 10px 26px rgba(66,133,244, .16);
-    border-color: rgba(66,133,244,.35);
+    box-shadow: 0 10px 26px rgba(66, 133, 244, 0.16);
+    border-color: rgba(66, 133, 244, 0.35);
   }
 
   &:active {
     transform: translateY(0);
-    box-shadow: 0 4px 12px rgba(66,133,244, .18) inset;
+    box-shadow: 0 4px 12px rgba(66, 133, 244, 0.18) inset;
   }
 
   &:focus-visible {
@@ -899,17 +928,27 @@ const GoogleCalendarButton = styled(SecondaryButton)`
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(80px 80px at center, rgba(66,133,244,.12), transparent 60%);
+    background: radial-gradient(
+      80px 80px at center,
+      rgba(66, 133, 244, 0.12),
+      transparent 60%
+    );
     opacity: 0;
-    transition: opacity .35s ease;
+    transition: opacity 0.35s ease;
     pointer-events: none;
   }
 
-  &:active .ripple { opacity: 1; }
+  &:active .ripple {
+    opacity: 1;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-    &::before, &::after { animation: none; transition: none; }
+    &::before,
+    &::after {
+      animation: none;
+      transition: none;
+    }
   }
 `;
 
@@ -934,7 +973,13 @@ const Hint = styled.small`
 
 // Constants
 const WEEKDAYS = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
 ];
 
 const BUFFER_OPTIONS = [
@@ -943,11 +988,17 @@ const BUFFER_OPTIONS = [
   { value: 15, label: '15 minutes' },
   { value: 20, label: '20 minutes' },
   { value: 30, label: '30 minutes' },
-  { value: 60, label: '1 hour' }
+  { value: 60, label: '1 hour' },
 ];
 
 const locales = { 'en-US': enUS };
-const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales });
+const localizer = dateFnsLocalizer({
+  format,
+  parse,
+  startOfWeek,
+  getDay,
+  locales,
+});
 
 // Component
 const ScheduleMeeting = () => {
@@ -955,8 +1006,11 @@ const ScheduleMeeting = () => {
   const location = useLocation();
   const { currentUser } = useAuth();
   const lawyerId = currentUser?._id || localStorage.getItem('lawyerId');
-  const BACKEND_URL = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
-  const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+  const BACKEND_URL = (
+    process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1'
+  ).replace(/\/+$/, '');
+  const token =
+    localStorage.getItem('token') || localStorage.getItem('authToken');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -968,7 +1022,7 @@ const ScheduleMeeting = () => {
     participants: '',
     relatedCase: '',
     description: '',
-    reminder: true
+    reminder: true,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -977,14 +1031,18 @@ const ScheduleMeeting = () => {
   const [freeSlots, setFreeSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [activeField, setActiveField] = useState(null);
-  
+
   // --- Weekly Availability State ---
-  const [availability, setAvailability] = useState(Array(7).fill().map((_, idx) => ({
-    day_of_week: idx,
-    available_slots: [],
-    timezone: 'UTC',
-    enabled: false
-  })));
+  const [availability, setAvailability] = useState(
+    Array(7)
+      .fill()
+      .map((_, idx) => ({
+        day_of_week: idx,
+        available_slots: [],
+        timezone: 'UTC',
+        enabled: false,
+      }))
+  );
   const [bufferTime, setBufferTime] = useState(0);
   const [holidays, setHolidays] = useState([]);
   const [newSlot, setNewSlot] = useState({});
@@ -993,12 +1051,16 @@ const ScheduleMeeting = () => {
 
   const [appointments, setAppointments] = useState([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(
+    new Date().toISOString().split('T')[0]
+  );
   // Calendar connect state
   const [connectLoading, setConnectLoading] = useState(false);
   const [connectError, setConnectError] = useState('');
   const [isCalendarConnected, setIsCalendarConnected] = useState(false);
-  const API_BASE = (process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/v1').replace(/\/+$/, '');
+  const API_BASE = (
+    process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/v1'
+  ).replace(/\/+$/, '');
 
   // Fetch "cases" (unchanged)
   useEffect(() => {
@@ -1009,7 +1071,7 @@ const ScheduleMeeting = () => {
           { id: 2, title: 'Hernandez Estate' },
           { id: 3, title: 'Johnson Contract Dispute' },
           { id: 4, title: 'Davis Family Trust' },
-          { id: 5, title: 'Rivera Immigration Case' }
+          { id: 5, title: 'Rivera Immigration Case' },
         ];
         setCasesData(mockCases);
       } catch (err) {
@@ -1054,19 +1116,25 @@ const ScheduleMeeting = () => {
           `${BACKEND_URL}/availability/${lawyerId}?date=${today}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        const fetchedAvailability = Array.isArray(response.data) ? response.data : [];
-        
+        const fetchedAvailability = Array.isArray(response.data)
+          ? response.data
+          : [];
+
         // Initialize availability array with fetched data
-        const initializedAvailability = Array(7).fill().map((_, idx) => {
-          const dayData = fetchedAvailability.find(d => d.day_of_week === idx);
-          return {
-            day_of_week: idx,
-            available_slots: dayData?.available_slots || [],
-            timezone: dayData?.timezone || 'UTC',
-            enabled: dayData?.available_slots?.length > 0 || false
-          };
-        });
-        
+        const initializedAvailability = Array(7)
+          .fill()
+          .map((_, idx) => {
+            const dayData = fetchedAvailability.find(
+              (d) => d.day_of_week === idx
+            );
+            return {
+              day_of_week: idx,
+              available_slots: dayData?.available_slots || [],
+              timezone: dayData?.timezone || 'UTC',
+              enabled: dayData?.available_slots?.length > 0 || false,
+            };
+          });
+
         setAvailability(initializedAvailability);
       } catch (err) {
         console.error('Error fetching availability:', err);
@@ -1097,12 +1165,12 @@ const ScheduleMeeting = () => {
   }, [selectedDate, lawyerId]);
 
   // Map appointments to calendar events
-  const calendarEvents = (appointments || []).map(appt => ({
+  const calendarEvents = (appointments || []).map((appt) => ({
     title: appt.clientName || appt.client?.name || 'Appointment',
     start: new Date(appt.start_datetime || appt.start),
     end: new Date(appt.end_datetime || appt.end),
     allDay: false,
-    resource: appt
+    resource: appt,
   }));
 
   const handleConnectGoogleCalendar = async () => {
@@ -1111,8 +1179,9 @@ const ScheduleMeeting = () => {
     try {
       // Pass JWT in state so backend can associate callback with the user
       const res = await axios.get(`${API_BASE}/api/calendar/google/auth`, {
-        headers: { Authorization: `Bearer ${token}` }
-      , params: { state: token } });
+        headers: { Authorization: `Bearer ${token}` },
+        params: { state: token },
+      });
       const url = res?.data?.url;
       if (url) {
         window.location.href = url;
@@ -1120,7 +1189,9 @@ const ScheduleMeeting = () => {
         setConnectError('Failed to get Google consent URL.');
       }
     } catch (e) {
-      setConnectError(e?.response?.data?.error || e.message || 'Failed to start Google OAuth.');
+      setConnectError(
+        e?.response?.data?.error || e.message || 'Failed to start Google OAuth.'
+      );
     } finally {
       setConnectLoading(false);
     }
@@ -1143,9 +1214,11 @@ const ScheduleMeeting = () => {
       try {
         if (!token) return;
         const me = await axios.get(`${API_BASE}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` },
         });
-        const linked = me?.data?.user?.calendar_linked && me?.data?.user?.calendar_provider === 'google';
+        const linked =
+          me?.data?.user?.calendar_linked &&
+          me?.data?.user?.calendar_provider === 'google';
         setIsCalendarConnected(!!linked);
       } catch (e) {
         // ignore
@@ -1156,14 +1229,18 @@ const ScheduleMeeting = () => {
   }, []);
 
   const openGoogleCalendar = () => {
-    window.open('https://calendar.google.com/calendar/u/0/r', '_blank', 'noopener');
+    window.open(
+      'https://calendar.google.com/calendar/u/0/r',
+      '_blank',
+      'noopener'
+    );
   };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prevState => ({
+    setFormData((prevState) => ({
       ...prevState,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
@@ -1177,29 +1254,31 @@ const ScheduleMeeting = () => {
 
   // Toggle day availability
   const handleDayToggle = (dayIdx) => {
-    setAvailability(prev => prev.map((day, idx) => 
-      idx === dayIdx ? { ...day, enabled: !day.enabled } : day
-    ));
+    setAvailability((prev) =>
+      prev.map((day, idx) =>
+        idx === dayIdx ? { ...day, enabled: !day.enabled } : day
+      )
+    );
   };
 
   // Add Slot with improved UX
   const handleAddSlot = async (dayIdx) => {
     const slot = newSlot[dayIdx];
     if (!slot || !slot.start || !slot.end) return;
-    
+
     // Validate time range
     if (slot.start >= slot.end) {
       setError('End time must be after start time');
       return;
     }
-    
+
     setSavingAvailability(true);
     setError('');
-    
+
     try {
       const dayAvail = availability[dayIdx];
       const mode = slot.mode || 'in-person';
-      
+
       // Generate individual 30-minute slots from the time range
       const newSlots = [];
       let current = dayjs(`2000-01-01T${slot.start}`);
@@ -1209,32 +1288,39 @@ const ScheduleMeeting = () => {
         newSlots.push(`${current.format('HH:mm')}|${mode}`);
         current = current.add(30, 'minute');
       }
-      
+
       const updatedSlots = [...dayAvail.available_slots, ...newSlots];
 
-      await axios.post(`${BACKEND_URL}/v1/availability/lawyer`, {
-        lawyer_id: lawyerId,
-        day_of_week: dayIdx,
-        available_slots: updatedSlots,
-        timezone: dayAvail.timezone
-      }, { headers: { Authorization: `Bearer ${token}` } });
-      
-      setAvailability(prev => prev.map((day, idx) => 
-        idx === dayIdx ? { 
-          ...day, 
+      await axios.post(
+        `${BACKEND_URL}/v1/availability/lawyer`,
+        {
+          lawyer_id: lawyerId,
+          day_of_week: dayIdx,
           available_slots: updatedSlots,
-          enabled: true 
-        } : day
-      ));
-      
-      setNewSlot(prev => ({ 
-        ...prev, 
-        [dayIdx]: { start: '', end: '', mode: 'in-person' } 
+          timezone: dayAvail.timezone,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setAvailability((prev) =>
+        prev.map((day, idx) =>
+          idx === dayIdx
+            ? {
+                ...day,
+                available_slots: updatedSlots,
+                enabled: true,
+              }
+            : day
+        )
+      );
+
+      setNewSlot((prev) => ({
+        ...prev,
+        [dayIdx]: { start: '', end: '', mode: 'in-person' },
       }));
-      
+
       setSuccess('Time slot added successfully!');
       setTimeout(() => setSuccess(''), 3000);
-      
     } catch (err) {
       console.error('Error adding slot:', err);
       setError('Failed to add time slot. Please try again.');
@@ -1248,30 +1334,39 @@ const ScheduleMeeting = () => {
     if (!window.confirm('Are you sure you want to remove this time slot?')) {
       return;
     }
-    
+
     setSavingAvailability(true);
     try {
       const dayAvail = availability[dayIdx];
-      const updatedSlots = dayAvail.available_slots.filter((_, i) => i !== slotIdx);
-      
-      await axios.post(`${BACKEND_URL}/v1/availability/lawyer`, {
-        lawyer_id: lawyerId,
-        day_of_week: dayIdx,
-        available_slots: updatedSlots,
-        timezone: dayAvail.timezone
-      }, { headers: { Authorization: `Bearer ${token}` } });
-      
-      setAvailability(prev => prev.map((day, idx) => 
-        idx === dayIdx ? { 
-          ...day, 
+      const updatedSlots = dayAvail.available_slots.filter(
+        (_, i) => i !== slotIdx
+      );
+
+      await axios.post(
+        `${BACKEND_URL}/v1/availability/lawyer`,
+        {
+          lawyer_id: lawyerId,
+          day_of_week: dayIdx,
           available_slots: updatedSlots,
-          enabled: updatedSlots.length > 0
-        } : day
-      ));
-      
+          timezone: dayAvail.timezone,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setAvailability((prev) =>
+        prev.map((day, idx) =>
+          idx === dayIdx
+            ? {
+                ...day,
+                available_slots: updatedSlots,
+                enabled: updatedSlots.length > 0,
+              }
+            : day
+        )
+      );
+
       setSuccess('Time slot removed successfully!');
       setTimeout(() => setSuccess(''), 3000);
-      
     } catch (err) {
       console.error('Error removing slot:', err);
       setError('Failed to remove time slot. Please try again.');
@@ -1289,18 +1384,18 @@ const ScheduleMeeting = () => {
   // Holiday Management
   const handleAddHoliday = (date) => {
     if (!date) return;
-    if (holidays.some(h => h.getTime() === date.getTime())) {
+    if (holidays.some((h) => h.getTime() === date.getTime())) {
       setError('This date is already marked as a holiday');
       return;
     }
-    setHolidays(prev => [...prev, date]);
+    setHolidays((prev) => [...prev, date]);
     setSuccess('Holiday added successfully!');
     setTimeout(() => setSuccess(''), 3000);
     // TODO: Save to backend if supported
   };
 
   const handleRemoveHoliday = (idx) => {
-    setHolidays(prev => prev.filter((_, i) => i !== idx));
+    setHolidays((prev) => prev.filter((_, i) => i !== idx));
     setSuccess('Holiday removed successfully!');
     setTimeout(() => setSuccess(''), 3000);
     // TODO: Remove from backend if supported
@@ -1314,10 +1409,13 @@ const ScheduleMeeting = () => {
 
   // Get mode icon
   const getModeIcon = (mode) => {
-    switch(mode) {
-      case 'video': return <FaVideo />;
-      case 'in-person': return <FaMapMarkerAlt />;
-      default: return <FaMapMarkerAlt />;
+    switch (mode) {
+      case 'video':
+        return <FaVideo />;
+      case 'in-person':
+        return <FaMapMarkerAlt />;
+      default:
+        return <FaMapMarkerAlt />;
     }
   };
 
@@ -1340,8 +1438,12 @@ const ScheduleMeeting = () => {
         lawyer_id: lawyerId,
         date: formData.date,
         time: formData.time,
-        mode: (formData.meetingType === 'video' || formData.meetingType === 'Video Call') ? 'video' : 'in-person',
-        notes: formData.description || ''
+        mode:
+          formData.meetingType === 'video' ||
+          formData.meetingType === 'Video Call'
+            ? 'video'
+            : 'in-person',
+        notes: formData.description || '',
       };
 
       console.log('📤 Booking appointment:', bookingPayload);
@@ -1358,32 +1460,37 @@ const ScheduleMeeting = () => {
         start_datetime: appointmentFromBackend.start_datetime,
         end_datetime: appointmentFromBackend.end_datetime,
         mode: appointmentFromBackend.mode,
-        notes: appointmentFromBackend.notes
+        notes: appointmentFromBackend.notes,
       };
 
       setSuccess('Meeting scheduled successfully! Redirecting...');
       // Recheck calendar link status in case it changed
       try {
-        const me = await axios.get(`${API_BASE}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
-        const linked = me?.data?.user?.calendar_linked && me?.data?.user?.calendar_provider === 'google';
+        const me = await axios.get(`${API_BASE}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const linked =
+          me?.data?.user?.calendar_linked &&
+          me?.data?.user?.calendar_provider === 'google';
         setIsCalendarConnected(!!linked);
       } catch {}
       setTimeout(() => {
-        navigate('/dashboard', { 
-          state: { 
+        navigate('/dashboard', {
+          state: {
             success: true,
             message: `Meeting "${formData.title}" scheduled successfully`,
-            newEvent
-          }
+            newEvent,
+          },
         });
       }, 1500);
-
     } catch (err) {
       console.error('Error scheduling meeting:', err);
       if (err.response?.status === 409) {
         setError('That time slot is already booked.');
       } else {
-        setError(err.message || 'Failed to schedule meeting. Please try again.');
+        setError(
+          err.message || 'Failed to schedule meeting. Please try again.'
+        );
       }
     } finally {
       setIsSubmitting(false);
@@ -1395,11 +1502,11 @@ const ScheduleMeeting = () => {
       <BackButton onClick={() => navigate(-1)}>
         <FaArrowLeft /> Back to Dashboard
       </BackButton>
-      
+
       {/* Error/Success Messages */}
       {error && <AlertError>{error}</AlertError>}
       {success && <AlertSuccess>{success}</AlertSuccess>}
-      
+
       {/* Weekly Availability Management Section */}
       <ScheduleMeetingCard>
         <AvailabilityHeader>
@@ -1412,15 +1519,18 @@ const ScheduleMeeting = () => {
               </InfoTooltip>
             </AvailabilityTitle>
             <AvailabilitySubtitle>
-              Configure your weekly schedule and manage available time slots for client appointments
+              Configure your weekly schedule and manage available time slots for
+              client appointments
             </AvailabilitySubtitle>
           </div>
           <SettingsPanel>
             <SettingGroup>
               <SettingLabel>Buffer Time:</SettingLabel>
               <SettingSelect value={bufferTime} onChange={handleBufferChange}>
-                {BUFFER_OPTIONS.map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                {BUFFER_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
                 ))}
               </SettingSelect>
             </SettingGroup>
@@ -1442,14 +1552,17 @@ const ScheduleMeeting = () => {
 
         <WeekGrid>
           {WEEKDAYS.map((day, idx) => {
-            const dayAvailability = availability[idx] || { available_slots: [], enabled: false };
+            const dayAvailability = availability[idx] || {
+              available_slots: [],
+              enabled: false,
+            };
             const isEnabled = dayAvailability.enabled;
-            
+
             return (
               <DayCard key={day}>
                 <DayHeader>
                   <DayName>{day}</DayName>
-                  <DayToggle 
+                  <DayToggle
                     $active={isEnabled}
                     onClick={() => handleDayToggle(idx)}
                   >
@@ -1466,44 +1579,56 @@ const ScheduleMeeting = () => {
                           <TimeInput
                             type="time"
                             value={newSlot[idx]?.start || ''}
-                            onChange={e => setNewSlot(prev => ({ 
-                              ...prev, 
-                              [idx]: { ...prev[idx], start: e.target.value } 
-                            }))}
+                            onChange={(e) =>
+                              setNewSlot((prev) => ({
+                                ...prev,
+                                [idx]: { ...prev[idx], start: e.target.value },
+                              }))
+                            }
                             placeholder="Start time"
                           />
                         </TimeInputGroup>
-                        
-                        <span style={{ color: '#6b7280', fontWeight: '500' }}>to</span>
-                        
+
+                        <span style={{ color: '#6b7280', fontWeight: '500' }}>
+                          to
+                        </span>
+
                         <TimeInputGroup>
                           <FaClock color="#6b7280" size={14} />
                           <TimeInput
                             type="time"
                             value={newSlot[idx]?.end || ''}
-                            onChange={e => setNewSlot(prev => ({ 
-                              ...prev, 
-                              [idx]: { ...prev[idx], end: e.target.value } 
-                            }))}
+                            onChange={(e) =>
+                              setNewSlot((prev) => ({
+                                ...prev,
+                                [idx]: { ...prev[idx], end: e.target.value },
+                              }))
+                            }
                             placeholder="End time"
                           />
                         </TimeInputGroup>
-                        
+
                         <ModeSelect
                           value={newSlot[idx]?.mode || 'in-person'}
-                          onChange={e => setNewSlot(prev => ({
-                            ...prev,
-                            [idx]: { ...prev[idx], mode: e.target.value }
-                          }))}
+                          onChange={(e) =>
+                            setNewSlot((prev) => ({
+                              ...prev,
+                              [idx]: { ...prev[idx], mode: e.target.value },
+                            }))
+                          }
                         >
                           <option value="in-person">In Person</option>
                           <option value="video">Video Call</option>
                         </ModeSelect>
-                        
+
                         <AddButton
                           type="button"
                           onClick={() => handleAddSlot(idx)}
-                          disabled={savingAvailability || !newSlot[idx]?.start || !newSlot[idx]?.end}
+                          disabled={
+                            savingAvailability ||
+                            !newSlot[idx]?.start ||
+                            !newSlot[idx]?.end
+                          }
                         >
                           <FaPlusCircle />
                           Add Slot
@@ -1566,7 +1691,7 @@ const ScheduleMeeting = () => {
               <FaInfoCircle size={14} color="#ea580c" />
             </InfoTooltip>
           </HolidayHeader>
-          
+
           <HolidayControls>
             <HolidayPicker
               selected={null}
@@ -1576,15 +1701,15 @@ const ScheduleMeeting = () => {
               dateFormat="MMM dd, yyyy"
             />
           </HolidayControls>
-          
+
           {holidays.length > 0 ? (
             <HolidayList>
               {holidays.map((date, idx) => (
                 <HolidayItem key={idx}>
-                  {date.toLocaleDateString('en-US', { 
-                    month: 'short', 
-                    day: 'numeric', 
-                    year: 'numeric' 
+                  {date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
                   })}
                   <RemoveButton
                     type="button"
@@ -1603,36 +1728,117 @@ const ScheduleMeeting = () => {
           )}
         </HolidaySection>
       </ScheduleMeetingCard>
-      
+
       {/* Calendar View Section */}
-      <ScheduleMeetingCard style={{ background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
-        <MeetingHeader style={{ textAlign: 'left', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: 0, letterSpacing: '-1px' }}>
+      <ScheduleMeetingCard
+        style={{
+          background: '#f9fafb',
+          boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+          border: 'none',
+        }}
+      >
+        <MeetingHeader
+          style={{
+            textAlign: 'left',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <h2
+            style={{
+              fontWeight: 800,
+              fontSize: '2.2rem',
+              color: '#1e293b',
+              marginBottom: 0,
+              letterSpacing: '-1px',
+            }}
+          >
             Calendar View (Week)
           </h2>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-      {isCalendarConnected ? (
+            {isCalendarConnected ? (
               <>
-                <GoogleCalendarButton type="button" onClick={openGoogleCalendar} title="Open Google Calendar in a new tab">
+                <GoogleCalendarButton
+                  type="button"
+                  onClick={openGoogleCalendar}
+                  title="Open Google Calendar in a new tab"
+                >
                   <span className="gc-icon" aria-hidden>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <rect x="3" y="4" width="18" height="18" rx="3.2" fill="#fff" stroke="#CBD5E1"/>
-                      <rect x="3" y="8" width="18" height="2.4" fill="#4285F4"/>
-                      <rect x="6.5" y="12" width="11" height="7" rx="1.4" fill="#4285F4"/>
-                      <path d="M6 6h2" stroke="#EA4335" strokeWidth="2" strokeLinecap="round"/>
-                      <path d="M10 6h2" stroke="#FBBC05" strokeWidth="2" strokeLinecap="round"/>
-                      <path d="M14 6h2" stroke="#34A853" strokeWidth="2" strokeLinecap="round"/>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect
+                        x="3"
+                        y="4"
+                        width="18"
+                        height="18"
+                        rx="3.2"
+                        fill="#fff"
+                        stroke="#CBD5E1"
+                      />
+                      <rect
+                        x="3"
+                        y="8"
+                        width="18"
+                        height="2.4"
+                        fill="#4285F4"
+                      />
+                      <rect
+                        x="6.5"
+                        y="12"
+                        width="11"
+                        height="7"
+                        rx="1.4"
+                        fill="#4285F4"
+                      />
+                      <path
+                        d="M6 6h2"
+                        stroke="#EA4335"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M10 6h2"
+                        stroke="#FBBC05"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M14 6h2"
+                        stroke="#34A853"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
                     </svg>
                   </span>
                   <span className="gc-label">Open Google Calendar</span>
                   <span className="ripple" />
-        </GoogleCalendarButton>
-                <span style={{ color: '#16a34a', fontWeight: 600, fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                </GoogleCalendarButton>
+                <span
+                  style={{
+                    color: '#16a34a',
+                    fontWeight: 600,
+                    fontSize: 14,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
                   <FaCheck /> Connected
                 </span>
               </>
             ) : (
-              <SecondaryButton type="button" onClick={handleConnectGoogleCalendar} disabled={connectLoading} title="Connect your Google Calendar to sync appointments">
+              <SecondaryButton
+                type="button"
+                onClick={handleConnectGoogleCalendar}
+                disabled={connectLoading}
+                title="Connect your Google Calendar to sync appointments"
+              >
                 {connectLoading ? <Spinner /> : null}
                 {connectLoading ? 'Connecting...' : 'Connect Google Calendar'}
               </SecondaryButton>
@@ -1640,11 +1846,28 @@ const ScheduleMeeting = () => {
           </div>
         </MeetingHeader>
         {connectError ? (
-          <div style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', padding: '0.5rem 0.75rem', borderRadius: 8, marginBottom: '0.75rem' }}>
+          <div
+            style={{
+              color: '#b91c1c',
+              background: '#fef2f2',
+              border: '1px solid #fecaca',
+              padding: '0.5rem 0.75rem',
+              borderRadius: 8,
+              marginBottom: '0.75rem',
+            }}
+          >
             {connectError}
           </div>
         ) : null}
-        <div style={{ minHeight: 400, background: '#fff', borderRadius: 10, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '2rem' }}>
+        <div
+          style={{
+            minHeight: 400,
+            background: '#fff',
+            borderRadius: 10,
+            boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
+            padding: '2rem',
+          }}
+        >
           <Calendar
             localizer={localizer}
             events={calendarEvents}
@@ -1653,15 +1876,31 @@ const ScheduleMeeting = () => {
             style={{ height: 350 }}
             views={['week', 'day']}
             defaultView="week"
-            onNavigate={date => setSelectedDate(date.toISOString().split('T')[0])}
+            onNavigate={(date) =>
+              setSelectedDate(date.toISOString().split('T')[0])
+            }
           />
         </div>
       </ScheduleMeetingCard>
 
       {/* Appointment Management Section */}
-      <ScheduleMeetingCard style={{ background: '#f9fafb', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: 'none' }}>
+      <ScheduleMeetingCard
+        style={{
+          background: '#f9fafb',
+          boxShadow: '0 4px 24px rgba(0,0,0,0.07)',
+          border: 'none',
+        }}
+      >
         <MeetingHeader>
-          <h2 style={{ fontWeight: 800, fontSize: '2.2rem', color: '#1e293b', marginBottom: '1.5rem', letterSpacing: '-1px' }}>
+          <h2
+            style={{
+              fontWeight: 800,
+              fontSize: '2.2rem',
+              color: '#1e293b',
+              marginBottom: '1.5rem',
+              letterSpacing: '-1px',
+            }}
+          >
             Appointment Management
           </h2>
         </MeetingHeader>
@@ -1671,99 +1910,153 @@ const ScheduleMeeting = () => {
               <tr style={{ background: '#f1f5f9', color: '#334155' }}>
                 <th style={{ padding: '0.75rem', textAlign: 'left' }}>Date</th>
                 <th style={{ padding: '0.75rem', textAlign: 'left' }}>Time</th>
-                <th style={{ padding: '0.75rem', textAlign: 'left' }}>Client</th>
-                <th style={{ padding: '0.75rem', textAlign: 'left' }}>Status</th>
-                <th style={{ padding: '0.75rem', textAlign: 'left' }}>Actions</th>
+                <th style={{ padding: '0.75rem', textAlign: 'left' }}>
+                  Client
+                </th>
+                <th style={{ padding: '0.75rem', textAlign: 'left' }}>
+                  Status
+                </th>
+                <th style={{ padding: '0.75rem', textAlign: 'left' }}>
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
               {appointmentsLoading ? (
-                <tr><td colSpan="5" style={{ textAlign: 'center', padding: '2rem' }}>Loading appointments...</td></tr>
-              ) : (appointments.length === 0 ? (
-                <tr><td colSpan="5" style={{ textAlign: 'center', padding: '2rem' }}>No appointments found for the selected date.</td></tr>
-              ) : appointments.map(appt => (
-                <tr key={appt._id || appt.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '0.75rem' }}>
-                    {appt.start_datetime ? new Date(appt.start_datetime).toLocaleDateString() : '-'}
-                  </td>
-                  <td style={{ padding: '0.75rem' }}>
-                    {appt.start_datetime && appt.end_datetime ? 
-                      `${new Date(appt.start_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${new Date(appt.end_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` 
-                      : '-'
-                    }
-                  </td>
-                  <td style={{ padding: '0.75rem' }}>{appt.clientName || appt.client?.name || '-'}</td>
-                  <td style={{ padding: '0.75rem' }}>
-                    <span style={{ 
-                      background: appt.status === 'confirmed' ? '#dcfce7' : appt.status === 'pending' ? '#fef3c7' : '#fee2e2',
-                      color: appt.status === 'confirmed' ? '#166534' : appt.status === 'pending' ? '#92400e' : '#991b1b',
-                      padding: '0.25rem 0.5rem',
-                      borderRadius: '12px',
-                      fontSize: '0.75rem',
-                      fontWeight: '500',
-                      textTransform: 'capitalize'
-                    }}>
-                      {appt.status || 'pending'}
-                    </span>
-                  </td>
-                  <td style={{ padding: '0.75rem' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                      {appt.status === 'pending' && (
-                        <>
-                          <button style={{ 
-                            background: '#22c55e', 
-                            color: '#fff', 
-                            border: 'none', 
-                            borderRadius: 6, 
-                            padding: '0.4rem 0.8rem', 
-                            cursor: 'pointer',
-                            fontSize: '0.75rem',
-                            fontWeight: '500'
-                          }}>
-                            Accept
-                          </button>
-                          <button style={{ 
-                            background: '#ef4444', 
-                            color: '#fff', 
-                            border: 'none', 
-                            borderRadius: 6, 
-                            padding: '0.4rem 0.8rem', 
-                            cursor: 'pointer',
-                            fontSize: '0.75rem',
-                            fontWeight: '500'
-                          }}>
-                            Decline
-                          </button>
-                        </>
-                      )}
-                      <button style={{ 
-                        background: '#f59e0b', 
-                        color: '#fff', 
-                        border: 'none', 
-                        borderRadius: 6, 
-                        padding: '0.4rem 0.8rem', 
-                        cursor: 'pointer',
-                        fontSize: '0.75rem',
-                        fontWeight: '500'
-                      }}>
-                        Cancel
-                      </button>
-                      <button style={{ 
-                        background: '#3b82f6', 
-                        color: '#fff', 
-                        border: 'none', 
-                        borderRadius: 6, 
-                        padding: '0.4rem 0.8rem', 
-                        cursor: 'pointer',
-                        fontSize: '0.75rem',
-                        fontWeight: '500'
-                      }}>
-                        Reschedule
-                      </button>
-                    </div>
+                <tr>
+                  <td
+                    colSpan="5"
+                    style={{ textAlign: 'center', padding: '2rem' }}
+                  >
+                    Loading appointments...
                   </td>
                 </tr>
-              )))}
+              ) : appointments.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="5"
+                    style={{ textAlign: 'center', padding: '2rem' }}
+                  >
+                    No appointments found for the selected date.
+                  </td>
+                </tr>
+              ) : (
+                appointments.map((appt) => (
+                  <tr
+                    key={appt._id || appt.id}
+                    style={{ borderBottom: '1px solid #f1f5f9' }}
+                  >
+                    <td style={{ padding: '0.75rem' }}>
+                      {appt.start_datetime
+                        ? new Date(appt.start_datetime).toLocaleDateString()
+                        : '-'}
+                    </td>
+                    <td style={{ padding: '0.75rem' }}>
+                      {appt.start_datetime && appt.end_datetime
+                        ? `${new Date(appt.start_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${new Date(appt.end_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                        : '-'}
+                    </td>
+                    <td style={{ padding: '0.75rem' }}>
+                      {appt.clientName || appt.client?.name || '-'}
+                    </td>
+                    <td style={{ padding: '0.75rem' }}>
+                      <span
+                        style={{
+                          background:
+                            appt.status === 'confirmed'
+                              ? '#dcfce7'
+                              : appt.status === 'pending'
+                                ? '#fef3c7'
+                                : '#fee2e2',
+                          color:
+                            appt.status === 'confirmed'
+                              ? '#166534'
+                              : appt.status === 'pending'
+                                ? '#92400e'
+                                : '#991b1b',
+                          padding: '0.25rem 0.5rem',
+                          borderRadius: '12px',
+                          fontSize: '0.75rem',
+                          fontWeight: '500',
+                          textTransform: 'capitalize',
+                        }}
+                      >
+                        {appt.status || 'pending'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '0.75rem' }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          gap: '0.5rem',
+                          flexWrap: 'wrap',
+                        }}
+                      >
+                        {appt.status === 'pending' && (
+                          <>
+                            <button
+                              style={{
+                                background: '#22c55e',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: 6,
+                                padding: '0.4rem 0.8rem',
+                                cursor: 'pointer',
+                                fontSize: '0.75rem',
+                                fontWeight: '500',
+                              }}
+                            >
+                              Accept
+                            </button>
+                            <button
+                              style={{
+                                background: '#ef4444',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: 6,
+                                padding: '0.4rem 0.8rem',
+                                cursor: 'pointer',
+                                fontSize: '0.75rem',
+                                fontWeight: '500',
+                              }}
+                            >
+                              Decline
+                            </button>
+                          </>
+                        )}
+                        <button
+                          style={{
+                            background: '#f59e0b',
+                            color: '#fff',
+                            border: 'none',
+                            borderRadius: 6,
+                            padding: '0.4rem 0.8rem',
+                            cursor: 'pointer',
+                            fontSize: '0.75rem',
+                            fontWeight: '500',
+                          }}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          style={{
+                            background: '#3b82f6',
+                            color: '#fff',
+                            border: 'none',
+                            borderRadius: 6,
+                            padding: '0.4rem 0.8rem',
+                            cursor: 'pointer',
+                            fontSize: '0.75rem',
+                            fontWeight: '500',
+                          }}
+                        >
+                          Reschedule
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </StyledTable>
         </ResponsiveTableWrapper>

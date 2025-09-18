@@ -1,6 +1,12 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { FaArrowLeft, FaChevronDown, FaFileAlt, FaMapMarkerAlt, FaUsers } from 'react-icons/fa';
+import {
+  FaArrowLeft,
+  FaChevronDown,
+  FaFileAlt,
+  FaMapMarkerAlt,
+  FaUsers,
+} from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 
@@ -13,7 +19,11 @@ const ScheduleMeetingContainer = styled.div`
   padding: 2rem 1rem;
   max-width: 1200px;
   margin: 0 auto;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   color: #2d3748;
 `;
 
@@ -43,7 +53,9 @@ const BackButton = styled.button`
 const ScheduleMeetingCard = styled.div`
   background: white;
   border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.05),
+    0 10px 10px -5px rgba(0, 0, 0, 0.02);
   padding: 2.5rem;
   margin: 0 auto;
   max-width: 800px;
@@ -98,11 +110,13 @@ const FormGroup = styled.div`
   gap: 0.5rem;
   position: relative;
 
-  ${props => props.$active && css`
-    label {
-      color: #0f2942;
-    }
-  `}
+  ${(props) =>
+    props.$active &&
+    css`
+      label {
+        color: #0f2942;
+      }
+    `}
 `;
 
 const Label = styled.label`
@@ -266,7 +280,7 @@ const CheckboxCustom = styled.span`
   }
 
   &:after {
-    content: "";
+    content: '';
     position: absolute;
     display: none;
     left: 7px;
@@ -403,17 +417,15 @@ const ScheduleMeeting = () => {
     participants: '',
     relatedCase: '',
     description: '',
-    reminder: true
+    reminder: true,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [casesData, setCasesData] = useState([]);
   const [freeSlots, setFreeSlots] = useState([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);      // <-- new state for available slots
+  const [loadingSlots, setLoadingSlots] = useState(false); // <-- new state for available slots
   const [activeField, setActiveField] = useState(null);
-  
-
 
   // Fetch “cases” (unchanged)
   useEffect(() => {
@@ -426,7 +438,7 @@ const ScheduleMeeting = () => {
           { id: 2, title: 'Hernandez Estate' },
           { id: 3, title: 'Johnson Contract Dispute' },
           { id: 4, title: 'Davis Family Trust' },
-          { id: 5, title: 'Rivera Immigration Case' }
+          { id: 5, title: 'Rivera Immigration Case' },
         ];
         setCasesData(mockCases);
       } catch (err) {
@@ -444,18 +456,18 @@ const ScheduleMeeting = () => {
         return;
       }
       setLoadingSlots(true);
-   try {
-       const BACKEND_URL = process.env.REACT_APP_API_URL;
-       const response = await axios.get(
-         `${BACKEND_URL}/availability/${LAWYER_ID}?date=${formData.date}`
-       );
-     setFreeSlots(response.data.slots || []);
-     } catch (err) {
-       console.error('Error fetching free slots:', err);
-       setFreeSlots([]); // fallback
-     } finally {
-      setLoadingSlots(false);
-     }
+      try {
+        const BACKEND_URL = process.env.REACT_APP_API_URL;
+        const response = await axios.get(
+          `${BACKEND_URL}/availability/${LAWYER_ID}?date=${formData.date}`
+        );
+        setFreeSlots(response.data.slots || []);
+      } catch (err) {
+        console.error('Error fetching free slots:', err);
+        setFreeSlots([]); // fallback
+      } finally {
+        setLoadingSlots(false);
+      }
     };
 
     fetchFreeSlots();
@@ -464,9 +476,9 @@ const ScheduleMeeting = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prevState => ({
+    setFormData((prevState) => ({
       ...prevState,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
@@ -495,8 +507,8 @@ const ScheduleMeeting = () => {
 
     try {
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
       const calendarEvent = {
         title: formData.title,
         date: formData.date,
@@ -504,13 +516,13 @@ const ScheduleMeeting = () => {
         duration: formData.duration,
         location: formData.location,
         description: formData.description,
-        participants: formData.participants.split(',').map(p => p.trim()),
-        relatedCase: formData.relatedCase
+        participants: formData.participants.split(',').map((p) => p.trim()),
+        relatedCase: formData.relatedCase,
       };
 
       console.log('📤 Posting payload:', calendarEvent);
       const response = await axios.post(
-       `${ BACKEND_URL}/appointments`,
+        `${BACKEND_URL}/appointments`,
         calendarEvent
       );
       console.log('📥 Response from backend:', response.data);
@@ -518,30 +530,31 @@ const ScheduleMeeting = () => {
       const appointmentFromBackend = response.data.appointment;
       // Build the object that CalendarPage expects for `newEvent`
       const newEvent = {
-        _id:            appointmentFromBackend._id,
+        _id: appointmentFromBackend._id,
         start_datetime: appointmentFromBackend.start_datetime,
-        end_datetime:   appointmentFromBackend.end_datetime,
-        mode:           appointmentFromBackend.mode,
-        notes:          appointmentFromBackend.notes
+        end_datetime: appointmentFromBackend.end_datetime,
+        mode: appointmentFromBackend.mode,
+        notes: appointmentFromBackend.notes,
       };
 
       setSuccess('Meeting scheduled successfully! Redirecting...');
       setTimeout(() => {
-        navigate('/dashboard', { 
-          state: { 
-            success:  true,
-            message:  `Meeting "${formData.title}" scheduled successfully`,
-            newEvent  // pass the real appointment object
-          }
+        navigate('/dashboard', {
+          state: {
+            success: true,
+            message: `Meeting "${formData.title}" scheduled successfully`,
+            newEvent, // pass the real appointment object
+          },
         });
       }, 1500);
-
     } catch (err) {
       console.error('Error scheduling meeting:', err);
       if (err.response?.status === 409) {
         setError('That time slot is already booked.');
       } else {
-        setError(err.message || 'Failed to schedule meeting. Please try again.');
+        setError(
+          err.message || 'Failed to schedule meeting. Please try again.'
+        );
       }
     } finally {
       setIsSubmitting(false);
@@ -554,23 +567,25 @@ const ScheduleMeeting = () => {
       <BackButton onClick={() => navigate(-1)}>
         <FaArrowLeft /> Back to Dashboard
       </BackButton>
-      
+
       <ScheduleMeetingCard>
         <MeetingHeader>
           <h2>Schedule a Meeting</h2>
           <p>Enter meeting details to add to your calendar</p>
         </MeetingHeader>
-        
+
         {error && <AlertError>{error}</AlertError>}
         {success && <AlertSuccess>{success}</AlertSuccess>}
-        
+
         <Form onSubmit={handleSubmit}>
           <FormGroup $active={activeField === 'title'}>
-            <Label htmlFor="title">Meeting Title <Required>*</Required></Label>
-            <Input 
-              type="text" 
-              id="title" 
-              name="title" 
+            <Label htmlFor="title">
+              Meeting Title <Required>*</Required>
+            </Label>
+            <Input
+              type="text"
+              id="title"
+              name="title"
               value={formData.title}
               onChange={handleChange}
               onFocus={() => handleFocus('title')}
@@ -579,14 +594,16 @@ const ScheduleMeeting = () => {
               placeholder="E.g., Client Consultation, Case Review"
             />
           </FormGroup>
-          
+
           <FormRow>
             <FormGroup $active={activeField === 'date'}>
-              <Label htmlFor="date">Date <Required>*</Required></Label>
-              <Input 
-                type="date" 
-                id="date" 
-                name="date" 
+              <Label htmlFor="date">
+                Date <Required>*</Required>
+              </Label>
+              <Input
+                type="date"
+                id="date"
+                name="date"
                 value={formData.date}
                 onChange={handleChange}
                 onFocus={() => handleFocus('date')}
@@ -596,7 +613,9 @@ const ScheduleMeeting = () => {
               />
             </FormGroup>
             <FormGroup $active={activeField === 'time'}>
-              <Label htmlFor="time">Time <Required>*</Required></Label>
+              <Label htmlFor="time">
+                Time <Required>*</Required>
+              </Label>
               <SelectWrapper>
                 <Select
                   id="time"
@@ -607,16 +626,16 @@ const ScheduleMeeting = () => {
                   onBlur={handleBlur}
                   required
                 >
-                 <option value="" disabled>
-                  {loadingSlots
-                    ? 'Loading slots…'
-                    : formData.date && freeSlots.length === 0
-                       ? 'No available slots'
-                       : freeSlots.length > 0
-                         ? 'Select a time'
-                         : 'Choose date first'}
-                 </option>
-                  {freeSlots.map(slot => (
+                  <option value="" disabled>
+                    {loadingSlots
+                      ? 'Loading slots…'
+                      : formData.date && freeSlots.length === 0
+                        ? 'No available slots'
+                        : freeSlots.length > 0
+                          ? 'Select a time'
+                          : 'Choose date first'}
+                  </option>
+                  {freeSlots.map((slot) => (
                     <option key={slot.start} value={slot.start}>
                       {slot.start} – {slot.end} ({slot.mode})
                     </option>
@@ -626,14 +645,14 @@ const ScheduleMeeting = () => {
               </SelectWrapper>
             </FormGroup>
           </FormRow>
-          
+
           <FormRow>
             <FormGroup $active={activeField === 'duration'}>
               <Label htmlFor="duration">Duration</Label>
               <SelectWrapper>
-                <Select 
-                  id="duration" 
-                  name="duration" 
+                <Select
+                  id="duration"
+                  name="duration"
                   value={formData.duration}
                   onChange={handleChange}
                   onFocus={() => handleFocus('duration')}
@@ -653,9 +672,9 @@ const ScheduleMeeting = () => {
             <FormGroup $active={activeField === 'meetingType'}>
               <Label htmlFor="meetingType">Meeting Type</Label>
               <SelectWrapper>
-                <Select 
-                  id="meetingType" 
-                  name="meetingType" 
+                <Select
+                  id="meetingType"
+                  name="meetingType"
                   value={formData.meetingType}
                   onChange={handleChange}
                   onFocus={() => handleFocus('meetingType')}
@@ -671,31 +690,35 @@ const ScheduleMeeting = () => {
               </SelectWrapper>
             </FormGroup>
           </FormRow>
-          
+
           <FormGroup $active={activeField === 'location'}>
             <Label htmlFor="location">Location</Label>
             <InputWithIcon>
-              <Input 
-                type="text" 
-                id="location" 
-                name="location" 
+              <Input
+                type="text"
+                id="location"
+                name="location"
                 value={formData.location}
                 onChange={handleChange}
                 onFocus={() => handleFocus('location')}
                 onBlur={handleBlur}
-                placeholder={formData.meetingType === 'virtual' ? 'Zoom Link / Meeting ID' : 'Physical Address / Room Number'}
+                placeholder={
+                  formData.meetingType === 'virtual'
+                    ? 'Zoom Link / Meeting ID'
+                    : 'Physical Address / Room Number'
+                }
               />
               <InputIcon as={FaMapMarkerAlt} />
             </InputWithIcon>
           </FormGroup>
-          
+
           <FormGroup $active={activeField === 'participants'}>
             <Label htmlFor="participants">Participants</Label>
             <InputWithIcon>
-              <Input 
-                type="text" 
-                id="participants" 
-                name="participants" 
+              <Input
+                type="text"
+                id="participants"
+                name="participants"
                 value={formData.participants}
                 onChange={handleChange}
                 onFocus={() => handleFocus('participants')}
@@ -706,20 +729,20 @@ const ScheduleMeeting = () => {
             </InputWithIcon>
             <Hint>Separate names with commas</Hint>
           </FormGroup>
-          
+
           <FormGroup $active={activeField === 'relatedCase'}>
             <Label htmlFor="relatedCase">Related Case</Label>
             <SelectWrapper>
-              <Select 
-                id="relatedCase" 
-                name="relatedCase" 
+              <Select
+                id="relatedCase"
+                name="relatedCase"
                 value={formData.relatedCase}
                 onChange={handleChange}
                 onFocus={() => handleFocus('relatedCase')}
                 onBlur={handleBlur}
               >
                 <option value="">Not Related to a Case</option>
-                {casesData.map(caseItem => (
+                {casesData.map((caseItem) => (
                   <option key={caseItem.id} value={caseItem.id}>
                     {caseItem.title}
                   </option>
@@ -729,13 +752,13 @@ const ScheduleMeeting = () => {
               <SelectArrow />
             </SelectWrapper>
           </FormGroup>
-          
+
           <FormGroup $active={activeField === 'description'}>
             <Label htmlFor="description">Meeting Description</Label>
-            <TextArea 
-              id="description" 
-              name="description" 
-              rows="3" 
+            <TextArea
+              id="description"
+              name="description"
+              rows="3"
               value={formData.description}
               onChange={handleChange}
               onFocus={() => handleFocus('description')}
@@ -743,12 +766,12 @@ const ScheduleMeeting = () => {
               placeholder="Meeting agenda, topics to discuss, preparation notes, etc."
             />
           </FormGroup>
-          
+
           <CheckboxGroup>
             <CheckboxLabel>
-              <CheckboxInput 
-                type="checkbox" 
-                name="reminder" 
+              <CheckboxInput
+                type="checkbox"
+                name="reminder"
                 checked={formData.reminder}
                 onChange={handleChange}
               />
@@ -756,24 +779,23 @@ const ScheduleMeeting = () => {
               Set reminder notification (15 minutes before meeting)
             </CheckboxLabel>
           </CheckboxGroup>
-          
+
           <FormActions>
-            <SecondaryButton 
-              type="button" 
+            <SecondaryButton
+              type="button"
               onClick={() => navigate('/dashboard')}
             >
               Cancel
             </SecondaryButton>
-            <PrimaryButton 
-              type="submit" 
-              disabled={isSubmitting}
-            >
+            <PrimaryButton type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Spinner />
                   Scheduling...
                 </>
-              ) : 'Schedule Meeting'}
+              ) : (
+                'Schedule Meeting'
+              )}
             </PrimaryButton>
           </FormActions>
         </Form>

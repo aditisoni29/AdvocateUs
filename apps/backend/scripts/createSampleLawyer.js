@@ -5,7 +5,8 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/advocateus';
+const MONGODB_URI =
+  process.env.MONGODB_URI || 'mongodb://localhost:27017/advocateus';
 
 const createSampleLawyer = async () => {
   try {
@@ -17,7 +18,7 @@ const createSampleLawyer = async () => {
     let firm = await LawFirm.findOne();
     if (!firm) {
       firm = new LawFirm({
-        name: 'Sample Law Firm'
+        name: 'Sample Law Firm',
       });
       await firm.save();
       console.log('✅ Created sample firm');
@@ -26,7 +27,9 @@ const createSampleLawyer = async () => {
     }
 
     // Check if lawyer already exists
-    const existingLawyer = await Lawyer.findOne({ email: 'lawyer@samplelawfirm.com' });
+    const existingLawyer = await Lawyer.findOne({
+      email: 'lawyer@samplelawfirm.com',
+    });
     if (existingLawyer) {
       console.log('✅ Lawyer already exists:', existingLawyer.name);
       return existingLawyer;
@@ -40,14 +43,13 @@ const createSampleLawyer = async () => {
       phone: '+1234567891',
       specialization: 'Criminal Law',
       experienceYears: 5,
-      profilePicture: ''
+      profilePicture: '',
     });
 
     await lawyer.save();
     console.log('✅ Created sample lawyer:', lawyer.name);
 
     return lawyer;
-
   } catch (error) {
     console.error('❌ Error creating sample lawyer:', error);
   } finally {
@@ -57,4 +59,4 @@ const createSampleLawyer = async () => {
 };
 
 // Run the script
-createSampleLawyer(); 
+createSampleLawyer();

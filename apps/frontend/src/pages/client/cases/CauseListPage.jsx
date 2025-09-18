@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import '../../../styles/pages/dashboard.css';
-import { FaArrowLeft } from 'react-icons/fa'; 
+import { FaArrowLeft } from 'react-icons/fa';
 
 const CauseListPage = () => {
   const [cases, setCases] = useState([]);
@@ -34,7 +34,10 @@ const CauseListPage = () => {
 
   return (
     <div className="dashboard-page">
-      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
+      <FaArrowLeft
+        style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }}
+        onClick={() => window.history.back()}
+      />
       <div className="dashboard-header">
         <h1>Cause List</h1>
       </div>
@@ -44,11 +47,13 @@ const CauseListPage = () => {
         ) : cases.length === 0 ? (
           <div className="empty-message">No cases in cause list.</div>
         ) : (
-          cases.map(item => (
+          cases.map((item) => (
             <div className="dashboard-card" key={item.id}>
               <div className="card-header">
                 <h3>{item.title}</h3>
-                <span className={`case-status ${item.status.toLowerCase()}`}>{item.status}</span>
+                <span className={`case-status ${item.status.toLowerCase()}`}>
+                  {item.status}
+                </span>
               </div>
               <div className="card-content">
                 <p>

@@ -1,5 +1,5 @@
 // Load environment variables FIRST, before any other imports
-import dotenv from "dotenv";
+import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -19,37 +19,41 @@ dotenv.config({ path: localEnvPath });
 // Debug: Check if Gmail variables are loaded
 console.log('🔍 Environment Variables Check:');
 console.log('GMAIL_USER:', process.env.GMAIL_USER || 'NOT LOADED');
-console.log('GMAIL_APP_PASSWORD:', process.env.GMAIL_APP_PASSWORD ? 'LOADED' : 'NOT LOADED');
+console.log(
+  'GMAIL_APP_PASSWORD:',
+  process.env.GMAIL_APP_PASSWORD ? 'LOADED' : 'NOT LOADED'
+);
 console.log('EMAIL_FROM:', process.env.EMAIL_FROM || 'NOT LOADED');
 
 // NOW import other modules after env vars are loaded
-import { server } from "./app.js";
+import { server } from './app.js';
 // import { setupSocketServer } from "./services/socketService.js";
 
-
 //Initialze socket.io
-// setupSocketServer(server); 
+// setupSocketServer(server);
 
 import connectDB, { closeConnection } from './config/database.js';
-import "./jobs/legal/causelistReminders.js";
-import "./jobs/legal/fetchCauselists.js";
-import { startCaseSync } from "./jobs/legal/syncCases.js"; //this is where it starts🌿
-import "./utils/legal/reminderCron.js";
+import './jobs/legal/causelistReminders.js';
+import './jobs/legal/fetchCauselists.js';
+import { startCaseSync } from './jobs/legal/syncCases.js'; //this is where it starts🌿
+import './utils/legal/reminderCron.js';
 
 const PORT = process.env.PORT || 5001;
 
-connectDB().then(async() => {
-  server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-  try {
+connectDB()
+  .then(async () => {
+    server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    try {
       await startCaseSync();
-      console.log("🔄 Case sync job started");
+      console.log('🔄 Case sync job started');
     } catch (err) {
-      console.error("❌ Failed to start case sync:", err);
+      console.error('❌ Failed to start case sync:', err);
     }
-}).catch(err => {
-  console.error('DB connection failed:', err);
-  process.exit(1);
-});
+  })
+  .catch((err) => {
+    console.error('DB connection failed:', err);
+    process.exit(1);
+  });
 
 // Graceful shutdown
 process.on('SIGINT', async () => {
@@ -60,4 +64,3 @@ process.on('SIGINT', async () => {
     process.exit(0);
   });
 });
-  

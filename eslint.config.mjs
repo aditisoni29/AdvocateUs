@@ -1,33 +1,39 @@
-import js from "@eslint/js";
-import globals from "globals";
-import pluginReact from "eslint-plugin-react";
-import { defineConfig } from "eslint/config";
+import js from '@eslint/js';
+import globals from 'globals';
+import pluginReact from 'eslint-plugin-react';
+import prettierPlugin from 'eslint-plugin-prettier';
+import { defineConfig } from 'eslint/config';
 
 export default defineConfig([
+  // 🔹 Backend (Node.js)
   {
-    files: ["**/*.{js,mjs,cjs,jsx}"],
-    plugins: { js },
-    extends: ["js/recommended"],
+    files: ['apps/backend/**/*.{js,mjs,cjs}'], // adjust path if needed
     languageOptions: { globals: globals.node },
+    extends: [js.configs.recommended],
+    plugins: {
+      prettier: prettierPlugin,
+    },
     rules: {
-      "prettier/prettier": "error",
-      rules: {
-        "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
-        eqeqeq: ["error", "always"],
-        "no-var": "error",
-        "prefer-const": "warn",
-        "arrow-spacing": ["error", { before: true, after: true }],
-        "no-console": "off",
-
-        "react/react-in-jsx-scope": "off",
-        "react/jsx-uses-react": "off",
-        "react/jsx-uses-vars": "error",
-        "react/prop-types": "off",
-
-        "node/no-unsupported-features/es-syntax": "off",
-        "node/no-missing-import": "off",
-      },
+      'prettier/prettier': 'error',
     },
   },
-  pluginReact.configs.flat.recommended,
+
+  // 🔹 Frontend (React in Browser)
+  {
+    files: ['apps/frontend/**/*.{js,jsx}'], // adjust path if needed
+    languageOptions: { globals: globals.browser },
+    plugins: {
+      prettier: prettierPlugin,
+      react: pluginReact,
+    },
+    extends: [js.configs.recommended, pluginReact.configs.flat.recommended],
+    settings: {
+      react: {
+        version: 'detect',
+      },
+    },
+    rules: {
+      'prettier/prettier': 'error',
+    },
+  },
 ]);

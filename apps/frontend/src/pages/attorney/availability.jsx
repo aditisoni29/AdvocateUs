@@ -10,4 +10,4 @@ const AttorneyAvailability = () => {
   );
 };
 
-export default AttorneyAvailability; 
+export default AttorneyAvailability;

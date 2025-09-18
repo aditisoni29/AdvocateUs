@@ -6,9 +6,12 @@ import {
   updateTask,
   deleteTask,
   toggleTaskStatus,
-  getTaskStats
+  getTaskStats,
 } from '../controllers/taskController.js';
-import { verifyJwt, requireRoles } from '../middlewares/auth/auth.middleware.js';
+import {
+  verifyJwt,
+  requireRoles,
+} from '../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
@@ -43,4 +46,4 @@ router.patch('/:id/toggle', toggleTaskStatus);
 // Access: Task creator or admin/firm
 router.delete('/:id', deleteTask);
 
-export default router; 
+export default router;

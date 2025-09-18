@@ -1,37 +1,34 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import {
-    FaBell,
-    FaCalendarAlt,
-    FaChartLine,
-    FaCheck,
-    FaChevronRight,
-    FaClock,
-    FaComments,
-    FaEnvelopeOpenText,
-    FaFileAlt,
-    FaFilePdf,
-    FaHistory,
-    FaMagic,
-    FaPenNib,
-    FaPlus,
-    FaPuzzlePiece,
-    FaUsers
+  FaBell,
+  FaCalendarAlt,
+  FaChartLine,
+  FaCheck,
+  FaChevronRight,
+  FaClock,
+  FaComments,
+  FaEnvelopeOpenText,
+  FaFileAlt,
+  FaFilePdf,
+  FaHistory,
+  FaMagic,
+  FaPenNib,
+  FaPlus,
+  FaPuzzlePiece,
+  FaUsers,
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
 import clientApi from '../../api/legal/clientManagementApi'; // adjust path if needed
-import DocumentFeatureCard from "../../components/admin/DocumentFeatureCard";
-import DocumentUploader from "../../components/admin/DocumentUploader";
+import DocumentFeatureCard from '../../components/admin/DocumentFeatureCard';
+import DocumentUploader from '../../components/admin/DocumentUploader';
 import { useAuth } from '../../context/client/AuthContext';
 import { listDocuments } from '../../services/legal/documentService';
 
-
-
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
-
 
 // Animations
 const fadeInUp = keyframes`
@@ -61,9 +58,6 @@ const spin = keyframes`
   to { transform: rotate(360deg); }
 `;
 
-
-
-
 // Styled Components
 const DashboardPage = styled.div`
   padding: 2rem 2.5rem 4rem;
@@ -88,8 +82,10 @@ const SpinnerLarge = styled.div`
   border: 4px solid rgba(99, 102, 241, 0.1);
   border-radius: 50%;
   // border-top-color: #6366f1;
-  border-top-color: var(--primary); 
-  animation: ${spin} 1s linear infinite, ${pulse} 2s ease infinite;
+  border-top-color: var(--primary);
+  animation:
+    ${spin} 1s linear infinite,
+    ${pulse} 2s ease infinite;
   margin-bottom: 1.5rem;
 `;
 
@@ -121,7 +117,7 @@ const WelcomeContainer = styled.div`
     font-size: 2.4rem;
     font-weight: 700;
     color: #1e293b;
-    // background: linear-gradient(90deg, #6366f1, #8b5cf6); 
+    // background: linear-gradient(90deg, #6366f1, #8b5cf6);
     background: var(--primary);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -130,7 +126,7 @@ const WelcomeContainer = styled.div`
 
   @media (max-width: 768px) {
     text-align: center;
-    
+
     h1 {
       font-size: 2rem;
     }
@@ -202,7 +198,7 @@ const QuickActions = styled.div`
   @media (min-width: 1200px) {
     justify-content: space-between;
     max-width: 800px;
-    
+
     .btn {
       flex: 1;
       max-width: 180px;
@@ -214,7 +210,7 @@ const QuickActions = styled.div`
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.5rem;
-    
+
     .btn {
       flex: 1;
       min-width: 120px;
@@ -230,7 +226,7 @@ const QuickActions = styled.div`
     width: 100%;
     max-width: 400px;
     margin: 0 auto;
-    
+
     .btn {
       width: 100%;
       max-width: 280px;
@@ -244,15 +240,13 @@ const QuickActions = styled.div`
   /* Extra small screens - ensure proper spacing */
   @media (max-width: 480px) {
     padding: 0 1rem;
-    
+
     .btn {
       padding: 0.7rem 1rem;
       font-size: 0.9rem;
     }
   }
 `;
-
-
 
 const DashboardGrid = styled.div`
   display: grid;
@@ -271,18 +265,18 @@ const DashboardGrid = styled.div`
 const DashboardCard = styled.div`
   background-color: white;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   padding: 1.75rem;
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
   position: relative;
   animation: ${fadeInUp} 0.5s ease forwards;
   opacity: 0;
-  
+
   &:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    border-color: #c7d2fe; 
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    border-color: #c7d2fe;
   }
 
   h3 {
@@ -308,7 +302,7 @@ const ViewAll = styled(Link)`
   align-items: center;
   gap: 0.25rem;
   font-size: 0.85rem;
-  color: var(--primary); 
+  color: var(--primary);
   font-weight: 600;
   transition: all 0.2s ease;
 
@@ -318,7 +312,7 @@ const ViewAll = styled(Link)`
   }
 
   &:hover {
-    color: #8b5cf6; 
+    color: #8b5cf6;
     text-decoration: none;
     svg {
       transform: translateX(2px);
@@ -367,13 +361,13 @@ const StatItem = styled.div`
   border-radius: 10px;
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   cursor: pointer;
 
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
-    border-color: #c7d2fe; 
+    border-color: #c7d2fe;
   }
 
   @media (max-width: 600px) {
@@ -394,11 +388,13 @@ const StatIcon = styled.div`
   justify-content: center;
   font-size: 1.25rem;
   color: white;
-  background: ${({ type }) => 
-    type === 'client' ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : 
-    type === 'case' ? 'linear-gradient(135deg, #ec4899, #f43f5e)' : 
-    'linear-gradient(135deg, #f59e0b, #ef4444)'}; 
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  background: ${({ type }) =>
+    type === 'client'
+      ? 'linear-gradient(135deg, #6366f1, #8b5cf6)'
+      : type === 'case'
+        ? 'linear-gradient(135deg, #ec4899, #f43f5e)'
+        : 'linear-gradient(135deg, #f59e0b, #ef4444)'};
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 `;
 
 const StatInfo = styled.div`
@@ -457,16 +453,14 @@ const ActivityItem = styled.div`
     top: 0;
     bottom: 0;
     width: 4px;
-    background: ${({ type }) => 
-      type === 'case' ? '#6366f1' : 
-      type === 'meeting' ? '#ec4899' : 
-      '#10b981'}; 
+    background: ${({ type }) =>
+      type === 'case' ? '#6366f1' : type === 'meeting' ? '#ec4899' : '#10b981'};
   }
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-color: #c7d2fe; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: #c7d2fe;
   }
 `;
 
@@ -477,14 +471,10 @@ const ActivityIcon = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${({ type }) => 
-    type === 'case' ? '#e0e7ff' : 
-    type === 'meeting' ? '#fce7f3' : 
-    '#d1fae5'}; 
-  color: ${({ type }) => 
-    type === 'case' ? '#6366f1' : 
-    type === 'meeting' ? '#ec4899' : 
-    '#10b981'}; 
+  background-color: ${({ type }) =>
+    type === 'case' ? '#e0e7ff' : type === 'meeting' ? '#fce7f3' : '#d1fae5'};
+  color: ${({ type }) =>
+    type === 'case' ? '#6366f1' : type === 'meeting' ? '#ec4899' : '#10b981'};
   font-size: 1rem;
 `;
 
@@ -552,13 +542,13 @@ const EventItem = styled.div`
     top: 0;
     bottom: 0;
     width: 4px;
-    background: linear-gradient(to right, var(--primary)); 
+    background: linear-gradient(to right, var(--primary));
   }
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-color: #c7d2fe; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: #c7d2fe;
   }
 
   @media (max-width: 768px) {
@@ -573,13 +563,13 @@ const EventDate = styled.div`
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  color: var(--primary); 
+  color: var(--primary);
   font-size: 0.9rem;
   min-width: 80px;
 
   svg {
     font-size: 1.1rem;
-    color: #8b5cf6; 
+    color: #8b5cf6;
   }
 
   @media (max-width: 768px) {
@@ -660,7 +650,7 @@ const ProgressBar = styled.div`
 
 const ProgressFill = styled.div`
   height: 100%;
-  background: linear-gradient(to right, var(--primary)); 
+  background: linear-gradient(to right, var(--primary));
   border-radius: 4px;
   transition: width 0.5s ease;
   position: relative;
@@ -713,8 +703,8 @@ const TaskLabel = styled.label`
   border: 1px solid #e2e8f0;
 
   &:hover {
-    border-color: #c7d2fe; 
-    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    border-color: #c7d2fe;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   }
 
   &::before {
@@ -731,8 +721,8 @@ const TaskLabel = styled.label`
   }
 
   ${TaskCheckbox}:checked + &::before {
-    background-color: #10b981; 
-    border-color: #10b981; 
+    background-color: #10b981;
+    border-color: #10b981;
   }
 
   ${TaskCheckbox}:checked + &::after {
@@ -822,7 +812,7 @@ const DocumentCard = styled(DashboardCard)`
 
       &:focus {
         outline: none;
-        border-color: var(--primary); 
+        border-color: var(--primary);
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
       }
     }
@@ -852,7 +842,7 @@ const DocumentCard = styled(DashboardCard)`
         left: 0;
         width: 40px;
         height: 3px;
-        //background: linear-gradient(90deg, #6366f1, #8b5cf6); 
+        //background: linear-gradient(90deg, #6366f1, #8b5cf6);
         background: var(--primary);
         border-radius: 3px;
       }
@@ -883,14 +873,15 @@ const BillingCard = styled(DashboardCard)`
     grid-column: span 1;
   }
 
-  
-
   /* Adjustments to make the BillingInvoicePage's internal elements fit nicely */
-  & h1 { /* Targeting the H1 inside BillingInvoicePage */
+  & h1 {
+    /* Targeting the H1 inside BillingInvoicePage */
     font-size: 1.75rem; /* Slightly smaller than dashboard H1 for hierarchy */
     margin: 1.5rem 0 1rem; /* Adjust margin to fit within the card */
     padding: 0 1.75rem; /* Add horizontal padding matching other cards */
-    color: var(--primary); /* Use primary color from :root for consistency with billing page */
+    color: var(
+      --primary
+    ); /* Use primary color from :root for consistency with billing page */
     text-align: left; /* Align to left within the card */
   }
 
@@ -898,7 +889,9 @@ const BillingCard = styled(DashboardCard)`
   & .billing-page-container {
     padding: 1.5rem 1.75rem; /* Match dashboard card padding for its content sections */
     /* Ensure the background color is explicitly set here if it was defined in billing-page-container but overridden by parent card */
-    background-color: var(--gray-light); /* Or whatever is defined in billinginvoice.css for .billing-page-container */
+    background-color: var(
+      --gray-light
+    ); /* Or whatever is defined in billinginvoice.css for .billing-page-container */
   }
   /* Remove the top margin from the internal billing page's h1 if it's already provided by the card */
   & .billing-page-container > h1 {
@@ -1008,12 +1001,11 @@ const ClientCardButton = styled.button`
   }
 `;
 
-
 const Dashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [docs, setDocs] = useState([]);
-  const [selectedDocId, setSelectedDocId] = useState("");
+  const [selectedDocId, setSelectedDocId] = useState('');
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [isClockedIn, setIsClockedIn] = useState(false);
@@ -1031,31 +1023,32 @@ const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
 
   const [userData, setUserData] = useState({
-  activeClients: 0,
-  pendingCases: 0,
-  notifications: 0
-});
+    activeClients: 0,
+    pendingCases: 0,
+    notifications: 0,
+  });
 
-useEffect(() => {
-  const fetchStats = async () => {
-    try {
-      const clientRes = await clientApi.get(); // fetch all clients
-      const clients = clientRes.data || [];
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const clientRes = await clientApi.get(); // fetch all clients
+        const clients = clientRes.data || [];
 
-      const activeClients = clients.filter(c => c.status === 'active').length;
+        const activeClients = clients.filter(
+          (c) => c.status === 'active'
+        ).length;
 
-      setUserData(prev => ({
-        ...prev,
-        activeClients
-      }));
-    } catch (error) {
-      console.error('Failed to fetch dashboard stats:', error);
-    }
-  };
+        setUserData((prev) => ({
+          ...prev,
+          activeClients,
+        }));
+      } catch (error) {
+        console.error('Failed to fetch dashboard stats:', error);
+      }
+    };
 
-  fetchStats();
-}, []);
-
+    fetchStats();
+  }, []);
 
   // Dynamic, persistent tasks state
   const [tasks, setTasks] = useState(() => {
@@ -1063,10 +1056,30 @@ useEffect(() => {
     return saved
       ? JSON.parse(saved)
       : [
-          { id: 1, title: 'File motion in Wilson case', due: 'Due tomorrow', completed: false },
-          { id: 2, title: 'Prepare client documents', due: 'Due Apr 20', completed: false },
-          { id: 3, title: 'Review contract amendments', due: 'Completed', completed: false },
-          { id: 4, title: 'Contact expert witness', due: 'Due Apr 22', completed: false },
+          {
+            id: 1,
+            title: 'File motion in Wilson case',
+            due: 'Due tomorrow',
+            completed: false,
+          },
+          {
+            id: 2,
+            title: 'Prepare client documents',
+            due: 'Due Apr 20',
+            completed: false,
+          },
+          {
+            id: 3,
+            title: 'Review contract amendments',
+            due: 'Completed',
+            completed: false,
+          },
+          {
+            id: 4,
+            title: 'Contact expert witness',
+            due: 'Due Apr 22',
+            completed: false,
+          },
         ];
   });
 
@@ -1077,13 +1090,15 @@ useEffect(() => {
 
   // Handle checkbox toggle
   const handleToggle = (id) => {
-    setTasks(tasks => tasks.map(task =>
-      task.id === id ? { ...task, completed: !task.completed } : task
-    ));
+    setTasks((tasks) =>
+      tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      )
+    );
   };
 
   // Calculate progress
-  const completedCount = tasks.filter(t => t.completed).length;
+  const completedCount = tasks.filter((t) => t.completed).length;
   const progress = Math.round((completedCount / tasks.length) * 100);
 
   // Navigation handlers for stat cards
@@ -1103,73 +1118,87 @@ useEffect(() => {
     }
   };
 
-const handleClockToggle = () => {
-  const now = new Date();
+  const handleClockToggle = () => {
+    const now = new Date();
 
-  if (!isClockedIn) {
-    // Clock In
-    setClockInTime(now);
-    setIsClockedIn(true);
-    setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
+    if (!isClockedIn) {
+      // Clock In
+      setClockInTime(now);
+      setIsClockedIn(true);
+      setAttendanceMsg('Clocked in at ' + now.toLocaleTimeString());
 
-    // ⬇ Save to localStorage
-    localStorage.setItem('isClockedIn', 'true');
-    localStorage.setItem('clockInTime', now.toISOString());
-  } else {
-    // Clock Out
-    const clockOutTime = now;
-    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000); // in minutes
+      // ⬇ Save to localStorage
+      localStorage.setItem('isClockedIn', 'true');
+      localStorage.setItem('clockInTime', now.toISOString());
+    } else {
+      // Clock Out
+      const clockOutTime = now;
+      const duration = Math.floor(
+        (clockOutTime - new Date(clockInTime)) / 60000
+      ); // in minutes
 
-    const newRecord = {
-      date: new Date(clockInTime).toLocaleDateString(),
-      clockIn: new Date(clockInTime).toLocaleTimeString(),
-      clockOut: clockOutTime.toLocaleTimeString(),
-      totalMinutes: duration
-    };
+      const newRecord = {
+        date: new Date(clockInTime).toLocaleDateString(),
+        clockIn: new Date(clockInTime).toLocaleTimeString(),
+        clockOut: clockOutTime.toLocaleTimeString(),
+        totalMinutes: duration,
+      };
 
-    const updatedRecords = [newRecord, ...timeRecords];
-    setTimeRecords(updatedRecords);
-    localStorage.setItem('timeRecords', JSON.stringify(updatedRecords));
+      const updatedRecords = [newRecord, ...timeRecords];
+      setTimeRecords(updatedRecords);
+      localStorage.setItem('timeRecords', JSON.stringify(updatedRecords));
 
-    setClockInTime(null);
-    setIsClockedIn(false);
-    setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+      setClockInTime(null);
+      setIsClockedIn(false);
+      setAttendanceMsg('Clocked out at ' + clockOutTime.toLocaleTimeString());
 
-    // ⬇ Clear from localStorage
-    localStorage.removeItem('isClockedIn');
-    localStorage.removeItem('clockInTime');
-  }
-};
-
-
+      // ⬇ Clear from localStorage
+      localStorage.removeItem('isClockedIn');
+      localStorage.removeItem('clockInTime');
+    }
+  };
 
   // Real-time polling for upcoming events and tasks
   useEffect(() => {
-  const fetchUpcomingEvents = async () => {
+    const fetchUpcomingEvents = async () => {
       try {
         console.log('Fetching upcoming events...');
-    const raw = (localStorage.getItem('authToken') || localStorage.getItem('token') || '').trim();
-    const token = raw && raw.toLowerCase() !== 'null' && raw.toLowerCase() !== 'undefined' ? raw : undefined;
-    const res = await axios.get('http://localhost:5001/api/calendarevent/events/all', token ? { headers: { Authorization: `Bearer ${token}` } } : {});
-        
+        const raw = (
+          localStorage.getItem('authToken') ||
+          localStorage.getItem('token') ||
+          ''
+        ).trim();
+        const token =
+          raw &&
+          raw.toLowerCase() !== 'null' &&
+          raw.toLowerCase() !== 'undefined'
+            ? raw
+            : undefined;
+        const res = await axios.get(
+          'http://localhost:5001/api/calendarevent/events/all',
+          token ? { headers: { Authorization: `Bearer ${token}` } } : {}
+        );
+
         console.log('Raw events data:', res.data);
-        
+
         const now = new Date();
         // Filter for both events and tasks, and sort by date/time
         const items = (res.data || [])
-          .filter(ev => {
+          .filter((ev) => {
             const eventDate = new Date(ev.date);
             const isValidDate = !isNaN(eventDate.getTime());
             const isFuture = eventDate >= now;
             const isValidType = ev.type === 'event' || ev.type === 'task';
-            
-            console.log(`Event: ${ev.title}, Date: ${ev.date}, Type: ${ev.type}, Valid: ${isValidDate}, Future: ${isFuture}, ValidType: ${isValidType}`);
-            
+
+            console.log(
+              `Event: ${ev.title}, Date: ${ev.date}, Type: ${ev.type}, Valid: ${isValidDate}, Future: ${isFuture}, ValidType: ${isValidType}`
+            );
+
             return isValidDate && isFuture && isValidType;
           })
           .sort((a, b) => new Date(a.date) - new Date(b.date))
           .slice(0, 5); // Show next 5 items
-        
+
         console.log('Filtered upcoming events:', items);
         setUpcomingEvents(items);
       } catch (err) {
@@ -1177,16 +1206,15 @@ const handleClockToggle = () => {
         setUpcomingEvents([]);
       }
     };
-    
+
     // Initial fetch
     fetchUpcomingEvents();
-    
+
     // Poll every 5 seconds for real-time updates
     const interval = setInterval(fetchUpcomingEvents, 5000);
-    
+
     return () => clearInterval(interval);
   }, []);
-
 
   useEffect(() => {
     // This useEffect hook was previously used to set RGB CSS variables.
@@ -1198,7 +1226,6 @@ const handleClockToggle = () => {
     // as per your initial root variable setup.
   }, []);
 
-
   async function loadDocuments() {
     setLoadingDocs(true);
     try {
@@ -1208,7 +1235,7 @@ const handleClockToggle = () => {
         setSelectedDocId(arr[0]._id);
       }
     } catch (err) {
-      console.error("Failed to load documents", err);
+      console.error('Failed to load documents', err);
     } finally {
       setLoadingDocs(false);
     }
@@ -1218,7 +1245,7 @@ const handleClockToggle = () => {
     if (authLoading || !currentUser) return;
 
     console.log('Initializing admin dashboard data for user:', currentUser);
-    
+
     // Add a small delay to ensure auth context is fully ready
     const initTimer = setTimeout(() => {
       // Load persisted clock state
@@ -1228,24 +1255,28 @@ const handleClockToggle = () => {
       if (savedIsClockedIn && savedClockInTime) {
         setIsClockedIn(true);
         setClockInTime(new Date(savedClockInTime));
-        setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
+        setAttendanceMsg(
+          'Resumed session - Clocked in at ' +
+            new Date(savedClockInTime).toLocaleTimeString()
+        );
       }
 
       // Load documents and user data
       loadDocuments();
-      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      const token =
+        localStorage.getItem('authToken') || localStorage.getItem('token');
       fetch('http://localhost:5001/api/auth/me', {
         headers: {
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           const userDataFromAPI = data.user || data;
           setUserData(userDataFromAPI);
           setLoading(false);
         })
-        .catch(err => {
+        .catch((err) => {
           console.error('Failed to fetch user data from API:', err);
           // Fallback to stored user data
           const storedUserData = localStorage.getItem('userData');
@@ -1253,7 +1284,10 @@ const handleClockToggle = () => {
             try {
               const parsedUserData = JSON.parse(storedUserData);
               setUserData(parsedUserData);
-              console.log('Using stored user data as fallback:', parsedUserData);
+              console.log(
+                'Using stored user data as fallback:',
+                parsedUserData
+              );
             } catch (parseError) {
               console.error('Failed to parse stored user data:', parseError);
               setUserData(currentUser); // Final fallback
@@ -1268,63 +1302,86 @@ const handleClockToggle = () => {
     return () => clearTimeout(initTimer);
   }, [authLoading, currentUser]);
 
-
   // Mock data
   const recentActivity = [
-    { id: 1, type: 'case', title: 'Wilson v. State', date: '3 hours ago', action: 'Document uploaded' },
-    { id: 2, type: 'meeting', title: 'Client consultation', date: 'Yesterday', action: 'Meeting notes added' },
-    { id: 3, type: 'case', title: 'Hernandez Estate', date: '2 days ago', action: 'New deadline set' },
-    { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
+    {
+      id: 1,
+      type: 'case',
+      title: 'Wilson v. State',
+      date: '3 hours ago',
+      action: 'Document uploaded',
+    },
+    {
+      id: 2,
+      type: 'meeting',
+      title: 'Client consultation',
+      date: 'Yesterday',
+      action: 'Meeting notes added',
+    },
+    {
+      id: 3,
+      type: 'case',
+      title: 'Hernandez Estate',
+      date: '2 days ago',
+      action: 'New deadline set',
+    },
+    {
+      id: 4,
+      type: 'document',
+      title: 'Contract Review',
+      date: '3 days ago',
+      action: 'Completed review',
+    },
   ];
 
   const docFeatures = [
     {
-      title: "📄 PDF Viewing & Collaboration",
-      icon: <FaFileAlt style={{ color: '#6366f1' }} />, 
-      description: "View PDFs in-browser with annotations.",
-      action: "View PDF",
+      title: '📄 PDF Viewing & Collaboration',
+      icon: <FaFileAlt style={{ color: '#6366f1' }} />,
+      description: 'View PDFs in-browser with annotations.',
+      action: 'View PDF',
     },
     {
-      title: "🔄 PDF Conversion",
-      icon: <FaFilePdf style={{ color: '#3b82f6' }} />, 
-      description: "Convert Word/Excel/PowerPoint to PDF.",
-      action: "Convert File",
+      title: '🔄 PDF Conversion',
+      icon: <FaFilePdf style={{ color: '#3b82f6' }} />,
+      description: 'Convert Word/Excel/PowerPoint to PDF.',
+      action: 'Convert File',
     },
     {
-      title: "🧩 Merge/Split PDFs",
-      icon: <FaPuzzlePiece style={{ color: '#22c55e' }} />, 
-      description: "Combine or split PDF documents.",
-      action: "Manage PDFs",
+      title: '🧩 Merge/Split PDFs',
+      icon: <FaPuzzlePiece style={{ color: '#22c55e' }} />,
+      description: 'Combine or split PDF documents.',
+      action: 'Manage PDFs',
     },
     {
-      title: "✍️ E-signatures",
-      icon: <FaPenNib style={{ color: '#f59e42' }} />, 
-      description: "Send and track legal signatures.",
-      action: "Start Signing",
+      title: '✍️ E-signatures',
+      icon: <FaPenNib style={{ color: '#f59e42' }} />,
+      description: 'Send and track legal signatures.',
+      action: 'Start Signing',
     },
     {
-      title: "📝 Auto Document Generation",
-      icon: <FaMagic style={{ color: '#f472b6' }} />, 
-      description: "Generate documents from templates.",
-      action: "Generate Doc",
+      title: '📝 Auto Document Generation',
+      icon: <FaMagic style={{ color: '#f472b6' }} />,
+      description: 'Generate documents from templates.',
+      action: 'Generate Doc',
     },
     {
-      title: "📜 Version Control",
-      icon: <FaHistory style={{ color: '#fbbf24' }} />, 
-      description: "Track document versions & history.",
-      action: "View History",
+      title: '📜 Version Control',
+      icon: <FaHistory style={{ color: '#fbbf24' }} />,
+      description: 'Track document versions & history.',
+      action: 'View History',
     },
     {
-      title: "💬 Real-Time Collaboration",
-      icon: <FaComments style={{ color: '#a21caf' }} />, 
-      description: "Edit and comment with others live.",
-      action: "Collaborate",
+      title: '💬 Real-Time Collaboration',
+      icon: <FaComments style={{ color: '#a21caf' }} />,
+      description: 'Edit and comment with others live.',
+      action: 'Collaborate',
     },
     {
-      title: "📩 Auto-capture from Email/WhatsApp",
-      icon: <FaEnvelopeOpenText style={{ color: '#ef4444' }} />, 
-      description: "Auto-route attachments to folders.",
-      action: "Capture File",
+      title: '📩 Auto-capture from Email/WhatsApp',
+      icon: <FaEnvelopeOpenText style={{ color: '#ef4444' }} />,
+      description: 'Auto-route attachments to folders.',
+      action: 'Capture File',
     },
   ];
 
@@ -1360,218 +1417,239 @@ const handleClockToggle = () => {
 
   console.log('userData:', userData);
   return (
-   <DashboardPage>
-  <DashboardHeader>
-    <WelcomeContainer>
-      <h1>Welcome back, {userData?.firmName || ""}</h1>
-      <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
-    </WelcomeContainer>
- <QuickActions>
-  <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
-    <FaPlus /> New Case
-  </button>
-  <button className="btn btn-secondary" onClick={() => navigate('/admin/clients')}>
-    <FaUsers /> Client Management
-  </button>
-  <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
-    <FaCalendarAlt /> Schedule
-  </button>
+    <DashboardPage>
+      <DashboardHeader>
+        <WelcomeContainer>
+          <h1>Welcome back, {userData?.firmName || ''}</h1>
+          <DashboardSubtitle>
+            Here's what's happening with your practice today
+          </DashboardSubtitle>
+        </WelcomeContainer>
+        <QuickActions>
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate('/new-case-component')}
+          >
+            <FaPlus /> New Case
+          </button>
+          <button
+            className="btn btn-secondary"
+            onClick={() => navigate('/admin/clients')}
+          >
+            <FaUsers /> Client Management
+          </button>
+          <button
+            className="btn btn-secondary"
+            onClick={() => navigate('/schedule-meeting')}
+          >
+            <FaCalendarAlt /> Schedule
+          </button>
 
-<Popup
-  trigger={
-    <button className="btn btn-secondary">
-      <FaClock /> Clock In/Out
-    </button>
-  }
-  position="bottom right"
-  closeOnDocumentClick
->
-  <div
-    style={{
-      padding: '1.25rem',
-      backgroundColor: 'white',
-      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
-      border: '1px solid #e2e8f0',
-      borderRadius: '10px',
-      minWidth: '260px',
-      fontFamily: 'inherit'
-    }}
-  >
-    <div style={{ marginBottom: '0.75rem' }}>
-      <label style={{ fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
-        Employee ID
-      </label>
-      <input
-        type="text"
-        value={employeeId}
-        onChange={(e) => setEmployeeId(e.target.value)}
-        placeholder="Enter ID"
-        style={{
-          marginTop: '0.35rem',
-          width: '100%',
-          padding: '0.5rem 0.75rem',
-          borderRadius: '8px',
-          border: '1px solid #cbd5e1',
-          fontSize: '0.95rem'
-        }}
-      />
-    </div>
+          <Popup
+            trigger={
+              <button className="btn btn-secondary">
+                <FaClock /> Clock In/Out
+              </button>
+            }
+            position="bottom right"
+            closeOnDocumentClick
+          >
+            <div
+              style={{
+                padding: '1.25rem',
+                backgroundColor: 'white',
+                boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+                border: '1px solid #e2e8f0',
+                borderRadius: '10px',
+                minWidth: '260px',
+                fontFamily: 'inherit',
+              }}
+            >
+              <div style={{ marginBottom: '0.75rem' }}>
+                <label
+                  style={{
+                    fontWeight: 600,
+                    fontSize: '0.9rem',
+                    color: '#334155',
+                  }}
+                >
+                  Employee ID
+                </label>
+                <input
+                  type="text"
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="Enter ID"
+                  style={{
+                    marginTop: '0.35rem',
+                    width: '100%',
+                    padding: '0.5rem 0.75rem',
+                    borderRadius: '8px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.95rem',
+                  }}
+                />
+              </div>
 
-    <button
-      onClick={handleClockToggle}
-      style={{
-        width: '100%',
-        backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
-        color: 'white',
-        padding: '0.65rem',
-        fontWeight: 600,
-        border: 'none',
-        borderRadius: '8px',
-        fontSize: '0.95rem',
-        cursor: 'pointer',
-        marginBottom: attendanceMsg ? '0.75rem' : 0,
-        transition: 'background 0.3s ease'
-      }}
-    >
-      {isClockedIn ? 'Clock Out' : 'Clock In'}
-    </button>
+              <button
+                onClick={handleClockToggle}
+                style={{
+                  width: '100%',
+                  backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
+                  color: 'white',
+                  padding: '0.65rem',
+                  fontWeight: 600,
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '0.95rem',
+                  cursor: 'pointer',
+                  marginBottom: attendanceMsg ? '0.75rem' : 0,
+                  transition: 'background 0.3s ease',
+                }}
+              >
+                {isClockedIn ? 'Clock Out' : 'Clock In'}
+              </button>
 
-    {attendanceMsg && (
-      <div
-        style={{
-          backgroundColor: attendanceMsg.includes('out') ? '#dcfce7' : '#e0f2fe',
-          color: attendanceMsg.includes('out') ? '#166534' : '#075985',
-          padding: '0.5rem 0.75rem',
-          borderRadius: '6px',
-          fontSize: '0.875rem',
-          fontWeight: 500
-        }}
-      >
-        {attendanceMsg}
-      </div>
-    )}
-  </div>
-</Popup>
+              {attendanceMsg && (
+                <div
+                  style={{
+                    backgroundColor: attendanceMsg.includes('out')
+                      ? '#dcfce7'
+                      : '#e0f2fe',
+                    color: attendanceMsg.includes('out')
+                      ? '#166534'
+                      : '#075985',
+                    padding: '0.5rem 0.75rem',
+                    borderRadius: '6px',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                  }}
+                >
+                  {attendanceMsg}
+                </div>
+              )}
+            </div>
+          </Popup>
 
-<Popup
-  trigger={
-    <button className="btn btn-secondary" onClick={() => navigate('/admin/rcs-chat')}>
-      <FaComments /> Open Messages
-    </button>
-  }
-  position="bottom right"
-  closeOnDocumentClick
->
-  <div
-    style={{
-      padding: '1.25rem',
-      backgroundColor: 'white',
-      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
-      border: '1px solid #e2e8f0',
-      borderRadius: '10px',
-      minWidth: '260px',
-      fontFamily: 'inherit'
-    }}
-  >
-    <h3>Messages</h3>
-    <p>Connect with your legal team in real-time.</p>
-    <button
-      onClick={() => navigate('/admin/rcs-chat')}
-      style={{
-        width: '100%',
-        backgroundColor: '#1e3a8a',
-        color: 'white',
-        padding: '0.65rem',
-        fontWeight: 600,
-        border: 'none',
-        borderRadius: '8px',
-        fontSize: '0.95rem',
-        cursor: 'pointer',
-        marginTop: '1rem'
-      }}
-    >
-      Open Chat
-    </button>
-  </div>
-</Popup>
+          <Popup
+            trigger={
+              <button
+                className="btn btn-secondary"
+                onClick={() => navigate('/admin/rcs-chat')}
+              >
+                <FaComments /> Open Messages
+              </button>
+            }
+            position="bottom right"
+            closeOnDocumentClick
+          >
+            <div
+              style={{
+                padding: '1.25rem',
+                backgroundColor: 'white',
+                boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+                border: '1px solid #e2e8f0',
+                borderRadius: '10px',
+                minWidth: '260px',
+                fontFamily: 'inherit',
+              }}
+            >
+              <h3>Messages</h3>
+              <p>Connect with your legal team in real-time.</p>
+              <button
+                onClick={() => navigate('/admin/rcs-chat')}
+                style={{
+                  width: '100%',
+                  backgroundColor: '#1e3a8a',
+                  color: 'white',
+                  padding: '0.65rem',
+                  fontWeight: 600,
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '0.95rem',
+                  cursor: 'pointer',
+                  marginTop: '1rem',
+                }}
+              >
+                Open Chat
+              </button>
+            </div>
+          </Popup>
+        </QuickActions>
+      </DashboardHeader>
 
+      <DashboardGrid>
+        {/* Stats Section */}
+        <StatsCard>
+          <h3>
+            <FaChartLine /> Practice Overview
+          </h3>
+          <StatsGrid>
+            <StatItem onClick={() => handleStatNavigation('client')}>
+              <StatIcon type="client">
+                <FaUsers />
+              </StatIcon>
+              <StatInfo>
+                <h4>{userData?.activeClients ?? 0}</h4>
+                <p>Active Clients</p>
+              </StatInfo>
+            </StatItem>
+            <StatItem onClick={() => handleStatNavigation('case')}>
+              <StatIcon type="case">
+                <FaFileAlt />
+              </StatIcon>
+              <StatInfo>
+                <h4>{userData?.pendingCases ?? 0}</h4>
+                <p>Pending Cases</p>
+              </StatInfo>
+            </StatItem>
+            <StatItem onClick={() => handleStatNavigation('notification')}>
+              <StatIcon type="notification">
+                <FaBell />
+              </StatIcon>
+              <StatInfo>
+                <h4>{userData?.notifications ?? 0}</h4>
+                <p>Notifications</p>
+              </StatInfo>
+            </StatItem>
+          </StatsGrid>
+        </StatsCard>
 
-</QuickActions>
-
-
-
-  </DashboardHeader>
-
-
-
-
-  <DashboardGrid>
-
-    
-
-    {/* Stats Section */}
-    <StatsCard>
-      <h3><FaChartLine /> Practice Overview</h3>
-      <StatsGrid>
-        <StatItem onClick={() => handleStatNavigation('client')}>
-          <StatIcon type="client">
-            <FaUsers />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData?.activeClients ?? 0}</h4>
-            <p>Active Clients</p>
-          </StatInfo>
-        </StatItem>
-        <StatItem onClick={() => handleStatNavigation('case')}>
-          <StatIcon type="case">
-            <FaFileAlt />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData?.pendingCases ?? 0}</h4>
-            <p>Pending Cases</p>
-          </StatInfo>
-        </StatItem>
-        <StatItem onClick={() => handleStatNavigation('notification')}>
-          <StatIcon type="notification">
-            <FaBell />
-          </StatIcon>
-          <StatInfo>
-            <h4>{userData?.notifications ?? 0}</h4>
-            <p>Notifications</p>
-          </StatInfo>
-        </StatItem>
-      </StatsGrid>
-    </StatsCard>
-
-    {/* Client Management Quick Access Card */}
-    <ClientManagementCard>
-      <CardHeader>
-        <h3><FaUsers /> Client Management</h3>
-        <ViewAll to="/admin/clients">
-          View All <FaChevronRight />
-        </ViewAll>
-      </CardHeader>
-      <ClientCardContent>
-        <ClientCardIcon>
-          <FaUsers />
-        </ClientCardIcon>
-        <ClientCardTitle>Manage Clients</ClientCardTitle>
-        <ClientCardDesc>Add, edit, and manage client information</ClientCardDesc>
-        <ClientCardButton onClick={() => navigate('/admin/clients')}>
-          Open Client Management
-        </ClientCardButton>
-      </ClientCardContent>
-    </ClientManagementCard>
+        {/* Client Management Quick Access Card */}
+        <ClientManagementCard>
+          <CardHeader>
+            <h3>
+              <FaUsers /> Client Management
+            </h3>
+            <ViewAll to="/admin/clients">
+              View All <FaChevronRight />
+            </ViewAll>
+          </CardHeader>
+          <ClientCardContent>
+            <ClientCardIcon>
+              <FaUsers />
+            </ClientCardIcon>
+            <ClientCardTitle>Manage Clients</ClientCardTitle>
+            <ClientCardDesc>
+              Add, edit, and manage client information
+            </ClientCardDesc>
+            <ClientCardButton onClick={() => navigate('/admin/clients')}>
+              Open Client Management
+            </ClientCardButton>
+          </ClientCardContent>
+        </ClientManagementCard>
 
         <ActivityCard>
           <CardHeader>
-            <h3><FaFileAlt /> Recent Activity</h3>
+            <h3>
+              <FaFileAlt /> Recent Activity
+            </h3>
             <ViewAll to="/activity">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
           <ActivityList>
-            {recentActivity.map(activity => (
+            {recentActivity.map((activity) => (
               <ActivityItem key={activity.id} type={activity.type}>
                 <ActivityIcon type={activity.type}>
                   {activity.type === 'case' && <FaFileAlt />}
@@ -1590,17 +1668,16 @@ const handleClockToggle = () => {
 
         <CalendarCard>
           <CardHeader>
-            <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <Link
-              to="/calendar"
-              className="view-all"
-            >
+            <h3>
+              <FaCalendarAlt /> Upcoming Events
+            </h3>
+            <Link to="/calendar" className="view-all">
               View All
             </Link>
           </CardHeader>
           <EventsList>
             {upcomingEvents.length > 0 ? (
-              upcomingEvents.map(event => (
+              upcomingEvents.map((event) => (
                 <EventItem key={event.event_id || event._id}>
                   <EventDate>
                     <FaCalendarAlt />
@@ -1609,9 +1686,23 @@ const handleClockToggle = () => {
                   <EventDetails>
                     <h4>{event.title}</h4>
                     <EventMeta>
-                      <span><FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}</span>
+                      <span>
+                        <FaClock />{' '}
+                        {event.startTime
+                          ? new Date(event.startTime).toLocaleTimeString()
+                          : ''}
+                      </span>
                       <span>{event.location || ''}</span>
-                      <span style={{ color: event.type === 'task' ? 'orange' : 'var(--primary)', fontWeight: 600, marginLeft: 8 }}>{event.type === 'task' ? 'Task' : 'Event'}</span>
+                      <span
+                        style={{
+                          color:
+                            event.type === 'task' ? 'orange' : 'var(--primary)',
+                          fontWeight: 600,
+                          marginLeft: 8,
+                        }}
+                      >
+                        {event.type === 'task' ? 'Task' : 'Event'}
+                      </span>
                     </EventMeta>
                   </EventDetails>
                 </EventItem>
@@ -1622,12 +1713,11 @@ const handleClockToggle = () => {
           </EventsList>
         </CalendarCard>
 
-
-
-
         <TasksCard>
           <CardHeader>
-            <h3><FaCheck /> Priority Tasks</h3>
+            <h3>
+              <FaCheck /> Priority Tasks
+            </h3>
             <ViewAll to="/task-section">
               View All <FaChevronRight />
             </ViewAll>
@@ -1643,9 +1733,13 @@ const handleClockToggle = () => {
               </ProgressBar>
             </TaskProgress>
             <TaskList>
-              {tasks.map(task => (
+              {tasks.map((task) => (
                 <TaskItem key={task.id}>
-                  <TaskCheckbox id={`task${task.id}`} checked={task.completed} onChange={() => handleToggle(task.id)} />
+                  <TaskCheckbox
+                    id={`task${task.id}`}
+                    checked={task.completed}
+                    onChange={() => handleToggle(task.id)}
+                  />
                   <TaskLabel htmlFor={`task${task.id}`}>
                     <TaskTitle className="task-title">{task.title}</TaskTitle>
                     <TaskDue>{task.due}</TaskDue>
@@ -1658,40 +1752,42 @@ const handleClockToggle = () => {
 
         {/* Integration of the BillingInvoicePage within a styled card */}
         <BillingCard>
-            {/* The BillingInvoicePage component will render its own content and styles */}
-            <InvoiceBillingSystem/>
+          {/* The BillingInvoicePage component will render its own content and styles */}
+          <InvoiceBillingSystem />
         </BillingCard>
 
         <DocumentCard>
           <div className="document-header">
             <h3>📁 Document Management System</h3>
-            <p>Access and manage legal documents using integrated Adobe features</p>
+            <p>
+              Access and manage legal documents using integrated Adobe features
+            </p>
           </div>
 
           <div className="mb-4">
             <DocumentUploader
-              onUploaded={doc => {
+              onUploaded={(doc) => {
                 loadDocuments();
                 setSelectedDocId(doc._id);
               }}
             />
           </div>
-          
+
           <div className="document-selector">
             <label>Choose Document:</label>
             <select
               value={selectedDocId}
-              onChange={e => setSelectedDocId(e.target.value)}
+              onChange={(e) => setSelectedDocId(e.target.value)}
             >
               <option value="">Select a document</option>
-              {docs.map(doc => (
+              {docs.map((doc) => (
                 <option key={doc._id} value={doc._id}>
-                  {doc.metadata?.title || doc.fileUrl.split("/").pop()}
+                  {doc.metadata?.title || doc.fileUrl.split('/').pop()}
                 </option>
               ))}
             </select>
           </div>
-          
+
           <div className="features-grid">
             {docFeatures.map((f, idx) => (
               <DocumentFeatureCard
@@ -1702,22 +1798,22 @@ const handleClockToggle = () => {
                 icon={f.icon}
                 docId={selectedDocId}
                 onClick={
-                  f.title === "📄 PDF Viewing & Collaboration"
+                  f.title === '📄 PDF Viewing & Collaboration'
                     ? () => {
                         if (selectedDocId) {
                           navigate(`/admin/view-document/${selectedDocId}`);
                         }
                       }
-                    : f.title === "📜 Version Control"
-                    ? () => navigate(`/versions/${selectedDocId}`)
-                    : undefined
+                    : f.title === '📜 Version Control'
+                      ? () => navigate(`/versions/${selectedDocId}`)
+                      : undefined
                 }
-                disabled={f.title === "📄 PDF Viewing & Collaboration" && !selectedDocId}
+                disabled={
+                  f.title === '📄 PDF Viewing & Collaboration' && !selectedDocId
+                }
               />
             ))}
           </div>
-          
-          
         </DocumentCard>
       </DashboardGrid>
       {/* Removed RcsChatRoom component as it's now a direct navigation */}

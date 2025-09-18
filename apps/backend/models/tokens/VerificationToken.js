@@ -1,21 +1,21 @@
 // apps/backend/models/tokens/VerificationToken.js
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const verificationTokenSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,
-    ref: "User",
-    unique: true
+    ref: 'User',
+    unique: true,
   },
   token: {
     type: String,
-    required: true
+    required: true,
   },
   expiresAt: {
     type: Date,
-    required: true
-  }
+    required: true,
+  },
 });
 
-export default mongoose.model("VerificationToken", verificationTokenSchema);
+export default mongoose.model('VerificationToken', verificationTokenSchema);

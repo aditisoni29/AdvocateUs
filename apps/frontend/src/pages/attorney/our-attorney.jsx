@@ -7,7 +7,7 @@ import Amanda from '../assets/images/amanda.jpg';
 import James from '../assets/images/james.jpg';
 import Olivia from '../assets/images/olivia.jpg';
 import Robert from '../assets/images/robert.jpg';
-fetch("/api/our-attorney")
+fetch('/api/our-attorney');
 
 const OurAttorneys = () => {
   const [activeFilter, setActiveFilter] = useState('all');
@@ -15,102 +15,107 @@ const OurAttorneys = () => {
   const attorneys = [
     {
       id: 1,
-      name: "Sarah Johnson",
+      name: 'Sarah Johnson',
       image: sarahImg,
-      title: "Senior Partner",
-      specialties: ["Family Law", "Estate Planning"],
-      experience: "15+ years",
-      education: "Harvard Law School, J.D.",
-      bio: "Sarah specializes in complex family law matters and estate planning. With over 15 years of experience, she brings compassion and strategic thinking to every case.",
+      title: 'Senior Partner',
+      specialties: ['Family Law', 'Estate Planning'],
+      experience: '15+ years',
+      education: 'Harvard Law School, J.D.',
+      bio: 'Sarah specializes in complex family law matters and estate planning. With over 15 years of experience, she brings compassion and strategic thinking to every case.',
       contact: {
-        email: "sjohnson@legalfirm.com",
-        linkedin: "sarahjohnson",
-        twitter: "sarahjlaw"
-      }
+        email: 'sjohnson@legalfirm.com',
+        linkedin: 'sarahjohnson',
+        twitter: 'sarahjlaw',
+      },
     },
     {
       id: 2,
-      name: "Michael Chen",
+      name: 'Michael Chen',
       image: Michael,
-      title: "Partner",
-      specialties: ["Corporate Law", "Mergers & Acquisitions"],
-      experience: "12+ years",
-      education: "Yale Law School, J.D.",
+      title: 'Partner',
+      specialties: ['Corporate Law', 'Mergers & Acquisitions'],
+      experience: '12+ years',
+      education: 'Yale Law School, J.D.',
       bio: "Michael's practice focuses on corporate transactions, mergers and acquisitions. He brings a sharp analytical mind and thorough approach to complex business matters.",
       contact: {
-        email: "mchen@legalfirm.com",
-        linkedin: "michaelchen",
-        twitter: "mchenlaw"
-      }
+        email: 'mchen@legalfirm.com',
+        linkedin: 'michaelchen',
+        twitter: 'mchenlaw',
+      },
     },
     {
       id: 3,
-      name: "Amanda Rodriguez",
+      name: 'Amanda Rodriguez',
       image: Amanda,
-      title: "Associate",
-      specialties: ["Intellectual Property", "Technology Law"],
-      experience: "8+ years",
-      education: "Stanford Law School, J.D.",
-      bio: "Amanda specializes in intellectual property and technology law. Her background in computer science gives her unique insight into tech-related legal challenges.",
+      title: 'Associate',
+      specialties: ['Intellectual Property', 'Technology Law'],
+      experience: '8+ years',
+      education: 'Stanford Law School, J.D.',
+      bio: 'Amanda specializes in intellectual property and technology law. Her background in computer science gives her unique insight into tech-related legal challenges.',
       contact: {
-        email: "arodriguez@legalfirm.com",
-        linkedin: "amandarodriguez",
-        twitter: "arodriguezlaw"
-      }
+        email: 'arodriguez@legalfirm.com',
+        linkedin: 'amandarodriguez',
+        twitter: 'arodriguezlaw',
+      },
     },
     {
       id: 4,
-      name: "James Wilson",
+      name: 'James Wilson',
       image: James,
-      title: "Partner",
-      specialties: ["Criminal Defense", "Civil Litigation"],
-      experience: "20+ years",
-      education: "Columbia Law School, J.D.",
-      bio: "James is a seasoned litigator with extensive courtroom experience. He has successfully defended clients in high-profile criminal cases and complex civil disputes.",
+      title: 'Partner',
+      specialties: ['Criminal Defense', 'Civil Litigation'],
+      experience: '20+ years',
+      education: 'Columbia Law School, J.D.',
+      bio: 'James is a seasoned litigator with extensive courtroom experience. He has successfully defended clients in high-profile criminal cases and complex civil disputes.',
       contact: {
-        email: "jwilson@legalfirm.com",
-        linkedin: "jameswilson",
-        twitter: "jwilsonlaw"
-      }
+        email: 'jwilson@legalfirm.com',
+        linkedin: 'jameswilson',
+        twitter: 'jwilsonlaw',
+      },
     },
     {
       id: 5,
-      name: "Olivia Thompson",
+      name: 'Olivia Thompson',
       image: Olivia,
-      title: "Senior Associate",
-      specialties: ["Employment Law", "Discrimination Cases"],
-      experience: "10+ years",
-      education: "University of Chicago Law School, J.D.",
-      bio: "Olivia focuses on employment law and workplace discrimination cases. She is passionate about fighting for employee rights and workplace fairness.",
+      title: 'Senior Associate',
+      specialties: ['Employment Law', 'Discrimination Cases'],
+      experience: '10+ years',
+      education: 'University of Chicago Law School, J.D.',
+      bio: 'Olivia focuses on employment law and workplace discrimination cases. She is passionate about fighting for employee rights and workplace fairness.',
       contact: {
-        email: "othompson@legalfirm.com",
-        linkedin: "oliviathompson",
-        twitter: "othompsonlaw"
-      }
+        email: 'othompson@legalfirm.com',
+        linkedin: 'oliviathompson',
+        twitter: 'othompsonlaw',
+      },
     },
     {
       id: 6,
-      name: "Robert Patel",
+      name: 'Robert Patel',
       image: Robert,
-      title: "Associate",
-      specialties: ["Immigration Law", "International Business"],
-      experience: "7+ years",
-      education: "Georgetown Law, J.D.",
-      bio: "Robert specializes in immigration law and international business matters. His multilingual skills and cultural awareness are valuable assets to his practice.",
+      title: 'Associate',
+      specialties: ['Immigration Law', 'International Business'],
+      experience: '7+ years',
+      education: 'Georgetown Law, J.D.',
+      bio: 'Robert specializes in immigration law and international business matters. His multilingual skills and cultural awareness are valuable assets to his practice.',
       contact: {
-        email: "rpatel@legalfirm.com",
-        linkedin: "robertpatel",
-        twitter: "rpatellaw"
-      }
-    }
+        email: 'rpatel@legalfirm.com',
+        linkedin: 'robertpatel',
+        twitter: 'rpatellaw',
+      },
+    },
   ];
 
   // Get unique specialty areas for filter
-  const allSpecialties = [...new Set(attorneys.flatMap(attorney => attorney.specialties))];
+  const allSpecialties = [
+    ...new Set(attorneys.flatMap((attorney) => attorney.specialties)),
+  ];
 
-  const filteredAttorneys = activeFilter === 'all' 
-    ? attorneys 
-    : attorneys.filter(attorney => attorney.specialties.includes(activeFilter));
+  const filteredAttorneys =
+    activeFilter === 'all'
+      ? attorneys
+      : attorneys.filter((attorney) =>
+          attorney.specialties.includes(activeFilter)
+        );
 
   return (
     <div className="attorneys-page">
@@ -130,23 +135,27 @@ const OurAttorneys = () => {
           </div>
           <h2 id="meet-attorneys">Meet Our Attorneys</h2>
           <p>
-            Our diverse team of legal professionals brings decades of combined experience across 
-            a wide range of practice areas. Each attorney is committed to providing personalized 
-            representation and achieving the best possible outcomes for our clients.
+            Our diverse team of legal professionals brings decades of combined
+            experience across a wide range of practice areas. Each attorney is
+            committed to providing personalized representation and achieving the
+            best possible outcomes for our clients.
           </p>
         </section>
 
-        <section className="specialty-filters" aria-label="Filter attorneys by specialty">
+        <section
+          className="specialty-filters"
+          aria-label="Filter attorneys by specialty"
+        >
           <div className="filter-group">
-            <button 
+            <button
               className={`filter-btn ${activeFilter === 'all' ? 'active' : ''}`}
               onClick={() => setActiveFilter('all')}
               aria-pressed={activeFilter === 'all'}
             >
               All Practice Areas
             </button>
-            {allSpecialties.map(specialty => (
-              <button 
+            {allSpecialties.map((specialty) => (
+              <button
                 key={specialty}
                 className={`filter-btn ${activeFilter === specialty ? 'active' : ''}`}
                 onClick={() => setActiveFilter(specialty)}
@@ -159,20 +168,23 @@ const OurAttorneys = () => {
         </section>
 
         <section className="attorneys-grid" aria-label="Attorney profiles">
-          {filteredAttorneys.map(attorney => (
-            <article 
+          {filteredAttorneys.map((attorney) => (
+            <article
               className="attorney-card"
               key={attorney.id}
               aria-labelledby={`attorney-name-${attorney.id}`}
             >
               <div className="attorney-image-container">
-                <img 
-                  src={attorney.image} 
-                  alt={`Portrait of ${attorney.name}`} 
+                <img
+                  src={attorney.image}
+                  alt={`Portrait of ${attorney.name}`}
                   className="attorney-image"
                   loading="lazy"
                 />
-                <div className="attorney-social" aria-label="Social media links">
+                <div
+                  className="attorney-social"
+                  aria-label="Social media links"
+                >
                   <a
                     href={`mailto:${attorney.contact.email}`}
                     aria-label={`Email ${attorney.name}`}
@@ -201,7 +213,7 @@ const OurAttorneys = () => {
                 <h3 id={`attorney-name-${attorney.id}`}>{attorney.name}</h3>
                 <p className="attorney-title">{attorney.title}</p>
                 <div className="attorney-specialties">
-                  {attorney.specialties.map(specialty => (
+                  {attorney.specialties.map((specialty) => (
                     <span key={specialty} className="specialty-tag">
                       {specialty}
                     </span>
@@ -223,10 +235,11 @@ const OurAttorneys = () => {
           <div className="cta-content">
             <h3 id="cta-heading">Need Legal Representation?</h3>
             <p>
-              Our team is ready to help with your legal needs. Schedule a consultation today 
-              to discuss your case with one of our experienced attorneys.
+              Our team is ready to help with your legal needs. Schedule a
+              consultation today to discuss your case with one of our
+              experienced attorneys.
             </p>
-            <button 
+            <button
               className="btn btn-primary"
               aria-label="Contact us to schedule a consultation"
             >

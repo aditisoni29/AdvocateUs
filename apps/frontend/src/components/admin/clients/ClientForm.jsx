@@ -1,9 +1,17 @@
 import React from 'react';
 
 const ClientForm = ({
-  formData, onChange, onSubmit, onCancel,
-  isEdit, loading, tags, setTags,
-  documents, setDocuments, availableTags
+  formData,
+  onChange,
+  onSubmit,
+  onCancel,
+  isEdit,
+  loading,
+  tags,
+  setTags,
+  documents,
+  setDocuments,
+  availableTags,
 }) => {
   const handleTagAdd = (e) => {
     const value = e.target.value;
@@ -13,7 +21,7 @@ const ClientForm = ({
   };
 
   const handleTagRemove = (tag) => {
-    setTags(tags.filter(t => t !== tag));
+    setTags(tags.filter((t) => t !== tag));
   };
 
   const handleFileChange = (e) => {
@@ -25,15 +33,23 @@ const ClientForm = ({
 
   return (
     <form onSubmit={onSubmit} className="client-management-form">
-      {["name", "email", "phone", "company", "address", "pan_or_aadhar", "notes"].map(field => (
+      {[
+        'name',
+        'email',
+        'phone',
+        'company',
+        'address',
+        'pan_or_aadhar',
+        'notes',
+      ].map((field) => (
         <div key={field}>
           <label>{field.replace(/_/g, ' ')}</label>
           <input
-            type={field === "email" ? "email" : "text"}
+            type={field === 'email' ? 'email' : 'text'}
             name={field}
             value={formData[field]}
             onChange={onChange}
-            required={["name", "email"].includes(field)}
+            required={['name', 'email'].includes(field)}
           />
         </div>
       ))}
@@ -53,27 +69,37 @@ const ClientForm = ({
 
       <label>Tags</label>
       <div className="tag-container">
-        {tags.map(tag => (
-          <span className="tag-chip" key={tag}>{tag} <span onClick={() => handleTagRemove(tag)}>×</span></span>
+        {tags.map((tag) => (
+          <span className="tag-chip" key={tag}>
+            {tag} <span onClick={() => handleTagRemove(tag)}>×</span>
+          </span>
         ))}
         <select onChange={handleTagAdd} defaultValue="">
-          <option value="" disabled>Add Tag</option>
-          {availableTags.filter(tag => !tags.includes(tag)).map(tag => (
-            <option key={tag} value={tag}>{tag}</option>
-          ))}
+          <option value="" disabled>
+            Add Tag
+          </option>
+          {availableTags
+            .filter((tag) => !tags.includes(tag))
+            .map((tag) => (
+              <option key={tag} value={tag}>
+                {tag}
+              </option>
+            ))}
         </select>
       </div>
 
       <label>Upload Documents</label>
       <input type="file" onChange={handleFileChange} />
       <ul>
-        {documents.map(doc => (
+        {documents.map((doc) => (
           <li key={doc.name}>{doc.name}</li>
         ))}
       </ul>
 
       <div className="form-actions">
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-secondary" onClick={onCancel}>
+          Cancel
+        </button>
         <button type="submit" className="btn btn-primary" disabled={loading}>
           {isEdit ? 'Update' : 'Create'}
         </button>

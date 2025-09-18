@@ -20,7 +20,7 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
     // { to: '/admin/invite-employee', label: 'Invite Employee' },
     { to: '/admin/elibrary', label: 'E-Library' },
     { to: '/admin/reports', label: 'Reports' },
-    { to: '/admin/lmd', label: 'Lawyer Management Dashboard' }
+    { to: '/admin/lmd', label: 'Lawyer Management Dashboard' },
   ];
 
   const handleLogout = () => {
@@ -30,34 +30,43 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
   // Ensure navbar is always visible with proper styling
   return (
-    <nav className="navbar" style={{ 
-      display: 'block', 
-      visibility: 'visible', 
-      opacity: 1,
-      position: 'sticky',
-      top: 0,
-      zIndex: 9999,
-      background: 'white',
-      borderBottom: '1px solid #e5e7eb',
-      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-      width: '100%',
-      minHeight: '64px'
-    }}>
-      <div className="navbar-container" style={{ 
-        maxWidth: '1280px',
-        margin: '0 auto',
-        padding: '0 1.5rem',
-        position: 'relative'
-      }}>
-        <div className="navbar-content" style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '0.75rem 0',
-          minHeight: '64px',
-          gap: '2.5rem',
-          paddingLeft: '3rem'
-        }}>
+    <nav
+      className="navbar"
+      style={{
+        display: 'block',
+        visibility: 'visible',
+        opacity: 1,
+        position: 'sticky',
+        top: 0,
+        zIndex: 9999,
+        background: 'white',
+        borderBottom: '1px solid #e5e7eb',
+        boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+        width: '100%',
+        minHeight: '64px',
+      }}
+    >
+      <div
+        className="navbar-container"
+        style={{
+          maxWidth: '1280px',
+          margin: '0 auto',
+          padding: '0 1.5rem',
+          position: 'relative',
+        }}
+      >
+        <div
+          className="navbar-content"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '0.75rem 0',
+            minHeight: '64px',
+            gap: '2.5rem',
+            paddingLeft: '3rem',
+          }}
+        >
           {/* Sidebar Toggle Button - Only show on dashboard pages */}
           {isDashboardPage && (
             <button
@@ -79,32 +88,55 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 minHeight: '40px',
                 position: 'absolute',
                 left: 0,
-                zIndex: 10
+                zIndex: 10,
               }}
             >
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '20px', height: '20px' }}>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              <svg
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                style={{ width: '20px', height: '20px' }}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               </svg>
             </button>
           )}
 
           {/* Logo */}
-          <Link to="/admin-dashboard" className="navbar-logo" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            textDecoration: 'none',
-            color: 'inherit',
-            marginRight: '2.5rem',
-            marginLeft: 0
-          }}>
-            <img src={logo} alt="AdvocateUs Logo" style={{ height: '2rem', width: 'auto' }} />
-            <span className="navbar-logo-text" style={{
-              fontSize: '1.25rem',
-              fontWeight: 700,
-              color: '#1f2937',
-              fontFamily: 'Cormorant Garamond, serif'
-            }}>AdvocateUs</span>
+          <Link
+            to="/admin-dashboard"
+            className="navbar-logo"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              textDecoration: 'none',
+              color: 'inherit',
+              marginRight: '2.5rem',
+              marginLeft: 0,
+            }}
+          >
+            <img
+              src={logo}
+              alt="AdvocateUs Logo"
+              style={{ height: '2rem', width: 'auto' }}
+            />
+            <span
+              className="navbar-logo-text"
+              style={{
+                fontSize: '1.25rem',
+                fontWeight: 700,
+                color: '#1f2937',
+                fontFamily: 'Cormorant Garamond, serif',
+              }}
+            >
+              AdvocateUs
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -129,13 +161,30 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 className="navbar-user-button"
               >
                 <div className={`navbar-user-avatar admin`}>
-                  {currentUser?.fullName?.charAt(0) || currentUser?.firstName?.charAt(0) || currentUser?.name?.charAt(0) || 'A'}
+                  {currentUser?.fullName?.charAt(0) ||
+                    currentUser?.firstName?.charAt(0) ||
+                    currentUser?.name?.charAt(0) ||
+                    'A'}
                 </div>
                 <span className="navbar-user-name">
-                  {(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'Admin')}
+                  {currentUser?.name ||
+                    currentUser?.fullName ||
+                    currentUser?.firstName ||
+                    currentUser?.email ||
+                    'Admin'}
                 </span>
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '1rem', height: '1rem' }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                <svg
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  style={{ width: '1rem', height: '1rem' }}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
 
@@ -186,11 +235,26 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
           >
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '1.5rem', height: '1.5rem' }}>
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              style={{ width: '1.5rem', height: '1.5rem' }}
+            >
               {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               )}
             </svg>
           </button>

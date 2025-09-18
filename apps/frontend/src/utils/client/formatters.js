@@ -64,7 +64,7 @@ const formatters = {
    * @param {string|Date} date - Date to format
    * @returns {string} Legally formatted date (e.g., "15th day of January, 2025")
    */
-  formatLegalDate: date => {
+  formatLegalDate: (date) => {
     const dateObj = date instanceof Date ? date : new Date(date);
 
     // Check if date is valid
@@ -77,7 +77,7 @@ const formatters = {
     const year = dateObj.getFullYear();
 
     // Add ordinal suffix to day
-    const ordinalSuffix = d => {
+    const ordinalSuffix = (d) => {
       if (d > 3 && d < 21) return 'th';
       switch (d % 10) {
         case 1:
@@ -99,7 +99,7 @@ const formatters = {
    * @param {string} phoneNumber - Phone number to format
    * @returns {string} Formatted phone number
    */
-  formatPhoneNumber: phoneNumber => {
+  formatPhoneNumber: (phoneNumber) => {
     // Remove non-digit characters
     const cleaned = ('' + phoneNumber).replace(/\D/g, '');
 
@@ -133,7 +133,7 @@ const formatters = {
    * @param {string} caseNumber - Case number to format
    * @returns {string} Formatted case number
    */
-  formatCaseNumber: caseNumber => {
+  formatCaseNumber: (caseNumber) => {
     // Example format: CA-2025-12345
     if (!caseNumber) return '';
 
@@ -177,7 +177,7 @@ const formatters = {
    * @param {number} bytes - Size in bytes
    * @returns {string} Formatted file size (e.g., "2.5 MB")
    */
-  formatFileSize: bytes => {
+  formatFileSize: (bytes) => {
     if (bytes === 0) return '0 Bytes';
 
     const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
@@ -191,12 +191,12 @@ const formatters = {
    * @param {string} name - Name to format
    * @returns {string} Properly formatted name
    */
-  formatName: name => {
+  formatName: (name) => {
     if (!name) return '';
 
     return name
       .split(' ')
-      .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
       .join(' ');
   },
 
@@ -205,13 +205,15 @@ const formatters = {
    * @param {number} minutes - Total minutes
    * @returns {string} Formatted time
    */
-  formatElapsedTime: minutes => {
+  formatElapsedTime: (minutes) => {
     if (minutes < 60) {
       return `${minutes}m`;
     } else {
       const hours = Math.floor(minutes / 60);
       const remainingMinutes = minutes % 60;
-      return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+      return remainingMinutes > 0
+        ? `${hours}h ${remainingMinutes}m`
+        : `${hours}h`;
     }
   },
 

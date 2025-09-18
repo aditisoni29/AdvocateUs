@@ -31,7 +31,7 @@ router.get('/:docId/coedit-url', async (req, res, next) => {
     // Check ownership or explicit edit share
     const isOwner = doc.ownerId.equals(req.user._id);
     const canEdit = doc.sharedWith.some(
-      s => s.userId.equals(req.user._id) && s.permission === 'edit'
+      (s) => s.userId.equals(req.user._id) && s.permission === 'edit'
     );
     if (!isOwner && !canEdit) {
       return res.status(403).json({ message: 'Forbidden: no edit access' });
@@ -41,13 +41,11 @@ router.get('/:docId/coedit-url', async (req, res, next) => {
     const payload = {
       docKey: doc._id.toString(),
       user: { id: req.user._id.toString(), name: req.user.name },
-      permissions: { edit: true }
+      permissions: { edit: true },
     };
-    const token = jwt.sign(
-      payload,
-      process.env.ONLYOFFICE_JWT_SECRET,
-      { expiresIn: '1h' }
-    );
+    const token = jwt.sign(payload, process.env.ONLYOFFICE_JWT_SECRET, {
+      expiresIn: '1h',
+    });
 
     // Build iframe URL
     const docUrl = doc.url; // publicly accessible or signed elsewhere
@@ -58,8 +56,8 @@ router.get('/:docId/coedit-url', async (req, res, next) => {
       lang: 'en',
       customization: JSON.stringify({
         mode: 'edit',
-        user: { id: req.user._id.toString(), name: req.user.name }
-      })
+        user: { id: req.user._id.toString(), name: req.user.name },
+      }),
     });
     const coeditUrl = `${process.env.ONLYOFFICE_SERVER_URL}/web-apps/apps/api/documents/editor?${editorConfig}`;
 

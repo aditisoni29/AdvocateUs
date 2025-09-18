@@ -1,6 +1,7 @@
 import {
   AlertCircle,
-  Check, Clock,
+  Check,
+  Clock,
   CreditCard,
   Download,
   Edit,
@@ -10,7 +11,7 @@ import {
   Save,
   Search,
   Trash2,
-  X
+  X,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import api from '../../api/invoiceApi';
@@ -31,7 +32,7 @@ const InvoiceBillingSystem = () => {
     lawyerEmail: '',
     invoiceNumber: '',
     invoiceDate: new Date().toISOString().split('T')[0],
-    services: [{ description: '', quantity: 1, price: 0 }]
+    services: [{ description: '', quantity: 1, price: 0 }],
   });
 
   useEffect(() => {
@@ -44,95 +45,93 @@ const InvoiceBillingSystem = () => {
   }, []);
 
   const fetchInvoices = async () => {
-  try {
-    const res = await api.get('/');
-    const convertedData = res.data.map((invoice) => ({
-      id: invoice._id,
-      invoiceNumber: invoice.invoiceNumber,
-      clientName: invoice.clientName,
-      clientEmail: invoice.clientEmail,
-      lawyerName: invoice.lawyerName,
-      lawyerEmail: invoice.lawyerEmail,
-      totalAmount: invoice.totalAmount,
-      dateIssued: invoice.dateIssued.split('T')[0],
-      status: invoice.status,
-      services: invoice.services.map(service => ({
-        description: service.description,
-        quantity: service.quantity,
-        price: service.price
-      }))
-    }));
-    setInvoices(convertedData);
-  } catch (err) {
-    console.error(err);
-    addNotification("Failed to load invoices", 'error');
-  }
-};
-
+    try {
+      const res = await api.get('/');
+      const convertedData = res.data.map((invoice) => ({
+        id: invoice._id,
+        invoiceNumber: invoice.invoiceNumber,
+        clientName: invoice.clientName,
+        clientEmail: invoice.clientEmail,
+        lawyerName: invoice.lawyerName,
+        lawyerEmail: invoice.lawyerEmail,
+        totalAmount: invoice.totalAmount,
+        dateIssued: invoice.dateIssued.split('T')[0],
+        status: invoice.status,
+        services: invoice.services.map((service) => ({
+          description: service.description,
+          quantity: service.quantity,
+          price: service.price,
+        })),
+      }));
+      setInvoices(convertedData);
+    } catch (err) {
+      console.error(err);
+      addNotification('Failed to load invoices', 'error');
+    }
+  };
 
   const addNotification = (message, type = 'success') => {
     const notification = { id: Date.now(), message, type };
-    setNotifications(prev => [...prev, notification]);
+    setNotifications((prev) => [...prev, notification]);
     setTimeout(() => {
-      setNotifications(prev => prev.filter(n => n.id !== notification.id));
+      setNotifications((prev) => prev.filter((n) => n.id !== notification.id));
     }, 3000);
   };
 
   const calculateTotal = () => {
-    return formData.services.reduce((total, service) =>
-      total + (service.quantity * service.price), 0);
+    return formData.services.reduce(
+      (total, service) => total + service.quantity * service.price,
+      0
+    );
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-
-    console.log("SUBMITTING...");
-console.log("clientName:", formData.clientName);
-console.log("invoiceNumber:", formData.invoiceNumber);
-console.log("lawyerName:", formData.lawyerName);
-console.log("lawyerEmail:", formData.lawyerEmail);
-console.log("clientEmail:", formData.clientEmail);
+    console.log('SUBMITTING...');
+    console.log('clientName:', formData.clientName);
+    console.log('invoiceNumber:', formData.invoiceNumber);
+    console.log('lawyerName:', formData.lawyerName);
+    console.log('lawyerEmail:', formData.lawyerEmail);
+    console.log('clientEmail:', formData.clientEmail);
     if (
-  !formData.clientName.trim() ||
-  !formData.invoiceNumber.trim() ||
-  !formData.lawyerName.trim() ||
-  !formData.lawyerEmail.trim() ||
-  !formData.clientEmail.trim()
-) {
-  addNotification('Please fill in all required fields', 'error');
-  return;
-}
+      !formData.clientName.trim() ||
+      !formData.invoiceNumber.trim() ||
+      !formData.lawyerName.trim() ||
+      !formData.lawyerEmail.trim() ||
+      !formData.clientEmail.trim()
+    ) {
+      addNotification('Please fill in all required fields', 'error');
+      return;
+    }
 
+    const invoicePayload = {
+      invoiceNumber: formData.invoiceNumber,
+      clientName: formData.clientName,
+      clientEmail: formData.clientEmail,
+      lawyerName: formData.lawyerName,
+      lawyerEmail: formData.lawyerEmail,
+      totalAmount: calculateTotal(),
+      dateIssued: formData.invoiceDate,
+      status: 'Pending',
+      services: formData.services.map((service) => ({
+        description: service.description,
+        quantity: service.quantity,
+        price: service.price,
+      })),
+    };
 
-
-const invoicePayload = {
-  invoiceNumber: formData.invoiceNumber,
-  clientName: formData.clientName,
-  clientEmail: formData.clientEmail,
-  lawyerName: formData.lawyerName,
-  lawyerEmail: formData.lawyerEmail,
-  totalAmount: calculateTotal(),
-  dateIssued: formData.invoiceDate,
-  status: 'Pending',
-  services: formData.services.map(service => ({
-    description: service.description,
-    quantity: service.quantity,
-    price: service.price
-  }))
-};
-
-console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
+    console.log('Posting invoice payload:', invoicePayload); // ✅ after declaring
 
     try {
       await api.post('/', invoicePayload);
-      addNotification("Invoice created successfully");
+      addNotification('Invoice created successfully');
       setShowCreateForm(false);
       resetForm();
       fetchInvoices();
     } catch (err) {
       console.error(err);
-      addNotification("Failed to create invoice", 'error');
+      addNotification('Failed to create invoice', 'error');
     }
   };
 
@@ -144,44 +143,44 @@ console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
       lawyerEmail: '',
       invoiceNumber: '',
       invoiceDate: new Date().toISOString().split('T')[0],
-      services: [{ description: '', quantity: 1, price: 0 }]
+      services: [{ description: '', quantity: 1, price: 0 }],
     });
   };
 
   const markAsPaid = async (invoiceId) => {
     try {
-      const invoiceToUpdate = invoices.find(inv => inv.id === invoiceId);
+      const invoiceToUpdate = invoices.find((inv) => inv.id === invoiceId);
       if (!invoiceToUpdate) return;
       await api.put(`/${invoiceId}`, { ...invoiceToUpdate, status: 'Paid' });
-      addNotification("Invoice marked as paid");
+      addNotification('Invoice marked as paid');
       fetchInvoices();
     } catch (err) {
       console.error(err);
-      addNotification("Failed to mark as paid", 'error');
+      addNotification('Failed to mark as paid', 'error');
     }
   };
 
   const addService = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      services: [...prev.services, { description: '', quantity: 1, price: 0 }]
+      services: [...prev.services, { description: '', quantity: 1, price: 0 }],
     }));
   };
 
   const updateService = (index, field, value) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       services: prev.services.map((service, i) =>
         i === index ? { ...service, [field]: value } : service
-      )
+      ),
     }));
   };
 
   const removeService = (index) => {
     if (formData.services.length > 1) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        services: prev.services.filter((_, i) => i !== index)
+        services: prev.services.filter((_, i) => i !== index),
       }));
     }
   };
@@ -193,17 +192,17 @@ console.log("Posting invoice payload:", invoicePayload);  // ✅ after declaring
   const downloadPDF = (invoice) => {
     try {
       generatePDF(invoice);
-      addNotification("PDF downloaded successfully");
+      addNotification('PDF downloaded successfully');
     } catch (err) {
       console.error(err);
-      addNotification("Failed to download PDF", "error");
+      addNotification('Failed to download PDF', 'error');
     }
   };
 
   const sendEmail = (invoice) => {
     try {
       generatePDF(invoice);
-      const clientEmail = invoice.clientEmail || "";
+      const clientEmail = invoice.clientEmail || '';
       const subject = `Invoice #${invoice.invoiceNumber}`;
       const body = `
 Dear ${invoice.clientName},
@@ -216,37 +215,47 @@ Total Amount: ₹${invoice.totalAmount.toFixed(2)}
 Regards,
 AdvocateUs`.trim();
       const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(clientEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.open(gmailLink, "_blank");
+      window.open(gmailLink, '_blank');
     } catch (err) {
       console.error(err);
-      addNotification("Failed to generate PDF or open Gmail", "error");
+      addNotification('Failed to generate PDF or open Gmail', 'error');
     }
   };
 
-  const filteredInvoices = invoices.filter(invoice => {
-    const matchesSearch = invoice.clientName.toLowerCase().includes(searchTerm.toLowerCase()) || invoice.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'All' || invoice.status === statusFilter;
+  const filteredInvoices = invoices.filter((invoice) => {
+    const matchesSearch =
+      invoice.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      invoice.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      statusFilter === 'All' || invoice.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Paid': return 'invoice-status-paid';
-      case 'Pending': return 'invoice-status-pending';
-      case 'Overdue': return 'invoice-status-overdue';
-      default: return 'invoice-status-default';
+      case 'Paid':
+        return 'invoice-status-paid';
+      case 'Pending':
+        return 'invoice-status-pending';
+      case 'Overdue':
+        return 'invoice-status-overdue';
+      default:
+        return 'invoice-status-default';
     }
   };
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'Paid': return <Check className="w-4 h-4" />;
-      case 'Pending': return <Clock className="w-4 h-4" />;
-      case 'Overdue': return <AlertCircle className="w-4 h-4" />;
-      default: return null;
+      case 'Paid':
+        return <Check className="w-4 h-4" />;
+      case 'Pending':
+        return <Clock className="w-4 h-4" />;
+      case 'Overdue':
+        return <AlertCircle className="w-4 h-4" />;
+      default:
+        return null;
     }
   };
- 
 
   return (
     <div className="invoice-billing-system">
@@ -254,7 +263,9 @@ AdvocateUs`.trim();
       <header className="invoice-header">
         <div className="invoice-header-content">
           <div className="invoice-logo-section">
-            <span className="invoice-subtitle"><h1>Invoice Billing</h1></span>
+            <span className="invoice-subtitle">
+              <h1>Invoice Billing</h1>
+            </span>
           </div>
           <button
             onClick={() => setShowCreateForm(true)}
@@ -268,7 +279,7 @@ AdvocateUs`.trim();
 
       {/* Notifications */}
       <div className="invoice-notifications-container">
-        {notifications.map(notification => (
+        {notifications.map((notification) => (
           <div
             key={notification.id}
             className={`invoice-notification ${
@@ -304,111 +315,135 @@ AdvocateUs`.trim();
 
               <form onSubmit={handleSubmit} className="invoice-form">
                 <div className="invoice-form-grid">
-  <div>
-    <label className="invoice-form-label">Client Name *</label>
-    <input
-      type="text"
-      value={formData.clientName}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, clientName: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-  <div>
-    <label className="invoice-form-label">Invoice Number *</label>
-    <input
-      type="text"
-      value={formData.invoiceNumber}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, invoiceNumber: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-</div>
+                  <div>
+                    <label className="invoice-form-label">Client Name *</label>
+                    <input
+                      type="text"
+                      value={formData.clientName}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          clientName: e.target.value,
+                        }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="invoice-form-label">
+                      Invoice Number *
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.invoiceNumber}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          invoiceNumber: e.target.value,
+                        }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                </div>
 
-<div className="invoice-form-grid">
-  <div>
-    <label className="invoice-form-label">Client Email *</label>
-    <input
-      type="email"
-      value={formData.clientEmail}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-  <div>
-    <label className="invoice-form-label">Invoice Date</label>
-    <input
-      type="date"
-      value={formData.invoiceDate}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, invoiceDate: e.target.value }))
-      }
-      className="invoice-form-input"
-    />
-  </div>
-</div>
+                <div className="invoice-form-grid">
+                  <div>
+                    <label className="invoice-form-label">Client Email *</label>
+                    <input
+                      type="email"
+                      value={formData.clientEmail}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          clientEmail: e.target.value,
+                        }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="invoice-form-label">Invoice Date</label>
+                    <input
+                      type="date"
+                      value={formData.invoiceDate}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          invoiceDate: e.target.value,
+                        }))
+                      }
+                      className="invoice-form-input"
+                    />
+                  </div>
+                </div>
 
-<div className="invoice-form-grid">
-  <div>
-    <label className="invoice-form-label">Lawyer Name *</label>
-    <input
-      type="text"
-      value={formData.lawyerName}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, lawyerName: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-  <div>
-    <label className="invoice-form-label">Lawyer Email *</label>
-    <input
-      type="email"
-      value={formData.lawyerEmail}
-      onChange={(e) =>
-        setFormData((prev) => ({ ...prev, lawyerEmail: e.target.value }))
-      }
-      className="invoice-form-input"
-      required
-    />
-  </div>
-</div>
+                <div className="invoice-form-grid">
+                  <div>
+                    <label className="invoice-form-label">Lawyer Name *</label>
+                    <input
+                      type="text"
+                      value={formData.lawyerName}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          lawyerName: e.target.value,
+                        }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="invoice-form-label">Lawyer Email *</label>
+                    <input
+                      type="email"
+                      value={formData.lawyerEmail}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          lawyerEmail: e.target.value,
+                        }))
+                      }
+                      className="invoice-form-input"
+                      required
+                    />
+                  </div>
+                </div>
 
                 <div>
-  <label className="invoice-form-label">Client Email *</label>
-  <input
-    type="email"
-    value={formData.clientEmail}
-    onChange={(e) =>
-      setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))
-    }
-    className="invoice-form-input"
-    required
-  />
-</div>
-
+                  <label className="invoice-form-label">Client Email *</label>
+                  <input
+                    type="email"
+                    value={formData.clientEmail}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        clientEmail: e.target.value,
+                      }))
+                    }
+                    className="invoice-form-input"
+                    required
+                  />
+                </div>
 
                 <div>
-                  <label className="invoice-form-label">
-                    Invoice Date
-                  </label>
+                  <label className="invoice-form-label">Invoice Date</label>
                   <input
                     type="date"
                     value={formData.invoiceDate}
-                    onChange={(e) => setFormData(prev => ({ ...prev, invoiceDate: e.target.value }))}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        invoiceDate: e.target.value,
+                      }))
+                    }
                     className="invoice-form-input"
                   />
                 </div>
-                
 
                 <div>
                   <div className="invoice-form-section-header">
@@ -433,20 +468,30 @@ AdvocateUs`.trim();
                           <input
                             type="text"
                             value={service.description}
-                            onChange={(e) => updateService(index, 'description', e.target.value)}
+                            onChange={(e) =>
+                              updateService(
+                                index,
+                                'description',
+                                e.target.value
+                              )
+                            }
                             className="invoice-form-input"
                             placeholder="e.g., Legal Consultation"
                           />
                         </div>
                         <div className="invoice-service-field">
-                          <label className="invoice-form-label">
-                            Quantity
-                          </label>
+                          <label className="invoice-form-label">Quantity</label>
                           <input
                             type="number"
                             min="1"
                             value={service.quantity}
-                            onChange={(e) => updateService(index, 'quantity', parseInt(e.target.value) || 1)}
+                            onChange={(e) =>
+                              updateService(
+                                index,
+                                'quantity',
+                                parseInt(e.target.value) || 1
+                              )
+                            }
                             className="invoice-form-input"
                           />
                         </div>
@@ -458,15 +503,16 @@ AdvocateUs`.trim();
                             type="number"
                             min="0"
                             step="0.01"
-  placeholder="Enter price"
-  value={service.price === 0 ? '' : service.price}
-  onChange={(e) => {
-    let input = e.target.value;
-    input = input.replace(/^0+(?!\.)/, '');
-    const price = input === '' ? 0 : parseFloat(input);
-    updateService(index, 'price', price);
-  }}
-  className="invoice-form-input"
+                            placeholder="Enter price"
+                            value={service.price === 0 ? '' : service.price}
+                            onChange={(e) => {
+                              let input = e.target.value;
+                              input = input.replace(/^0+(?!\.)/, '');
+                              const price =
+                                input === '' ? 0 : parseFloat(input);
+                              updateService(index, 'price', price);
+                            }}
+                            className="invoice-form-input"
                           />
                         </div>
                         <div className="invoice-service-total-section">
@@ -491,8 +537,12 @@ AdvocateUs`.trim();
                   </div>
 
                   <div className="invoice-total-amount-display">
-                    <div className="invoice-total-amount-label">Total Amount:</div>
-                    <div className="invoice-total-amount-value">₹{calculateTotal().toFixed(2)}</div>
+                    <div className="invoice-total-amount-label">
+                      Total Amount:
+                    </div>
+                    <div className="invoice-total-amount-value">
+                      ₹{calculateTotal().toFixed(2)}
+                    </div>
                   </div>
                 </div>
 
@@ -504,10 +554,7 @@ AdvocateUs`.trim();
                   >
                     Cancel
                   </button>
-                  <button
-                    type="submit"
-                    className="invoice-submit-btn"
-                  >
+                  <button type="submit" className="invoice-submit-btn">
                     <Save className="w-4 h-4" />
                     <span>Create Invoice</span>
                   </button>
@@ -533,14 +580,29 @@ AdvocateUs`.trim();
 
               <div className="invoice-detail-grid">
                 <div>
-                  <h3 className="invoice-detail-section-title">Invoice Information</h3>
+                  <h3 className="invoice-detail-section-title">
+                    Invoice Information
+                  </h3>
                   <div className="invoice-detail-info-list">
-                    <p><span className="invoice-detail-label">Invoice Number:</span> {selectedInvoice.invoiceNumber}</p>
-                    <p><span className="invoice-detail-label">Client:</span> {selectedInvoice.clientName}</p>
-                    <p><span className="invoice-detail-label">Date:</span> {selectedInvoice.dateIssued}</p>
+                    <p>
+                      <span className="invoice-detail-label">
+                        Invoice Number:
+                      </span>{' '}
+                      {selectedInvoice.invoiceNumber}
+                    </p>
+                    <p>
+                      <span className="invoice-detail-label">Client:</span>{' '}
+                      {selectedInvoice.clientName}
+                    </p>
+                    <p>
+                      <span className="invoice-detail-label">Date:</span>{' '}
+                      {selectedInvoice.dateIssued}
+                    </p>
                     <div className="invoice-detail-status">
                       <span className="invoice-detail-label">Status:</span>
-                      <span className={`invoice-status-badge ${getStatusColor(selectedInvoice.status)}`}>
+                      <span
+                        className={`invoice-status-badge ${getStatusColor(selectedInvoice.status)}`}
+                      >
                         {getStatusIcon(selectedInvoice.status)}
                         <span>{selectedInvoice.status}</span>
                       </span>
@@ -549,7 +611,9 @@ AdvocateUs`.trim();
                 </div>
                 <div>
                   <h3 className="invoice-detail-section-title">Amount</h3>
-                  <p className="invoice-detail-total-amount">₹{selectedInvoice.totalAmount.toFixed(2)}</p>
+                  <p className="invoice-detail-total-amount">
+                    ₹{selectedInvoice.totalAmount.toFixed(2)}
+                  </p>
                 </div>
               </div>
 
@@ -560,18 +624,32 @@ AdvocateUs`.trim();
                     <thead>
                       <tr className="invoice-table-header-row">
                         <th className="invoice-table-header">Description</th>
-                        <th className="invoice-table-header text-center">Quantity</th>
-                        <th className="invoice-table-header text-right">Price</th>
-                        <th className="invoice-table-header text-right">Total</th>
+                        <th className="invoice-table-header text-center">
+                          Quantity
+                        </th>
+                        <th className="invoice-table-header text-right">
+                          Price
+                        </th>
+                        <th className="invoice-table-header text-right">
+                          Total
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {selectedInvoice.services.map((service, index) => (
                         <tr key={index}>
-                          <td className="invoice-table-cell">{service.description}</td>
-                          <td className="invoice-table-cell text-center">{service.quantity}</td>
-                          <td className="invoice-table-cell text-right">₹{service.price.toFixed(2)}</td>
-                          <td className="invoice-table-cell text-right">₹{(service.quantity * service.price).toFixed(2)}</td>
+                          <td className="invoice-table-cell">
+                            {service.description}
+                          </td>
+                          <td className="invoice-table-cell text-center">
+                            {service.quantity}
+                          </td>
+                          <td className="invoice-table-cell text-right">
+                            ₹{service.price.toFixed(2)}
+                          </td>
+                          <td className="invoice-table-cell text-right">
+                            ₹{(service.quantity * service.price).toFixed(2)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -656,43 +734,45 @@ AdvocateUs`.trim();
             <table className="invoice-list-table">
               <thead>
                 <tr className="invoice-table-header-row">
-                  <th className="invoice-table-header">
-                    Invoice Number
-                  </th>
-                  <th className="invoice-table-header">
-                    Client Name
-                  </th>
-                  <th className="invoice-table-header">
-                    Total Amount
-                  </th>
-                  <th className="invoice-table-header">
-                    Date Issued
-                  </th>
-                  <th className="invoice-table-header">
-                    Status
-                  </th>
-                  <th className="invoice-table-header">
-                    Actions
-                  </th>
+                  <th className="invoice-table-header">Invoice Number</th>
+                  <th className="invoice-table-header">Client Name</th>
+                  <th className="invoice-table-header">Total Amount</th>
+                  <th className="invoice-table-header">Date Issued</th>
+                  <th className="invoice-table-header">Status</th>
+                  <th className="invoice-table-header">Actions</th>
                 </tr>
               </thead>
               <tbody className="invoice-table-body">
                 {filteredInvoices.map((invoice) => (
-                  <tr key={invoice.id} className="invoice-table-row" onClick={() => setSelectedInvoice(invoice)}>
+                  <tr
+                    key={invoice.id}
+                    className="invoice-table-row"
+                    onClick={() => setSelectedInvoice(invoice)}
+                  >
                     <td className="invoice-table-cell">
-                      <div className="invoice-cell-text-bold">{invoice.invoiceNumber}</div>
+                      <div className="invoice-cell-text-bold">
+                        {invoice.invoiceNumber}
+                      </div>
                     </td>
                     <td className="invoice-table-cell">
-                      <div className="invoice-cell-text">{invoice.clientName}</div>
+                      <div className="invoice-cell-text">
+                        {invoice.clientName}
+                      </div>
                     </td>
                     <td className="invoice-table-cell">
-                      <div className="invoice-cell-text-bold">₹{invoice.totalAmount.toFixed(2)}</div>
+                      <div className="invoice-cell-text-bold">
+                        ₹{invoice.totalAmount.toFixed(2)}
+                      </div>
                     </td>
                     <td className="invoice-table-cell">
-                      <div className="invoice-cell-text">{invoice.dateIssued}</div>
+                      <div className="invoice-cell-text">
+                        {invoice.dateIssued}
+                      </div>
                     </td>
                     <td className="invoice-table-cell">
-                      <span className={`invoice-status-badge ${getStatusColor(invoice.status)}`}>
+                      <span
+                        className={`invoice-status-badge ${getStatusColor(invoice.status)}`}
+                      >
                         {getStatusIcon(invoice.status)}
                         <span>{invoice.status}</span>
                       </span>
@@ -700,21 +780,30 @@ AdvocateUs`.trim();
                     <td className="invoice-table-cell">
                       <div className="invoice-actions-cell">
                         <button
-                          onClick={(e) => { e.stopPropagation(); setSelectedInvoice(invoice); }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedInvoice(invoice);
+                          }}
                           className="invoice-icon-button"
                           title="View Details"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={(e) => { e.stopPropagation(); downloadPDF(invoice); }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            downloadPDF(invoice);
+                          }}
                           className="invoice-icon-button"
                           title="Download PDF"
                         >
                           <Download className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={(e) => { e.stopPropagation(); sendEmail(invoice); }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            sendEmail(invoice);
+                          }}
                           className="invoice-icon-button-green"
                           title="Send Email"
                         >
@@ -731,7 +820,9 @@ AdvocateUs`.trim();
           {filteredInvoices.length === 0 && (
             <div className="invoice-no-results">
               <div className="invoice-no-results-text">No invoices found</div>
-              <p className="invoice-no-results-subtext">Try adjusting your search or filter criteria</p>
+              <p className="invoice-no-results-subtext">
+                Try adjusting your search or filter criteria
+              </p>
             </div>
           )}
         </div>
@@ -748,7 +839,7 @@ AdvocateUs`.trim();
             <div className="invoice-stat-content">
               <p className="invoice-stat-label">Paid</p>
               <p className="invoice-stat-value invoice-stat-value-green">
-                {invoices.filter(i => i.status === 'Paid').length}
+                {invoices.filter((i) => i.status === 'Paid').length}
               </p>
             </div>
           </div>
@@ -756,7 +847,7 @@ AdvocateUs`.trim();
             <div className="invoice-stat-content">
               <p className="invoice-stat-label">Pending</p>
               <p className="invoice-stat-value invoice-stat-value-yellow">
-                {invoices.filter(i => i.status === 'Pending').length}
+                {invoices.filter((i) => i.status === 'Pending').length}
               </p>
             </div>
           </div>
@@ -764,7 +855,11 @@ AdvocateUs`.trim();
             <div className="invoice-stat-content">
               <p className="invoice-stat-label">Total Revenue</p>
               <p className="invoice-stat-value invoice-stat-value-blue">
-                ₹{invoices.filter(i => i.status === 'Paid').reduce((sum, invoice) => sum + invoice.totalAmount, 0).toFixed(2)}
+                ₹
+                {invoices
+                  .filter((i) => i.status === 'Paid')
+                  .reduce((sum, invoice) => sum + invoice.totalAmount, 0)
+                  .toFixed(2)}
               </p>
             </div>
           </div>

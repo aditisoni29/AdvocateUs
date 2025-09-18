@@ -1,13 +1,13 @@
 // src/utils/generatePDF.js
 
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 const generatePDF = (invoice) => {
   const doc = new jsPDF();
 
   doc.setFontSize(18);
-  doc.text("Invoice", 14, 22);
+  doc.text('Invoice', 14, 22);
 
   doc.setFontSize(12);
   doc.text(`Invoice Number: ${invoice.invoiceNumber}`, 14, 32);
@@ -16,7 +16,7 @@ const generatePDF = (invoice) => {
   doc.text(`Status: ${invoice.status}`, 14, 56);
   doc.text(`Total Amount: ₹${invoice.totalAmount.toFixed(2)}`, 14, 64);
 
-  const tableColumn = ["Description", "Quantity", "Price", "Total"];
+  const tableColumn = ['Description', 'Quantity', 'Price', 'Total'];
   const tableRows = [];
 
   invoice.services.forEach((item) => {

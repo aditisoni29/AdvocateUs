@@ -8,7 +8,7 @@ import {
   FaPaperPlane,
   FaSearch,
   FaEllipsisV,
-  FaComments
+  FaComments,
 } from 'react-icons/fa';
 import styled from 'styled-components';
 import {
@@ -49,7 +49,12 @@ function dedupeThreads(threads) {
 
 // Helper for avatar
 function getAvatar(user) {
-  if (!user) return <AvatarContainer><span>?</span></AvatarContainer>;
+  if (!user)
+    return (
+      <AvatarContainer>
+        <span>?</span>
+      </AvatarContainer>
+    );
   if (user.avatarUrl) {
     return <img src={user.avatarUrl} alt="avatar" className="user-avatar" />;
   }
@@ -114,16 +119,16 @@ const RcsChatRoom = ({ participantId }) => {
         setThreads(uniqueThreads);
 
         if (participantId) {
-          const existingThread = uniqueThreads.find(thread =>
-            thread.participantsDetails.some(p => p._id === participantId)
+          const existingThread = uniqueThreads.find((thread) =>
+            thread.participantsDetails.some((p) => p._id === participantId)
           );
           if (existingThread) {
             setSelectedThreadId(existingThread._id);
           } else {
             const newThreadRes = await api.post('/v1/chat/threads', {
-              participants: [currentUser._id, participantId]
+              participants: [currentUser._id, participantId],
             });
-            setThreads(prev => [...prev, newThreadRes.data]);
+            setThreads((prev) => [...prev, newThreadRes.data]);
             setSelectedThreadId(newThreadRes.data._id);
           }
         } else if (uniqueThreads.length > 0) {
@@ -167,7 +172,10 @@ const RcsChatRoom = ({ participantId }) => {
       }
     };
     const handleTyping = (data) => {
-      if (data.threadId === selectedThreadId && data.userId !== currentUser._id) {
+      if (
+        data.threadId === selectedThreadId &&
+        data.userId !== currentUser._id
+      ) {
         setOtherTyping(true);
         setTimeout(() => setOtherTyping(false), 3000);
       }
@@ -184,7 +192,10 @@ const RcsChatRoom = ({ participantId }) => {
   useEffect(() => {
     if (!socket || !selectedThreadId || !input.trim()) return;
     const timeout = setTimeout(() => {
-      socket.emit('typing', { threadId: selectedThreadId, userId: currentUser._id });
+      socket.emit('typing', {
+        threadId: selectedThreadId,
+        userId: currentUser._id,
+      });
     }, 500);
     return () => clearTimeout(timeout);
   }, [input, socket, selectedThreadId, currentUser]);
@@ -195,30 +206,30 @@ const RcsChatRoom = ({ participantId }) => {
   };
 
   const handleSend = async (e) => {
-      e.preventDefault();
-      if (!input.trim() || !selectedThreadId) return;
+    e.preventDefault();
+    if (!input.trim() || !selectedThreadId) return;
 
-      const newMessage = {
-        sender_id: currentUser._id,
-        thread_id: selectedThreadId,
-        message_text: input,
-        sent_at: new Date().toISOString()
-      };
+    const newMessage = {
+      sender_id: currentUser._id,
+      thread_id: selectedThreadId,
+      message_text: input,
+      sent_at: new Date().toISOString(),
+    };
 
-      setMessages((prev) => [...prev, newMessage]);
-      setInput('');
+    setMessages((prev) => [...prev, newMessage]);
+    setInput('');
 
-      try {
-        const res = await api.post('/v1/messages', newMessage);
-        socket.emit('sendMessage', res.data);
-      } catch (err) {
-        console.error('Error sending message:', err);
-      }
+    try {
+      const res = await api.post('/v1/messages', newMessage);
+      socket.emit('sendMessage', res.data);
+    } catch (err) {
+      console.error('Error sending message:', err);
+    }
   };
 
   const startNewChat = async (employee) => {
-    const existingThread = threads.find(thread =>
-      thread.participantsDetails.some(p => p._id === employee._id)
+    const existingThread = threads.find((thread) =>
+      thread.participantsDetails.some((p) => p._id === employee._id)
     );
     if (existingThread) {
       setSelectedThreadId(existingThread._id);
@@ -226,10 +237,10 @@ const RcsChatRoom = ({ participantId }) => {
     }
     try {
       const newThreadRes = await api.post('/v1/chat/threads', {
-        participants: [currentUser._id, employee._id]
+        participants: [currentUser._id, employee._id],
       });
       const newThread = newThreadRes.data;
-      setThreads(prev => [...prev, newThread]);
+      setThreads((prev) => [...prev, newThread]);
       setSelectedThreadId(newThread._id);
     } catch (err) {
       console.error('Error creating new thread:', err);
@@ -244,13 +255,20 @@ const RcsChatRoom = ({ participantId }) => {
 
   const selectedThread = threads.find((t) => t._id === selectedThreadId);
   const chatPartner = selectedThread ? findChatPartner(selectedThread) : null;
-  
-  const combinedList = [...threads, ...employees.filter(emp => !threads.some(t => t.participants.includes(emp._id)))];
-  const filteredList = combinedList.filter(item => {
-    const name = item.firstName || (item.participantsDetails ? findChatPartner(item)?.firstName : '');
+
+  const combinedList = [
+    ...threads,
+    ...employees.filter(
+      (emp) => !threads.some((t) => t.participants.includes(emp._id))
+    ),
+  ];
+  const filteredList = combinedList.filter((item) => {
+    const name =
+      item.firstName ||
+      (item.participantsDetails ? findChatPartner(item)?.firstName : '');
     return name?.toLowerCase().includes(searchTerm.toLowerCase());
   });
-  
+
   const StatusMessage = styled.div`
     padding: 1rem;
     text-align: center;
@@ -284,18 +302,26 @@ const RcsChatRoom = ({ participantId }) => {
                 const isActive = isThread && selectedThreadId === item._id;
 
                 if (!other) return null;
-                
+
                 return (
                   <ThreadItem
                     key={item._id}
-                    onClick={() => isThread ? setSelectedThreadId(item._id) : startNewChat(item)}
+                    onClick={() =>
+                      isThread
+                        ? setSelectedThreadId(item._id)
+                        : startNewChat(item)
+                    }
                     active={isActive}
                   >
                     {getAvatar(other)}
                     <ThreadMeta>
-                      <ThreadName>{other.firstName} {other.lastName}</ThreadName>
+                      <ThreadName>
+                        {other.firstName} {other.lastName}
+                      </ThreadName>
                       <span className="last-message-preview">
-                        {item.lastMessage?.text ? `${item.lastMessage.sender === currentUser._id ? 'You: ' : ''}${item.lastMessage.text}` : 'Start the conversation!'}
+                        {item.lastMessage?.text
+                          ? `${item.lastMessage.sender === currentUser._id ? 'You: ' : ''}${item.lastMessage.text}`
+                          : 'Start the conversation!'}
                       </span>
                     </ThreadMeta>
                     <OnlineStatus isOnline={other.isOnline} />
@@ -313,7 +339,9 @@ const RcsChatRoom = ({ participantId }) => {
               <ChatHeader>
                 <ChatHeaderDetails>
                   {getAvatar(chatPartner)}
-                  <span>{chatPartner.firstName} {chatPartner.lastName}</span>
+                  <span>
+                    {chatPartner.firstName} {chatPartner.lastName}
+                  </span>
                 </ChatHeaderDetails>
                 <ChatHeaderActions>
                   <IconButton title="More options">
@@ -327,7 +355,10 @@ const RcsChatRoom = ({ participantId }) => {
                   <StatusMessage>Loading messages...</StatusMessage>
                 ) : messages.length === 0 && selectedThreadId ? (
                   <EmptyChatState>
-                    <p>This is the beginning of your chat with {chatPartner.firstName}.</p>
+                    <p>
+                      This is the beginning of your chat with{' '}
+                      {chatPartner.firstName}.
+                    </p>
                   </EmptyChatState>
                 ) : (
                   messages.map((msg, idx) => {
@@ -337,7 +368,12 @@ const RcsChatRoom = ({ participantId }) => {
                         <MessageContent isMine={isMe}>
                           <span>{msg.message_text}</span>
                           <MessageTimestamp isMine={isMe}>
-                            {msg.sent_at ? new Date(msg.sent_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                            {msg.sent_at
+                              ? new Date(msg.sent_at).toLocaleTimeString([], {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })
+                              : ''}
                           </MessageTimestamp>
                         </MessageContent>
                       </MessageBubble>
@@ -377,7 +413,10 @@ const RcsChatRoom = ({ participantId }) => {
             </>
           ) : (
             <EmptyChatState>
-              <FaComments size={80} style={{ color: '#ccc', marginBottom: '1rem' }} />
+              <FaComments
+                size={80}
+                style={{ color: '#ccc', marginBottom: '1rem' }}
+              />
               <p>Select a contact to start a conversation.</p>
             </EmptyChatState>
           )}

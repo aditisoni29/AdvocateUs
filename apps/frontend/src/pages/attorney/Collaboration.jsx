@@ -11,7 +11,11 @@ const RealTimeCollaborationLanding = () => {
     try {
       // Create a new Firestore document with a random ID
       const newDocRef = doc(db, 'documents', crypto.randomUUID());
-      await setDoc(newDocRef, { title: 'Untitled Document', content: '', createdAt: new Date() });
+      await setDoc(newDocRef, {
+        title: 'Untitled Document',
+        content: '',
+        createdAt: new Date(),
+      });
       // Navigate to the newly created document page
       navigate(`/documents/${newDocRef.id}`);
     } catch (error) {

@@ -84,24 +84,28 @@ function TasksTab({ lawyerId }) {
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!lawyerId) return
-    setLoading(true)
+    if (!lawyerId) return;
+    setLoading(true);
     api
       .get(`/v1/lawyers/${lawyerId}/tasks`)
-      .then(res => setTasks(res.data))
-      .catch(err => toast.error('Failed to load tasks: ' + err.message))
-      .finally(() => setLoading(false))
-  }, [lawyerId])
+      .then((res) => setTasks(res.data))
+      .catch((err) => toast.error('Failed to load tasks: ' + err.message))
+      .finally(() => setLoading(false));
+  }, [lawyerId]);
 
   // Change handleAssignTask to async
   const handleAssignTask = async (e) => {
     e.preventDefault();
     if (!title.trim() || !description.trim() || !dueDate) return;
     try {
-      await api.post(`/v1/lawyers/${lawyerId}/tasks`, { title, description, dueDate });
+      await api.post(`/v1/lawyers/${lawyerId}/tasks`, {
+        title,
+        description,
+        dueDate,
+      });
       toast.success(`Task “${title}” assigned!`);
       setTitle('');
       setDescription('');
@@ -109,17 +113,34 @@ function TasksTab({ lawyerId }) {
       const { data } = await api.get(`/v1/lawyers/${lawyerId}/tasks`);
       setTasks(data);
     } catch (err) {
-      toast.error('Failed to assign task: ' + (err.response?.data?.error || err.message));
+      toast.error(
+        'Failed to assign task: ' + (err.response?.data?.error || err.message)
+      );
     }
   };
 
-  if (loading) return <div style={{ textAlign: 'center', padding: '2rem', fontSize: '1.1rem', color: '#64748b' }}>Loading tasks…</div>
+  if (loading)
+    return (
+      <div
+        style={{
+          textAlign: 'center',
+          padding: '2rem',
+          fontSize: '1.1rem',
+          color: '#64748b',
+        }}
+      >
+        Loading tasks…
+      </div>
+    );
 
   return (
     <div>
       <div style={containerStyle}>
         <div style={cardTitleStyle}>
-          <span role="img" aria-label="assign">📝</span> Assign New Task
+          <span role="img" aria-label="assign">
+            📝
+          </span>{' '}
+          Assign New Task
         </div>
         <form onSubmit={handleAssignTask}>
           <div style={formRowStyle}>
@@ -130,7 +151,7 @@ function TasksTab({ lawyerId }) {
                 type="text"
                 placeholder="Enter task title"
                 value={title}
-                onChange={e => setTitle(e.target.value)}
+                onChange={(e) => setTitle(e.target.value)}
               />
             </div>
             <div style={{ flex: 2, minWidth: 260 }}>
@@ -139,7 +160,7 @@ function TasksTab({ lawyerId }) {
                 style={{ ...inputStyle, minHeight: 48 }}
                 placeholder="Enter task description"
                 value={description}
-                onChange={e => setDescription(e.target.value)}
+                onChange={(e) => setDescription(e.target.value)}
               />
             </div>
             <div style={{ flex: 1, minWidth: 160 }}>
@@ -148,28 +169,46 @@ function TasksTab({ lawyerId }) {
                 style={inputStyle}
                 type="date"
                 value={dueDate}
-                onChange={e => setDueDate(e.target.value)}
+                onChange={(e) => setDueDate(e.target.value)}
               />
             </div>
           </div>
-          <button type="submit" style={buttonStyle}>Assign Task</button>
+          <button type="submit" style={buttonStyle}>
+            Assign Task
+          </button>
         </form>
       </div>
 
       <div style={{ ...containerStyle, marginTop: 40 }}>
         <div style={cardTitleStyle}>
-          <span role="img" aria-label="tasks">📋</span> Existing Tasks
+          <span role="img" aria-label="tasks">
+            📋
+          </span>{' '}
+          Existing Tasks
         </div>
         <hr style={{ margin: '16px 0 32px 0' }} />
         {tasks.length === 0 ? (
           <div style={emptyTasksStyle}>No tasks assigned yet.</div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            {tasks.map(task => (
+          <div
+            style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
+          >
+            {tasks.map((task) => (
               <div key={task._id || task.id} style={taskCardStyle}>
-                <div style={{ fontWeight: 600, fontSize: '1.18rem' }}>{task.title}</div>
-                <div style={{ color: '#374151', fontSize: '1.05rem' }}>{task.description}</div>
-                <div style={{ color: '#2563eb', fontWeight: 500, fontSize: '1rem', marginTop: 6 }}>
+                <div style={{ fontWeight: 600, fontSize: '1.18rem' }}>
+                  {task.title}
+                </div>
+                <div style={{ color: '#374151', fontSize: '1.05rem' }}>
+                  {task.description}
+                </div>
+                <div
+                  style={{
+                    color: '#2563eb',
+                    fontWeight: 500,
+                    fontSize: '1rem',
+                    marginTop: 6,
+                  }}
+                >
                   Due: {task.dueDate}
                 </div>
               </div>

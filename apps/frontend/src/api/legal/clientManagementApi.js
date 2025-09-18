@@ -30,8 +30,7 @@ export default {
   create: (data) => api.post('/clients', data),
   update: (id, data) => api.put(`/clients/${id}`, data),
   remove: (id) => {
-  console.log('DELETE URL:', `/clients/${id}`);
-  return api.delete(`/clients/${id}`);
-}
-
+    console.log('DELETE URL:', `/clients/${id}`);
+    return api.delete(`/clients/${id}`);
+  },
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from "../../utils/legal/axiosInstance.js"; // Adjust as needed
+import axios from '../../utils/legal/axiosInstance.js'; // Adjust as needed
 import { useNavigate, useLocation } from 'react-router-dom';
 
 const VerifyEmail = () => {
@@ -30,7 +30,8 @@ const VerifyEmail = () => {
         console.error(err);
         setStatus('error');
         setMessage(
-          err?.response?.data?.error || 'Failed to verify email. Please try again.'
+          err?.response?.data?.error ||
+            'Failed to verify email. Please try again.'
         );
       });
   }, [location, navigate]);

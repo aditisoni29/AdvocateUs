@@ -67,7 +67,9 @@ const BookAppointment = () => {
 
       try {
         // Use v1 availability route which expects lawyerId param
-        const response = await fetch(`/api/v1/availability/${lawyerId}?date=${selectedDate}`);
+        const response = await fetch(
+          `/api/v1/availability/${lawyerId}?date=${selectedDate}`
+        );
         const data = await response.json();
 
         if (!response.ok) {
@@ -85,7 +87,7 @@ const BookAppointment = () => {
     fetchAvailableSlots();
   }, [selectedDate, lawyerId]);
 
-  const handleInputChange = e => {
+  const handleInputChange = (e) => {
     const { name, value } = e.target;
     setConsultation({
       ...consultation,
@@ -93,13 +95,13 @@ const BookAppointment = () => {
     });
   };
 
-  const handleDateSelect = date => {
+  const handleDateSelect = (date) => {
     const formattedDate = date.toISOString().split('T')[0];
     setSelectedDate(formattedDate);
     setSelectedTime(''); // Reset time when date changes
   };
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!selectedDate || !selectedTime) {
@@ -119,12 +121,12 @@ const BookAppointment = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          lawyer_id: lawyerId,                 // backend expects snake_case
+          lawyer_id: lawyerId, // backend expects snake_case
           date: selectedDate,
           time: selectedTime,
-          mode: consultation.preferredMode,    // used by backend
-          notes: consultation.description,     // map description -> notes for backend
-          caseType: consultation.caseType
+          mode: consultation.preferredMode, // used by backend
+          notes: consultation.description, // map description -> notes for backend
+          caseType: consultation.caseType,
         }),
       });
 
@@ -140,7 +142,6 @@ const BookAppointment = () => {
       setError(err.message);
     }
   };
-
 
   if (loading) {
     return (
@@ -167,8 +168,13 @@ const BookAppointment = () => {
     return (
       <div className="error-container">
         <h2>Lawyer Not Found</h2>
-        <p>The lawyer you are looking for does not exist or has been removed.</p>
-        <button className="btn btn-primary" onClick={() => navigate('/find-lawyer')}>
+        <p>
+          The lawyer you are looking for does not exist or has been removed.
+        </p>
+        <button
+          className="btn btn-primary"
+          onClick={() => navigate('/find-lawyer')}
+        >
           Find Another Lawyer
         </button>
       </div>
@@ -182,21 +188,31 @@ const BookAppointment = () => {
         <div className="lawyer-preview">
           <div className="lawyer-card">
             <div className="lawyer-image">
-              <img src={lawyer.profileImage || '/api/placeholder/150/150'} alt={lawyer.name} />
+              <img
+                src={lawyer.profileImage || '/api/placeholder/150/150'}
+                alt={lawyer.name}
+              />
             </div>
             <div className="lawyer-info">
               <h2>{lawyer.name}</h2>
-              <p className="lawyer-specialty">{lawyer.specialties.join(', ')}</p>
+              <p className="lawyer-specialty">
+                {lawyer.specialties.join(', ')}
+              </p>
               <div className="lawyer-rating">
-                <span className="stars">{'★'.repeat(Math.floor(lawyer.rating))}</span>
+                <span className="stars">
+                  {'★'.repeat(Math.floor(lawyer.rating))}
+                </span>
                 <span className="rating-value">{lawyer.rating.toFixed(1)}</span>
-                <span className="reviews-count">({lawyer.reviewsCount} reviews)</span>
+                <span className="reviews-count">
+                  ({lawyer.reviewsCount} reviews)
+                </span>
               </div>
               <p className="lawyer-experience">
                 <strong>Experience:</strong> {lawyer.yearsOfExperience} years
               </p>
               <p className="lawyer-fees">
-                <strong>Consultation Fee:</strong> ${lawyer.consultationFee}/hour
+                <strong>Consultation Fee:</strong> ${lawyer.consultationFee}
+                /hour
               </p>
             </div>
           </div>
@@ -232,7 +248,9 @@ const BookAppointment = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="description">Brief Description of Your Case</label>
+                <label htmlFor="description">
+                  Brief Description of Your Case
+                </label>
                 <textarea
                   id="description"
                   name="description"
@@ -245,7 +263,9 @@ const BookAppointment = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="preferredMode">Preferred Consultation Mode</label>
+                <label htmlFor="preferredMode">
+                  Preferred Consultation Mode
+                </label>
                 <div className="consultation-mode-options">
                   <label
                     className={`mode-option ${consultation.preferredMode === 'video' ? 'selected' : ''}`}
@@ -297,8 +317,16 @@ const BookAppointment = () => {
 
               <div className="date-selection">
                 <h4>Available Dates</h4>
-                <div className="date-scroller" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
-                  {getNextTwoWeeks().map(date => {
+                <div
+                  className="date-scroller"
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '0.5rem',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  {getNextTwoWeeks().map((date) => {
                     const formattedDate = date.toISOString().split('T')[0];
                     return (
                       <button
@@ -308,23 +336,50 @@ const BookAppointment = () => {
                         style={{
                           padding: '0.5rem 1rem',
                           borderRadius: '6px',
-                          border: selectedDate === formattedDate ? '2px solid #b85c2b' : '1px solid #cfd8e3',
-                          background: selectedDate === formattedDate ? '#f5e7df' : '#fff',
-                          color: selectedDate === formattedDate ? '#b85c2b' : '#1a365d',
-                          fontWeight: selectedDate === formattedDate ? 600 : 400,
+                          border:
+                            selectedDate === formattedDate
+                              ? '2px solid #b85c2b'
+                              : '1px solid #cfd8e3',
+                          background:
+                            selectedDate === formattedDate ? '#f5e7df' : '#fff',
+                          color:
+                            selectedDate === formattedDate
+                              ? '#b85c2b'
+                              : '#1a365d',
+                          fontWeight:
+                            selectedDate === formattedDate ? 600 : 400,
                           cursor: 'pointer',
                           marginBottom: '0.5rem',
                         }}
                         onClick={() => handleDateSelect(date)}
                         aria-pressed={selectedDate === formattedDate}
                       >
-                        <span className="day-name" style={{ display: 'block', fontSize: '0.9rem' }}>
-                          {date.toLocaleDateString('en-US', { weekday: 'short' })}
+                        <span
+                          className="day-name"
+                          style={{ display: 'block', fontSize: '0.9rem' }}
+                        >
+                          {date.toLocaleDateString('en-US', {
+                            weekday: 'short',
+                          })}
                         </span>
-                        <span className="day-number" style={{ display: 'block', fontSize: '1.1rem', fontWeight: 600 }}>
+                        <span
+                          className="day-number"
+                          style={{
+                            display: 'block',
+                            fontSize: '1.1rem',
+                            fontWeight: 600,
+                          }}
+                        >
                           {date.getDate()}
                         </span>
-                        <span className="month-name" style={{ display: 'block', fontSize: '0.85rem', color: '#8a99b3' }}>
+                        <span
+                          className="month-name"
+                          style={{
+                            display: 'block',
+                            fontSize: '0.85rem',
+                            color: '#8a99b3',
+                          }}
+                        >
                           {date.toLocaleDateString('en-US', { month: 'short' })}
                         </span>
                       </button>
@@ -333,23 +388,24 @@ const BookAppointment = () => {
                 </div>
               </div>
 
-        {selectedDate && (
+              {selectedDate && (
                 <div className="time-selection">
                   <h4>Available Time Slots</h4>
                   {availableSlots.length === 0 ? (
                     <p className="no-slots">
-                      No time slots available for this date. Please select another date.
+                      No time slots available for this date. Please select
+                      another date.
                     </p>
                   ) : (
                     <div className="time-slots">
-            {availableSlots.map(slot => (
+                      {availableSlots.map((slot) => (
                         <button
-              key={`${slot.start}-${slot.end}-${slot.mode}`}
+                          key={`${slot.start}-${slot.end}-${slot.mode}`}
                           type="button"
-              className={`time-slot ${selectedTime === slot.start ? 'selected' : ''}`}
-              onClick={() => setSelectedTime(slot.start)}
+                          className={`time-slot ${selectedTime === slot.start ? 'selected' : ''}`}
+                          onClick={() => setSelectedTime(slot.start)}
                         >
-              {slot.start}
+                          {slot.start}
                         </button>
                       ))}
                     </div>
@@ -393,7 +449,11 @@ const BookAppointment = () => {
             </div>
 
             <div className="form-actions">
-              <button type="button" className="btn btn-secondary" onClick={() => navigate(-1)}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => navigate(-1)}
+              >
                 Cancel
               </button>
               <button type="submit" className="btn btn-primary">

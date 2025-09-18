@@ -1,10 +1,10 @@
 // models/User.js
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import mongoose from "mongoose";
-import { customAlphabet } from "nanoid";
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
+import { customAlphabet } from 'nanoid';
 
-const nanoid = customAlphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", 8);
+const nanoid = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 8);
 
 const userSchema = new mongoose.Schema(
   {
@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, "Invalid email"],
+      match: [/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i, 'Invalid email'],
     },
     password: {
       type: String,
@@ -60,18 +60,18 @@ const userSchema = new mongoose.Schema(
     },
     authProvider: {
       type: String,
-      enum: ["local", "google", "facebook"],
-      default: "local",
+      enum: ['local', 'google', 'facebook'],
+      default: 'local',
     },
     role: {
       type: String,
       required: true,
-      enum: ["client", "lawyer", "firm", "admin", "employee"],
+      enum: ['client', 'lawyer', 'firm', 'admin', 'employee'],
     },
     userType: {
       type: String,
-      enum: ["client", "lawyer", "firm", "admin", "employee"],
-      default: "client",
+      enum: ['client', 'lawyer', 'firm', 'admin', 'employee'],
+      default: 'client',
     },
     idProof: String,
     isEmailVerified: { type: Boolean, default: false },
@@ -83,8 +83,8 @@ const userSchema = new mongoose.Schema(
     calendar_linked: { type: Boolean, default: false },
     calendar_provider: {
       type: String,
-      enum: ["google", "outlook", "apple", "none"],
-      default: "none",
+      enum: ['google', 'outlook', 'apple', 'none'],
+      default: 'none',
     },
     calendar_credentials: {
       access_token: { type: String },
@@ -95,19 +95,19 @@ const userSchema = new mongoose.Schema(
     updatedAt: { type: Date, default: Date.now },
   },
   {
-    discriminatorKey: "role",
+    discriminatorKey: 'role',
     timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
   }
 );
 
-userSchema.pre("save", async function (next) {
-  if (this.isModified("password") && this.password) {
+userSchema.pre('save', async function (next) {
+  if (this.isModified('password') && this.password) {
     // If password is already a bcrypt hash, skip re-hashing
     if (
-      !this.password.startsWith("$2b$") &&
-      !this.password.startsWith("$2a$")
+      !this.password.startsWith('$2b$') &&
+      !this.password.startsWith('$2a$')
     ) {
       const salt = await bcrypt.genSalt(10);
       this.password = await bcrypt.hash(this.password, salt);
@@ -125,7 +125,7 @@ userSchema.methods.generateAccessToken = function () {
       role: this.role,
     },
     process.env.JWT_SECRET,
-    { expiresIn: "7d" }
+    { expiresIn: '7d' }
   );
 };
 
@@ -137,7 +137,7 @@ userSchema.methods.generateRefreshToken = function () {
       role: this.role,
     },
     process.env.REFRESH_TOKEN_SECRET,
-    { expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "30d" }
+    { expiresIn: process.env.REFRESH_TOKEN_EXPIRY || '30d' }
   );
 };
 
@@ -150,7 +150,7 @@ userSchema.methods.generateAuthToken = function () {
       role: this.role,
     },
     process.env.JWT_SECRET,
-    { expiresIn: "7d" }
+    { expiresIn: '7d' }
   );
 };
 
@@ -158,6 +158,6 @@ userSchema.methods.comparePassword = function (plain) {
   return bcrypt.compare(plain, this.password);
 };
 
-const User = mongoose.models.User || mongoose.model("User", userSchema);
+const User = mongoose.models.User || mongoose.model('User', userSchema);
 
 export default User;

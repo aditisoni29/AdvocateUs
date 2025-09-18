@@ -2,7 +2,8 @@
 
 import axios from 'axios';
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
+const BASE_URL =
+  process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -17,8 +18,16 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     // Check both possible token keys
-    const token = (localStorage.getItem('token') || localStorage.getItem('authToken') || '').trim();
-    if (token && token.toLowerCase() !== 'null' && token.toLowerCase() !== 'undefined') {
+    const token = (
+      localStorage.getItem('token') ||
+      localStorage.getItem('authToken') ||
+      ''
+    ).trim();
+    if (
+      token &&
+      token.toLowerCase() !== 'null' &&
+      token.toLowerCase() !== 'undefined'
+    ) {
       config.headers['Authorization'] = `Bearer ${token}`;
     } else {
       // Ensure no bad header leaks through

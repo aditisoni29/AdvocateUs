@@ -8,7 +8,7 @@ const ChatThreadSchema = new Schema({
   firm_id: { type: Schema.Types.ObjectId, ref: 'Firm', required: false },
   participants: [{ type: Schema.Types.ObjectId, ref: 'User' }],
   created_by: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  created_at: { type: Date, default: Date.now }
+  created_at: { type: Date, default: Date.now },
 });
 
 const ChatThread = mongoose.model('ChatThread', ChatThreadSchema);

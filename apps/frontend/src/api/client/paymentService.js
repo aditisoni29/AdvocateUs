@@ -12,10 +12,10 @@ class PaymentService {
    */
   async createPaymentIntent(lawyerId, appointmentData) {
     try {
-      const response = await api.post(
-        '/payments/create-intent',
-        { lawyerId, ...appointmentData }
-      );
+      const response = await api.post('/payments/create-intent', {
+        lawyerId,
+        ...appointmentData,
+      });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -30,10 +30,10 @@ class PaymentService {
    */
   async confirmPayment(paymentIntentId, paymentMethodData) {
     try {
-      const response = await api.post(
-        '/payments/confirm-payment',
-        { paymentIntentId, paymentMethodData }
-      );
+      const response = await api.post('/payments/confirm-payment', {
+        paymentIntentId,
+        paymentMethodData,
+      });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -117,7 +117,10 @@ class PaymentService {
    */
   async requestRefund(paymentId, refundData) {
     try {
-      const response = await api.post(`/payments/${paymentId}/refund`, refundData);
+      const response = await api.post(
+        `/payments/${paymentId}/refund`,
+        refundData
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -131,7 +134,9 @@ class PaymentService {
    */
   async downloadInvoice(paymentId) {
     try {
-      const response = await api.get(`/payments/${paymentId}/invoice`, { responseType: 'blob' });
+      const response = await api.get(`/payments/${paymentId}/invoice`, {
+        responseType: 'blob',
+      });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -145,7 +150,8 @@ class PaymentService {
    */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
+    const errorMessage =
+      error.response?.data?.message || 'An unexpected error occurred';
     return new Error(errorMessage);
   }
 }

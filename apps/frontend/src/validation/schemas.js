@@ -10,11 +10,8 @@ export const loginSchema = yup.object().shape({
     .string()
     .email('Please enter a valid email address')
     .required('Email is required'),
-  password: yup
-    .string()
-    .required('Password is required'),
-  rememberMe: yup
-    .boolean()
+  password: yup.string().required('Password is required'),
+  rememberMe: yup.boolean(),
 });
 
 // Registration form validation schema
@@ -36,10 +33,13 @@ export const registrationSchema = yup.object().shape({
     .string()
     .required('Password is required')
     .min(8, 'Password must be at least 8 characters')
-    .matches(passwordPattern, 'Password must contain at least one uppercase letter, one number, and one special character'),
+    .matches(
+      passwordPattern,
+      'Password must contain at least one uppercase letter, one number, and one special character'
+    ),
   agreeTerms: yup
     .boolean()
-    .oneOf([true], 'You must agree to the terms and conditions')
+    .oneOf([true], 'You must agree to the terms and conditions'),
 });
 
 // Profile update validation schema
@@ -51,24 +51,26 @@ export const profileUpdateSchema = yup.object().shape({
   phone: yup
     .string()
     .matches(phonePattern, 'Please enter a valid phone number'),
-  currentPassword: yup
-    .string()
-    .when('newPassword', {
-      is: (val) => val && val.length > 0,
-      then: yup.string().required('Current password is required to set a new password')
-    }),
+  currentPassword: yup.string().when('newPassword', {
+    is: (val) => val && val.length > 0,
+    then: yup
+      .string()
+      .required('Current password is required to set a new password'),
+  }),
   newPassword: yup
     .string()
     .min(8, 'Password must be at least 8 characters')
-    .matches(passwordPattern, 'Password must contain at least one uppercase letter, one number, and one special character'),
-  confirmNewPassword: yup
-    .string()
-    .when('newPassword', {
-      is: (val) => val && val.length > 0,
-      then: yup.string()
-        .oneOf([yup.ref('newPassword')], 'Passwords must match')
-        .required('Please confirm your new password')
-    })
+    .matches(
+      passwordPattern,
+      'Password must contain at least one uppercase letter, one number, and one special character'
+    ),
+  confirmNewPassword: yup.string().when('newPassword', {
+    is: (val) => val && val.length > 0,
+    then: yup
+      .string()
+      .oneOf([yup.ref('newPassword')], 'Passwords must match')
+      .required('Please confirm your new password'),
+  }),
 });
 
 // Case form validation schema
@@ -82,28 +84,20 @@ export const caseSchema = yup.object().shape({
     .string()
     .required('Case description is required')
     .min(20, 'Description must be at least 20 characters'),
-  caseType: yup
-    .string()
-    .required('Case type is required'),
-  priority: yup
-    .string()
-    .required('Priority level is required'),
-  documents: yup
-    .array()
-    .of(
-      yup.object().shape({
-        name: yup.string().required(),
-        type: yup.string().required(),
-        size: yup.number().max(10485760, 'File size must not exceed 10MB')
-      })
-    )
+  caseType: yup.string().required('Case type is required'),
+  priority: yup.string().required('Priority level is required'),
+  documents: yup.array().of(
+    yup.object().shape({
+      name: yup.string().required(),
+      type: yup.string().required(),
+      size: yup.number().max(10485760, 'File size must not exceed 10MB'),
+    })
+  ),
 });
 
 // Appointment booking validation schema
 export const appointmentSchema = yup.object().shape({
-  caseType: yup
-    .string()
-    .required('Case type is required'),
+  caseType: yup.string().required('Case type is required'),
   description: yup
     .string()
     .required('Description is required')
@@ -112,12 +106,10 @@ export const appointmentSchema = yup.object().shape({
     .date()
     .min(new Date(), 'Appointment date must be in the future')
     .required('Preferred date is required'),
-  preferredTime: yup
-    .string()
-    .required('Preferred time is required'),
+  preferredTime: yup.string().required('Preferred time is required'),
   duration: yup
     .number()
     .min(30, 'Minimum duration is 30 minutes')
     .max(180, 'Maximum duration is 3 hours')
-    .required('Duration is required')
-}); 
+    .required('Duration is required'),
+});

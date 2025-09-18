@@ -43,11 +43,13 @@ const AppointmentsPage = () => {
         ) : appointments.length === 0 ? (
           <div className="empty-message">No appointments found.</div>
         ) : (
-          appointments.map(appt => (
+          appointments.map((appt) => (
             <div className="dashboard-card" key={appt.id}>
               <div className="card-header">
                 <h3>{appt.lawyer}</h3>
-                <span className={`appointment-status ${appt.status}`}>{appt.status}</span>
+                <span className={`appointment-status ${appt.status}`}>
+                  {appt.status}
+                </span>
               </div>
               <div className="card-content">
                 <p>

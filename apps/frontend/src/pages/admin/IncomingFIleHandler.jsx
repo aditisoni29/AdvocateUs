@@ -5,7 +5,7 @@ import FolderPickerModal from '../components/FolderPickerModal';
 
 export default function IncomingFileHandler() {
   const [incomingFile, setIncomingFile] = useState(null);
-  const [folders]      = useState(['Legal Docs', 'Invoices', 'Evidence']);
+  const [folders] = useState(['Legal Docs', 'Invoices', 'Evidence']);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
@@ -19,19 +19,19 @@ export default function IncomingFileHandler() {
 
   const handleSelect = async (folderName) => {
     await axios.post('/document/save-to-folder', {
-      fileName:   incomingFile,
-      folderName
+      fileName: incomingFile,
+      folderName,
     });
     setShowModal(false);
   };
 
   return (
     <FolderPickerModal
-      isOpen   = {showModal}
-      fileName = {incomingFile}
-      folders  = {folders}
-      onSelect = {handleSelect}
-      onClose  = {() => setShowModal(false)}
+      isOpen={showModal}
+      fileName={incomingFile}
+      folders={folders}
+      onSelect={handleSelect}
+      onClose={() => setShowModal(false)}
     />
   );
 }

@@ -16,7 +16,11 @@ export default function Navbar() {
 
   useEffect(() => {
     async function fetchFirm() {
-      if (currentUser && currentUser.role === 'employee' && currentUser.firmId) {
+      if (
+        currentUser &&
+        currentUser.role === 'employee' &&
+        currentUser.firmId
+      ) {
         try {
           const res = await axios.get(`/api/v1/lawfirms/${currentUser.firmId}`);
           setFirmName(res.data?.name || '');
@@ -40,10 +44,23 @@ export default function Navbar() {
 
       {/* Show firm name and LMD if employee */}
       {currentUser && currentUser.role === 'employee' && (
-        <div style={{ marginLeft: 24, fontSize: 15, color: '#2563eb', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div
+          style={{
+            marginLeft: 24,
+            fontSize: 15,
+            color: '#2563eb',
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 16,
+          }}
+        >
           Employee at {firmName || 'Firm'}
           <span style={{ color: '#64748b', fontWeight: 500, fontSize: 14 }}>
-            LMD: {currentUser.updatedAt ? new Date(currentUser.updatedAt).toLocaleDateString() : ''}
+            LMD:{' '}
+            {currentUser.updatedAt
+              ? new Date(currentUser.updatedAt).toLocaleDateString()
+              : ''}
           </span>
         </div>
       )}
@@ -55,11 +72,19 @@ export default function Navbar() {
       >
         {mobileMenuOpen ? (
           <svg viewBox="0 0 24 24">
-            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" />
+            <path
+              d="M18 6L6 18M6 6l12 12"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
           </svg>
         ) : (
           <svg viewBox="0 0 24 24">
-            <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2" />
+            <path
+              d="M3 6h18M3 12h18M3 18h18"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
           </svg>
         )}
       </button>
@@ -80,11 +105,12 @@ export default function Navbar() {
           </li>
         ))}
         <li className="auth-link">
-<Link 
-  to={isActive('/login') ? '/signup' : '/login'} 
-  className={`btn ${isActive('/login') || isActive('/signup') ? 'active' : ''}`}>
-  {isActive('/login') ? 'Sign Up' : 'Login'}
-</Link>
+          <Link
+            to={isActive('/login') ? '/signup' : '/login'}
+            className={`btn ${isActive('/login') || isActive('/signup') ? 'active' : ''}`}
+          >
+            {isActive('/login') ? 'Sign Up' : 'Login'}
+          </Link>
         </li>
       </ul>
     </nav>

@@ -71,7 +71,18 @@ export default function PdfGenerationLanding() {
       // Convert form to JSON
       dataToSend = { ...vakForm };
       // Simple validation
-      if (!vakForm.courtName || !vakForm.district || !vakForm.caseNumber || !vakForm.year || !vakForm.appellant || !vakForm.respondent || !vakForm.clientName || !vakForm.advocateName || !vakForm.date || !vakForm.month) {
+      if (
+        !vakForm.courtName ||
+        !vakForm.district ||
+        !vakForm.caseNumber ||
+        !vakForm.year ||
+        !vakForm.appellant ||
+        !vakForm.respondent ||
+        !vakForm.clientName ||
+        !vakForm.advocateName ||
+        !vakForm.date ||
+        !vakForm.month
+      ) {
         setError('Please fill all required fields.');
         return;
       }
@@ -79,12 +90,15 @@ export default function PdfGenerationLanding() {
       dataToSend = jsonData;
     }
     if (!fileToUse) {
-      setError('Please upload a .docx template or select the Vakalatnama template.');
+      setError(
+        'Please upload a .docx template or select the Vakalatnama template.'
+      );
       return;
     }
     let parsed;
     try {
-      parsed = templateType === 'vakalatnama' ? dataToSend : JSON.parse(jsonData);
+      parsed =
+        templateType === 'vakalatnama' ? dataToSend : JSON.parse(jsonData);
     } catch {
       setError('Invalid JSON data.');
       return;
@@ -99,14 +113,15 @@ export default function PdfGenerationLanding() {
     setProgress(0);
 
     try {
-      const base = process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
+      const base =
+        process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
       const token = localStorage.getItem('token');
       const resp = await fetch(`${base}/gen`, {
         method: 'POST',
         body: formData,
         headers: {
-          'Authorization': `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       });
       if (!resp.ok) {
         const body = await resp.json();
@@ -384,7 +399,9 @@ export default function PdfGenerationLanding() {
         <div className="pdfgen-header">
           <FileText color="#6366f1" size={52} />
           <h1 className="pdfgen-title">Auto Document Generation</h1>
-          <p className="pdfgen-subtitle">Generate professional documents from your templates in seconds.</p>
+          <p className="pdfgen-subtitle">
+            Generate professional documents from your templates in seconds.
+          </p>
         </div>
         {/* Template selection UI */}
         <div className="pdfgen-template-select">
@@ -428,13 +445,20 @@ export default function PdfGenerationLanding() {
                 tabIndex={0}
                 role="button"
                 aria-label="Upload .docx Template"
-                onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && document.getElementById('templateInput').click()}
+                onKeyDown={(e) =>
+                  (e.key === 'Enter' || e.key === ' ') &&
+                  document.getElementById('templateInput').click()
+                }
               >
                 <UploadCloud color="#6366f1" size={36} />
                 {templateFile ? (
-                  <span className="pdfgen-upload-file">{templateFile.name}</span>
+                  <span className="pdfgen-upload-file">
+                    {templateFile.name}
+                  </span>
                 ) : (
-                  <span className="pdfgen-upload-text">Click or tap to select a .docx file</span>
+                  <span className="pdfgen-upload-text">
+                    Click or tap to select a .docx file
+                  </span>
                 )}
                 <input
                   id="templateInput"
@@ -587,11 +611,7 @@ export default function PdfGenerationLanding() {
           )}
           {error && <p className="pdfgen-error">{error}</p>}
           <div style={{ position: 'relative' }}>
-            <button
-              type="submit"
-              disabled={loading}
-              className="pdfgen-btn"
-            >
+            <button type="submit" disabled={loading} className="pdfgen-btn">
               {loading
                 ? progress < 100
                   ? `Uploading… ${progress}%`
@@ -617,7 +637,9 @@ export default function PdfGenerationLanding() {
           >
             <CheckCircle color="#22c55e" size={32} />
             <div>
-              <span className="pdfgen-success-text">Your document is ready!</span>
+              <span className="pdfgen-success-text">
+                Your document is ready!
+              </span>
               <a
                 href={downloadUrl}
                 target="_blank"

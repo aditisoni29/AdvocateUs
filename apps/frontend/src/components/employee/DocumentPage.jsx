@@ -13,6 +13,4 @@ const DocumentPage = ({ match }) => {
   );
 };
 
-
-
 export default DocumentPage;

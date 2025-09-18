@@ -1,11 +1,14 @@
 // src/routes/folders.js
 import express from 'express';
 import mongoose from 'mongoose';
-import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import {
+  requireRoles,
+  verifyJwt,
+} from '../../middlewares/auth/auth.middleware.js';
 import { AuditLog, Folder } from '../../models/client/index.js';
 
 const router = express.Router();
-const isValidObjectId = id => mongoose.Types.ObjectId.isValid(id);
+const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
 // Apply authentication & client-only guard to all folder routes:
 router.use(verifyJwt, requireRoles('client'));
@@ -13,10 +16,10 @@ router.use(verifyJwt, requireRoles('client'));
 // helper to log folder operations
 async function logFolderAudit(userId, folderId, action, ip) {
   await AuditLog.create({
-    docId:    folderId,       // re-use docId field for folder operations
+    docId: folderId, // re-use docId field for folder operations
     userId,
-    action:   `folder:${action}`,
-    ip
+    action: `folder:${action}`,
+    ip,
   });
 }
 
@@ -24,7 +27,9 @@ async function logFolderAudit(userId, folderId, action, ip) {
 // GET /api/folders
 router.get('/', async (req, res, next) => {
   try {
-    const folders = await Folder.find({ ownerId: req.user.id }).sort({ createdAt: 1 });
+    const folders = await Folder.find({ ownerId: req.user.id }).sort({
+      createdAt: 1,
+    });
     res.json(folders);
   } catch (err) {
     next(err);
@@ -41,9 +46,9 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid parentId' });
     }
     const folder = await Folder.create({
-      ownerId:  req.user.id,
+      ownerId: req.user.id,
       name,
-      parentId
+      parentId,
     });
     await logFolderAudit(req.user.id, folder._id, 'create', req.ip);
     res.status(201).json(folder);
@@ -95,7 +100,7 @@ router.delete('/:folderId', async (req, res, next) => {
     }
     const folder = await Folder.findOneAndDelete({
       _id: folderId,
-      ownerId: req.user.id
+      ownerId: req.user.id,
     });
     if (!folder) {
       return res.status(404).json({ message: 'Folder not found' });

@@ -8,7 +8,8 @@ const helpers = {
    * @returns {string} Random ID
    */
   generateRandomId: (length = 10) => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const chars =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';
     for (let i = 0; i < length; i++) {
       result += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -58,7 +59,7 @@ const helpers = {
    * @param {Object} obj - Object to clone
    * @returns {Object} Cloned object
    */
-  deepClone: obj => {
+  deepClone: (obj) => {
     if (obj === null || typeof obj !== 'object') {
       return obj;
     }
@@ -68,12 +69,12 @@ const helpers = {
     }
 
     if (obj instanceof Array) {
-      return obj.map(item => helpers.deepClone(item));
+      return obj.map((item) => helpers.deepClone(item));
     }
 
     if (obj instanceof Object) {
       const copy = {};
-      Object.keys(obj).forEach(key => {
+      Object.keys(obj).forEach((key) => {
         copy[key] = helpers.deepClone(obj[key]);
       });
       return copy;
@@ -91,7 +92,12 @@ const helpers = {
   isEqual: (obj1, obj2) => {
     if (obj1 === obj2) return true;
 
-    if (obj1 === null || obj2 === null || typeof obj1 !== 'object' || typeof obj2 !== 'object') {
+    if (
+      obj1 === null ||
+      obj2 === null ||
+      typeof obj1 !== 'object' ||
+      typeof obj2 !== 'object'
+    ) {
       return obj1 === obj2;
     }
 
@@ -100,7 +106,9 @@ const helpers = {
 
     if (keys1.length !== keys2.length) return false;
 
-    return keys1.every(key => keys2.includes(key) && helpers.isEqual(obj1[key], obj2[key]));
+    return keys1.every(
+      (key) => keys2.includes(key) && helpers.isEqual(obj1[key], obj2[key])
+    );
   },
 
   /**
@@ -151,7 +159,9 @@ const helpers = {
 
       // Handle strings
       if (typeof a[key] === 'string' && typeof b[key] === 'string') {
-        return ascending ? a[key].localeCompare(b[key]) : b[key].localeCompare(a[key]);
+        return ascending
+          ? a[key].localeCompare(b[key])
+          : b[key].localeCompare(a[key]);
       }
 
       // Handle numbers
@@ -176,7 +186,7 @@ const helpers = {
    * Add URL search params without page refresh
    * @param {Object} params - Key-value pairs to add to URL
    */
-  updateUrlParams: params => {
+  updateUrlParams: (params) => {
     const url = new URL(window.location.href);
     Object.entries(params).forEach(([key, value]) => {
       if (value === null || value === undefined) {
@@ -207,7 +217,7 @@ const helpers = {
    * @param {string} filename - Filename with extension
    * @returns {string} File extension
    */
-  getFileExtension: filename => {
+  getFileExtension: (filename) => {
     if (!filename) return '';
     return filename.split('.').pop().toLowerCase();
   },
@@ -217,7 +227,7 @@ const helpers = {
    * @param {string} fileType - MIME type or file extension
    * @returns {string} Icon name
    */
-  getFileIcon: fileType => {
+  getFileIcon: (fileType) => {
     const type = fileType.toLowerCase();
 
     // Common document types
@@ -243,14 +253,20 @@ const helpers = {
       return 'file-excel';
     }
 
-    if (type.includes('powerpoint') || type.endsWith('.ppt') || type.endsWith('.pptx')) {
+    if (
+      type.includes('powerpoint') ||
+      type.endsWith('.ppt') ||
+      type.endsWith('.pptx')
+    ) {
       return 'file-powerpoint';
     }
 
     // Images
     if (
       type.includes('image') ||
-      ['.jpg', '.jpeg', '.png', '.gif', '.svg'].some(ext => type.endsWith(ext))
+      ['.jpg', '.jpeg', '.png', '.gif', '.svg'].some((ext) =>
+        type.endsWith(ext)
+      )
     ) {
       return 'file-image';
     }
@@ -261,7 +277,9 @@ const helpers = {
     }
 
     // Compressed files
-    if (['.zip', '.rar', '.7z', '.tar', '.gz'].some(ext => type.endsWith(ext))) {
+    if (
+      ['.zip', '.rar', '.7z', '.tar', '.gz'].some((ext) => type.endsWith(ext))
+    ) {
       return 'file-archive';
     }
 
@@ -274,7 +292,7 @@ const helpers = {
    * @param {string} str - String to capitalize
    * @returns {string} Capitalized string
    */
-  capitalize: str => {
+  capitalize: (str) => {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1);
   },
@@ -302,7 +320,9 @@ const helpers = {
 
     const diffMs = Math.abs(d2 - d1);
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const diffHours = Math.floor(
+      (diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
+    );
     const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
     return {
@@ -320,7 +340,7 @@ const helpers = {
    * @param {Date} date - Date to format
    * @returns {Object} Formatted time for calendar
    */
-  formatCalendarDateTime: date => {
+  formatCalendarDateTime: (date) => {
     if (!date) return null;
 
     const dateObj = date instanceof Date ? date : new Date(date);
@@ -339,7 +359,7 @@ const helpers = {
    * @param {Date|string} date - Date to check
    * @returns {boolean} Whether date is today
    */
-  isToday: date => {
+  isToday: (date) => {
     const today = new Date();
     const dateObj = date instanceof Date ? date : new Date(date);
 
@@ -355,7 +375,7 @@ const helpers = {
    * @param {Date|string} date - Date to check
    * @returns {boolean} Whether date is in the past
    */
-  isPast: date => {
+  isPast: (date) => {
     const now = new Date();
     const dateObj = date instanceof Date ? date : new Date(date);
 
@@ -367,13 +387,13 @@ const helpers = {
    * @param {string} data - URL-encoded data
    * @returns {Object} Parsed object
    */
-  parseUrlEncodedData: data => {
+  parseUrlEncodedData: (data) => {
     if (!data) return {};
 
     const result = {};
     const pairs = data.split('&');
 
-    pairs.forEach(pair => {
+    pairs.forEach((pair) => {
       const [key, value] = pair.split('=');
       if (key && value) {
         result[decodeURIComponent(key)] = decodeURIComponent(value);
@@ -388,7 +408,7 @@ const helpers = {
    * @param {string} phoneNumber - Phone number to format
    * @returns {string} Formatted phone number (digits only)
    */
-  formatPhoneForApi: phoneNumber => {
+  formatPhoneForApi: (phoneNumber) => {
     if (!phoneNumber) return '';
     return phoneNumber.replace(/\D/g, '');
   },
@@ -407,7 +427,10 @@ const helpers = {
       browser = 'Firefox';
     } else if (userAgent.indexOf('SamsungBrowser') > -1) {
       browser = 'Samsung Browser';
-    } else if (userAgent.indexOf('Opera') > -1 || userAgent.indexOf('OPR') > -1) {
+    } else if (
+      userAgent.indexOf('Opera') > -1 ||
+      userAgent.indexOf('OPR') > -1
+    ) {
       browser = 'Opera';
     } else if (userAgent.indexOf('Edge') > -1) {
       browser = 'Edge';
@@ -415,12 +438,19 @@ const helpers = {
       browser = 'Chrome';
     } else if (userAgent.indexOf('Safari') > -1) {
       browser = 'Safari';
-    } else if (userAgent.indexOf('MSIE') > -1 || userAgent.indexOf('Trident') > -1) {
+    } else if (
+      userAgent.indexOf('MSIE') > -1 ||
+      userAgent.indexOf('Trident') > -1
+    ) {
       browser = 'Internet Explorer';
     }
 
     // Detect device
-    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent)) {
+    if (
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        userAgent
+      )
+    ) {
       device = 'Mobile';
 
       if (/iPad|Android(?!.*Mobile)/i.test(userAgent)) {

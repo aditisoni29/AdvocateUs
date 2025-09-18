@@ -21,11 +21,14 @@ const ForgotPassword = () => {
   const [messageType, setMessageType] = useState('');
 
   // Prefer the same base URL variable used elsewhere; fall back to REACT_APP_API_URL, then default
-  const API_BASE = process.env.REACT_APP_API_BASE_URL || process.env.REACT_APP_API_URL || 'http://localhost:5001';
+  const API_BASE =
+    process.env.REACT_APP_API_BASE_URL ||
+    process.env.REACT_APP_API_URL ||
+    'http://localhost:5001';
   const apiUrl = `${API_BASE}/api`;
 
   // Step 1: Send OTP to email
-  const handleSendOTP = async e => {
+  const handleSendOTP = async (e) => {
     e.preventDefault();
     if (!email) {
       setMessage('Please enter your email address');
@@ -38,14 +41,17 @@ const ForgotPassword = () => {
     setMessageType('');
 
     try {
-  const response = await axios.post(`${apiUrl}/auth/forgot-password`, { email: email.trim().toLowerCase() });
+      const response = await axios.post(`${apiUrl}/auth/forgot-password`, {
+        email: email.trim().toLowerCase(),
+      });
       if (response.data.success) {
         setMessage('OTP sent successfully! Check your email.');
         setMessageType('success');
         setCurrentStep(2);
       }
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Error sending OTP. Please try again.';
+      const errorMessage =
+        error.response?.data?.message || 'Error sending OTP. Please try again.';
       setMessage(errorMessage);
       setMessageType('error');
     } finally {
@@ -54,7 +60,7 @@ const ForgotPassword = () => {
   };
 
   // Step 2: Verify OTP
-  const handleVerifyOTP = async e => {
+  const handleVerifyOTP = async (e) => {
     e.preventDefault();
     if (!otp || otp.length !== 6) {
       setMessage('Please enter a valid 6-digit OTP');
@@ -67,7 +73,10 @@ const ForgotPassword = () => {
     setMessageType('');
 
     try {
-  const response = await axios.post(`${apiUrl}/auth/verify-otp`, { email: email.trim().toLowerCase(), otp });
+      const response = await axios.post(`${apiUrl}/auth/verify-otp`, {
+        email: email.trim().toLowerCase(),
+        otp,
+      });
       if (response.data.success) {
         setResetToken(response.data.resetToken);
         setMessage('OTP verified successfully!');
@@ -75,7 +84,8 @@ const ForgotPassword = () => {
         setCurrentStep(3);
       }
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Invalid OTP. Please try again.';
+      const errorMessage =
+        error.response?.data?.message || 'Invalid OTP. Please try again.';
       setMessage(errorMessage);
       setMessageType('error');
     } finally {
@@ -84,7 +94,7 @@ const ForgotPassword = () => {
   };
 
   // Step 3: Reset Password
-  const handleResetPassword = async e => {
+  const handleResetPassword = async (e) => {
     e.preventDefault();
     if (!newPassword || newPassword.length < 8) {
       setMessage('Password must be at least 8 characters long');
@@ -104,7 +114,7 @@ const ForgotPassword = () => {
     try {
       const response = await axios.post(`${apiUrl}/auth/reset-password`, {
         token: resetToken,
-        password: newPassword
+        password: newPassword,
       });
       if (response.data.success) {
         setMessage('Password reset successful! Redirecting to login...');
@@ -114,7 +124,9 @@ const ForgotPassword = () => {
         }, 2000);
       }
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Error resetting password. Please try again.';
+      const errorMessage =
+        error.response?.data?.message ||
+        'Error resetting password. Please try again.';
       setMessage(errorMessage);
       setMessageType('error');
     } finally {
@@ -129,14 +141,18 @@ const ForgotPassword = () => {
     setMessageType('');
 
     try {
-  const response = await axios.post(`${apiUrl}/auth/resend-otp`, { email: email.trim().toLowerCase() });
+      const response = await axios.post(`${apiUrl}/auth/resend-otp`, {
+        email: email.trim().toLowerCase(),
+      });
       if (response.data.success) {
         setMessage('New OTP sent successfully!');
         setMessageType('success');
         setOtp(''); // Clear previous OTP
       }
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Error resending OTP. Please try again.';
+      const errorMessage =
+        error.response?.data?.message ||
+        'Error resending OTP. Please try again.';
       setMessage(errorMessage);
       setMessageType('error');
     } finally {
@@ -168,7 +184,8 @@ const ForgotPassword = () => {
             {currentStep === 3 && 'Set New Password'}
           </h2>
           <p>
-            {currentStep === 1 && 'Enter your email and we\'ll send you an OTP to reset your password'}
+            {currentStep === 1 &&
+              "Enter your email and we'll send you an OTP to reset your password"}
             {currentStep === 2 && `Enter the 6-digit code sent to ${email}`}
             {currentStep === 3 && 'Create your new password'}
           </p>
@@ -202,7 +219,7 @@ const ForgotPassword = () => {
                 id="email"
                 placeholder="Enter your email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -234,7 +251,9 @@ const ForgotPassword = () => {
                 id="otp"
                 placeholder="Enter 6-digit OTP"
                 value={otp}
-                onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                onChange={(e) =>
+                  setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))
+                }
                 maxLength="6"
                 pattern="[0-9]{6}"
                 required
@@ -286,7 +305,7 @@ const ForgotPassword = () => {
                 id="newPassword"
                 placeholder="Enter new password (min 8 characters)"
                 value={newPassword}
-                onChange={e => setNewPassword(e.target.value)}
+                onChange={(e) => setNewPassword(e.target.value)}
                 minLength="8"
                 required
               />
@@ -299,7 +318,7 @@ const ForgotPassword = () => {
                 id="confirmPassword"
                 placeholder="Confirm your new password"
                 value={confirmPassword}
-                onChange={e => setConfirmPassword(e.target.value)}
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 minLength="8"
                 required
               />

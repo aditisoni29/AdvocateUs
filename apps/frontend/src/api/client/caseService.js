@@ -155,7 +155,9 @@ class CaseService {
    */
   async searchCaseByCaseNo(caseNumber) {
     try {
-      const response = await api.get('/courts/search', { params: { caseNumber } });
+      const response = await api.get('/courts/search', {
+        params: { caseNumber },
+      });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -169,7 +171,9 @@ class CaseService {
    */
   async searchCaseByPartyName(partyName) {
     try {
-      const response = await api.get('/courts/search', { params: { partyName } });
+      const response = await api.get('/courts/search', {
+        params: { partyName },
+      });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -252,7 +256,8 @@ class CaseService {
    */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
+    const errorMessage =
+      error.response?.data?.message || 'An unexpected error occurred';
     return new Error(errorMessage);
   }
 }

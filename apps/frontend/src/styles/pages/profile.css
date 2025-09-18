@@ -1,6 +1,7 @@
 /* profile.css - Responsive Version */
 
-body, .profile-page {
+body,
+.profile-page {
   font-family: 'Segoe UI', sans-serif;
   background: #f7fafd;
   margin: 0;
@@ -331,7 +332,7 @@ body, .profile-page {
   .profile-content {
     padding: 40px 20px;
   }
-  
+
   .upper-box {
     gap: 40px;
   }
@@ -343,7 +344,7 @@ body, .profile-page {
     max-width: 960px;
     margin: 0 auto;
   }
-  
+
   .upper-box {
     max-width: 960px;
   }
@@ -354,31 +355,31 @@ body, .profile-page {
   .profile-header h1 {
     font-size: 2.2rem;
   }
-  
+
   .profile-content {
     gap: 25px;
     padding: 25px 15px;
   }
-  
+
   .upper-box {
     gap: 25px;
     flex-direction: column;
   }
-  
+
   .profile-sidebar,
   .profile-info-card {
     min-width: unset;
     width: 100%;
   }
-  
+
   .appointment-card {
     padding: 18px 20px;
   }
-  
+
   .section-header h3 {
     font-size: 1.4rem;
   }
-  
+
   .empty-state {
     padding: 18px;
     min-height: 100px;
@@ -391,87 +392,87 @@ body, .profile-page {
   .profile-header {
     padding: 30px 15px 15px;
   }
-  
+
   .profile-header h1 {
     font-size: 2rem;
   }
-  
+
   .profile-header p {
     font-size: 0.95rem;
   }
-  
+
   .profile-content {
     gap: 20px;
     padding: 20px 15px;
   }
-  
+
   .upper-box {
     gap: 20px;
   }
-  
+
   .profile-sidebar,
   .profile-info-card {
     padding: 20px;
     border-radius: 14px;
   }
-  
+
   .profile-info-card h3 {
     font-size: 1.2rem;
   }
-  
+
   .header-user-name {
     font-size: 1.3rem;
   }
-  
+
   .appointment-card {
     flex-direction: column;
     align-items: flex-start;
     gap: 15px;
     padding: 16px 18px;
   }
-  
+
   .appointment-info {
     width: 100%;
   }
-  
+
   .appointment-status {
     align-self: flex-end;
     margin-top: 10px;
   }
-  
+
   .section-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
   }
-  
+
   .section-header h3 {
     font-size: 1.3rem;
   }
-  
+
   .edit-button {
     float: none;
     margin-top: 10px;
     align-self: flex-start;
   }
-  
+
   .profile-details-list li {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
-  
+
   .profile-details-list input {
     width: 100%;
   }
-  
+
   .empty-state {
     padding: 16px;
     min-height: 90px;
     border-radius: 8px;
     font-size: 0.95rem;
   }
-  
+
   .empty-state .btn {
     margin-top: 12px;
     padding: 10px 18px;
@@ -484,26 +485,26 @@ body, .profile-page {
   .profile-header {
     padding: 25px 10px 10px;
   }
-  
+
   .profile-header h1 {
     font-size: 1.8rem;
   }
-  
+
   .profile-content {
     padding: 15px 10px;
     gap: 15px;
   }
-  
+
   .upper-box {
     gap: 15px;
   }
-  
+
   .profile-sidebar,
   .profile-info-card {
     padding: 18px;
     border-radius: 12px;
   }
-  
+
   .profile-avatar {
     width: 70px !important;
     height: 70px !important;
@@ -513,53 +514,53 @@ body, .profile-page {
     min-height: 70px !important;
     font-size: 1.1rem;
   }
-  
+
   .profile-avatar-image {
     max-width: 70px !important;
     max-height: 70px !important;
   }
-  
+
   .profile-avatar-fallback {
     width: 70px;
     height: 70px;
     font-size: 1.1rem;
   }
-  
+
   .header-user-name {
     font-size: 1.2rem;
   }
-  
+
   .appointment-card {
     padding: 14px 16px;
     border-radius: 14px;
   }
-  
+
   .appointment-primary h4 {
     font-size: 1.1rem;
   }
-  
+
   .appointment-details p,
   .appointment-lawyer {
     font-size: 0.85rem;
   }
-  
+
   .appointment-status {
     font-size: 0.85rem;
     padding: 6px 12px;
   }
-  
+
   .btn {
     padding: 7px 14px;
     font-size: 0.85rem;
   }
-  
+
   .empty-state {
     padding: 14px;
     min-height: 80px;
     border-radius: 6px;
     font-size: 0.9rem;
   }
-  
+
   .empty-state .btn {
     margin-top: 10px;
     padding: 8px 16px;
@@ -572,20 +573,20 @@ body, .profile-page {
   .profile-header h1 {
     font-size: 1.6rem;
   }
-  
+
   .profile-header p {
     font-size: 0.9rem;
   }
-  
+
   .profile-content {
     padding: 10px 8px;
   }
-  
+
   .profile-sidebar,
   .profile-info-card {
     padding: 16px;
   }
-  
+
   .profile-avatar {
     width: 60px !important;
     height: 60px !important;
@@ -595,59 +596,59 @@ body, .profile-page {
     min-height: 60px !important;
     font-size: 1rem;
   }
-  
+
   .profile-avatar-image {
     max-width: 60px !important;
     max-height: 60px !important;
   }
-  
+
   .profile-avatar-fallback {
     width: 60px;
     height: 60px;
     font-size: 1rem;
   }
-  
+
   .header-user-name {
     font-size: 1.1rem;
   }
-  
+
   .member-since {
     font-size: 0.85rem;
   }
-  
+
   .profile-info-card h3 {
     font-size: 1.1rem;
   }
-  
+
   .section-header h3 {
     font-size: 1.2rem;
   }
-  
+
   .appointment-card {
     padding: 12px 14px;
   }
-  
+
   .appointment-primary h4 {
     font-size: 1rem;
   }
-  
+
   .appointment-details p,
   .appointment-lawyer {
     font-size: 0.8rem;
   }
-  
+
   .appointment-status {
     font-size: 0.8rem;
     padding: 5px 10px;
   }
-  
+
   .empty-state {
     padding: 12px;
     min-height: 70px;
     border-radius: 6px;
     font-size: 0.85rem;
   }
-  
+
   .empty-state .btn {
     margin-top: 8px;
     padding: 6px 12px;
@@ -660,20 +661,20 @@ body, .profile-page {
   .profile-header {
     padding: 15px 10px 10px;
   }
-  
+
   .profile-header h1 {
     font-size: 1.5rem;
   }
-  
+
   .profile-content {
     padding: 10px;
   }
-  
+
   .profile-sidebar,
   .profile-info-card {
     padding: 15px;
   }
-  
+
   .profile-avatar {
     width: 50px !important;
     height: 50px !important;
@@ -683,25 +684,25 @@ body, .profile-page {
     min-height: 50px !important;
     font-size: 0.9rem;
   }
-  
+
   .profile-avatar-image {
     max-width: 50px !important;
     max-height: 50px !important;
   }
-  
+
   .profile-avatar-fallback {
     width: 50px;
     height: 50px;
     font-size: 0.9rem;
   }
-  
+
   .empty-state {
     padding: 10px;
     min-height: 60px;
     border-radius: 6px;
     font-size: 0.85rem;
   }
-  
+
   .empty-state .btn {
     margin-top: 6px;
     padding: 6px 12px;
@@ -716,16 +717,16 @@ body, .profile-page {
   .appointment-card:hover {
     transform: none;
   }
-  
+
   .edit-button:hover {
     background: #f0f0f0;
     color: #333;
   }
-  
+
   .btn-primary:hover {
     background: #0077ff;
   }
-  
+
   .btn-secondary:hover {
     background: #ddd;
   }

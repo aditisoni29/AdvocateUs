@@ -30,10 +30,11 @@ Each role (admin, attorney, employee, client) has:
 ## GitHub Workflow You Must Follow
 
 1. Always create a new branch from `master` before making changes
-2. Branch name format:  {feature-name}/{your-name}
+2. Branch name format: {feature-name}/{your-name}
    For example: `auth-flow/pair2` or `auth-flow/abhinav`
 
 3. After finishing your task:
+
 - Pull the latest `master`
 - Merge your branch into `master`
 - Delete your branch
@@ -51,30 +52,34 @@ Each role (admin, attorney, employee, client) has:
 
 During this project, you will learn:
 
-
 ## Tech Stack
 
 You can use separate Google OAuth clients for Login and Calendar.
 
 Frontend (Sign-In):
+
 - REACT_APP_GOOGLE_SIGNIN_CLIENT_ID preferred
 - Fallback: REACT_APP_GOOGLE_CLIENT_ID
 
 Backend (Login verifyIdToken):
+
 - GOOGLE_LOGIN_CLIENT_ID preferred
 - Fallback: GOOGLE_CLIENT_ID
 
 Backend (Calendar OAuth):
+
 - GOOGLE_CALENDAR_CLIENT_ID
 - GOOGLE_CALENDAR_CLIENT_SECRET
 - GOOGLE_CALENDAR_REDIRECT_URI (e.g. http://localhost:5001/api/calendar/google/callback)
 - Fallbacks: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI
 
 Google Cloud Console configuration:
+
 - Login Client: add Authorized JavaScript origins for http://localhost:3000
 - Calendar Client: add Authorized redirect URI http://localhost:5001/api/calendar/google/callback
 
 Endpoints:
+
 - GET /api/calendar/google/auth -> returns { url } consent URL
 - GET /api/calendar/google/callback -> handles OAuth code and saves tokens on user
 - Backend: Node.js, Express.js, MongoDB, Firebase Admin SDK
@@ -84,5 +89,3 @@ Endpoints:
 ## Final Note
 
 The goal of this architecture is to help you understand how scalable fullstack systems are built in real startups. You are expected to follow this structure, collaborate with your teammates, and write maintainable code. If anything is unclear, ask questions. The more you understand the why behind the code, the better you will build.
-
-

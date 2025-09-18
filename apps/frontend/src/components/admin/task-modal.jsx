@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaTimes } from 'react-icons/fa';
 
-fetch("/api/task-modal")
+fetch('/api/task-modal');
 
 const TaskModal = ({ task, onClose, onSave }) => {
   const [formData, setFormData] = useState({
@@ -12,7 +12,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
     dueDate: '',
     priority: 'medium',
     caseId: '',
-    completed: false
+    completed: false,
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -21,16 +21,17 @@ const TaskModal = ({ task, onClose, onSave }) => {
   useEffect(() => {
     if (task) {
       // Format the date to YYYY-MM-DD for the input field
-      const formattedDate = task.dueDate ? 
-        new Date(task.dueDate).toISOString().split('T')[0] : '';
-      
+      const formattedDate = task.dueDate
+        ? new Date(task.dueDate).toISOString().split('T')[0]
+        : '';
+
       setFormData({
         title: task.title || '',
         description: task.description || '',
         dueDate: formattedDate,
         priority: task.priority || 'medium',
         caseId: task.caseId || '',
-        completed: task.completed || false
+        completed: task.completed || false,
       });
     }
   }, [task]);
@@ -40,14 +41,14 @@ const TaskModal = ({ task, onClose, onSave }) => {
     const { name, value, type, checked } = e.target;
     setFormData({
       ...formData,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === 'checkbox' ? checked : value,
     });
-    
+
     // Clear error for this field when user starts typing
     if (errors[name]) {
       setErrors({
         ...errors,
-        [name]: null
+        [name]: null,
       });
     }
   };
@@ -55,15 +56,15 @@ const TaskModal = ({ task, onClose, onSave }) => {
   // Validate the form
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (!formData.title.trim()) {
       newErrors.title = 'Title is required';
     }
-    
+
     if (!formData.dueDate) {
       newErrors.dueDate = 'Due date is required';
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -71,25 +72,25 @@ const TaskModal = ({ task, onClose, onSave }) => {
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
-    
+
     try {
       setLoading(true);
-      
+
       // Format date properly before sending to API
       const submissionData = {
         ...formData,
-        dueDate: new Date(formData.dueDate).toISOString()
+        dueDate: new Date(formData.dueDate).toISOString(),
       };
-      
+
       // If caseId is empty string, set to null
       if (submissionData.caseId === '') {
         submissionData.caseId = null;
       }
-      
+
       await onSave(submissionData);
     } catch (error) {
       console.error('Error saving task:', error);
@@ -107,7 +108,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
             <FaTimes />
           </button>
         </div>
-        
+
         <form onSubmit={handleSubmit} className="modal-form">
           <div className="form-group">
             <label htmlFor="title">Task Title *</label>
@@ -120,9 +121,11 @@ const TaskModal = ({ task, onClose, onSave }) => {
               className={errors.title ? 'error' : ''}
               placeholder="Enter task title"
             />
-            {errors.title && <div className="error-message">{errors.title}</div>}
+            {errors.title && (
+              <div className="error-message">{errors.title}</div>
+            )}
           </div>
-          
+
           <div className="form-group">
             <label htmlFor="description">Description</label>
             <textarea
@@ -134,7 +137,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
               rows="3"
             />
           </div>
-          
+
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="dueDate">Due Date *</label>
@@ -146,9 +149,11 @@ const TaskModal = ({ task, onClose, onSave }) => {
                 onChange={handleChange}
                 className={errors.dueDate ? 'error' : ''}
               />
-              {errors.dueDate && <div className="error-message">{errors.dueDate}</div>}
+              {errors.dueDate && (
+                <div className="error-message">{errors.dueDate}</div>
+              )}
             </div>
-            
+
             <div className="form-group">
               <label htmlFor="priority">Priority</label>
               <select
@@ -163,7 +168,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
               </select>
             </div>
           </div>
-          
+
           <div className="form-group">
             <label htmlFor="caseId">Related Case (Optional)</label>
             <select
@@ -179,7 +184,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
               <option value="case3">Johnson Contract Dispute</option>
             </select>
           </div>
-          
+
           {task && (
             <div className="form-group checkbox-group">
               <label className="checkbox-label">
@@ -193,18 +198,18 @@ const TaskModal = ({ task, onClose, onSave }) => {
               </label>
             </div>
           )}
-          
+
           <div className="modal-actions">
-            <button 
-              type="button" 
-              className="btn btn-secondary" 
+            <button
+              type="button"
+              className="btn btn-secondary"
               onClick={onClose}
               disabled={loading}
             >
               Cancel
             </button>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn btn-primary"
               disabled={loading}
             >
@@ -213,8 +218,10 @@ const TaskModal = ({ task, onClose, onSave }) => {
                   <span className="spinner"></span>
                   Saving...
                 </>
+              ) : task ? (
+                'Update Task'
               ) : (
-                task ? 'Update Task' : 'Create Task'
+                'Create Task'
               )}
             </button>
           </div>

@@ -1,4 +1,4 @@
-import express from "express";
+import express from 'express';
 import {
   acceptAppointment,
   declineAppointment,
@@ -6,16 +6,16 @@ import {
   getAppointmentsForClient,
   getAppointmentsForLawyer,
   updateAppointmentStatus,
-} from "../controllers/appointmentController.js";
-import { bookAppointment } from "../controllers/client/lawyerController.js";
+} from '../controllers/appointmentController.js';
+import { bookAppointment } from '../controllers/client/lawyerController.js';
 import {
   getAvailability,
   setAvailability,
-} from "../controllers/legal/availabilitycontroller.js"; // ✅ Consistent casing
+} from '../controllers/legal/availabilitycontroller.js'; // ✅ Consistent casing
 import {
   requireRoles,
   verifyJwt,
-} from "../middlewares/auth/auth.middleware.js";
+} from '../middlewares/auth/auth.middleware.js';
 // import {
 //   getPendingAppointments,
 //   acceptAppointment,
@@ -27,23 +27,23 @@ const router = express.Router();
 router.use(verifyJwt);
 
 router.get(
-  "/lawyer",
-  requireRoles("firm", "admin", "lawyer", "employee"),
+  '/lawyer',
+  requireRoles('firm', 'admin', 'lawyer', 'employee'),
   getAppointmentsForLawyer
 );
-router.get("/client", requireRoles("client"), getAppointmentsForClient);
+router.get('/client', requireRoles('client'), getAppointmentsForClient);
 
 //seeing  availability
 router.get(
-  "/:lawyerId",
-  requireRoles("client", "lawyer", "admin", "firm", "employee"),
+  '/:lawyerId',
+  requireRoles('client', 'lawyer', 'admin', 'firm', 'employee'),
   getAvailability
 );
 
 //setting availability
 router.post(
-  "/lawyer",
-  requireRoles("lawyer", "admin", "employee"),
+  '/lawyer',
+  requireRoles('lawyer', 'admin', 'employee'),
   setAvailability
 );
 
@@ -67,15 +67,15 @@ router.post(
 // router.patch("/:appointmentId", updateAppointmentStatus);
 // =======
 router.post(
-  "/book",
-  requireRoles("client", "firm", "admin", "employee", "lawyer"),
+  '/book',
+  requireRoles('client', 'firm', 'admin', 'employee', 'lawyer'),
   bookAppointment
 );
 
 // Get lawyer's availability
 router.get(
-  "/availability/:lawyerId",
-  requireRoles("client", "firm", "admin", "employee"),
+  '/availability/:lawyerId',
+  requireRoles('client', 'firm', 'admin', 'employee'),
   getAvailability
 );
 
@@ -85,23 +85,23 @@ router.get(
 
 // Anyone: fetch appointment by ID
 router.get(
-  "/:appointmentId",
-  requireRoles("client", "admin", "firm", "attorney", "employee"),
+  '/:appointmentId',
+  requireRoles('client', 'admin', 'firm', 'attorney', 'employee'),
   getAppointmentById
 );
 
 // Reschedule or cancel
 router.patch(
-  "/:appointmentId",
-  requireRoles("client"),
+  '/:appointmentId',
+  requireRoles('client'),
   updateAppointmentStatus
 );
 
 //router.get('/pending',requireRoles('admin','lawyer') ,getPendingAppointments);
 
-router.put("/:id/accept", requireRoles("lawyer"), acceptAppointment);
+router.put('/:id/accept', requireRoles('lawyer'), acceptAppointment);
 
-router.put("/:id/decline", requireRoles("lawyer"), declineAppointment);
+router.put('/:id/decline', requireRoles('lawyer'), declineAppointment);
 // >>>>>>> main
 
 export default router;

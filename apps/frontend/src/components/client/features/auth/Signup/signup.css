@@ -6,7 +6,8 @@
   justify-content: center;
   background:
     linear-gradient(to right, rgba(26, 54, 93, 0.7), rgba(26, 54, 93, 0.7)),
-    url('/src/assets/images/legal-consultation.jpg') no-repeat center center/cover;
+    url('/src/assets/images/legal-consultation.jpg') no-repeat center
+      center/cover;
   padding: 2rem;
 }
 
@@ -92,16 +93,18 @@
   font-size: 1.1rem;
 }
 
-.form-group input[type="text"],
-.form-group input[type="email"],
-.form-group input[type="tel"],
-.form-group input[type="password"] {
+.form-group input[type='text'],
+.form-group input[type='email'],
+.form-group input[type='tel'],
+.form-group input[type='password'] {
   width: 100%;
   padding: 0.7rem 1rem;
   border: 1.5px solid var(--gray-medium, #cfd8e3);
   border-radius: 4px;
   font-size: 1rem;
-  transition: border 0.2s, box-shadow 0.2s;
+  transition:
+    border 0.2s,
+    box-shadow 0.2s;
   background: #f8fafc;
   padding-left: 2.5rem;
 }
@@ -130,7 +133,7 @@
   border-radius: 4px;
 }
 
-.form-group input[type="file"] {
+.form-group input[type='file'] {
   width: 100%;
   padding: 0.7rem;
   border: 1.5px dashed var(--gray-medium, #cfd8e3);
@@ -166,7 +169,7 @@
   margin-bottom: 0.5rem;
 }
 
-.checkbox-group input[type="checkbox"] {
+.checkbox-group input[type='checkbox'] {
   width: 18px;
   height: 18px;
   accent-color: var(--primary, #1a365d);
@@ -264,12 +267,12 @@
   outline-offset: 2px;
 }
 
-.form-group input[type="file"]:focus-visible {
+.form-group input[type='file']:focus-visible {
   outline: 2px solid var(--primary, #1a365d);
   outline-offset: 2px;
 }
 
-.checkbox-group input[type="checkbox"]:focus-visible {
+.checkbox-group input[type='checkbox']:focus-visible {
   outline: 2px solid var(--primary, #1a365d);
   outline-offset: 2px;
 }

@@ -5,7 +5,9 @@ import path from 'path';
 const servicePath = path.resolve('firebase-service-account.json');
 
 if (!fs.existsSync(servicePath)) {
-  throw new Error(`❌ firebase-service-account.json not found at ${servicePath}`);
+  throw new Error(
+    `❌ firebase-service-account.json not found at ${servicePath}`
+  );
 }
 
 const raw = fs.readFileSync(servicePath, 'utf8');

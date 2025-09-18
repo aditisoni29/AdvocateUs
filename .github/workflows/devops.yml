@@ -3,18 +3,16 @@ name: Build and Push Docker Images
 on:
   push:
     branches:
-      - devops    # Runs on push to devop
+      - devops # Runs on push to devop
   workflow_dispatch: # Allows manual run
 
 env:
   REGISTRY_URL: docker.io
   REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
   REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
-  TAG: ${{ github.sha }} 
-
+  TAG: ${{ github.sha }}
 
 jobs:
-
   lint:
     name: Lint & Prettier Check
     runs-on: ubuntu-latest
@@ -30,12 +28,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Run ESLint
-        run: npx eslint . --ext .js,.jsx,.ts,.tsx
+      - name: Run ESLint (Backend)
+        run: npx eslint apps/backend --ext .js,.mjs,.cjs
 
-      - name: Run Prettier Check
-        run: npx prettier --check "**/*.{js,jsx,ts,tsx,json,css,md}"
-  
+      - name: Run ESLint (Frontend)
+        run: npx eslint apps/frontend --ext .js,.jsx
+
   build-backend:
     name: Build & Push Backend
     runs-on: ubuntu-latest

@@ -3,7 +3,9 @@ import PropTypes from 'prop-types';
 
 const Drawer = ({ isOpen, onClose, children, width = 400 }) => {
   return (
-    <div className={`fixed inset-0 z-50 transition-all duration-300 ${isOpen ? '' : 'pointer-events-none'}`}> 
+    <div
+      className={`fixed inset-0 z-50 transition-all duration-300 ${isOpen ? '' : 'pointer-events-none'}`}
+    >
       {/* Overlay */}
       <div
         className={`fixed inset-0 bg-black bg-opacity-40 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
@@ -34,4 +36,4 @@ Drawer.propTypes = {
   width: PropTypes.number,
 };
 
-export default Drawer; 
+export default Drawer;

@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
 export default function DocumentVersionControl({ docId }) {
-  const [versions, setVersions]   = useState([]);
-  const [file, setFile]           = useState(null);
+  const [versions, setVersions] = useState([]);
+  const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [rollingBack, setRollingBack] = useState(false);
 
@@ -19,9 +19,7 @@ export default function DocumentVersionControl({ docId }) {
   const fetchVersions = async () => {
     if (!docId) return;
     try {
-      const res = await axios.get(
-        `${API_BASE}/${docId}/versions`
-      );
+      const res = await axios.get(`${API_BASE}/${docId}/versions`);
       setVersions(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Error loading versions:', err);
@@ -44,11 +42,9 @@ export default function DocumentVersionControl({ docId }) {
     form.append('changeSummary', 'User uploaded new version');
 
     try {
-      await axios.put(
-        `${API_BASE}/version/${docId}`,
-        form,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
+      await axios.put(`${API_BASE}/version/${docId}`, form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
       toast.success('Version saved');
       setFile(null);
       fetchVersions();
@@ -99,7 +95,7 @@ export default function DocumentVersionControl({ docId }) {
             id="versionFile"
             type="file"
             accept=".docx,.pdf"
-            onChange={e => setFile(e.target.files[0])}
+            onChange={(e) => setFile(e.target.files[0])}
             className="hidden"
           />
           <button
@@ -123,7 +119,7 @@ export default function DocumentVersionControl({ docId }) {
           <p className="text-gray-500">No versions found for this document.</p>
         ) : (
           <ul className="space-y-4">
-            {versions.map(v => (
+            {versions.map((v) => (
               <li
                 key={v._id}
                 className="flex items-center justify-between bg-white p-4 rounded-lg shadow"

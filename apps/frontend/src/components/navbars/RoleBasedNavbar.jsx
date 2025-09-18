@@ -25,11 +25,15 @@ const RoleBasedNavbar = () => {
     '/attorney-dashboard',
     '/admin-dashboard',
     '/profile',
-    '/settings'
+    '/settings',
   ];
 
   // Hide navbar on exact match or subroute
-  if (hideOnRoutes.some(route => pathname === route || pathname.startsWith(route + '/'))) {
+  if (
+    hideOnRoutes.some(
+      (route) => pathname === route || pathname.startsWith(route + '/')
+    )
+  ) {
     return null;
   }
 

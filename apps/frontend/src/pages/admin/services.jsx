@@ -11,10 +11,6 @@ function Services() {
 
 export default Services;
 
-
-
-
-
 // import React from 'react';
 // import { Link } from 'react-router-dom';
 // import { motion } from 'framer-motion';
@@ -24,18 +20,18 @@ export default Services;
 //   // Animation variants
 //   const containerVariants = {
 //     hidden: { opacity: 0 },
-//     visible: { 
+//     visible: {
 //       opacity: 1,
-//       transition: { 
+//       transition: {
 //         staggerChildren: 0.2
 //       }
 //     }
 //   };
-  
+
 //   const itemVariants = {
 //     hidden: { y: 20, opacity: 0 },
-//     visible: { 
-//       y: 0, 
+//     visible: {
+//       y: 0,
 //       opacity: 1,
 //       transition: { duration: 0.6 }
 //     }
@@ -112,7 +108,7 @@ export default Services;
 //     <div className="services-page">
 //       {/* Hero Section */}
 //       <section className="services-hero">
-//         <motion.div 
+//         <motion.div
 //           className="hero-content"
 //           initial="hidden"
 //           animate="visible"
@@ -124,12 +120,12 @@ export default Services;
 //           </motion.p>
 //         </motion.div>
 //       </section>
-      
+
 //       {/* Services Grid Section */}
 //       <section className="services-grid-section">
 //         <div className="container">
 //           <h2 className="section-title">Specialized Legal Expertise</h2>
-//           <motion.div 
+//           <motion.div
 //             className="services-grid"
 //             initial={{ opacity: 0 }}
 //             whileInView={{ opacity: 1 }}
@@ -137,7 +133,7 @@ export default Services;
 //             viewport={{ once: true, amount: 0.3 }}
 //           >
 //             {services.map((service, index) => (
-//               <motion.div 
+//               <motion.div
 //                 key={index}
 //                 className="service-card"
 //                 whileInView={{ opacity: 1, y: 0 }}
@@ -157,13 +153,13 @@ export default Services;
 //           </motion.div>
 //         </div>
 //       </section>
-      
+
 //       {/* Process Section */}
 //       <section className="process-section">
 //         <div className="container">
 //           <h2 className="section-title">Our Process</h2>
 //           <div className="process-steps">
-//             <motion.div 
+//             <motion.div
 //               className="process-step"
 //               initial={{ opacity: 0, x: -30 }}
 //               whileInView={{ opacity: 1, x: 0 }}
@@ -174,8 +170,8 @@ export default Services;
 //               <h3>Initial Consultation</h3>
 //               <p>We begin with a thorough consultation to understand your specific legal needs and circumstances.</p>
 //             </motion.div>
-            
-//             <motion.div 
+
+//             <motion.div
 //               className="process-step"
 //               initial={{ opacity: 0, y: 30 }}
 //               whileInView={{ opacity: 1, y: 0 }}
@@ -186,8 +182,8 @@ export default Services;
 //               <h3>Attorney Matching</h3>
 //               <p>Our system pairs you with attorneys who specialize in your case type and have relevant experience.</p>
 //             </motion.div>
-            
-//             <motion.div 
+
+//             <motion.div
 //               className="process-step"
 //               initial={{ opacity: 0, x: 30 }}
 //               whileInView={{ opacity: 1, x: 0 }}
@@ -201,7 +197,7 @@ export default Services;
 //           </div>
 //         </div>
 //       </section>
-      
+
 //       {/* CTA Section */}
 //       <section className="cta-section services-cta">
 //         <motion.div

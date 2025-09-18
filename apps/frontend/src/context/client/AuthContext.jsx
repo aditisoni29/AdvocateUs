@@ -1,6 +1,12 @@
 // src/contexts/client/AuthContext.jsx
 import axios from 'axios';
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import clientAuthService from '../../services/client/authService';
 import { handleApiError } from '../../utils/client/errorHandler';
 
@@ -28,11 +34,11 @@ export const AuthProvider = ({ children }) => {
     const instance = axios.create({
       baseURL: 'http://localhost:5001/api',
       timeout: 10000,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
     });
 
     // Attach token from localStorage
-    instance.interceptors.request.use(config => {
+    instance.interceptors.request.use((config) => {
       const token = localStorage.getItem('token');
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -42,8 +48,8 @@ export const AuthProvider = ({ children }) => {
 
     // On 401: logout and reject
     instance.interceptors.response.use(
-      res => res,
-      err => {
+      (res) => res,
+      (err) => {
         if (err.response?.status === 401) {
           logout();
         }
@@ -64,11 +70,14 @@ export const AuthProvider = ({ children }) => {
     const keysToRemove = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && (key.startsWith('login_attempts:') || key.startsWith('login_lockout:'))) {
+      if (
+        key &&
+        (key.startsWith('login_attempts:') || key.startsWith('login_lockout:'))
+      ) {
         keysToRemove.push(key);
       }
     }
-    keysToRemove.forEach(key => localStorage.removeItem(key));
+    keysToRemove.forEach((key) => localStorage.removeItem(key));
 
     setCurrentUser(null);
     setToken(null);
@@ -84,7 +93,8 @@ export const AuthProvider = ({ children }) => {
       if (token) {
         try {
           const resp = await api.get('/auth/verify');
-          const payload = resp.data.user || resp.data.data?.user || resp.data.data;
+          const payload =
+            resp.data.user || resp.data.data?.user || resp.data.data;
           if (!payload) throw new Error('Invalid verify response');
           setCurrentUser(payload);
           localStorage.setItem('userData', JSON.stringify(payload));
@@ -103,7 +113,7 @@ export const AuthProvider = ({ children }) => {
   }, [api]);
 
   // Sign up
-  const signup = async formData => {
+  const signup = async (formData) => {
     setLoading(true);
     setError('');
     try {
@@ -126,7 +136,9 @@ export const AuthProvider = ({ children }) => {
       }
       setError(msg);
 
-      const enhancedError = new Error(err.response?.data?.message || 'An unexpected error occurred');
+      const enhancedError = new Error(
+        err.response?.data?.message || 'An unexpected error occurred'
+      );
       enhancedError.response = err.response;
       enhancedError.status = err.response?.status;
       enhancedError.data = err.response?.data;
@@ -145,7 +157,8 @@ export const AuthProvider = ({ children }) => {
     try {
       const resp = await api.post('/auth/login', { email, password });
 
-      const token = resp.data.accessToken || resp.data.token || resp.data.data?.token;
+      const token =
+        resp.data.accessToken || resp.data.token || resp.data.data?.token;
       const user = resp.data.user || resp.data.data?.user;
 
       if (!token || !user) {
@@ -157,22 +170,30 @@ export const AuthProvider = ({ children }) => {
       setToken(token);
       return user;
     } catch (err) {
-      let msg = err.response?.data?.message || err.message || 'User not registered. Please sign up!';
+      let msg =
+        err.response?.data?.message ||
+        err.message ||
+        'User not registered. Please sign up!';
 
       if (err.response) {
         const backendMsg = err.response.data?.message || '';
 
         // Check if backend message contains "User not registered" or similar
-        if (backendMsg.toLowerCase().includes('user not registered') || 
-            backendMsg.toLowerCase().includes('please sign up')) {
+        if (
+          backendMsg.toLowerCase().includes('user not registered') ||
+          backendMsg.toLowerCase().includes('please sign up')
+        ) {
           msg = 'User not registered. Please sign up!';
-        } else if (err.response.status === 404 || backendMsg.toLowerCase().includes('not found')) {
+        } else if (
+          err.response.status === 404 ||
+          backendMsg.toLowerCase().includes('not found')
+        ) {
           msg = 'User not registered. Please sign up!';
         } else if (err.response.status === 401) {
           // Only show "Invalid email or password" if it's not a "user not registered" case
-          msg = backendMsg.toLowerCase().includes('user not registered') ? 
-                'User not registered. Please sign up!' : 
-                'Invalid email or password.';
+          msg = backendMsg.toLowerCase().includes('user not registered')
+            ? 'User not registered. Please sign up!'
+            : 'Invalid email or password.';
         } else {
           msg = backendMsg || msg;
         }
@@ -210,7 +231,8 @@ export const AuthProvider = ({ children }) => {
     if (token) {
       try {
         const resp = await api.get('/auth/verify');
-        const payload = resp.data.user || resp.data.data?.user || resp.data.data;
+        const payload =
+          resp.data.user || resp.data.data?.user || resp.data.data;
         if (!payload) throw new Error('Invalid verify response');
         setCurrentUser(payload);
         localStorage.setItem('userData', JSON.stringify(payload));
@@ -223,46 +245,55 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const requestPasswordReset = async email => { };
-  const resetPassword = async (t, p) => { };
+  const requestPasswordReset = async (email) => {};
+  const resetPassword = async (t, p) => {};
 
   // Facebook Login/Signup
   const facebookLogin = async (facebookData) => {
     setLoading(true);
-    setError("");
+    setError('');
     try {
-      const loginResp = await api.post("/auth/facebook/login", {
+      const loginResp = await api.post('/auth/facebook/login', {
         accessToken: facebookData.accessToken,
       });
       const token = loginResp.data.token;
       const user = loginResp.data.user;
-      if (!token || !user) throw new Error("Invalid Facebook login response");
-      localStorage.setItem("token", token);
-      localStorage.setItem("userData", JSON.stringify(user));
+      if (!token || !user) throw new Error('Invalid Facebook login response');
+      localStorage.setItem('token', token);
+      localStorage.setItem('userData', JSON.stringify(user));
       setCurrentUser(user);
       setToken(token);
       return user;
     } catch (loginErr) {
       if (loginErr.response && loginErr.response.status === 404) {
         try {
-          const signupResp = await api.post("/auth/facebook", {
+          const signupResp = await api.post('/auth/facebook', {
             accessToken: facebookData.accessToken,
-            role: facebookData.role || "client",
+            role: facebookData.role || 'client',
           });
           const token = signupResp.data.token;
           const user = signupResp.data.user;
-          if (!token || !user) throw new Error("Invalid Facebook signup response");
-          localStorage.setItem("token", token);
-          localStorage.setItem("userData", JSON.stringify(user));
+          if (!token || !user)
+            throw new Error('Invalid Facebook signup response');
+          localStorage.setItem('token', token);
+          localStorage.setItem('userData', JSON.stringify(user));
           setCurrentUser(user);
           setToken(token);
           return user;
         } catch (signupErr) {
-          setError(signupErr.response?.data?.error || signupErr.message || "Facebook signup failed");
+          setError(
+            signupErr.response?.data?.error ||
+              signupErr.message ||
+              'Facebook signup failed'
+          );
           throw signupErr;
         }
       } else {
-        setError(loginErr.response?.data?.error || loginErr.message || "Facebook login failed");
+        setError(
+          loginErr.response?.data?.error ||
+            loginErr.message ||
+            'Facebook login failed'
+        );
         throw loginErr;
       }
     } finally {
@@ -292,7 +323,7 @@ export const AuthProvider = ({ children }) => {
         setToken,
         setUserData,
         refreshAuth,
-        facebookLogin
+        facebookLogin,
       }}
     >
       {!loading && children}

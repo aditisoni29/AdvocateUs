@@ -5,12 +5,15 @@ import fs from 'fs';
 import { uploadToS3 } from '../middlewares/uploadS3.js';
 import Document from '../models/legal/document.model.js';
 
-console.log("[DEBUG] AWS_REGION at runtime (document.controller.js):", process.env.AWS_REGION);
+console.log(
+  '[DEBUG] AWS_REGION at runtime (document.controller.js):',
+  process.env.AWS_REGION
+);
 // Initialize AWS S3 client for generating signed URLs
 const s3 = new AWS.S3({
-  accessKeyId:     process.env.AWS_ACCESS_KEY_ID,
+  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
   secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  region:          process.env.AWS_REGION,
+  region: process.env.AWS_REGION,
   signatureVersion: 'v4', // Ensure AWS4-HMAC-SHA256 is used
 });
 
@@ -72,7 +75,7 @@ export async function uploadDocument(req, res) {
       title,
       fileUrl,
       s3Key,
-      uploadedBy,             // comes from req.body.uploadedBy
+      uploadedBy, // comes from req.body.uploadedBy
       sharedWith: parsedSharedWith,
       // status, annotations, signedBy, versions all use schema defaults
     });
@@ -99,14 +102,16 @@ export async function getAllDocuments(req, res) {
   try {
     const docs = await Document.find({}).sort({ createdAt: -1 });
     // Tell clients (and proxies) not to cache this response:
-    res.set('Cache-Control','no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.set(
+      'Cache-Control',
+      'no-store, no-cache, must-revalidate, proxy-revalidate'
+    );
     return res.json({ documents: docs });
   } catch (err) {
     console.error('getAllDocuments error:', err);
     return res.status(500).json({ error: 'Failed to list documents' });
   }
 }
-
 
 /**
  * GET /api/v1/documents/:id
@@ -140,9 +145,9 @@ export async function addAnnotation(req, res) {
   try {
     const { comment, page, coords } = req.body;
     if (!comment || !page || !coords) {
-      return res
-        .status(400)
-        .json({ error: 'Fields "comment", "page", and "coords" are required.' });
+      return res.status(400).json({
+        error: 'Fields "comment", "page", and "coords" are required.',
+      });
     }
 
     // Parse coords if it’s a JSON string
@@ -203,9 +208,7 @@ export async function signDocument(req, res) {
     return res.json({ document: doc });
   } catch (err) {
     console.error('signDocument error:', err);
-    return res
-      .status(500)
-      .json({ error: 'Sign failed', details: err.message });
+    return res.status(500).json({ error: 'Sign failed', details: err.message });
   }
 }
 
@@ -221,9 +224,7 @@ export async function addVersion(req, res) {
   try {
     const { file } = req;
     if (!file) {
-      return res
-        .status(400)
-        .json({ error: 'No new version file uploaded.' });
+      return res.status(400).json({ error: 'No new version file uploaded.' });
     }
 
     // 1) Build key under "documents/versions/"
@@ -348,7 +349,7 @@ export async function rollbackDocumentHandler(req, res) {
     const rollbackUser = req.user?.id || 'anonymous';
     doc.versions.push({
       versionUrl: versionEntry.versionUrl,
-      updatedBy:  rollbackUser,
+      updatedBy: rollbackUser,
       timestamp: Date.now(),
     });
     await doc.save();

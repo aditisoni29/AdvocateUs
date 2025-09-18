@@ -36,14 +36,19 @@ const PublicNavbar = () => {
           {/* Logo */}
           <Link to="/home" className="public-navbar-logo">
             <img src={logo} alt="AdvocateUs Logo" />
-            <span className="public-navbar-logo-text" style={{
-              fontFamily: "'Cormorant Garamond', serif",
-              fontWeight: 700,
-              fontSize: '1.8rem',
-              color: 'var(--primary-dark)',
-              margin: 0,
-              letterSpacing: '-0.5px',
-            }}>AdvocateUs</span>
+            <span
+              className="public-navbar-logo-text"
+              style={{
+                fontFamily: "'Cormorant Garamond', serif",
+                fontWeight: 700,
+                fontSize: '1.8rem',
+                color: 'var(--primary-dark)',
+                margin: 0,
+                letterSpacing: '-0.5px',
+              }}
+            >
+              AdvocateUs
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -64,15 +69,24 @@ const PublicNavbar = () => {
           <div className="public-navbar-auth">
             {!currentUser ? (
               <>
-                <Link to="/login" className="public-navbar-btn public-navbar-btn-login">
+                <Link
+                  to="/login"
+                  className="public-navbar-btn public-navbar-btn-login"
+                >
                   Login
                 </Link>
-                <Link to="/signup" className="public-navbar-btn public-navbar-btn-signup">
+                <Link
+                  to="/signup"
+                  className="public-navbar-btn public-navbar-btn-signup"
+                >
                   Sign Up
                 </Link>
               </>
             ) : (
-              <Link to={dashboardLink} className="public-navbar-btn public-navbar-btn-dashboard">
+              <Link
+                to={dashboardLink}
+                className="public-navbar-btn public-navbar-btn-dashboard"
+              >
                 Dashboard
               </Link>
             )}
@@ -86,9 +100,19 @@ const PublicNavbar = () => {
           >
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               )}
             </svg>
           </button>

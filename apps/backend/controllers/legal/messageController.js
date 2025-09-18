@@ -1,4 +1,4 @@
-import Message from "../../models/legal/Message.js";
+import Message from '../../models/legal/Message.js';
 
 // Send a message
 export const sendMessage = async (req, res) => {
@@ -6,7 +6,7 @@ export const sendMessage = async (req, res) => {
     const newMessage = await Message.create(req.body);
     res.status(201).json(newMessage);
   } catch (err) {
-    res.status(500).json({ error: "Message send failed" });
+    res.status(500).json({ error: 'Message send failed' });
   }
 };
 
@@ -14,9 +14,11 @@ export const sendMessage = async (req, res) => {
 export const getMessages = async (req, res) => {
   try {
     const { sender, receiver } = req.params;
-    const messages = await Message.find({ sender, receiver }).sort({ timestamp: 1 });
+    const messages = await Message.find({ sender, receiver }).sort({
+      timestamp: 1,
+    });
     res.json(messages);
   } catch (err) {
-    res.status(500).json({ error: "Failed to retrieve messages" });
+    res.status(500).json({ error: 'Failed to retrieve messages' });
   }
 };

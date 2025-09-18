@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { FaClock, FaEdit, FaExclamationTriangle, FaFilter, FaPlus, FaSearch, FaTrash } from 'react-icons/fa';
+import {
+  FaClock,
+  FaEdit,
+  FaExclamationTriangle,
+  FaFilter,
+  FaPlus,
+  FaSearch,
+  FaTrash,
+} from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { taskApi } from '../../api/legal/taskApi';
 import './ToDoList.css';
@@ -14,7 +22,7 @@ const ToDoList = () => {
     status: '',
     priority: '',
     sortBy: 'createdAt',
-    sortOrder: 'desc'
+    sortOrder: 'desc',
   });
   const [showFilters, setShowFilters] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -24,7 +32,7 @@ const ToDoList = () => {
     description: '',
     priority: 'medium',
     dueDate: '',
-    tags: []
+    tags: [],
   });
 
   // Load tasks from backend
@@ -58,7 +66,7 @@ const ToDoList = () => {
   // Handle adding a new task
   const handleAddTask = async (e) => {
     e.preventDefault();
-    
+
     // Validate required fields
     if (!newTask.title.trim()) {
       toast.error('Task title is required');
@@ -71,24 +79,25 @@ const ToDoList = () => {
         ...newTask,
         title: newTask.title.trim(),
         description: newTask.description.trim(),
-        tags: newTask.tags.filter(tag => tag.trim())
+        tags: newTask.tags.filter((tag) => tag.trim()),
       };
 
       const response = await taskApi.createTask(taskData);
       const createdTask = response.data || response;
-      setTasks(prev => [createdTask, ...prev]);
+      setTasks((prev) => [createdTask, ...prev]);
       setNewTask({
         title: '',
         description: '',
         priority: 'medium',
         dueDate: '',
-        tags: []
+        tags: [],
       });
       setShowAddForm(false);
       toast.success('Task created successfully');
     } catch (err) {
       console.error('Error creating task:', err);
-      const errorMessage = err.response?.data?.message || 'Failed to create task';
+      const errorMessage =
+        err.response?.data?.message || 'Failed to create task';
       toast.error(errorMessage);
     }
   };
@@ -98,9 +107,9 @@ const ToDoList = () => {
     try {
       const response = await taskApi.updateTask(id, updatedData);
       const updatedTask = response.data || response;
-      setTasks(prev => prev.map(task => 
-        task._id === id ? updatedTask : task
-      ));
+      setTasks((prev) =>
+        prev.map((task) => (task._id === id ? updatedTask : task))
+      );
       setEditingTask(null);
       toast.success('Task updated successfully');
     } catch (err) {
@@ -113,21 +122,21 @@ const ToDoList = () => {
   const handleTaskToggle = async (id) => {
     // Prevent multiple clicks
     if (processingTasks.has(id)) return;
-    
-    setProcessingTasks(prev => new Set(prev).add(id));
-    
+
+    setProcessingTasks((prev) => new Set(prev).add(id));
+
     try {
       const response = await taskApi.toggleTaskStatus(id);
       const updatedTask = response.data || response;
-      setTasks(prev => prev.map(task => 
-        task._id === id ? updatedTask : task
-      ));
+      setTasks((prev) =>
+        prev.map((task) => (task._id === id ? updatedTask : task))
+      );
       toast.success(`Task ${updatedTask.status}`);
     } catch (err) {
       console.error('Error toggling task:', err);
       toast.error('Failed to update task status');
     } finally {
-      setProcessingTasks(prev => {
+      setProcessingTasks((prev) => {
         const newSet = new Set(prev);
         newSet.delete(id);
         return newSet;
@@ -140,21 +149,21 @@ const ToDoList = () => {
     if (!window.confirm('Are you sure you want to delete this task?')) {
       return;
     }
-    
+
     // Prevent multiple clicks
     if (processingTasks.has(id)) return;
-    
-    setProcessingTasks(prev => new Set(prev).add(id));
-    
+
+    setProcessingTasks((prev) => new Set(prev).add(id));
+
     try {
       await taskApi.deleteTask(id);
-      setTasks(prev => prev.filter(task => task._id !== id));
+      setTasks((prev) => prev.filter((task) => task._id !== id));
       toast.success('Task deleted successfully');
     } catch (err) {
       console.error('Error deleting task:', err);
       toast.error('Failed to delete task');
     } finally {
-      setProcessingTasks(prev => {
+      setProcessingTasks((prev) => {
         const newSet = new Set(prev);
         newSet.delete(id);
         return newSet;
@@ -164,31 +173,41 @@ const ToDoList = () => {
 
   // Handle filter changes
   const handleFilterChange = (key, value) => {
-    setFilters(prev => ({
+    setFilters((prev) => ({
       ...prev,
-      [key]: value
+      [key]: value,
     }));
   };
 
   // Get priority color
   const getPriorityColor = (priority) => {
     switch (priority) {
-      case 'urgent': return 'text-red-600';
-      case 'high': return 'text-orange-600';
-      case 'medium': return 'text-yellow-600';
-      case 'low': return 'text-green-600';
-      default: return 'text-gray-600';
+      case 'urgent':
+        return 'text-red-600';
+      case 'high':
+        return 'text-orange-600';
+      case 'medium':
+        return 'text-yellow-600';
+      case 'low':
+        return 'text-green-600';
+      default:
+        return 'text-gray-600';
     }
   };
 
   // Get status color
   const getStatusColor = (status) => {
     switch (status) {
-      case 'completed': return 'text-green-600';
-      case 'in-progress': return 'text-blue-600';
-      case 'pending': return 'text-yellow-600';
-      case 'cancelled': return 'text-red-600';
-      default: return 'text-gray-600';
+      case 'completed':
+        return 'text-green-600';
+      case 'in-progress':
+        return 'text-blue-600';
+      case 'pending':
+        return 'text-yellow-600';
+      case 'cancelled':
+        return 'text-red-600';
+      default:
+        return 'text-gray-600';
     }
   };
 
@@ -230,7 +249,7 @@ const ToDoList = () => {
     return (
       <div className="text-center text-red-600 p-4">
         <p>{error}</p>
-        <button 
+        <button
           onClick={loadTasks}
           className="mt-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
         >
@@ -248,7 +267,8 @@ const ToDoList = () => {
           <h1 className="text-3xl font-bold text-gray-800">Task Manager</h1>
           {tasks.length > 0 && (
             <p className="text-sm text-gray-600 mt-1">
-              {tasks.filter(t => t.status === 'completed').length} of {tasks.length} tasks completed
+              {tasks.filter((t) => t.status === 'completed').length} of{' '}
+              {tasks.length} tasks completed
             </p>
           )}
         </div>
@@ -286,7 +306,7 @@ const ToDoList = () => {
               />
             </div>
           </div>
-          
+
           <button
             onClick={() => setShowFilters(!showFilters)}
             className="flex items-center px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
@@ -355,14 +375,18 @@ const ToDoList = () => {
                 type="text"
                 placeholder="Task title"
                 value={newTask.title}
-                onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
+                onChange={(e) =>
+                  setNewTask((prev) => ({ ...prev, title: e.target.value }))
+                }
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 required
               />
-              
+
               <select
                 value={newTask.priority}
-                onChange={(e) => setNewTask(prev => ({ ...prev, priority: e.target.value }))}
+                onChange={(e) =>
+                  setNewTask((prev) => ({ ...prev, priority: e.target.value }))
+                }
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               >
                 <option value="low">Low Priority</option>
@@ -375,7 +399,9 @@ const ToDoList = () => {
             <textarea
               placeholder="Task description"
               value={newTask.description}
-              onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
+              onChange={(e) =>
+                setNewTask((prev) => ({ ...prev, description: e.target.value }))
+              }
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               rows="3"
             />
@@ -384,18 +410,25 @@ const ToDoList = () => {
               <input
                 type="date"
                 value={newTask.dueDate}
-                onChange={(e) => setNewTask(prev => ({ ...prev, dueDate: e.target.value }))}
+                onChange={(e) =>
+                  setNewTask((prev) => ({ ...prev, dueDate: e.target.value }))
+                }
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               />
-              
+
               <input
                 type="text"
                 placeholder="Tags (comma separated)"
                 value={newTask.tags.join(', ')}
-                onChange={(e) => setNewTask(prev => ({ 
-                  ...prev, 
-                  tags: e.target.value.split(',').map(tag => tag.trim()).filter(tag => tag)
-                }))}
+                onChange={(e) =>
+                  setNewTask((prev) => ({
+                    ...prev,
+                    tags: e.target.value
+                      .split(',')
+                      .map((tag) => tag.trim())
+                      .filter((tag) => tag),
+                  }))
+                }
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -425,10 +458,9 @@ const ToDoList = () => {
           <div className="text-center py-12 text-gray-500">
             <p className="text-lg">No tasks found</p>
             <p className="text-sm mb-4">
-              {filters.search || filters.status || filters.priority 
+              {filters.search || filters.status || filters.priority
                 ? 'Try adjusting your filters or search terms'
-                : 'Create your first task to get started'
-              }
+                : 'Create your first task to get started'}
             </p>
             {!filters.search && !filters.status && !filters.priority && (
               <button
@@ -441,16 +473,21 @@ const ToDoList = () => {
             )}
           </div>
         ) : (
-          tasks.map(task => (
+          tasks.map((task) => (
             <div
               key={task._id}
               className={`bg-white rounded-lg shadow-md p-6 border-l-4 ${
-                task.status === 'completed' ? 'border-green-500 opacity-75' :
-                isOverdue(task) ? 'border-red-500' :
-                task.priority === 'urgent' ? 'border-red-400' :
-                task.priority === 'high' ? 'border-orange-400' :
-                task.priority === 'medium' ? 'border-yellow-400' :
-                'border-green-400'
+                task.status === 'completed'
+                  ? 'border-green-500 opacity-75'
+                  : isOverdue(task)
+                    ? 'border-red-500'
+                    : task.priority === 'urgent'
+                      ? 'border-red-400'
+                      : task.priority === 'high'
+                        ? 'border-orange-400'
+                        : task.priority === 'medium'
+                          ? 'border-yellow-400'
+                          : 'border-green-400'
               }`}
             >
               <div className="flex items-start justify-between">
@@ -466,34 +503,47 @@ const ToDoList = () => {
                     {processingTasks.has(task._id) && (
                       <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
                     )}
-                    
-                    <h3 className={`text-lg font-semibold ${
-                      task.status === 'completed' ? 'line-through text-gray-500' : 'text-gray-800'
-                    }`}>
+
+                    <h3
+                      className={`text-lg font-semibold ${
+                        task.status === 'completed'
+                          ? 'line-through text-gray-500'
+                          : 'text-gray-800'
+                      }`}
+                    >
                       {task.title}
                     </h3>
-                    
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(task.priority)} bg-opacity-10`}>
+
+                    <span
+                      className={`px-2 py-1 text-xs font-medium rounded-full ${getPriorityColor(task.priority)} bg-opacity-10`}
+                    >
                       {task.priority}
                     </span>
-                    
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(task.status)} bg-opacity-10`}>
+
+                    <span
+                      className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(task.status)} bg-opacity-10`}
+                    >
                       {task.status}
                     </span>
-                    
+
                     {isOverdue(task) && (
-                      <FaExclamationTriangle className="text-red-500" title="Overdue" />
+                      <FaExclamationTriangle
+                        className="text-red-500"
+                        title="Overdue"
+                      />
                     )}
                   </div>
-                  
+
                   {task.description && (
-                    <p className={`text-gray-600 mb-3 ${
-                      task.status === 'completed' ? 'line-through' : ''
-                    }`}>
+                    <p
+                      className={`text-gray-600 mb-3 ${
+                        task.status === 'completed' ? 'line-through' : ''
+                      }`}
+                    >
                       {task.description}
                     </p>
                   )}
-                  
+
                   <div className="flex flex-wrap gap-4 text-sm text-gray-500">
                     {task.dueDate && (
                       <div className="flex items-center gap-1">
@@ -501,15 +551,21 @@ const ToDoList = () => {
                         <span>Due: {formatDate(task.dueDate)}</span>
                       </div>
                     )}
-                    
-                                         {task.assignedTo && (
-                       <span>Assigned to: {task.assignedTo.email} ({task.assignedTo.role})</span>
-                     )}
-                    
+
+                    {task.assignedTo && (
+                      <span>
+                        Assigned to: {task.assignedTo.email} (
+                        {task.assignedTo.role})
+                      </span>
+                    )}
+
                     {task.tags && task.tags.length > 0 && (
                       <div className="flex gap-1">
                         {task.tags.map((tag, index) => (
-                          <span key={index} className="px-2 py-1 bg-gray-100 rounded text-xs">
+                          <span
+                            key={index}
+                            className="px-2 py-1 bg-gray-100 rounded text-xs"
+                          >
                             {tag}
                           </span>
                         ))}
@@ -517,7 +573,7 @@ const ToDoList = () => {
                     )}
                   </div>
                 </div>
-                
+
                 <div className="flex gap-2 ml-4">
                   <button
                     onClick={() => setEditingTask(task)}
@@ -527,7 +583,7 @@ const ToDoList = () => {
                   >
                     <FaEdit />
                   </button>
-                  
+
                   <button
                     onClick={() => handleDeleteTask(task._id)}
                     disabled={processingTasks.has(task._id)}
@@ -548,32 +604,49 @@ const ToDoList = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
             <h3 className="text-lg font-semibold mb-4">Edit Task</h3>
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              handleUpdateTask(editingTask._id, editingTask);
-            }}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleUpdateTask(editingTask._id, editingTask);
+              }}
+            >
               <div className="space-y-4">
                 <input
                   type="text"
                   placeholder="Task title"
                   value={editingTask.title}
-                  onChange={(e) => setEditingTask(prev => ({ ...prev, title: e.target.value }))}
+                  onChange={(e) =>
+                    setEditingTask((prev) => ({
+                      ...prev,
+                      title: e.target.value,
+                    }))
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   required
                 />
-                
+
                 <textarea
                   placeholder="Task description"
                   value={editingTask.description}
-                  onChange={(e) => setEditingTask(prev => ({ ...prev, description: e.target.value }))}
+                  onChange={(e) =>
+                    setEditingTask((prev) => ({
+                      ...prev,
+                      description: e.target.value,
+                    }))
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   rows="3"
                 />
-                
+
                 <div className="grid grid-cols-2 gap-4">
                   <select
                     value={editingTask.priority}
-                    onChange={(e) => setEditingTask(prev => ({ ...prev, priority: e.target.value }))}
+                    onChange={(e) =>
+                      setEditingTask((prev) => ({
+                        ...prev,
+                        priority: e.target.value,
+                      }))
+                    }
                     className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="low">Low Priority</option>
@@ -581,10 +654,15 @@ const ToDoList = () => {
                     <option value="high">High Priority</option>
                     <option value="urgent">Urgent</option>
                   </select>
-                  
+
                   <select
                     value={editingTask.status}
-                    onChange={(e) => setEditingTask(prev => ({ ...prev, status: e.target.value }))}
+                    onChange={(e) =>
+                      setEditingTask((prev) => ({
+                        ...prev,
+                        status: e.target.value,
+                      }))
+                    }
                     className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="pending">Pending</option>
@@ -593,15 +671,22 @@ const ToDoList = () => {
                     <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
-                
+
                 <input
                   type="date"
-                  value={editingTask.dueDate ? editingTask.dueDate.split('T')[0] : ''}
-                  onChange={(e) => setEditingTask(prev => ({ ...prev, dueDate: e.target.value }))}
+                  value={
+                    editingTask.dueDate ? editingTask.dueDate.split('T')[0] : ''
+                  }
+                  onChange={(e) =>
+                    setEditingTask((prev) => ({
+                      ...prev,
+                      dueDate: e.target.value,
+                    }))
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-              
+
               <div className="flex gap-2 mt-6">
                 <button
                   type="submit"
@@ -625,4 +710,4 @@ const ToDoList = () => {
   );
 };
 
-export default ToDoList; 
+export default ToDoList;

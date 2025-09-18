@@ -26,7 +26,8 @@ router.get('/:id', async (req, res) => {
       reviewsCount: employee.reviewsCount || 0,
       yearsOfExperience: employee.yearsOfExperience || 0,
       consultationFee: employee.consultationFee || 0,
-      profileImage: employee.profileImage || employee.avatar || '/default-avatar.png',
+      profileImage:
+        employee.profileImage || employee.avatar || '/default-avatar.png',
       email: employee.email,
       phone: employee.contact_phone || '',
       barNumber: employee.barNumber || '',
@@ -37,7 +38,9 @@ router.get('/:id', async (req, res) => {
     res.json(lawyer);
   } catch (err) {
     console.error('Error fetching single lawyer:', err);
-    res.status(500).json({ message: 'Failed to fetch lawyer', error: err.message });
+    res
+      .status(500)
+      .json({ message: 'Failed to fetch lawyer', error: err.message });
   }
 });
 
@@ -50,16 +53,25 @@ router.get('/:id/availability', async (req, res) => {
     const { date } = req.query;
 
     if (!date) {
-      return res.status(400).json({ message: 'Date query param is required (YYYY-MM-DD)' });
+      return res
+        .status(400)
+        .json({ message: 'Date query param is required (YYYY-MM-DD)' });
     }
 
-    const availability = await LawyerAvailability.findOne({ lawyerId: id, date }).lean();
+    const availability = await LawyerAvailability.findOne({
+      lawyerId: id,
+      date,
+    }).lean();
 
-    if (!availability || !availability.slots || availability.slots.length === 0) {
+    if (
+      !availability ||
+      !availability.slots ||
+      availability.slots.length === 0
+    ) {
       return res.json({ lawyerId: id, slots: [] });
     }
 
-    const formattedSlots = availability.slots.map(slotString => {
+    const formattedSlots = availability.slots.map((slotString) => {
       const [time, type] = slotString.split('|');
       return { start: time, mode: type, original: slotString };
     });
@@ -69,10 +81,11 @@ router.get('/:id/availability', async (req, res) => {
       slots: formattedSlots,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Failed to fetch availability', error: err.message });
+    res
+      .status(500)
+      .json({ message: 'Failed to fetch availability', error: err.message });
   }
 });
-
 
 // ============================
 // Get all lawyers (employees)
@@ -80,7 +93,7 @@ router.get('/:id/availability', async (req, res) => {
 router.get('/', async (req, res) => {
   try {
     const employees = await Employee.find({}).lean();
-    const mapped = employees.map(employee => ({
+    const mapped = employees.map((employee) => ({
       id: employee._id,
       name: `${employee.firstName || ''} ${employee.lastName || ''}`.trim(),
       specialties: employee.specialties || [],
@@ -88,7 +101,8 @@ router.get('/', async (req, res) => {
       reviewsCount: employee.reviewsCount || 0,
       yearsOfExperience: employee.yearsOfExperience || 0,
       consultationFee: employee.consultationFee || 0,
-      profileImage: employee.profileImage || employee.avatar || '/default-avatar.png',
+      profileImage:
+        employee.profileImage || employee.avatar || '/default-avatar.png',
       email: employee.email,
       phone: employee.contact_phone || '',
       barNumber: employee.barNumber || '',
@@ -99,7 +113,9 @@ router.get('/', async (req, res) => {
     res.json({ lawyers: mapped, total: mapped.length });
   } catch (err) {
     console.error('Error fetching lawyers:', err);
-    res.status(500).json({ message: 'Failed to fetch employees', error: err.message });
+    res
+      .status(500)
+      .json({ message: 'Failed to fetch employees', error: err.message });
   }
 });
 

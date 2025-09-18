@@ -54,12 +54,18 @@ const Navbar = () => {
 
       <ul className="nav-links">
         <li>
-          <Link to="/home" className={location.pathname === '/home' ? 'active' : ''}>
+          <Link
+            to="/home"
+            className={location.pathname === '/home' ? 'active' : ''}
+          >
             Home
           </Link>
         </li>
         <li>
-          <Link to="/services" className={location.pathname === '/services' ? 'active' : ''}>
+          <Link
+            to="/services"
+            className={location.pathname === '/services' ? 'active' : ''}
+          >
             Services
           </Link>
         </li>
@@ -94,7 +100,7 @@ const Navbar = () => {
                 marginLeft: '10px',
                 marginRight: '10px',
                 minWidth: '40px',
-                minHeight: '40px'
+                minHeight: '40px',
               }}
               onMouseEnter={(e) => {
                 e.target.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
@@ -108,7 +114,7 @@ const Navbar = () => {
                 style={{
                   fontSize: '24px',
                   color: '#6b7280',
-                  display: 'block'
+                  display: 'block',
                 }}
               />
               {notificationCount > 0 && (
@@ -128,7 +134,7 @@ const Navbar = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     border: '2px solid white',
-                    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)'
+                    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)',
                   }}
                 >
                   {notificationCount}
@@ -162,17 +168,17 @@ const Navbar = () => {
                     </div>
                   </div>
 
-                  <Link 
-                    to="/profile" 
-                    onClick={() => setUserMenuOpen(false)} 
+                  <Link
+                    to="/profile"
+                    onClick={() => setUserMenuOpen(false)}
                     className="dropdown-item"
                   >
                     <FaUserCircle size={18} />
                     <span>My Profile</span>
                   </Link>
-                  <Link 
-                    to="/dashboard/settings" 
-                    onClick={() => setUserMenuOpen(false)} 
+                  <Link
+                    to="/dashboard/settings"
+                    onClick={() => setUserMenuOpen(false)}
                     className="dropdown-item"
                   >
                     <FiSettings size={18} />

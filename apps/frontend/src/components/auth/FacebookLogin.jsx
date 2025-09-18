@@ -9,11 +9,19 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
     // Load Facebook SDK
     const loadFacebookSDK = () => {
       // Check if we're on HTTPS (required for Facebook Login)
-      if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
-        setInitError('Facebook Login requires HTTPS. Please run your app on HTTPS or localhost.');
+      if (
+        window.location.protocol !== 'https:' &&
+        window.location.hostname !== 'localhost'
+      ) {
+        setInitError(
+          'Facebook Login requires HTTPS. Please run your app on HTTPS or localhost.'
+        );
         // Attempt to redirect to HTTPS
         if (window.location.protocol === 'http:') {
-          window.location.href = window.location.href.replace('http:', 'https:');
+          window.location.href = window.location.href.replace(
+            'http:',
+            'https:'
+          );
         }
         return;
       }
@@ -21,7 +29,9 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
       // Check if Facebook App ID is configured
       const appId = process.env.REACT_APP_FACEBOOK_APP_ID;
       if (!appId) {
-        setInitError('Facebook App ID not configured. Please set REACT_APP_FACEBOOK_APP_ID in your environment variables.');
+        setInitError(
+          'Facebook App ID not configured. Please set REACT_APP_FACEBOOK_APP_ID in your environment variables.'
+        );
         return;
       }
 
@@ -31,14 +41,14 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
       }
 
       // Initialize Facebook SDK
-      window.fbAsyncInit = function() {
+      window.fbAsyncInit = function () {
         window.FB.init({
           appId: appId,
           cookie: true,
           xfbml: true,
-          version: 'v18.0'
+          version: 'v18.0',
         });
-        
+
         // Check if initialization was successful
         window.FB.getLoginStatus((response) => {
           if (response.status === 'unknown') {
@@ -50,15 +60,17 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
       };
 
       // Load Facebook SDK script
-      (function(d, s, id) {
-        var js, fjs = d.getElementsByTagName(s)[0];
+      (function (d, s, id) {
+        var js,
+          fjs = d.getElementsByTagName(s)[0];
         if (d.getElementById(id)) return;
-        js = d.createElement(s); js.id = id;
-        js.src = "https://connect.facebook.net/en_US/sdk.js";
+        js = d.createElement(s);
+        js.id = id;
+        js.src = 'https://connect.facebook.net/en_US/sdk.js';
         js.async = true;
         js.defer = true;
         fjs.parentNode.insertBefore(js, fjs);
-      }(document, 'script', 'facebook-jssdk'));
+      })(document, 'script', 'facebook-jssdk');
     };
 
     loadFacebookSDK();
@@ -71,38 +83,47 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
     }
 
     if (!window.FB || !isFacebookSDKLoaded) {
-      onError('Facebook SDK not loaded. Please refresh the page and try again.');
+      onError(
+        'Facebook SDK not loaded. Please refresh the page and try again.'
+      );
       return;
     }
 
     setIsLoading(true);
-    
-    window.FB.login((response) => {
-      if (response.authResponse) {
-        // Get user info
-        window.FB.api('/me', { fields: 'id,name,email,picture' }, (userInfo) => {
-          if (userInfo && !userInfo.error) {
-            onSuccess({
-              accessToken: response.authResponse.accessToken,
-              userID: response.authResponse.userID,
-              name: userInfo.name,
-              email: userInfo.email,
-              picture: userInfo.picture?.data?.url
-            });
-          } else {
-            onError('Failed to get user information from Facebook');
-            setIsLoading(false);
-          }
-        });
-      } else {
-        if (response.status === 'not_authorized') {
-          onError('Facebook login was cancelled or not authorized');
+
+    window.FB.login(
+      (response) => {
+        if (response.authResponse) {
+          // Get user info
+          window.FB.api(
+            '/me',
+            { fields: 'id,name,email,picture' },
+            (userInfo) => {
+              if (userInfo && !userInfo.error) {
+                onSuccess({
+                  accessToken: response.authResponse.accessToken,
+                  userID: response.authResponse.userID,
+                  name: userInfo.name,
+                  email: userInfo.email,
+                  picture: userInfo.picture?.data?.url,
+                });
+              } else {
+                onError('Failed to get user information from Facebook');
+                setIsLoading(false);
+              }
+            }
+          );
         } else {
-          onError('Facebook login failed. Please try again.');
+          if (response.status === 'not_authorized') {
+            onError('Facebook login was cancelled or not authorized');
+          } else {
+            onError('Facebook login failed. Please try again.');
+          }
+          setIsLoading(false);
         }
-        setIsLoading(false);
-      }
-    }, { scope: 'email,public_profile' });
+      },
+      { scope: 'email,public_profile' }
+    );
   };
 
   // Show error message if initialization failed
@@ -125,7 +146,7 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '8px'
+          gap: '8px',
         }}
       >
         <FaFacebook style={{ fontSize: '18px', color: '#999' }} />
@@ -157,7 +178,7 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
         transition: 'all 0.2s ease',
         opacity: isLoading ? 0.6 : 1,
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-        outline: 'none'
+        outline: 'none',
       }}
       onMouseEnter={(e) => {
         if (!isLoading && isFacebookSDKLoaded) {
@@ -172,11 +193,11 @@ const FacebookLogin = ({ onSuccess, onError, isLoading, setIsLoading }) => {
         }
       }}
     >
-      <FaFacebook 
-        style={{ 
+      <FaFacebook
+        style={{
           fontSize: '18px',
-          color: '#1877f2'
-        }} 
+          color: '#1877f2',
+        }}
       />
       {isLoading ? 'Signing in...' : 'Continue with Facebook'}
     </button>

@@ -11,7 +11,7 @@ const Login = () => {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    rememberMe: false
+    rememberMe: false,
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
@@ -37,7 +37,9 @@ const Login = () => {
     // Email validation
     if (!formData.email) {
       newErrors.email = 'Email is required';
-    } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(formData.email)) {
+    } else if (
+      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(formData.email)
+    ) {
       newErrors.email = 'Please enter a valid email address';
     }
 
@@ -50,29 +52,28 @@ const Login = () => {
   }, [formData]);
 
   const userData = JSON.parse(localStorage.getItem('userData'));
-console.log('Logged in user ID:', userData?.id);
-
+  console.log('Logged in user ID:', userData?.id);
 
   const handleChange = useCallback(
-    e => {
+    (e) => {
       const { name, value, type, checked } = e.target;
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        [name]: type === 'checkbox' ? checked : value
+        [name]: type === 'checkbox' ? checked : value,
       }));
-      
+
       // Clear error when user starts typing
       if (errors[name]) {
-        setErrors(prev => ({
+        setErrors((prev) => ({
           ...prev,
-          [name]: ''
+          [name]: '',
         }));
       }
     },
     [errors]
   );
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newErrors = validateForm();
@@ -83,7 +84,7 @@ console.log('Logged in user ID:', userData?.id);
 
     if (loginAttempts >= 5) {
       setErrors({
-        general: 'Too many login attempts. Please try again after 15 minutes.'
+        general: 'Too many login attempts. Please try again after 15 minutes.',
       });
       return;
     }
@@ -98,9 +99,9 @@ console.log('Logged in user ID:', userData?.id);
         localStorage.removeItem('rememberedEmail');
       }
     } catch (error) {
-      setLoginAttempts(prev => prev + 1);
+      setLoginAttempts((prev) => prev + 1);
       setErrors({
-        general: error.message || 'User not registered. Please sign up!'
+        general: error.message || 'User not registered. Please sign up!',
       });
     } finally {
       setIsLoading(false);
@@ -108,91 +109,95 @@ console.log('Logged in user ID:', userData?.id);
   };
 
   const togglePasswordVisibility = useCallback(() => {
-    setShowPassword(prev => !prev);
+    setShowPassword((prev) => !prev);
   }, []);
 
   // Load remembered email on component mount
   useEffect(() => {
     const rememberedEmail = localStorage.getItem('rememberedEmail');
     if (rememberedEmail) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         email: rememberedEmail,
-        rememberMe: true
+        rememberMe: true,
       }));
     }
   }, []);
 
- const handleGoogleSuccess = async (credentialResponse) => {
-  console.log('Google login success:', credentialResponse);
-  
-  try {
-    setIsLoading(true);
-    
-    // Clear any existing errors
-    setErrors({});
-    
-    // Clear all authentication data before Google auth to prevent old data from persisting
-    localStorage.removeItem('token');
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('userData');
-    localStorage.removeItem('rememberedEmail');
-    localStorage.removeItem('csrfToken');
-    
-    // Clear any login attempt tracking
-    const keysToRemove = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && (key.startsWith('login_attempts:') || key.startsWith('login_lockout:'))) {
-        keysToRemove.push(key);
+  const handleGoogleSuccess = async (credentialResponse) => {
+    console.log('Google login success:', credentialResponse);
+
+    try {
+      setIsLoading(true);
+
+      // Clear any existing errors
+      setErrors({});
+
+      // Clear all authentication data before Google auth to prevent old data from persisting
+      localStorage.removeItem('token');
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('userData');
+      localStorage.removeItem('rememberedEmail');
+      localStorage.removeItem('csrfToken');
+
+      // Clear any login attempt tracking
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (
+          key &&
+          (key.startsWith('login_attempts:') ||
+            key.startsWith('login_lockout:'))
+        ) {
+          keysToRemove.push(key);
+        }
       }
+      keysToRemove.forEach((key) => localStorage.removeItem(key));
+
+      // Make API call to backend with Google token
+      const response = await fetch('http://localhost:5001/api/auth/google', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          token: credentialResponse.credential,
+          accountType: 'client', // TODO: Dynamically set this if needed
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Google authentication failed');
+      }
+
+      const data = await response.json();
+
+      // Store authentication data in context and localStorage
+      setUserData(data.user, data.token);
+
+      // Role-based redirect
+      const role = data.user?.role;
+      if (role === 'client') {
+        navigate('/dashboard', { replace: true });
+      } else if (role === 'lawyer' || role === 'attorney') {
+        navigate('/attorney-dashboard', { replace: true });
+      } else if (role === 'employee') {
+        navigate('/employee-dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true }); // fallback
+      }
+    } catch (error) {
+      console.error('Google authentication error:', error);
+      setErrors({
+        general:
+          error.message || 'Google authentication failed. Please try again.',
+      });
+    } finally {
+      setIsLoading(false);
     }
-    keysToRemove.forEach(key => localStorage.removeItem(key));
-    
-    // Make API call to backend with Google token
-    const response = await fetch('http://localhost:5001/api/auth/google', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
-      body: JSON.stringify({
-        token: credentialResponse.credential,
-        accountType: 'client' // TODO: Dynamically set this if needed
-      })
-    });
-    
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || 'Google authentication failed');
-    }
-    
-    const data = await response.json();
-    
-    // Store authentication data in context and localStorage
-    setUserData(data.user, data.token);
-    
-    // Role-based redirect
-    const role = data.user?.role;
-    if (role === 'client') {
-      navigate('/dashboard', { replace: true });
-    } else if (role === 'lawyer' || role === 'attorney') {
-      navigate('/attorney-dashboard', { replace: true });
-    } else if (role === 'employee') {
-      navigate('/employee-dashboard', { replace: true });
-    } else {
-      navigate('/', { replace: true }); // fallback
-    }
-    
-  } catch (error) {
-    console.error('Google authentication error:', error);
-    setErrors({
-      general: error.message || 'Google authentication failed. Please try again.'
-    });
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
 
   const handleGoogleError = () => {
     alert('Google login failed');
@@ -201,39 +206,47 @@ console.log('Logged in user ID:', userData?.id);
   const handleFacebookSuccess = async (facebookData) => {
     setIsFacebookLoading(true);
     try {
-      const response = await fetch('http://localhost:5001/api/auth/facebook/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          accessToken: facebookData.accessToken
-        })
-      });
-      
+      const response = await fetch(
+        'http://localhost:5001/api/auth/facebook/login',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            accessToken: facebookData.accessToken,
+          }),
+        }
+      );
+
       if (!response.ok) {
         // If user doesn't exist, try to sign up
         if (response.status === 404) {
-          const signupResponse = await fetch('http://localhost:5001/api/auth/facebook', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-              accessToken: facebookData.accessToken,
-              role: 'client'
-            })
-          });
-          
+          const signupResponse = await fetch(
+            'http://localhost:5001/api/auth/facebook',
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({
+                accessToken: facebookData.accessToken,
+                role: 'client',
+              }),
+            }
+          );
+
           if (!signupResponse.ok) {
             const errorData = await signupResponse.json();
             throw new Error(errorData.message || 'Facebook signup failed');
           }
-          
+
           const signupData = await signupResponse.json();
           setUserData(signupData.user, signupData.token);
           navigate('/dashboard', { replace: true });
         } else {
           const errorData = await response.json();
-          throw new Error(errorData.message || 'Facebook authentication failed');
+          throw new Error(
+            errorData.message || 'Facebook authentication failed'
+          );
         }
       } else {
         const data = await response.json();
@@ -242,7 +255,8 @@ console.log('Logged in user ID:', userData?.id);
       }
     } catch (error) {
       setErrors({
-        general: error.message || 'Facebook authentication failed. Please try again.'
+        general:
+          error.message || 'Facebook authentication failed. Please try again.',
       });
     } finally {
       setIsFacebookLoading(false);
@@ -253,7 +267,7 @@ console.log('Logged in user ID:', userData?.id);
     console.error('Facebook login failed:', error);
     setIsFacebookLoading(false);
     setErrors({
-      general: 'Facebook login failed. Please try again.'
+      general: 'Facebook login failed. Please try again.',
     });
   };
 
@@ -263,7 +277,10 @@ console.log('Logged in user ID:', userData?.id);
         <div className="auth-card-left">
           <div className="auth-info">
             <h2>Welcome Back</h2>
-            <p>Access your legal services account and manage your cases efficiently.</p>
+            <p>
+              Access your legal services account and manage your cases
+              efficiently.
+            </p>
             <div className="auth-features">
               <div className="feature">
                 <div className="feature-icon">
@@ -292,7 +309,11 @@ console.log('Logged in user ID:', userData?.id);
             <h3>Sign In</h3>
 
             {(errors.general || authError) && (
-              <div className="error-message general" role="alert" aria-live="polite">
+              <div
+                className="error-message general"
+                role="alert"
+                aria-live="polite"
+              >
                 {errors.general || authError}
               </div>
             )}
@@ -321,7 +342,12 @@ console.log('Logged in user ID:', userData?.id);
                   />
                 </div>
                 {errors.email && (
-                  <div className="error-message" id="email-error" role="alert" aria-live="polite">
+                  <div
+                    className="error-message"
+                    id="email-error"
+                    role="alert"
+                    aria-live="polite"
+                  >
                     {errors.email}
                   </div>
                 )}
@@ -347,7 +373,9 @@ console.log('Logged in user ID:', userData?.id);
                     onChange={handleChange}
                     className={errors.password ? 'error' : ''}
                     aria-invalid={!!errors.password}
-                    aria-describedby={errors.password ? 'password-error' : undefined}
+                    aria-describedby={
+                      errors.password ? 'password-error' : undefined
+                    }
                     autoComplete="current-password"
                     required
                     autoCapitalize="none"
@@ -357,21 +385,31 @@ console.log('Logged in user ID:', userData?.id);
                     type="button"
                     className="toggle-password"
                     onClick={togglePasswordVisibility}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={
+                      showPassword ? 'Hide password' : 'Show password'
+                    }
                     aria-pressed={showPassword}
                   >
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
                   </button>
                 </div>
                 {errors.password && (
-                  <div className="error-message" id="password-error" role="alert" aria-live="polite">
+                  <div
+                    className="error-message"
+                    id="password-error"
+                    role="alert"
+                    aria-live="polite"
+                  >
                     {errors.password}
                   </div>
                 )}
               </div>
 
               <div className="remember-me">
-                <label htmlFor="rememberMe" style={{ marginLeft: '0.5rem', cursor: 'pointer' }}>
+                <label
+                  htmlFor="rememberMe"
+                  style={{ marginLeft: '0.5rem', cursor: 'pointer' }}
+                >
                   <input
                     type="checkbox"
                     id="rememberMe"
@@ -388,14 +426,23 @@ console.log('Logged in user ID:', userData?.id);
                 className="btn btn-primary btn-full"
                 disabled={isLoading || loginAttempts >= 5}
                 aria-busy={isLoading}
-                aria-describedby={loginAttempts >= 5 ? 'login-attempts-error' : undefined}
+                aria-describedby={
+                  loginAttempts >= 5 ? 'login-attempts-error' : undefined
+                }
               >
-                {isLoading && <span className="spinner" aria-hidden="true"></span>}
+                {isLoading && (
+                  <span className="spinner" aria-hidden="true"></span>
+                )}
                 <span>{isLoading ? 'Signing In...' : 'Sign In'}</span>
               </button>
-              
+
               {loginAttempts >= 5 && (
-                <div id="login-attempts-error" className="error-message" role="alert" aria-live="polite">
+                <div
+                  id="login-attempts-error"
+                  className="error-message"
+                  role="alert"
+                  aria-live="polite"
+                >
                   Too many login attempts. Please try again after 15 minutes.
                 </div>
               )}

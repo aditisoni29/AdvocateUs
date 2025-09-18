@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import '../../../styles/pages/settings.css';
-import { 
-  Users, 
-  Bell, 
-  Shield, 
-  CreditCard, 
+import {
+  Users,
+  Bell,
+  Shield,
+  CreditCard,
   Check,
   Trash2,
   Plus,
@@ -12,7 +12,7 @@ import {
   EyeOff,
   Smartphone,
   Mail,
-  X
+  X,
 } from 'lucide-react';
 
 const SettingsPage = () => {
@@ -21,7 +21,7 @@ const SettingsPage = () => {
     allowThirdParty: false,
     visibleToPartners: false,
     caseVisibility: 'private',
-    
+
     // Notification Settings
     caseUpdates: true,
     appointments: true,
@@ -29,23 +29,47 @@ const SettingsPage = () => {
     documentUpdates: true,
     emailPromotions: false,
     emailInformational: true,
-    
+
     // Security Settings
     twoFA: false,
-    showLoginHistory: false
+    showLoginHistory: false,
   });
 
   // Payment Methods
   const [paymentMethods, setPaymentMethods] = useState([
     { id: 1, type: 'Visa', last4: '4242', expiry: '12/25', isDefault: true },
-    { id: 2, type: 'Mastercard', last4: '8888', expiry: '03/26', isDefault: false }
+    {
+      id: 2,
+      type: 'Mastercard',
+      last4: '8888',
+      expiry: '03/26',
+      isDefault: false,
+    },
   ]);
 
   // Login History (mock data)
   const loginHistory = [
-    { id: 1, device: 'Chrome on Windows', location: 'New York, NY', time: '2 hours ago', current: true },
-    { id: 2, device: 'Safari on iPhone', location: 'New York, NY', time: '1 day ago', current: false },
-    { id: 3, device: 'Firefox on MacOS', location: 'Boston, MA', time: '3 days ago', current: false }
+    {
+      id: 1,
+      device: 'Chrome on Windows',
+      location: 'New York, NY',
+      time: '2 hours ago',
+      current: true,
+    },
+    {
+      id: 2,
+      device: 'Safari on iPhone',
+      location: 'New York, NY',
+      time: '1 day ago',
+      current: false,
+    },
+    {
+      id: 3,
+      device: 'Firefox on MacOS',
+      location: 'Boston, MA',
+      time: '3 days ago',
+      current: false,
+    },
   ];
 
   // Add Payment Method Modal State
@@ -54,30 +78,36 @@ const SettingsPage = () => {
     type: 'Visa',
     number: '',
     expiry: '',
-    cvv: ''
+    cvv: '',
   });
 
   const handleToggle = (key) => {
-    setSettings(prev => ({ ...prev, [key]: !prev[key] }));
+    setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleRadio = (key, value) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
+    setSettings((prev) => ({ ...prev, [key]: value }));
   };
 
   const removePaymentMethod = (id) => {
-    setPaymentMethods(prev => prev.filter(method => method.id !== id));
+    setPaymentMethods((prev) => prev.filter((method) => method.id !== id));
   };
 
   const setDefaultPaymentMethod = (id) => {
-    setPaymentMethods(prev => prev.map(method => ({
-      ...method,
-      isDefault: method.id === id
-    })));
+    setPaymentMethods((prev) =>
+      prev.map((method) => ({
+        ...method,
+        isDefault: method.id === id,
+      }))
+    );
   };
 
   const handleAddPaymentMethod = () => {
-    if (!newPaymentMethod.number || !newPaymentMethod.expiry || !newPaymentMethod.cvv) {
+    if (
+      !newPaymentMethod.number ||
+      !newPaymentMethod.expiry ||
+      !newPaymentMethod.cvv
+    ) {
       alert('Please fill all payment method details');
       return;
     }
@@ -103,16 +133,16 @@ const SettingsPage = () => {
       type: newPaymentMethod.type,
       last4,
       expiry: newPaymentMethod.expiry,
-      isDefault: paymentMethods.length === 0
+      isDefault: paymentMethods.length === 0,
     };
 
-    setPaymentMethods(prev => [...prev, newMethod]);
+    setPaymentMethods((prev) => [...prev, newMethod]);
     setShowAddMethodModal(false);
     setNewPaymentMethod({
       type: 'Visa',
       number: '',
       expiry: '',
-      cvv: ''
+      cvv: '',
     });
   };
 
@@ -120,14 +150,16 @@ const SettingsPage = () => {
   const ToggleOption = ({ label, checked, onChange }) => (
     <div className="toggle-option">
       <label>
-        <input 
-          type="checkbox" 
-          checked={checked} 
-          onChange={() => onChange(!checked)} 
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={() => onChange(!checked)}
           className="visually-hidden"
         />
         <span className="toggle-switch">
-          <span className={`toggle-thumb ${checked ? 'toggle-thumb-active' : ''}`} />
+          <span
+            className={`toggle-thumb ${checked ? 'toggle-thumb-active' : ''}`}
+          />
         </span>
         <span className="toggle-label">{label}</span>
       </label>
@@ -137,11 +169,11 @@ const SettingsPage = () => {
   const RadioOption = ({ label, checked, onChange, name }) => (
     <div className="radio-option">
       <label>
-        <input 
-          type="radio" 
-          name={name} 
-          checked={checked} 
-          onChange={onChange} 
+        <input
+          type="radio"
+          name={name}
+          checked={checked}
+          onChange={onChange}
           className="visually-hidden"
         />
         <span className="radio-button">
@@ -154,7 +186,6 @@ const SettingsPage = () => {
 
   return (
     <>
-      
       <div className="settings-page">
         <div className="settings-header">
           <h1>Account Settings</h1>
@@ -227,9 +258,9 @@ const SettingsPage = () => {
                 checked={settings.documentUpdates}
                 onChange={() => handleToggle('documentUpdates')}
               />
-              
+
               <div className="divider"></div>
-              
+
               <h3>Email Preferences</h3>
               <ToggleOption
                 label="Promotional emails"
@@ -259,9 +290,9 @@ const SettingsPage = () => {
                   <span>2FA is enabled and protecting your account</span>
                 </div>
               )}
-              
+
               <div className="divider"></div>
-              
+
               <div className="form-group">
                 <label>Account Recovery</label>
                 <div className="recovery-option">
@@ -285,16 +316,20 @@ const SettingsPage = () => {
                   <button className="btn btn-secondary">Update</button>
                 </div>
               </div>
-              
+
               <div className="divider"></div>
-              
+
               <div className="section-header">
                 <label>Login History</label>
                 <button
                   onClick={() => handleToggle('showLoginHistory')}
                   className="btn btn-text"
                 >
-                  {settings.showLoginHistory ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {settings.showLoginHistory ? (
+                    <EyeOff size={16} />
+                  ) : (
+                    <Eye size={16} />
+                  )}
                   {settings.showLoginHistory ? 'Hide' : 'Show'} History
                 </button>
               </div>
@@ -306,14 +341,20 @@ const SettingsPage = () => {
                         <Smartphone className="device-icon" size={16} />
                         <div>
                           <p className="device-name">{login.device}</p>
-                          <p className="device-details">{login.location} • {login.time}</p>
+                          <p className="device-details">
+                            {login.location} • {login.time}
+                          </p>
                         </div>
                       </div>
                       <div className="login-actions">
                         {login.current ? (
-                          <span className="current-session-badge">Current Session</span>
+                          <span className="current-session-badge">
+                            Current Session
+                          </span>
                         ) : (
-                          <button className="btn btn-danger-text">End Session</button>
+                          <button className="btn btn-danger-text">
+                            End Session
+                          </button>
                         )}
                       </div>
                     </div>
@@ -329,7 +370,7 @@ const SettingsPage = () => {
             <div className="settings-card">
               <div className="section-header">
                 <h3>Saved Payment Methods</h3>
-                <button 
+                <button
                   className="btn btn-primary"
                   onClick={() => setShowAddMethodModal(true)}
                 >
@@ -337,7 +378,7 @@ const SettingsPage = () => {
                   Add Method
                 </button>
               </div>
-              
+
               <div className="payment-methods">
                 {paymentMethods.map((method) => (
                   <div key={method.id} className="payment-method-item">
@@ -347,7 +388,9 @@ const SettingsPage = () => {
                         <p className="payment-title">
                           {method.type} ending in {method.last4}
                         </p>
-                        <p className="payment-details">Expires {method.expiry}</p>
+                        <p className="payment-details">
+                          Expires {method.expiry}
+                        </p>
                       </div>
                       {method.isDefault && (
                         <span className="default-badge">Default</span>
@@ -378,9 +421,7 @@ const SettingsPage = () => {
 
         {/* Save Changes Button */}
         <div className="settings-actions">
-          <button className="btn btn-primary btn-large">
-            Save Changes
-          </button>
+          <button className="btn btn-primary btn-large">Save Changes</button>
         </div>
 
         {/* Add Payment Method Modal */}
@@ -389,23 +430,25 @@ const SettingsPage = () => {
             <div className="modal">
               <div className="modal-header">
                 <h3>Add Payment Method</h3>
-                <button 
+                <button
                   className="btn btn-icon"
                   onClick={() => setShowAddMethodModal(false)}
                 >
                   <X size={20} />
                 </button>
               </div>
-              
+
               <div className="modal-body">
                 <div className="form-group">
                   <label>Card Type</label>
                   <select
                     value={newPaymentMethod.type}
-                    onChange={(e) => setNewPaymentMethod(prev => ({
-                      ...prev,
-                      type: e.target.value
-                    }))}
+                    onChange={(e) =>
+                      setNewPaymentMethod((prev) => ({
+                        ...prev,
+                        type: e.target.value,
+                      }))
+                    }
                     className="form-select"
                   >
                     <option value="Visa">Visa</option>
@@ -414,7 +457,7 @@ const SettingsPage = () => {
                     <option value="Discover">Discover</option>
                   </select>
                 </div>
-                
+
                 <div className="form-group">
                   <label>Card Number</label>
                   <input
@@ -424,16 +467,16 @@ const SettingsPage = () => {
                     onChange={(e) => {
                       const value = e.target.value.replace(/\D/g, '');
                       if (value.length <= 16) {
-                        setNewPaymentMethod(prev => ({
+                        setNewPaymentMethod((prev) => ({
                           ...prev,
-                          number: value
+                          number: value,
                         }));
                       }
                     }}
                     className="form-input"
                   />
                 </div>
-                
+
                 <div className="form-row">
                   <div className="form-group">
                     <label>Expiry Date</label>
@@ -447,16 +490,16 @@ const SettingsPage = () => {
                           value = value.slice(0, 2) + '/' + value.slice(2, 4);
                         }
                         if (value.length <= 5) {
-                          setNewPaymentMethod(prev => ({
+                          setNewPaymentMethod((prev) => ({
                             ...prev,
-                            expiry: value
+                            expiry: value,
                           }));
                         }
                       }}
                       className="form-input"
                     />
                   </div>
-                  
+
                   <div className="form-group">
                     <label>CVV</label>
                     <input
@@ -466,9 +509,9 @@ const SettingsPage = () => {
                       onChange={(e) => {
                         const value = e.target.value.replace(/\D/g, '');
                         if (value.length <= 4) {
-                          setNewPaymentMethod(prev => ({
+                          setNewPaymentMethod((prev) => ({
                             ...prev,
-                            cvv: value
+                            cvv: value,
                           }));
                         }
                       }}
@@ -477,15 +520,15 @@ const SettingsPage = () => {
                   </div>
                 </div>
               </div>
-              
+
               <div className="modal-footer">
-                <button 
+                <button
                   className="btn btn-secondary"
                   onClick={() => setShowAddMethodModal(false)}
                 >
                   Cancel
                 </button>
-                <button 
+                <button
                   className="btn btn-primary"
                   onClick={handleAddPaymentMethod}
                 >

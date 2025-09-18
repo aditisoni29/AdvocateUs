@@ -1,20 +1,21 @@
-import fs from "fs";
-import path from "path";
-import dotenv from "dotenv";
-import { v2 as cloudinary } from "cloudinary";
-import { fileURLToPath } from "url";
-import ApiError from "../utils/ApiError.js";
-import { ApiResponse } from "../utils/ApiRsponse.js";
-import Image from "../models/Image.models.js";
-import connectDB from "../db/index.js";
+import fs from 'fs';
+import path from 'path';
+import dotenv from 'dotenv';
+import { v2 as cloudinary } from 'cloudinary';
+import { fileURLToPath } from 'url';
+import ApiError from '../utils/ApiError.js';
+import { ApiResponse } from '../utils/ApiRsponse.js';
+import Image from '../models/Image.models.js';
+import connectDB from '../db/index.js';
 
 dotenv.config();
 
 // ✅ Cloudinary Configuration
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || "dcm0yakuc",
-  api_key: process.env.CLOUDINARY_API_KEY || "111686871396262",
-  api_secret: process.env.CLOUDINARY_API_SECRET || "m7aReiB0WQM674NKkeEq0i23zcg",
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'dcm0yakuc',
+  api_key: process.env.CLOUDINARY_API_KEY || '111686871396262',
+  api_secret:
+    process.env.CLOUDINARY_API_SECRET || 'm7aReiB0WQM674NKkeEq0i23zcg',
 });
 
 // Get __dirname equivalent in ES Module
@@ -22,7 +23,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // ✅ Define image folder path
-const IMAGE_FOLDER = path.join(__dirname, "../../public/img");
+const IMAGE_FOLDER = path.join(__dirname, '../../public/img');
 
 // Ensure the folder exists
 if (!fs.existsSync(IMAGE_FOLDER)) {
@@ -33,147 +34,147 @@ if (!fs.existsSync(IMAGE_FOLDER)) {
 // ✅ Predefined product details
 const predefinedProducts = [
   {
-    fileName: "Assassins_Creed.jpg",
-    title: "game2",
+    fileName: 'Assassins_Creed.jpg',
+    title: 'game2',
     price: 4000,
     rating: 0,
-    reviews: "123",
-    category: "Games",
-    platform: "PC",
-    storage: "0 TB",
-    ram: "0 GB",
+    reviews: '123',
+    category: 'Games',
+    platform: 'PC',
+    storage: '0 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "Batman.jpg",
-    title: "game3",
+    fileName: 'Batman.jpg',
+    title: 'game3',
     price: 4000,
     rating: 0,
-    reviews: "90",
-    category: "Games",
-    platform: "PC",
-    storage: "0 TB",
-    ram: "0 GB",
+    reviews: '90',
+    category: 'Games',
+    platform: 'PC',
+    storage: '0 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "Call Of Duty.jpg",
-    title: "game4",
+    fileName: 'Call Of Duty.jpg',
+    title: 'game4',
     price: 4000,
     rating: 0,
-    reviews: "23",
-    category: "Games",
-    platform: "PC",
-    storage: "0 TB",
-    ram: "0 GB",
+    reviews: '23',
+    category: 'Games',
+    platform: 'PC',
+    storage: '0 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "Ghost of Tsushima.jpg",
-    title: "game5",
+    fileName: 'Ghost of Tsushima.jpg',
+    title: 'game5',
     price: 4000,
     rating: 0,
-    reviews: "193",
-    category: "Games",
-    platform: "PC",
-    storage: "0 TB",
-    ram: "0 GB",
+    reviews: '193',
+    category: 'Games',
+    platform: 'PC',
+    storage: '0 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "God-of-War-Ragnarok.jpg",
-    title: "game6",
+    fileName: 'God-of-War-Ragnarok.jpg',
+    title: 'game6',
     price: 4000,
     rating: 0,
-    reviews: "178",
-    category: "Games",
-    platform: "PC",
-    storage: "0 TB",
-    ram: "0 GB",
+    reviews: '178',
+    category: 'Games',
+    platform: 'PC',
+    storage: '0 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "gta-5.jpg",
-    title: "game7",
+    fileName: 'gta-5.jpg',
+    title: 'game7',
     price: 4000,
     rating: 0,
-    reviews: "102",
-    category: "Games",
-    platform: "PC",
-    storage: "0 TB",
-    ram: "0 GB",
+    reviews: '102',
+    category: 'Games',
+    platform: 'PC',
+    storage: '0 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "HITMAN.jpg",
-    title: "game8",
+    fileName: 'HITMAN.jpg',
+    title: 'game8',
     price: 4000,
     rating: 0,
-    reviews: "88",
-    category: "Games",
-    platform: "PC",
-    storage: "0 TB",
-    ram: "0 GB",
+    reviews: '88',
+    category: 'Games',
+    platform: 'PC',
+    storage: '0 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "Minecraft.jpg",
-    title: "game9",
+    fileName: 'Minecraft.jpg',
+    title: 'game9',
     price: 4000,
     rating: 0,
-    reviews: "96",
-    category: "Games",
-    platform: "PC",
-    storage: "0 TB",
-    ram: "0 GB",
+    reviews: '96',
+    category: 'Games',
+    platform: 'PC',
+    storage: '0 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "need-for-speed.jpg",
-    title: "game10",
+    fileName: 'need-for-speed.jpg',
+    title: 'game10',
     price: 4000,
     rating: 0,
-    reviews: "99",
-    category: "Games",
-    platform: "PC",
-    storage: "1 TB",
-    ram: "0 GB",
+    reviews: '99',
+    category: 'Games',
+    platform: 'PC',
+    storage: '1 TB',
+    ram: '0 GB',
   },
   {
-    fileName: "Red Dead Redemption 2.jpg",
-    title: "game11",
+    fileName: 'Red Dead Redemption 2.jpg',
+    title: 'game11',
     price: 4000,
     rating: 0,
-    reviews: "112",
-    category: "Games",
-    platform: "PC",
-    storage: "1 TB",
-    ram: "8 GB",
+    reviews: '112',
+    category: 'Games',
+    platform: 'PC',
+    storage: '1 TB',
+    ram: '8 GB',
   },
   {
-    fileName: "Sekiro.jpg",
-    title: "game12",
+    fileName: 'Sekiro.jpg',
+    title: 'game12',
     price: 4000,
     rating: 0,
-    reviews: "102",
-    category: "Games",
-    platform: "PC",
-    storage: "1 TB",
-    ram: "8 GB",
+    reviews: '102',
+    category: 'Games',
+    platform: 'PC',
+    storage: '1 TB',
+    ram: '8 GB',
   },
   {
-    fileName: "Spider Man.jpg",
-    title: "game13",
+    fileName: 'Spider Man.jpg',
+    title: 'game13',
     price: 4000,
     rating: 0,
-    reviews: "106",
-    category: "Games",
-    platform: "PC",
-    storage: "1 TB",
-    ram: "8 GB",
+    reviews: '106',
+    category: 'Games',
+    platform: 'PC',
+    storage: '1 TB',
+    ram: '8 GB',
   },
   {
-    fileName: "Tomb Raider.jpg",
-    title: "game14",
+    fileName: 'Tomb Raider.jpg',
+    title: 'game14',
     price: 4000,
     rating: 0,
-    reviews: "113",
-    category: "Games",
-    platform: "PC",
-    storage: "1 TB",
-    ram: "8 GB",
+    reviews: '113',
+    category: 'Games',
+    platform: 'PC',
+    storage: '1 TB',
+    ram: '8 GB',
   },
 ];
 
@@ -183,17 +184,21 @@ const uploadImageToCloudinary = async (imagePath, product) => {
     console.log(`🚀 Uploading ${product.fileName} to Cloudinary...`);
 
     const result = await cloudinary.uploader.upload(imagePath, {
-      resource_type: "image",
-      folder: "images",
-      public_id: product.fileName.split(".")[0], // Use filename without extension as public_id
+      resource_type: 'image',
+      folder: 'images',
+      public_id: product.fileName.split('.')[0], // Use filename without extension as public_id
     });
 
-    console.log(`✅ Successfully uploaded ${product.fileName}: ${result.secure_url}`);
+    console.log(
+      `✅ Successfully uploaded ${product.fileName}: ${result.secure_url}`
+    );
 
     // Check if the image already exists in the DB by imageUrl
     const existingImage = await Image.findOne({ imageUrl: result.secure_url });
     if (existingImage) {
-      console.log(`⚠️ Image already exists in DB: ${product.title}. Skipping save...`);
+      console.log(
+        `⚠️ Image already exists in DB: ${product.title}. Skipping save...`
+      );
       return result.secure_url; // Return the URL but skip saving to DB
     }
 
@@ -201,7 +206,7 @@ const uploadImageToCloudinary = async (imagePath, product) => {
     const newImage = new Image({
       title: product.title,
       imageUrl: result.secure_url,
-      thumbnail: result.secure_url.replace("/upload/", "/upload/w_300,h_200/"),
+      thumbnail: result.secure_url.replace('/upload/', '/upload/w_300,h_200/'),
       price: product.price,
       rating: product.rating,
       reviews: product.reviews,
@@ -218,7 +223,7 @@ const uploadImageToCloudinary = async (imagePath, product) => {
     return result.secure_url;
   } catch (error) {
     console.error(`❌ Error uploading ${product.fileName}:`, error);
-    throw new ApiError(500, "Error uploading image to Cloudinary");
+    throw new ApiError(500, 'Error uploading image to Cloudinary');
   }
 };
 
@@ -226,7 +231,7 @@ const uploadImageToCloudinary = async (imagePath, product) => {
 export const uploadAllImages = async () => {
   try {
     await connectDB();
-    console.log("📂 Checking image folder...");
+    console.log('📂 Checking image folder...');
     const files = fs.readdirSync(IMAGE_FOLDER);
 
     // Filter for image files (e.g., .jpg, .jpeg, .png, .gif)
@@ -235,8 +240,8 @@ export const uploadAllImages = async () => {
     );
 
     if (imageFiles.length === 0) {
-      console.log("⚠️ No images found in the folder.");
-      return new ApiResponse(200, "No images found.");
+      console.log('⚠️ No images found in the folder.');
+      return new ApiResponse(200, 'No images found.');
     }
 
     let uploadedImages = [];
@@ -258,15 +263,15 @@ export const uploadAllImages = async () => {
       console.log(`🗑️ Deleted local file: ${file}`);
     }
 
-    console.log("🎉 All images uploaded successfully!");
-    return new ApiResponse(200, "Images uploaded successfully", uploadedImages);
+    console.log('🎉 All images uploaded successfully!');
+    return new ApiResponse(200, 'Images uploaded successfully', uploadedImages);
   } catch (error) {
-    console.error("❌ Error processing image uploads:", error);
-    throw new ApiError(500, "Error processing image uploads");
+    console.error('❌ Error processing image uploads:', error);
+    throw new ApiError(500, 'Error processing image uploads');
   } finally {
     process.exit();
   }
 };
 
 // ✅ Call the function to upload all images
-uploadAllImages().catch((err) => console.error("❌ Upload Error:", err));
+uploadAllImages().catch((err) => console.error('❌ Upload Error:', err));

@@ -10,7 +10,7 @@ import {
   Search,
   Filter,
   Check, // Notification success icon
-  X // Close modal icon
+  X, // Close modal icon
 } from 'lucide-react';
 
 const BillingInvoicePage = () => {
@@ -20,33 +20,39 @@ const BillingInvoicePage = () => {
       id: 'INV-2024-001',
       date: '2024-05-01',
       attorneyName: 'Global Solutions Inc.',
-      amount: 5000.00,
+      amount: 5000.0,
       status: 'paid',
-      services: [{ description: 'Monthly Retainer', quantity: 1, price: 5000.00 }]
+      services: [
+        { description: 'Monthly Retainer', quantity: 1, price: 5000.0 },
+      ],
     },
     {
       id: 'INV-2024-002',
       date: '2024-04-15',
       attorneyName: 'Dynamic Innovations',
-      amount: 7000.00,
+      amount: 7000.0,
       status: 'paid',
-      services: [{ description: 'Software License', quantity: 1, price: 7000.00 }]
+      services: [
+        { description: 'Software License', quantity: 1, price: 7000.0 },
+      ],
     },
     {
       id: 'INV-2024-003',
       date: '2024-03-10',
       attorneyName: 'Startup Ventures',
-      amount: 2000.00,
+      amount: 2000.0,
       status: 'unpaid',
-      services: [{ description: 'Legal Advisory', quantity: 1, price: 2000.00 }]
+      services: [{ description: 'Legal Advisory', quantity: 1, price: 2000.0 }],
     },
     {
       id: 'INV-2024-004',
       date: '2024-02-20',
       attorneyName: 'Creative Minds Agency',
-      amount: 3500.00,
+      amount: 3500.0,
       status: 'overdue',
-      services: [{ description: 'Trademark Registration', quantity: 1, price: 3500.00 }]
+      services: [
+        { description: 'Trademark Registration', quantity: 1, price: 3500.0 },
+      ],
     },
   ]);
 
@@ -61,12 +67,12 @@ const BillingInvoicePage = () => {
     const notification = {
       id: Date.now(),
       message,
-      type
+      type,
     };
-    setNotifications(prev => [...prev, notification]);
+    setNotifications((prev) => [...prev, notification]);
     // Automatically remove notification after 3 seconds
     setTimeout(() => {
-      setNotifications(prev => prev.filter(n => n.id !== notification.id));
+      setNotifications((prev) => prev.filter((n) => n.id !== notification.id));
     }, 3000);
   };
 
@@ -81,37 +87,49 @@ const BillingInvoicePage = () => {
   };
 
   const handlePay = (invoiceId) => {
-    setInvoices(prev => prev.map(inv =>
-      inv.id === invoiceId ? { ...inv, status: 'paid' } : inv
-    ));
+    setInvoices((prev) =>
+      prev.map((inv) =>
+        inv.id === invoiceId ? { ...inv, status: 'paid' } : inv
+      )
+    );
     addNotification(`Payment initiated for invoice ${invoiceId}`);
     // In a real app, this would redirect to a payment gateway
   };
 
-  const filteredInvoices = invoices.filter(invoice => {
-    const matchesSearch = invoice.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          invoice.attorneyName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || invoice.status === statusFilter;
+  const filteredInvoices = invoices.filter((invoice) => {
+    const matchesSearch =
+      invoice.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      invoice.attorneyName.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      statusFilter === 'all' || invoice.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
   // Function to get the CSS class for invoice status for styling
   const getStatusClass = (status) => {
     switch (status) {
-      case 'paid': return 'status-badge-paid';
-      case 'unpaid': return 'status-badge-unpaid';
-      case 'overdue': return 'status-badge-overdue';
-      default: return 'status-badge-default';
+      case 'paid':
+        return 'status-badge-paid';
+      case 'unpaid':
+        return 'status-badge-unpaid';
+      case 'overdue':
+        return 'status-badge-overdue';
+      default:
+        return 'status-badge-default';
     }
   };
 
   // Function to get the Lucide icon for invoice status
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'paid': return <CheckCircle size={14} />;
-      case 'unpaid': return <XCircle size={14} />;
-      case 'overdue': return <AlertCircle size={14} />;
-      default: return null;
+      case 'paid':
+        return <CheckCircle size={14} />;
+      case 'unpaid':
+        return <XCircle size={14} />;
+      case 'overdue':
+        return <AlertCircle size={14} />;
+      default:
+        return null;
     }
   };
 
@@ -119,7 +137,7 @@ const BillingInvoicePage = () => {
     <div className="billing-page-container">
       {/* Notifications */}
       <div className="billing-notifications-container">
-        {notifications.map(notification => (
+        {notifications.map((notification) => (
           <div
             key={notification.id}
             className={`billing-notification ${
@@ -151,13 +169,23 @@ const BillingInvoicePage = () => {
           <div className="summary-item">
             <span className="summary-label">Total Paid:</span>
             <span className="summary-value paid-amount">
-              ₹{invoices.filter(inv => inv.status === 'paid').reduce((sum, inv) => sum + inv.amount, 0).toFixed(2)}
+              ₹
+              {invoices
+                .filter((inv) => inv.status === 'paid')
+                .reduce((sum, inv) => sum + inv.amount, 0)
+                .toFixed(2)}
             </span>
           </div>
           <div className="summary-item">
             <span className="summary-label">Outstanding:</span>
             <span className="summary-value unpaid-amount">
-              ₹{invoices.filter(inv => inv.status === 'unpaid' || inv.status === 'overdue').reduce((sum, inv) => sum + inv.amount, 0).toFixed(2)}
+              ₹
+              {invoices
+                .filter(
+                  (inv) => inv.status === 'unpaid' || inv.status === 'overdue'
+                )
+                .reduce((sum, inv) => sum + inv.amount, 0)
+                .toFixed(2)}
             </span>
           </div>
         </div>
@@ -211,11 +239,19 @@ const BillingInvoicePage = () => {
                 filteredInvoices.map((invoice) => (
                   <tr key={invoice.id} className="history-table-row">
                     <td className="history-table-cell">{invoice.date}</td>
-                    <td className="history-table-cell font-medium">{invoice.id}</td>
-                    <td className="history-table-cell">{invoice.attorneyName}</td>
-                    <td className="history-table-cell text-right">₹{invoice.amount.toFixed(2)}</td>
+                    <td className="history-table-cell font-medium">
+                      {invoice.id}
+                    </td>
+                    <td className="history-table-cell">
+                      {invoice.attorneyName}
+                    </td>
+                    <td className="history-table-cell text-right">
+                      ₹{invoice.amount.toFixed(2)}
+                    </td>
                     <td className="history-table-cell text-center">
-                      <span className={`status-badge ${getStatusClass(invoice.status)}`}>
+                      <span
+                        className={`status-badge ${getStatusClass(invoice.status)}`}
+                      >
                         {getStatusIcon(invoice.status)}
                         <span>{invoice.status}</span>
                       </span>
@@ -235,7 +271,8 @@ const BillingInvoicePage = () => {
                       >
                         <Download size={16} />
                       </button>
-                      {invoice.status === 'unpaid' || invoice.status === 'overdue' ? (
+                      {invoice.status === 'unpaid' ||
+                      invoice.status === 'overdue' ? (
                         <button
                           className="action-button-icon pay-button"
                           onClick={() => handlePay(invoice.id)}
@@ -264,7 +301,9 @@ const BillingInvoicePage = () => {
         <div className="billing-modal-overlay">
           <div className="billing-modal-content">
             <div className="billing-modal-header">
-              <h2 className="billing-modal-title">Invoice Details: {selectedInvoice.id}</h2>
+              <h2 className="billing-modal-title">
+                Invoice Details: {selectedInvoice.id}
+              </h2>
               <button
                 onClick={() => setShowDetailModal(false)}
                 className="billing-modal-close-btn"
@@ -275,14 +314,29 @@ const BillingInvoicePage = () => {
 
             <div className="billing-detail-grid">
               <div>
-                <h3 className="billing-detail-section-title">Invoice Information</h3>
+                <h3 className="billing-detail-section-title">
+                  Invoice Information
+                </h3>
                 <div className="billing-detail-info-list">
-                  <p><span className="billing-detail-label">Invoice Number:</span> {selectedInvoice.id}</p>
-                  <p><span className="billing-detail-label">Attorney:</span> {selectedInvoice.attorneyName}</p>
-                  <p><span className="billing-detail-label">Date Issued:</span> {selectedInvoice.date}</p>
+                  <p>
+                    <span className="billing-detail-label">
+                      Invoice Number:
+                    </span>{' '}
+                    {selectedInvoice.id}
+                  </p>
+                  <p>
+                    <span className="billing-detail-label">Attorney:</span>{' '}
+                    {selectedInvoice.attorneyName}
+                  </p>
+                  <p>
+                    <span className="billing-detail-label">Date Issued:</span>{' '}
+                    {selectedInvoice.date}
+                  </p>
                   <div className="billing-detail-status">
                     <span className="billing-detail-label">Status:</span>
-                    <span className={`status-badge ${getStatusClass(selectedInvoice.status)}`}>
+                    <span
+                      className={`status-badge ${getStatusClass(selectedInvoice.status)}`}
+                    >
                       {getStatusIcon(selectedInvoice.status)}
                       <span>{selectedInvoice.status}</span>
                     </span>
@@ -291,31 +345,46 @@ const BillingInvoicePage = () => {
               </div>
               <div>
                 <h3 className="billing-detail-section-title">Total Amount</h3>
-                <p className="billing-detail-total-amount">₹{selectedInvoice.amount.toFixed(2)}</p>
+                <p className="billing-detail-total-amount">
+                  ₹{selectedInvoice.amount.toFixed(2)}
+                </p>
               </div>
             </div>
 
             <div className="billing-detail-services-section">
-              <h3 className="billing-detail-section-title">Services Rendered</h3>
+              <h3 className="billing-detail-section-title">
+                Services Rendered
+              </h3>
               <div className="billing-table-responsive">
                 <table className="billing-detail-services-table">
                   <thead>
                     <tr className="billing-table-header-row">
                       <th className="billing-table-header">Description</th>
-                      <th className="billing-table-header text-center">Quantity</th>
+                      <th className="billing-table-header text-center">
+                        Quantity
+                      </th>
                       <th className="billing-table-header text-right">Price</th>
                       <th className="billing-table-header text-right">Total</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {selectedInvoice.services && selectedInvoice.services.map((service, index) => (
-                      <tr key={index}>
-                        <td className="billing-table-cell">{service.description}</td>
-                        <td className="billing-table-cell text-center">{service.quantity}</td>
-                        <td className="billing-table-cell text-right">₹{service.price.toFixed(2)}</td>
-                        <td className="billing-table-cell text-right">₹{(service.quantity * service.price).toFixed(2)}</td>
-                      </tr>
-                    ))}
+                    {selectedInvoice.services &&
+                      selectedInvoice.services.map((service, index) => (
+                        <tr key={index}>
+                          <td className="billing-table-cell">
+                            {service.description}
+                          </td>
+                          <td className="billing-table-cell text-center">
+                            {service.quantity}
+                          </td>
+                          <td className="billing-table-cell text-right">
+                            ₹{service.price.toFixed(2)}
+                          </td>
+                          <td className="billing-table-cell text-right">
+                            ₹{(service.quantity * service.price).toFixed(2)}
+                          </td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
@@ -329,9 +398,13 @@ const BillingInvoicePage = () => {
                 <Download size={16} />
                 <span>Download PDF</span>
               </button>
-              {(selectedInvoice.status === 'unpaid' || selectedInvoice.status === 'overdue') && (
+              {(selectedInvoice.status === 'unpaid' ||
+                selectedInvoice.status === 'overdue') && (
                 <button
-                  onClick={() => { handlePay(selectedInvoice.id); setShowDetailModal(false); }}
+                  onClick={() => {
+                    handlePay(selectedInvoice.id);
+                    setShowDetailModal(false);
+                  }}
                   className="billing-action-button-primary"
                 >
                   <DollarSign size={16} />

@@ -5,49 +5,46 @@ const router = express.Router();
 
 router.get('/test', (req, res) => {
   console.log('🧪 Support route test endpoint hit');
-  res.json({ 
+  res.json({
     message: 'Support route is working!',
     timestamp: new Date().toISOString(),
     environment: {
       EMAIL_USER: process.env.EMAIL_USER ? 'SET' : 'NOT SET',
       EMAIL_PASS: process.env.EMAIL_PASS ? 'SET' : 'NOT SET',
-      EMAIL_TO: process.env.EMAIL_TO ? 'SET' : 'NOT SET'
-    }
+      EMAIL_TO: process.env.EMAIL_TO ? 'SET' : 'NOT SET',
+    },
   });
 });
-
 
 router.post('/test-email', async (req, res) => {
   try {
     console.log('🧪 Testing email service...');
-    
+
     const testEmail = process.env.EMAIL_TO || process.env.EMAIL_USER;
     if (!testEmail) {
       return res.status(500).json({ error: 'No email configured for testing' });
     }
-    
+
     const result = await sendEmail(
       testEmail,
       'Test Email from Support System',
       '<h1>This is a test email</h1><p>If you receive this, the email service is working!</p>'
     );
-    
+
     console.log('✅ Test email sent successfully:', result);
-    res.json({ 
+    res.json({
       message: 'Test email sent successfully',
-      messageId: result.messageId
+      messageId: result.messageId,
     });
-    
   } catch (error) {
     console.error('❌ Test email failed:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Test email failed',
       details: error.message,
-      stack: error.stack
+      stack: error.stack,
     });
   }
 });
-
 
 router.post('/request', async (req, res) => {
   try {
@@ -56,102 +53,109 @@ router.post('/request', async (req, res) => {
     console.log('📧 Request body:', req.body);
     console.log('📧 Request method:', req.method);
     console.log('📧 Request URL:', req.url);
-    
-    const { 
-      name, 
-      email, 
-      phone, 
-      issueType, 
-      priority, 
-      subject, 
-      message, 
-      submittedAt 
+
+    const {
+      name,
+      email,
+      phone,
+      issueType,
+      priority,
+      subject,
+      message,
+      submittedAt,
     } = req.body;
 
-    console.log('📧 Extracted data:', { name, email, phone, issueType, priority, subject, message, submittedAt });
+    console.log('📧 Extracted data:', {
+      name,
+      email,
+      phone,
+      issueType,
+      priority,
+      subject,
+      message,
+      submittedAt,
+    });
 
-    
     if (!name || !email || !phone || !issueType || !subject || !message) {
-      console.log("❌ Validation error: Missing required fields");
-      console.log("❌ Missing fields:", { name: !!name, email: !!email, phone: !!phone, issueType: !!issueType, subject: !!subject, message: !!message });
-      return res.status(400).json({ 
-        error: 'All required fields are required.' 
+      console.log('❌ Validation error: Missing required fields');
+      console.log('❌ Missing fields:', {
+        name: !!name,
+        email: !!email,
+        phone: !!phone,
+        issueType: !!issueType,
+        subject: !!subject,
+        message: !!message,
+      });
+      return res.status(400).json({
+        error: 'All required fields are required.',
       });
     }
 
-    
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      console.log("❌ Validation error: Invalid email format");
-      return res.status(400).json({ 
-        error: 'Invalid email format.' 
+      console.log('❌ Validation error: Invalid email format');
+      return res.status(400).json({
+        error: 'Invalid email format.',
       });
     }
 
-    
     const phoneRegex = /^\d{10}$/;
     if (!phoneRegex.test(phone.replace(/\s/g, ''))) {
-      console.log("❌ Validation error: Invalid phone number");
-      return res.status(400).json({ 
-        error: 'Please enter a valid 10-digit phone number.' 
+      console.log('❌ Validation error: Invalid phone number');
+      return res.status(400).json({
+        error: 'Please enter a valid 10-digit phone number.',
       });
     }
 
-    
     if (name.trim().length < 2) {
-      console.log("❌ Validation error: Name too short");
-      return res.status(400).json({ 
-        error: 'Name must be at least 2 characters long.' 
+      console.log('❌ Validation error: Name too short');
+      return res.status(400).json({
+        error: 'Name must be at least 2 characters long.',
       });
     }
 
-    
     if (subject.trim().length < 5) {
-      console.log("❌ Validation error: Subject too short");
-      return res.status(400).json({ 
-        error: 'Subject must be at least 5 characters long.' 
+      console.log('❌ Validation error: Subject too short');
+      return res.status(400).json({
+        error: 'Subject must be at least 5 characters long.',
       });
     }
 
-    
     if (message.trim().length < 10) {
-      console.log("❌ Validation error: Message too short");
-      return res.status(400).json({ 
-        error: 'Message must be at least 10 characters long.' 
+      console.log('❌ Validation error: Message too short');
+      return res.status(400).json({
+        error: 'Message must be at least 10 characters long.',
       });
     }
 
-    
     const validPriorities = ['low', 'medium', 'high'];
     if (!validPriorities.includes(priority)) {
-      console.log("❌ Validation error: Invalid priority");
-      return res.status(400).json({ 
-        error: 'Invalid priority level.' 
+      console.log('❌ Validation error: Invalid priority');
+      return res.status(400).json({
+        error: 'Invalid priority level.',
       });
     }
 
-    
     const validIssueTypes = [
       'Technical Issue',
-      'Account Access', 
+      'Account Access',
       'Payment Problem',
       'Feature Request',
       'Bug Report',
       'General Inquiry',
-      'Other'
+      'Other',
     ];
     if (!validIssueTypes.includes(issueType)) {
-      console.log("❌ Validation error: Invalid issue type");
-      return res.status(400).json({ 
-        error: 'Invalid issue type.' 
+      console.log('❌ Validation error: Invalid issue type');
+      return res.status(400).json({
+        error: 'Invalid issue type.',
       });
     }
 
-    console.log("✅ All validations passed");
+    console.log('✅ All validations passed');
 
-    
     const emailSubject = `[Support Request] ${subject} - ${issueType}`;
-    
+
     const emailBody = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #2563eb; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">
@@ -228,20 +232,20 @@ router.post('/request', async (req, res) => {
       </div>
     `;
 
-    
-    const supportEmail = process.env.EMAIL_TO || process.env.EMAIL_USER || process.env.GMAIL_USER;
-    
+    const supportEmail =
+      process.env.EMAIL_TO || process.env.EMAIL_USER || process.env.GMAIL_USER;
+
     if (!supportEmail) {
-      console.error("❌ Email configuration error: EMAIL_TO not set");
-      return res.status(500).json({ 
-        error: 'Email service not configured. Please contact support directly.' 
+      console.error('❌ Email configuration error: EMAIL_TO not set');
+      return res.status(500).json({
+        error: 'Email service not configured. Please contact support directly.',
       });
     }
 
     await sendEmail(supportEmail, emailSubject, emailBody);
-    
-    console.log("✅ Support request email sent successfully");
-    
+
+    console.log('✅ Support request email sent successfully');
+
     const userConfirmationSubject = `Support Request Received - ${subject}`;
     const userConfirmationBody = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -281,16 +285,16 @@ router.post('/request', async (req, res) => {
         </div>
       </div>
     `;
-    
+
     await sendEmail(email, userConfirmationSubject, userConfirmationBody);
-    
-    console.log("✅ User confirmation email sent successfully");
-    
-    res.status(200).json({ 
-      message: 'Support request submitted successfully. You will receive a confirmation email shortly.',
-      referenceId: Date.now()
+
+    console.log('✅ User confirmation email sent successfully');
+
+    res.status(200).json({
+      message:
+        'Support request submitted successfully. You will receive a confirmation email shortly.',
+      referenceId: Date.now(),
     });
-    
   } catch (error) {
     console.error('❌ Support request error at', new Date().toISOString());
     console.error('❌ Error details:', {
@@ -298,20 +302,24 @@ router.post('/request', async (req, res) => {
       message: error.message,
       code: error.code,
       command: error.command,
-      stack: error.stack
+      stack: error.stack,
     });
-    
+
     if (error.code === 'ESOCKET') {
-      console.error('❌ Network/connection issue detected. Check your internet connection and SMTP settings.');
+      console.error(
+        '❌ Network/connection issue detected. Check your internet connection and SMTP settings.'
+      );
     }
-    
+
     if (error.code) {
       console.error('❌ Error code:', error.code);
     }
-    
-    res.status(500).json({ 
-      error: 'Failed to submit support request. Please try again or contact support directly.',
-      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+
+    res.status(500).json({
+      error:
+        'Failed to submit support request. Please try again or contact support directly.',
+      details:
+        process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }
 });

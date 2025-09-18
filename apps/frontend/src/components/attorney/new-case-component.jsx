@@ -1,6 +1,6 @@
 // src/pages/NewCase.jsx
-import axios from "axios";
-import { useCallback, useEffect, useRef, useState } from "react";
+import axios from 'axios';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FiArrowLeft,
   FiAward,
@@ -11,9 +11,9 @@ import {
   FiUser,
   FiUsers,
   FiX,
-} from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
-import styled, { createGlobalStyle, keyframes } from "styled-components";
+} from 'react-icons/fi';
+import { useNavigate } from 'react-router-dom';
+import styled, { createGlobalStyle, keyframes } from 'styled-components';
 const BACKEND_URL = process.env.REACT_APP_API_URL;
 
 // Global styles
@@ -264,7 +264,7 @@ const FormProgress = styled.div`
   margin-bottom: 2.5rem;
 
   &::before {
-    content: "";
+    content: '';
     position: absolute;
     top: 50%;
     left: 0;
@@ -353,7 +353,7 @@ const StyledForm = styled.form`
 
 const FormSection = styled.div`
   animation: ${slideInUp} 0.4s ease forwards;
-  animation-delay: ${({ $delay }) => $delay || "0ms"};
+  animation-delay: ${({ $delay }) => $delay || '0ms'};
 `;
 
 const SectionTitle = styled.h3`
@@ -407,13 +407,13 @@ const Label = styled.label`
 const Input = styled.input`
   width: 100%;
   padding: 0.75rem 1rem 0.75rem
-    ${({ $hasIcon }) => ($hasIcon ? "2.5rem" : "1rem")};
+    ${({ $hasIcon }) => ($hasIcon ? '2.5rem' : '1rem')};
   border: 1px solid var(--gray-medium);
   border-radius: var(--radius);
   font-size: 0.875rem;
   transition: var(--transition);
   background-color: ${({ $hasIcon }) =>
-    $hasIcon ? "var(--gray-light)" : "white"};
+    $hasIcon ? 'var(--gray-light)' : 'white'};
 
   &:focus {
     border-color: var(--primary);
@@ -548,22 +548,22 @@ function debounce(func, wait, immediate) {
 const NewCase = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    title: "",
-    caseNumber: "",
-    client: "",
-    caseType: "",
-    description: "",
-    filingDate: "",
-    courtName: "",
-    judge: "",
-    priority: "medium",
-    assignedTo: "",
-    status: "open",
+    title: '',
+    caseNumber: '',
+    client: '',
+    caseType: '',
+    description: '',
+    filingDate: '',
+    courtName: '',
+    judge: '',
+    priority: 'medium',
+    assignedTo: '',
+    status: 'open',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
-  const [locationQuery, setLocationQuery] = useState("");
+  const [locationQuery, setLocationQuery] = useState('');
   const [locationSuggestions, setLocationSuggestions] = useState([]);
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
   const [isLoadingLocations, setIsLoadingLocations] = useState(false);
@@ -576,7 +576,7 @@ const NewCase = () => {
   const generateCaseNumber = useCallback(() => {
     const prefix = formData.caseType
       ? formData.caseType.slice(0, 3).toUpperCase()
-      : "CAS";
+      : 'CAS';
     const randomNum = Math.floor(1000 + Math.random() * 9000);
     return `${prefix}-${randomNum}-${new Date().getFullYear()}`;
   }, [formData.caseType]);
@@ -591,22 +591,22 @@ const NewCase = () => {
       switch (step) {
         case 1:
           if (!formData.title.trim()) {
-            setError("Case title is required");
+            setError('Case title is required');
             return false;
           }
           if (!formData.client.trim()) {
-            setError("Client name is required");
+            setError('Client name is required');
             return false;
           }
           // <-- Add this block to require a case number
           if (!formData.caseNumber.trim()) {
-            setError("Case number is required");
+            setError('Case number is required');
             return false;
           }
           return true;
         case 2:
           if (!formData.caseType) {
-            setError("Please select a case type");
+            setError('Please select a case type');
             return false;
           }
           return true;
@@ -623,7 +623,7 @@ const NewCase = () => {
     (e) => {
       e?.preventDefault();
       if (!validateStep(currentStep)) return;
-      setError("");
+      setError('');
       setCurrentStep((s) => Math.min(s + 1, 3));
     },
     [currentStep, validateStep]
@@ -631,7 +631,7 @@ const NewCase = () => {
 
   const prevStep = useCallback((e) => {
     e?.preventDefault();
-    setError("");
+    setError('');
     setCurrentStep((s) => Math.max(s - 1, 1));
   }, []);
 
@@ -643,12 +643,12 @@ const NewCase = () => {
       if (![1, 2, 3].every(validateStep)) return;
 
       setIsSubmitting(true);
-      setError("");
+      setError('');
       try {
         const finalCaseData = {
           ...formData,
           // map client -> petitioner so backend validation passes
-          petitioner: formData.client || "",
+          petitioner: formData.client || '',
 
           // keep caseNumber generation as before
           caseNumber: formData.caseNumber, // required by validation
@@ -657,16 +657,16 @@ const NewCase = () => {
           history: [
             {
               date: new Date().toISOString(),
-              event: "Case Created",
-              details: "Case was created in the system",
+              event: 'Case Created',
+              details: 'Case was created in the system',
             },
           ],
         };
 
-        console.log("Submitting case payload:", finalCaseData);
+        console.log('Submitting case payload:', finalCaseData);
 
         // <<< NOTE: /v1 added here and withCredentials set >>>
-        const token = localStorage.getItem("token"); // adjust key if different
+        const token = localStorage.getItem('token'); // adjust key if different
         const { data: saved } = await axios.post(
           `${BACKEND_URL}/v1/cases`,
           finalCaseData,
@@ -676,7 +676,7 @@ const NewCase = () => {
           }
         );
 
-        navigate("/attorney/cases", {
+        navigate('/attorney/cases', {
           state: {
             newCase: saved,
             success: true,
@@ -685,14 +685,14 @@ const NewCase = () => {
         });
       } catch (err) {
         // Show the full server response body (if any)
-        console.error("Create case error response data:", err.response?.data);
-        console.error("Create case error status:", err.response?.status);
+        console.error('Create case error response data:', err.response?.data);
+        console.error('Create case error status:', err.response?.status);
         setError(
           err.response?.data?.message ||
             err.response?.data?.error ||
             JSON.stringify(err.response?.data) ||
             err.message ||
-            "Failed to create case"
+            'Failed to create case'
         );
       } finally {
         setIsSubmitting(false);
@@ -729,19 +729,19 @@ const NewCase = () => {
         {
           signal: controller.signal,
           headers: {
-            "User-Agent": "AdvocateUs/1.0",
+            'User-Agent': 'AdvocateUs/1.0',
           },
         }
       );
 
-      if (!response.ok) throw new Error("Network response was not ok");
+      if (!response.ok) throw new Error('Network response was not ok');
 
       const data = await response.json();
 
       if (data && data.length > 0) {
         const suggestions = data.map((item) => ({
-          display_name: item.display_name || "",
-          name: item.name || item.display_name?.split(",")[0] || "Unknown",
+          display_name: item.display_name || '',
+          name: item.name || item.display_name?.split(',')[0] || 'Unknown',
           id: item.place_id || Math.random().toString(),
         }));
         setLocationSuggestions(suggestions);
@@ -751,8 +751,8 @@ const NewCase = () => {
         setShowLocationDropdown(false);
       }
     } catch (error) {
-      if (error.name !== "AbortError") {
-        console.error("Error fetching locations:", error);
+      if (error.name !== 'AbortError') {
+        console.error('Error fetching locations:', error);
       }
     } finally {
       if (
@@ -793,8 +793,8 @@ const NewCase = () => {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   // Fetch location suggestions when debounced query changes
@@ -858,20 +858,24 @@ const NewCase = () => {
                   <FiFileText size={20} /> Basic Information
                 </SectionTitle>
                 <FormRow>
-                   <FormGroup>
-                                      <Label htmlFor="title" $required>Case Title</Label>
-                                      <div style={{ position:'relative' }}>
-                                        <InputIcon><FiFileText size={18}/></InputIcon>
-                                        <Input
-                                          id="title"
-                                          name="title"
-                                          value={formData.title}
-                                          onChange={handleChange}
-                                          placeholder="Enter case title"
-                                          $hasIcon
-                                        />
-                                      </div>
-                                    </FormGroup>
+                  <FormGroup>
+                    <Label htmlFor="title" $required>
+                      Case Title
+                    </Label>
+                    <div style={{ position: 'relative' }}>
+                      <InputIcon>
+                        <FiFileText size={18} />
+                      </InputIcon>
+                      <Input
+                        id="title"
+                        name="title"
+                        value={formData.title}
+                        onChange={handleChange}
+                        placeholder="Enter case title"
+                        $hasIcon
+                      />
+                    </div>
+                  </FormGroup>
                   <FormGroup>
                     <Label htmlFor="caseNumber" $required>
                       Case Number
@@ -886,15 +890,13 @@ const NewCase = () => {
                       required
                     />
                   </FormGroup>
-
-
                 </FormRow>
                 <FormRow>
                   <FormGroup>
                     <Label htmlFor="client" $required>
                       Client Name
                     </Label>
-                    <div style={{ position: "relative" }}>
+                    <div style={{ position: 'relative' }}>
                       <InputIcon>
                         <FiUser size={18} />
                       </InputIcon>
@@ -910,7 +912,7 @@ const NewCase = () => {
                   </FormGroup>
                   <FormGroup>
                     <Label htmlFor="filingDate">Filing Date</Label>
-                    <div style={{ position: "relative" }}>
+                    <div style={{ position: 'relative' }}>
                       <InputIcon>
                         <FiCalendar size={18} />
                       </InputIcon>
@@ -995,7 +997,7 @@ const NewCase = () => {
                   <FormGroup>
                     <Label htmlFor="courtName">Court Location</Label>
                     <div
-                      style={{ position: "relative" }}
+                      style={{ position: 'relative' }}
                       ref={locationDropdownRef}
                     >
                       <Input
@@ -1009,12 +1011,12 @@ const NewCase = () => {
                       {isLoadingLocations && (
                         <div
                           style={{
-                            position: "absolute",
-                            right: "12px",
-                            top: "50%",
-                            transform: "translateY(-50%)",
+                            position: 'absolute',
+                            right: '12px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
                             zIndex: 10,
-                            pointerEvents: "none",
+                            pointerEvents: 'none',
                           }}
                         >
                           <Spinner />
@@ -1024,49 +1026,49 @@ const NewCase = () => {
                         locationSuggestions.length > 0 && (
                           <div
                             style={{
-                              position: "absolute",
-                              top: "100%",
+                              position: 'absolute',
+                              top: '100%',
                               left: 0,
                               right: 0,
-                              backgroundColor: "white",
-                              border: "2px solid #007bff",
-                              borderRadius: "8px",
-                              boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+                              backgroundColor: 'white',
+                              border: '2px solid #007bff',
+                              borderRadius: '8px',
+                              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
                               zIndex: 1000,
-                              maxHeight: "300px",
-                              overflowY: "auto",
+                              maxHeight: '300px',
+                              overflowY: 'auto',
                             }}
                           >
                             {locationSuggestions.map((suggestion, index) => (
                               <div
                                 key={suggestion.id}
                                 style={{
-                                  padding: "12px 16px",
-                                  cursor: "pointer",
+                                  padding: '12px 16px',
+                                  cursor: 'pointer',
                                   borderBottom:
                                     index < locationSuggestions.length - 1
-                                      ? "1px solid #eee"
-                                      : "none",
-                                  fontSize: "0.875rem",
-                                  backgroundColor: "white",
+                                      ? '1px solid #eee'
+                                      : 'none',
+                                  fontSize: '0.875rem',
+                                  backgroundColor: 'white',
                                 }}
                                 className="location-suggestion"
                                 onClick={() => handleLocationSelect(suggestion)}
                               >
                                 <div
                                   style={{
-                                    fontWeight: "500",
-                                    color: "#333",
-                                    marginBottom: "2px",
+                                    fontWeight: '500',
+                                    color: '#333',
+                                    marginBottom: '2px',
                                   }}
                                 >
                                   {suggestion.name}
                                 </div>
                                 <div
                                   style={{
-                                    fontSize: "0.75rem",
-                                    color: "#666",
-                                    lineHeight: "1.3",
+                                    fontSize: '0.75rem',
+                                    color: '#666',
+                                    lineHeight: '1.3',
                                   }}
                                 >
                                   {suggestion.display_name}
@@ -1079,7 +1081,7 @@ const NewCase = () => {
                   </FormGroup>
                   <FormGroup>
                     <Label htmlFor="judge">Presiding Judge</Label>
-                    <div style={{ position: "relative" }}>
+                    <div style={{ position: 'relative' }}>
                       <InputIcon>
                         <FiAward size={18} />
                       </InputIcon>
@@ -1096,7 +1098,7 @@ const NewCase = () => {
                 </FormRow>
                 <FormGroup>
                   <Label htmlFor="assignedTo">Assigned Attorney</Label>
-                  <div style={{ position: "relative" }}>
+                  <div style={{ position: 'relative' }}>
                     <InputIcon>
                       <FiUsers size={18} />
                     </InputIcon>
@@ -1126,7 +1128,7 @@ const NewCase = () => {
                   </button>
                 )}
               </div>
-              <div style={{ display: "flex", gap: "1rem" }}>
+              <div style={{ display: 'flex', gap: '1rem' }}>
                 {currentStep < 3 ? (
                   <button type="button" className="btn" onClick={nextStep}>
                     Continue
@@ -1142,7 +1144,7 @@ const NewCase = () => {
                         <Spinner /> Creating Case…
                       </>
                     ) : (
-                      "Create Case"
+                      'Create Case'
                     )}
                   </button>
                 )}

@@ -1,7 +1,7 @@
 // firebase.js
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-import { getFirestore } from "firebase/firestore";
+import { initializeApp } from 'firebase/app';
+import { getAnalytics } from 'firebase/analytics';
+import { getFirestore } from 'firebase/firestore';
 
 // Firebase configuration from .env
 const firebaseConfig = {
@@ -25,4 +25,3 @@ export const db = getFirestore(app);
 
 // Export app and analytics if needed elsewhere
 export { analytics, app };
-

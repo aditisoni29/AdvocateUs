@@ -12,11 +12,10 @@ import {
   FiMapPin,
   FiRefreshCw,
   FiUser,
-  FiUsers
+  FiUsers,
 } from 'react-icons/fi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import styled from 'styled-components';
-
 
 // Styled components
 const Container = styled.div`
@@ -198,12 +197,12 @@ const CaseDetail = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
 
-  const location    = useLocation();
+  const location = useLocation();
 
-const preloaded   = location.state?.caseData ?? null;
+  const preloaded = location.state?.caseData ?? null;
 
-  const [caseData, setCaseData]      = useState(preloaded);
- const [loading,  setLoading]        = useState(preloaded ? false : true);
+  const [caseData, setCaseData] = useState(preloaded);
+  const [loading, setLoading] = useState(preloaded ? false : true);
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -212,10 +211,10 @@ const preloaded   = location.state?.caseData ?? null;
       const isRefresh = refreshing;
       if (!isRefresh) setLoading(true);
       setError(null);
-// 🔥 Fetch the real case you just created
-    const { data } = await axios.get(
+      // 🔥 Fetch the real case you just created
+      const { data } = await axios.get(
         `${process.env.REACT_APP_API_URL}/cases/${caseNumber}`
-     );
+      );
       setCaseData(data);
     } catch (err) {
       setError(err.message || 'Failed to load case details');
@@ -226,10 +225,10 @@ const preloaded   = location.state?.caseData ?? null;
   };
 
   useEffect(() => {
-   if (!preloaded) {
-     fetchCaseData();
-   }
- }, [caseNumber, preloaded]);
+    if (!preloaded) {
+      fetchCaseData();
+    }
+  }, [caseNumber, preloaded]);
 
   const handleRefresh = () => {
     setRefreshing(true);
@@ -279,10 +278,7 @@ const preloaded   = location.state?.caseData ?? null;
           <FiArrowLeft /> Back to Cases
         </BackButton>
         <Title>Case Details</Title>
-        <RefreshButton 
-          onClick={handleRefresh} 
-          disabled={refreshing}
-        >
+        <RefreshButton onClick={handleRefresh} disabled={refreshing}>
           <FiRefreshCw className={refreshing ? 'spin' : ''} />
           {refreshing ? 'Refreshing...' : 'Refresh'}
         </RefreshButton>
@@ -305,7 +301,9 @@ const preloaded   = location.state?.caseData ?? null;
             <FieldLabel>Status</FieldLabel>
             <FieldValue>
               <StatusBadge $status={caseData.status}>
-                {caseData.status === 'open' && <FiCheckCircle style={{ marginRight: '0.25rem' }} />}
+                {caseData.status === 'open' && (
+                  <FiCheckCircle style={{ marginRight: '0.25rem' }} />
+                )}
                 {caseData.status}
               </StatusBadge>
             </FieldValue>
@@ -334,7 +332,9 @@ const preloaded   = location.state?.caseData ?? null;
                   <FiCalendar style={{ marginRight: '0.5rem' }} />
                   {new Date(caseData.nextHearingDate).toLocaleDateString()}
                 </>
-              ) : 'Not scheduled'}
+              ) : (
+                'Not scheduled'
+              )}
             </FieldValue>
           </FieldGroup>
 

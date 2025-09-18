@@ -5,24 +5,23 @@ import { FiBriefcase, FiChevronRight } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 
 export default function AllCasesPage() {
-  const [cases, setCases]     = useState([]);
+  const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError]     = useState(null);
+  const [error, setError] = useState(null);
   const API = process.env.REACT_APP_API_URL;
 
   useEffect(() => {
-    axios.get(`${API}/cases`)
-      .then(res => setCases(res.data))
-      .catch(err => setError(err.message || 'Failed to load cases'))
+    axios
+      .get(`${API}/cases`)
+      .then((res) => setCases(res.data))
+      .catch((err) => setError(err.message || 'Failed to load cases'))
       .finally(() => setLoading(false));
   }, [API]);
 
-  if (loading) return (
-    <div className="p-6 text-center text-gray-600">Loading cases…</div>
-  );
-  if (error) return (
-    <div className="p-6 text-center text-red-600">Error: {error}</div>
-  );
+  if (loading)
+    return <div className="p-6 text-center text-gray-600">Loading cases…</div>;
+  if (error)
+    return <div className="p-6 text-center text-red-600">Error: {error}</div>;
 
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
@@ -40,7 +39,7 @@ export default function AllCasesPage() {
         <p className="text-center text-gray-500">No cases found.</p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {cases.map(c => (
+          {cases.map((c) => (
             <Link
               key={c.caseNumber}
               to={`/cases/${c.caseNumber}`}
@@ -56,10 +55,15 @@ export default function AllCasesPage() {
               <div className="flex justify-between items-center">
                 <span
                   className={`px-2 py-1 text-xs font-semibold uppercase rounded-full
-                    ${c.status === 'open'        ? 'bg-blue-100 text-blue-800' :
-                      c.status === 'In Progress'? 'bg-yellow-100 text-yellow-800' :
-                      c.status === 'closed'      ? 'bg-green-100 text-green-800' :
-                      'bg-gray-100 text-gray-800'}`}
+                    ${
+                      c.status === 'open'
+                        ? 'bg-blue-100 text-blue-800'
+                        : c.status === 'In Progress'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : c.status === 'closed'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-gray-100 text-gray-800'
+                    }`}
                 >
                   {c.status}
                 </span>

@@ -8,8 +8,8 @@ const employeeSchema = new mongoose.Schema({
   barNumber: { type: String, required: true },
   yearsOfExperience: { type: Number, min: 0, required: true },
   specialties: [{ type: String, required: true }],
-  firmId: { type: mongoose.Schema.Types.ObjectId, ref: 'Firm' }
+  firmId: { type: mongoose.Schema.Types.ObjectId, ref: 'Firm' },
 });
 
 const Employee = User.discriminator('employee', employeeSchema);
-export default Employee; 
+export default Employee;

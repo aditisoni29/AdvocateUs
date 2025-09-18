@@ -1,16 +1,16 @@
-import { OAuth2Client } from "google-auth-library";
-import { google } from "googleapis";
-import Causelist from "../models/legal/Causelist.js";
-import { ApiError } from "../utils/legal/ApiError.js";
-import { asyncHandler } from "../utils/legal/asyncHandler.js";
+import { OAuth2Client } from 'google-auth-library';
+import { google } from 'googleapis';
+import Causelist from '../models/legal/Causelist.js';
+import { ApiError } from '../utils/legal/ApiError.js';
+import { asyncHandler } from '../utils/legal/asyncHandler.js';
 
 // Google OAuth2 setup
 const oauth2Client = new OAuth2Client(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
-  "http://localhost:5001/api/v1/auth/google/callback"
+  'http://localhost:5001/api/v1/auth/google/callback'
 );
-const calendar = google.calendar({ version: "v3", auth: oauth2Client });
+const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
 
 /**
  * Helper to parse a "HH:mm" hearing_time into an ISO string on a given date.
@@ -20,7 +20,7 @@ function buildDateTime(dateObj, hearingTime) {
   if (!hearingTime || !/^\d{2}:\d{2}$/.test(hearingTime)) {
     return dateObj.toISOString();
   }
-  const [hh, mm] = hearingTime.split(":").map(Number);
+  const [hh, mm] = hearingTime.split(':').map(Number);
   const dt = new Date(dateObj);
   dt.setHours(hh, mm, 0, 0);
   return dt.toISOString();
@@ -32,11 +32,11 @@ export const getCauselists = asyncHandler(async (req, res) => {
   const { court_name, case_number, startDate, endDate } = req.query;
 
   const query = {};
-  if (role !== "admin") {
+  if (role !== 'admin') {
     query.assigned_to = userId;
   }
-  if (court_name)   query.court_name  = court_name;
-  if (case_number)  query.case_number = case_number;
+  if (court_name) query.court_name = court_name;
+  if (case_number) query.case_number = case_number;
   if (startDate && endDate) {
     query.date = {
       $gte: new Date(startDate),
@@ -45,13 +45,13 @@ export const getCauselists = asyncHandler(async (req, res) => {
   }
 
   const causelists = await Causelist.find(query)
-    .populate("assigned_to", "name contact_email")
+    .populate('assigned_to', 'name contact_email')
     .sort({ date: 1 });
 
   res.status(200).json({
     success: true,
-    data:    causelists,
-    message: "Causelists fetched successfully",
+    data: causelists,
+    message: 'Causelists fetched successfully',
   });
 });
 
@@ -61,7 +61,7 @@ export const getCauselistsByPeriod = asyncHandler(async (req, res) => {
   const { role, _id: userId } = req.user;
 
   const query = {};
-  if (role !== "admin") {
+  if (role !== 'admin') {
     query.assigned_to = userId;
   }
 
@@ -69,20 +69,20 @@ export const getCauselistsByPeriod = asyncHandler(async (req, res) => {
   let startDate, endDate;
 
   switch (period) {
-    case "today":
+    case 'today':
       startDate = new Date(now.setHours(0, 0, 0, 0));
-      endDate   = new Date(now.setHours(23, 59, 59, 999));
+      endDate = new Date(now.setHours(23, 59, 59, 999));
       break;
 
-    case "tomorrow": {
+    case 'tomorrow': {
       const t = new Date();
       t.setDate(t.getDate() + 1);
       startDate = new Date(t.setHours(0, 0, 0, 0));
-      endDate   = new Date(t.setHours(23, 59, 59, 999));
+      endDate = new Date(t.setHours(23, 59, 59, 999));
       break;
     }
 
-    case "this-week": {
+    case 'this-week': {
       const first = new Date(now);
       first.setDate(first.getDate() - first.getDay());
       first.setHours(0, 0, 0, 0);
@@ -94,7 +94,7 @@ export const getCauselistsByPeriod = asyncHandler(async (req, res) => {
       break;
     }
 
-    case "next-week": {
+    case 'next-week': {
       const first = new Date(now);
       first.setDate(first.getDate() + (7 - first.getDay()));
       first.setHours(0, 0, 0, 0);
@@ -106,31 +106,34 @@ export const getCauselistsByPeriod = asyncHandler(async (req, res) => {
       break;
     }
 
-    case "custom": {
+    case 'custom': {
       const { startDate: qsStart, endDate: qsEnd } = req.query;
       if (!qsStart || !qsEnd) {
-        throw new ApiError(400, "Must supply both startDate and endDate for custom period");
+        throw new ApiError(
+          400,
+          'Must supply both startDate and endDate for custom period'
+        );
       }
       startDate = new Date(qsStart);
-      endDate   = new Date(qsEnd);
+      endDate = new Date(qsEnd);
       endDate.setHours(23, 59, 59, 999);
       break;
     }
 
     default:
-      throw new ApiError(400, "Invalid period specified");
+      throw new ApiError(400, 'Invalid period specified');
   }
 
   // apply date filter
   query.date = { $gte: startDate, $lte: endDate };
 
   const causelists = await Causelist.find(query)
-    .populate("assigned_to", "name contact_email")
+    .populate('assigned_to', 'name contact_email')
     .sort({ date: 1 });
 
   res.status(200).json({
     success: true,
-    data:    causelists,
+    data: causelists,
     message: `Causelists for ${period} fetched successfully`,
   });
 });
@@ -138,20 +141,20 @@ export const getCauselistsByPeriod = asyncHandler(async (req, res) => {
 // 3) Create new causelist
 export const createCauselist = asyncHandler(async (req, res) => {
   const { role, _id: userId } = req.user;
-  if (!["lawyer", "admin"].includes(role)) {
-    throw new ApiError(403, "Only lawyers and admins can create causelists");
+  if (!['lawyer', 'admin'].includes(role)) {
+    throw new ApiError(403, 'Only lawyers and admins can create causelists');
   }
 
   const causelist = await Causelist.create({
     ...req.body,
     assigned_to: userId,
-    lawfirm_id:  null,
+    lawfirm_id: null,
   });
 
   res.status(201).json({
     success: true,
-    data:    causelist,
-    message: "Causelist created successfully",
+    data: causelist,
+    message: 'Causelist created successfully',
   });
 });
 
@@ -162,20 +165,20 @@ export const updateCauselist = asyncHandler(async (req, res) => {
   const { _id: userId, role } = req.user;
 
   const cl = await Causelist.findById(causelistId);
-  if (!cl) throw new ApiError(404, "Causelist not found");
-  if (cl.assigned_to.toString() !== userId.toString() && role !== "admin") {
-    throw new ApiError(403, "Not authorized to update this causelist");
+  if (!cl) throw new ApiError(404, 'Causelist not found');
+  if (cl.assigned_to.toString() !== userId.toString() && role !== 'admin') {
+    throw new ApiError(403, 'Not authorized to update this causelist');
   }
 
-  if (status)  cl.status = status;
+  if (status) cl.status = status;
   if (comment) cl.comments.push({ text: comment, addedBy: userId });
 
   await cl.save();
 
   res.status(200).json({
     success: true,
-    data:    cl,
-    message: "Causelist updated successfully",
+    data: cl,
+    message: 'Causelist updated successfully',
   });
 });
 
@@ -184,49 +187,56 @@ export const syncCauselistWithCalendar = asyncHandler(async (req, res) => {
   const { causelistId } = req.params;
   const { _id: userId, calendar_credentials } = req.user;
 
-  const cl = await Causelist.findById(causelistId).populate("assigned_to");
-  if (!cl) throw new ApiError(404, "Causelist not found");
-  if (cl.assigned_to._id.toString() !== userId.toString() && req.user.role !== "admin") {
-    throw new ApiError(403, "Not authorized to sync this causelist");
+  const cl = await Causelist.findById(causelistId).populate('assigned_to');
+  if (!cl) throw new ApiError(404, 'Causelist not found');
+  if (
+    cl.assigned_to._id.toString() !== userId.toString() &&
+    req.user.role !== 'admin'
+  ) {
+    throw new ApiError(403, 'Not authorized to sync this causelist');
   }
   if (!calendar_credentials?.accessToken) {
-    throw new ApiError(400, "Google Calendar credentials not found for this user");
+    throw new ApiError(
+      400,
+      'Google Calendar credentials not found for this user'
+    );
   }
 
   // set tokens
   oauth2Client.setCredentials({
-    access_token:  calendar_credentials.accessToken,
+    access_token: calendar_credentials.accessToken,
     refresh_token: calendar_credentials.refreshToken,
-    expiry_date:   calendar_credentials.expiry_date,
+    expiry_date: calendar_credentials.expiry_date,
   });
 
   // build event
   const event = {
-    summary:     `Hearing: ${cl.case_title}`,
+    summary: `Hearing: ${cl.case_title}`,
     description: [
       `Court: ${cl.court_name}`,
       `Case Number: ${cl.case_number}`,
       `Petitioner: ${cl.petitioner}`,
-      `Respondent: ${cl.respondent}`
-    ].join("\n"),
+      `Respondent: ${cl.respondent}`,
+    ].join('\n'),
     start: {
       dateTime: buildDateTime(cl.date, cl.hearing_time),
-      timeZone: req.user.timezone || "Asia/Kolkata",
+      timeZone: req.user.timezone || 'Asia/Kolkata',
     },
     end: {
       // default to 1-hour duration
       dateTime: new Date(
-        new Date(buildDateTime(cl.date, cl.hearing_time)).getTime() + 60 * 60 * 1000
+        new Date(buildDateTime(cl.date, cl.hearing_time)).getTime() +
+          60 * 60 * 1000
       ).toISOString(),
-      timeZone: req.user.timezone || "Asia/Kolkata",
-    }
+      timeZone: req.user.timezone || 'Asia/Kolkata',
+    },
   };
 
   try {
     // attempt to insert; will auto-refresh if expired
     const calendarEvent = await calendar.events.insert({
-      calendarId: "primary",
-      resource:   event,
+      calendarId: 'primary',
+      resource: event,
     });
 
     cl.calendar_event_id = calendarEvent.data.id;
@@ -234,24 +244,23 @@ export const syncCauselistWithCalendar = asyncHandler(async (req, res) => {
 
     res.status(200).json({
       success: true,
-      data:    cl,
-      message: "Causelist synced with Google Calendar",
+      data: cl,
+      message: 'Causelist synced with Google Calendar',
     });
-
   } catch (err) {
     // If token expired, try refreshing once
     if (err.code === 401 || /invalid_grant/i.test(err.message)) {
       await oauth2Client.refreshAccessToken();
       const retry = await calendar.events.insert({
-        calendarId: "primary",
-        resource:   event,
+        calendarId: 'primary',
+        resource: event,
       });
       cl.calendar_event_id = retry.data.id;
       await cl.save();
       return res.status(200).json({
         success: true,
-        data:    cl,
-        message: "Causelist synced on retry after token refresh",
+        data: cl,
+        message: 'Causelist synced on retry after token refresh',
       });
     }
     // otherwise bubble up

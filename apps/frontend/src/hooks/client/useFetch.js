@@ -21,7 +21,8 @@ export const useFetch = () => {
       setData(response.data);
       return response.data;
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'An error occurred while fetching data';
+      const errorMessage =
+        err.response?.data?.message || 'An error occurred while fetching data';
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {

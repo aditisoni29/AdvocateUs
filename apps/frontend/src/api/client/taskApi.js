@@ -43,7 +43,7 @@ export const clientTaskApi = {
   getTaskStats: async () => {
     const response = await axios.get(`${TASK_API_BASE}/stats`);
     return response.data;
-  }
+  },
 };
 
-export default clientTaskApi; 
+export default clientTaskApi;

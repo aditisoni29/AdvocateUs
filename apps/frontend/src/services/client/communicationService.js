@@ -39,7 +39,10 @@ class CommunicationService {
    */
   async getMessages(chatId, params) {
     try {
-      const response = await api.get(`/communication/chats/${chatId}/messages`, { params });
+      const response = await api.get(
+        `/communication/chats/${chatId}/messages`,
+        { params }
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -54,7 +57,10 @@ class CommunicationService {
    */
   async sendMessage(chatId, messageData) {
     try {
-      const response = await api.post(`/communication/chats/${chatId}/messages`, messageData);
+      const response = await api.post(
+        `/communication/chats/${chatId}/messages`,
+        messageData
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -69,11 +75,15 @@ class CommunicationService {
    */
   async uploadAttachment(chatId, formData) {
     try {
-      const response = await api.post(`/communication/chats/${chatId}/attachments`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const response = await api.post(
+        `/communication/chats/${chatId}/attachments`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -87,7 +97,8 @@ class CommunicationService {
    */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
+    const errorMessage =
+      error.response?.data?.message || 'An unexpected error occurred';
     return new Error(errorMessage);
   }
 }

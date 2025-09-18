@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FiClock, FiInfo, FiPaperclip, FiPhone, FiSend, FiX } from 'react-icons/fi';
+import {
+  FiClock,
+  FiInfo,
+  FiPaperclip,
+  FiPhone,
+  FiSend,
+  FiX,
+} from 'react-icons/fi';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useUserProfile } from '../../../context/client/UserProfileContext';
 import { useSocket } from '../../../context/SocketContext';
@@ -27,7 +34,7 @@ const ChatRoom = (props) => {
     userProfileId: userProfile?._id,
     lawyerId: lawyerId,
     isConnected: isConnected,
-    threadId: threadId
+    threadId: threadId,
   });
 
   // Get or create thread and join
@@ -37,28 +44,31 @@ const ChatRoom = (props) => {
         console.log('CLIENT: Missing userProfile._id or lawyerId');
         return;
       }
-      
-      console.log('CLIENT: Requesting thread with participantIds:', [userProfile._id, lawyerId]);
+
+      console.log('CLIENT: Requesting thread with participantIds:', [
+        userProfile._id,
+        lawyerId,
+      ]);
       try {
         const res = await fetch('http://localhost:5001/api/v1/chat/threads', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
           body: JSON.stringify({
-            participantIds: [userProfile._id, lawyerId]
-          })
+            participantIds: [userProfile._id, lawyerId],
+          }),
         });
-        
+
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
-        
+
         const data = await res.json();
         console.log('CLIENT: Received thread:', data);
         setThreadId(data._id);
-        
+
         // Join the thread room via socket
         if (isConnected && data._id) {
           console.log('CLIENT: Emitting join-thread for', data._id);
@@ -68,7 +78,7 @@ const ChatRoom = (props) => {
         console.error('CLIENT: Failed to get or create thread:', err);
       }
     };
-    
+
     // Only run if we don't already have a threadId
     if (!threadId) {
       getOrCreateThread();
@@ -93,22 +103,26 @@ const ChatRoom = (props) => {
       console.log('CLIENT: Received new message:', msg);
       console.log('CLIENT: Current userProfile._id:', userProfile._id);
       console.log('CLIENT: Message sender_id:', msg.sender_id);
-      console.log('CLIENT: Is this my message?', msg.sender_id === userProfile._id);
-      
+      console.log(
+        'CLIENT: Is this my message?',
+        msg.sender_id === userProfile._id
+      );
+
       // Prevent duplicate messages by checking if message already exists
-      setMessages(prev => {
-        const messageExists = prev.some(existingMsg => 
-          existingMsg._id === msg._id || 
-          (existingMsg.message_text === msg.message_text && 
-           existingMsg.sent_at === msg.sent_at &&
-           existingMsg.sender_id === msg.sender_id)
+      setMessages((prev) => {
+        const messageExists = prev.some(
+          (existingMsg) =>
+            existingMsg._id === msg._id ||
+            (existingMsg.message_text === msg.message_text &&
+              existingMsg.sent_at === msg.sent_at &&
+              existingMsg.sender_id === msg.sender_id)
         );
-        
+
         if (messageExists) {
           console.log('CLIENT: Message already exists, skipping duplicate');
           return prev;
         }
-        
+
         console.log('CLIENT: Adding new message to state');
         return [...prev, msg];
       });
@@ -142,30 +156,42 @@ const ChatRoom = (props) => {
   useEffect(() => {
     const fetchLawyerInfo = async () => {
       if (!lawyerId) return;
-      
+
       try {
         console.log('CLIENT: Fetching lawyer info for ID:', lawyerId);
-        const response = await fetch(`http://localhost:5001/api/v1/users/${lawyerId}`, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        const response = await fetch(
+          `http://localhost:5001/api/v1/users/${lawyerId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem('token')}`,
+            },
           }
-        });
-        
+        );
+
         if (response.ok) {
           const lawyerData = await response.json();
           console.log('CLIENT: Received lawyer data:', lawyerData);
-          
+
           setLawyer({
             id: lawyerData._id,
-            name: lawyerData.firstName && lawyerData.lastName 
-              ? `${lawyerData.firstName} ${lawyerData.lastName}`
-              : lawyerData.name || 'Attorney',
-            title: lawyerData.firmName ? `Attorney at ${lawyerData.firmName}` : 'Attorney',
-            specialty: lawyerData.specialties && lawyerData.specialties.length > 0 
-              ? lawyerData.specialties.join(', ')
-              : lawyerData.practiceArea || 'General Law',
-            avatar: lawyerData.avatar || lawyerData.profilePicture || '/assets/images/default-avatar.png',
-            bio: lawyerData.bio || lawyerData.description || 
+            name:
+              lawyerData.firstName && lawyerData.lastName
+                ? `${lawyerData.firstName} ${lawyerData.lastName}`
+                : lawyerData.name || 'Attorney',
+            title: lawyerData.firmName
+              ? `Attorney at ${lawyerData.firmName}`
+              : 'Attorney',
+            specialty:
+              lawyerData.specialties && lawyerData.specialties.length > 0
+                ? lawyerData.specialties.join(', ')
+                : lawyerData.practiceArea || 'General Law',
+            avatar:
+              lawyerData.avatar ||
+              lawyerData.profilePicture ||
+              '/assets/images/default-avatar.png',
+            bio:
+              lawyerData.bio ||
+              lawyerData.description ||
               `${lawyerData.yearsOfExperience || 'Experienced'} attorney${lawyerData.firmName ? ` at ${lawyerData.firmName}` : ''}`,
             online: true, // You can implement real online status later
             lastActive: new Date().toISOString(),
@@ -175,7 +201,10 @@ const ChatRoom = (props) => {
             yearsOfExperience: lawyerData.yearsOfExperience,
           });
         } else {
-          console.error('CLIENT: Failed to fetch lawyer info:', response.status);
+          console.error(
+            'CLIENT: Failed to fetch lawyer info:',
+            response.status
+          );
           // Fallback to default info
           setLawyer({
             id: lawyerId,
@@ -218,12 +247,12 @@ const ChatRoom = (props) => {
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append('file', file);
 
     try {
       // Replace with your API logic
-      const response = await fetch("/api/upload", {
-        method: "POST",
+      const response = await fetch('/api/upload', {
+        method: 'POST',
         body: formData,
       });
       const result = await response.json();
@@ -231,17 +260,17 @@ const ChatRoom = (props) => {
       const messageData = {
         threadId,
         messageText: result.fileUrl,
-        messageType: "file",
-        fileUrl: result.fileUrl
+        messageType: 'file',
+        fileUrl: result.fileUrl,
       };
 
       console.log('CLIENT: Sending file message:', messageData);
       socket.emit('message:send', messageData);
-      
+
       // Don't add to messages here - let the socket event handle it
       // This prevents duplicate messages
     } catch (err) {
-      console.error("Upload error:", err);
+      console.error('Upload error:', err);
     }
   };
 
@@ -249,7 +278,7 @@ const ChatRoom = (props) => {
     setActiveTab('voice');
   };
 
-  const formatTime = timestamp => {
+  const formatTime = (timestamp) => {
     const date = new Date(timestamp);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
@@ -262,7 +291,7 @@ const ChatRoom = (props) => {
     const messageData = {
       threadId,
       messageText: inputMessage,
-      messageType: 'text'
+      messageType: 'text',
     };
 
     if (isConnected) {
@@ -290,23 +319,38 @@ const ChatRoom = (props) => {
       <div className="chat-header">
         <div className="lawyer-info-header">
           <div className="lawyer-avatar-header">
-            <img src={lawyer?.avatar || '/assets/images/default-avatar.png'} alt={lawyer?.name} />
-            <span className={`status-dot ${lawyer?.online ? 'online' : 'offline'}`}></span>
+            <img
+              src={lawyer?.avatar || '/assets/images/default-avatar.png'}
+              alt={lawyer?.name}
+            />
+            <span
+              className={`status-dot ${lawyer?.online ? 'online' : 'offline'}`}
+            ></span>
           </div>
           <div className="lawyer-details">
             <h3 className="lawyer-name">{lawyer?.name}</h3>
             <p className="lawyer-title">
               {lawyer?.firmName ? `${lawyer.firmName} • ` : ''}
               {lawyer?.specialty}
-              {lawyer?.yearsOfExperience ? ` • ${lawyer.yearsOfExperience} years` : ''}
+              {lawyer?.yearsOfExperience
+                ? ` • ${lawyer.yearsOfExperience} years`
+                : ''}
             </p>
           </div>
         </div>
         <div className="header-actions">
-          <button className="action-btn" onClick={initiateVoiceCall} title="Voice Call">
+          <button
+            className="action-btn"
+            onClick={initiateVoiceCall}
+            title="Voice Call"
+          >
             <FiPhone />
           </button>
-          <button className="action-btn" onClick={() => setActiveTab('info')} title="Information">
+          <button
+            className="action-btn"
+            onClick={() => setActiveTab('info')}
+            title="Information"
+          >
             <FiInfo />
           </button>
           <button className="close-btn" onClick={onClose} title="Close">
@@ -334,10 +378,15 @@ const ChatRoom = (props) => {
                   // Attorney messages have sender_id matching lawyerId
                   const isMyMessage = msg.sender_id === userProfile._id;
                   const isFileMessage = msg.message_type === 'file';
-                  
+
                   return (
-                    <div key={index} className={`message-wrapper ${isMyMessage ? 'my-message' : 'other-message'}`}>
-                      <div className={`message-bubble ${isMyMessage ? 'sent' : 'received'}`}>
+                    <div
+                      key={index}
+                      className={`message-wrapper ${isMyMessage ? 'my-message' : 'other-message'}`}
+                    >
+                      <div
+                        className={`message-bubble ${isMyMessage ? 'sent' : 'received'}`}
+                      >
                         {isFileMessage ? (
                           <div className="file-message">
                             <div className="file-icon">📎</div>
@@ -353,7 +402,9 @@ const ChatRoom = (props) => {
                         )}
                         <div className="message-time">
                           {formatTime(msg.sent_at)}
-                          {isMyMessage && <span className="message-status">✓</span>}
+                          {isMyMessage && (
+                            <span className="message-status">✓</span>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -366,9 +417,9 @@ const ChatRoom = (props) => {
             {/* Message Input */}
             <div className="message-input-container">
               <form className="message-form" onSubmit={handleSendMessage}>
-                <button 
-                  type="button" 
-                  className="attachment-btn" 
+                <button
+                  type="button"
+                  className="attachment-btn"
                   onClick={triggerFileUpload}
                   title="Attach file"
                 >
@@ -384,14 +435,14 @@ const ChatRoom = (props) => {
                   <input
                     type="text"
                     value={inputMessage}
-                    onChange={e => setInputMessage(e.target.value)}
+                    onChange={(e) => setInputMessage(e.target.value)}
                     placeholder="Type your message..."
                     className="message-input"
                   />
                 </div>
-                <button 
-                  type="submit" 
-                  className="send-btn" 
+                <button
+                  type="submit"
+                  className="send-btn"
                   disabled={!inputMessage.trim()}
                   title="Send message"
                 >
@@ -406,7 +457,10 @@ const ChatRoom = (props) => {
           <div className="voice-call-container">
             <div className="voice-call-content">
               <div className="call-avatar">
-                <img src={lawyer?.avatar || '/assets/images/default-avatar.png'} alt={lawyer?.name} />
+                <img
+                  src={lawyer?.avatar || '/assets/images/default-avatar.png'}
+                  alt={lawyer?.name}
+                />
               </div>
               <h3>{lawyer?.name}</h3>
               <p className="call-status">Voice Call</p>
@@ -414,7 +468,10 @@ const ChatRoom = (props) => {
               <div className="call-controls">
                 <button className="control-btn mute">Mute</button>
                 <button className="control-btn speaker">Speaker</button>
-                <button className="control-btn end-call" onClick={() => setActiveTab('chat')}>
+                <button
+                  className="control-btn end-call"
+                  onClick={() => setActiveTab('chat')}
+                >
                   End Call
                 </button>
               </div>
@@ -442,7 +499,11 @@ const ChatRoom = (props) => {
               </div>
               <div className="info-item">
                 <label>Experience:</label>
-                <span>{lawyer?.yearsOfExperience ? `${lawyer.yearsOfExperience} years` : 'Not specified'}</span>
+                <span>
+                  {lawyer?.yearsOfExperience
+                    ? `${lawyer.yearsOfExperience} years`
+                    : 'Not specified'}
+                </span>
               </div>
               <div className="info-item">
                 <label>Location:</label>
@@ -454,7 +515,9 @@ const ChatRoom = (props) => {
               </div>
               <div className="info-item">
                 <label>Status:</label>
-                <span className={`status ${lawyer?.online ? 'online' : 'offline'}`}>
+                <span
+                  className={`status ${lawyer?.online ? 'online' : 'offline'}`}
+                >
                   {lawyer?.online ? 'Online' : 'Offline'}
                 </span>
               </div>
@@ -462,7 +525,9 @@ const ChatRoom = (props) => {
             <div className="upcoming-appointments">
               <h4>Upcoming Appointments</h4>
               <div className="appointment-item">
-                <div className="appointment-icon"><FiClock /></div>
+                <div className="appointment-icon">
+                  <FiClock />
+                </div>
                 <div className="appointment-details">
                   <p className="appointment-date">May 15, 2025</p>
                   <p className="appointment-time">10:00 AM - 11:00 AM</p>

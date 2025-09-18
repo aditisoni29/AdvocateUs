@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 export default function ChatBot({ onClose }) {
   const [msgs, setMsgs] = useState([
-    { role: 'bot', content: 'Hi there! How can I help you today?' }
+    { role: 'bot', content: 'Hi there! How can I help you today?' },
   ]);
   const [input, setInput] = useState('');
 
@@ -17,7 +17,7 @@ export default function ChatBot({ onClose }) {
       const res = await fetch('/api/chat/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userMessage: input, userIsPaid: true })
+        body: JSON.stringify({ userMessage: input, userIsPaid: true }),
       });
       const { reply } = await res.json();
       setMsgs([...convo, { role: 'bot', content: reply }]);
@@ -32,13 +32,20 @@ export default function ChatBot({ onClose }) {
         <button
           onClick={onClose}
           className="text-gray-500 hover:text-gray-800 float-right"
-        >✕</button>
+        >
+          ✕
+        </button>
         <div className="h-64 overflow-y-auto mb-4">
-          {msgs.map((m,i) => (
-            <div key={i} className={`mb-2 ${m.role==='bot' ? 'text-left' : 'text-right'}`}>
-              <span className={`inline-block px-3 py-1 rounded ${
-                m.role==='bot' ? 'bg-gray-200' : 'bg-indigo-500 text-white'
-              }`}>
+          {msgs.map((m, i) => (
+            <div
+              key={i}
+              className={`mb-2 ${m.role === 'bot' ? 'text-left' : 'text-right'}`}
+            >
+              <span
+                className={`inline-block px-3 py-1 rounded ${
+                  m.role === 'bot' ? 'bg-gray-200' : 'bg-indigo-500 text-white'
+                }`}
+              >
                 {m.content}
               </span>
             </div>
@@ -48,14 +55,16 @@ export default function ChatBot({ onClose }) {
           <input
             className="flex-1 border rounded-l px-3 py-1"
             value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => e.key==='Enter' && send()}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && send()}
             placeholder="Type your message…"
           />
           <button
             onClick={send}
             className="bg-indigo-600 text-white px-4 rounded-r hover:bg-indigo-700"
-          >Send</button>
+          >
+            Send
+          </button>
         </div>
       </div>
     </div>

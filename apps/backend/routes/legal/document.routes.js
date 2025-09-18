@@ -18,16 +18,21 @@ const storage = multer.diskStorage({
     const timestamp = Date.now();
     const safeName = file.originalname.replace(/\s+/g, '_');
     cb(null, `${timestamp}_${safeName}`);
-  }
+  },
 });
 const upload = multer({ storage });
 
 // Upload Document Route
-router.post('/:id/upload', csrfProtection, upload.single('document'), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
-  const filePath = `/uploads/client-docs/${req.params.id}/${req.file.filename}`;
-  res.status(200).json({ path: filePath });
-});
+router.post(
+  '/:id/upload',
+  csrfProtection,
+  upload.single('document'),
+  (req, res) => {
+    if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+    const filePath = `/uploads/client-docs/${req.params.id}/${req.file.filename}`;
+    res.status(200).json({ path: filePath });
+  }
+);
 
 // Download Document Route
 router.get('/:id/download', (req, res) => {

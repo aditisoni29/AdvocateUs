@@ -8,8 +8,8 @@ const BASE_URL = 'http://localhost:5001/api/invoices';
 const api = axios.create({
   baseURL: BASE_URL,
   headers: {
-    'Content-Type': 'application/json'
-  }
+    'Content-Type': 'application/json',
+  },
 });
 
 // Add an interceptor to attach the token before every request

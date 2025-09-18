@@ -10,7 +10,7 @@ import {
   FaGavel,
   FaMoneyBillWave,
   FaPlus,
-  FaSearch
+  FaSearch,
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
 import { Link } from 'react-router-dom';
@@ -64,14 +64,16 @@ const Dashboard = () => {
       }
 
       console.log('🔍 Finding lawyer for client email:', currentUser.email);
-      
+
       // First, find the client document to get the associated lawyer
-      const clientResponse = await api.get(`/clients?email=${currentUser.email}`);
-      
+      const clientResponse = await api.get(
+        `/clients?email=${currentUser.email}`
+      );
+
       if (clientResponse.data && clientResponse.data.length > 0) {
         const client = clientResponse.data[0];
         console.log('✅ Found client:', client._id, client.name, client.email);
-        
+
         if (client.associated_lawyers && client.associated_lawyers.length > 0) {
           const lawyerId = client.associated_lawyers[0];
           console.log('✅ Found associated lawyer ID:', lawyerId);
@@ -79,9 +81,8 @@ const Dashboard = () => {
           return;
         }
       }
-      
+
       console.log('❌ No associated lawyer found for client');
-      
     } catch (error) {
       console.error('❌ Error finding lawyer:', error);
     }
@@ -107,9 +108,11 @@ const Dashboard = () => {
   const markNotificationAsRead = async (id) => {
     try {
       await api.patch(`/notifications/${id}/read`);
-      setNotifications(prev =>
-        prev.map(notification =>
-          notification._id === id ? { ...notification, read: true } : notification
+      setNotifications((prev) =>
+        prev.map((notification) =>
+          notification._id === id
+            ? { ...notification, read: true }
+            : notification
         )
       );
     } catch (err) {
@@ -120,30 +123,29 @@ const Dashboard = () => {
   const markAllNotificationsAsRead = async () => {
     try {
       await api.patch('/notifications/mark-all-read');
-      setNotifications(prev =>
-        prev.map(notification => ({ ...notification, read: true }))
+      setNotifications((prev) =>
+        prev.map((notification) => ({ ...notification, read: true }))
       );
     } catch (err) {
       console.error('Error marking all notifications as read:', err);
     }
   };
 
- const navigate = useNavigate();
+  const navigate = useNavigate();
 
-const handleChatClick = () => {
-  navigate('/dashboard/messages');
-};
+  const handleChatClick = () => {
+    navigate('/dashboard/messages');
+  };
 
-
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   // Get full name properly
   const getFullName = () => {
     if (!currentUser) return 'Client';
-    
+
     const firstName = currentUser.firstName || '';
     const lastName = currentUser.lastName || '';
-    
+
     if (firstName && lastName) {
       return `${firstName} ${lastName}`;
     } else if (firstName) {
@@ -180,13 +182,12 @@ const handleChatClick = () => {
       <div className="dashboard-container">
         {/* Dashboard Header - Fixed spacing and layout */}
         <div className="dashboard-header">
-          
           <div className="header-content">
             <div className="welcome-section">
               <h1>Welcome back, {getFullName()}!</h1>
               <p>Here's what's happening with your legal matters today.</p>
             </div>
-            
+
             <div className="header-actions">
               <button className="chat-btn" onClick={handleChatClick}>
                 <FaComments />
@@ -197,7 +198,10 @@ const handleChatClick = () => {
         </div>
 
         {/* Quick Actions Section - Moved to top */}
-        <div className="dashboard-card quick-links" style={{ marginBottom: '2rem' }}>
+        <div
+          className="dashboard-card quick-links"
+          style={{ marginBottom: '2rem' }}
+        >
           <div className="card-header">
             <h3>Quick Actions</h3>
           </div>
@@ -254,7 +258,7 @@ const handleChatClick = () => {
               <p>Upcoming Appointments</p>
             </div>
           </div>
-          
+
           <div className="stat-card">
             <div className="stat-icon">
               <FaGavel />
@@ -264,7 +268,7 @@ const handleChatClick = () => {
               <p>Active Cases</p>
             </div>
           </div>
-          
+
           <div className="stat-card">
             <div className="stat-icon">
               <FaBell />
@@ -274,13 +278,13 @@ const handleChatClick = () => {
               <p>Unread Notifications</p>
             </div>
           </div>
-          
+
           <div className="stat-card">
             <div className="stat-icon">
               <FaMoneyBillWave />
             </div>
             <div className="stat-content">
-              <h3>0</h3>                  
+              <h3>0</h3>
               <p>Total Payments</p>
             </div>
           </div>
@@ -300,21 +304,24 @@ const handleChatClick = () => {
             <div className="card-content">
               {upcomingAppointments.length > 0 ? (
                 <ul className="appointment-list">
-                  {upcomingAppointments.map(event => (
+                  {upcomingAppointments.map((event) => (
                     <li key={event.id} className="appointment-item">
                       <div className="appointment-details">
                         <h4>{event.lawyer}</h4>
                         <p className="specialty">{event.specialty}</p>
                         <div className="appointment-meta">
                           <span className="meta-item">
-                            <FaCalendarCheck /> {new Date(event.date).toLocaleDateString()}
+                            <FaCalendarCheck />{' '}
+                            {new Date(event.date).toLocaleDateString()}
                           </span>
                           <span className="meta-item">
                             <FaClock /> {event.time}
                           </span>
                         </div>
                       </div>
-                      <div className={`appointment-status status-${event.status || ''}`}>
+                      <div
+                        className={`appointment-status status-${event.status || ''}`}
+                      >
                         {event.status || ''}
                       </div>
                     </li>
@@ -324,7 +331,6 @@ const handleChatClick = () => {
                 <div className="empty-state">
                   <FaCalendarCheck className="empty-icon" />
                   <p>No upcoming Events</p>
-                  
                 </div>
               )}
             </div>
@@ -342,7 +348,7 @@ const handleChatClick = () => {
             <div className="card-content">
               {activeCases.length > 0 ? (
                 <ul className="case-list">
-                  {activeCases.map(caseItem => (
+                  {activeCases.map((caseItem) => (
                     <li key={caseItem.id} className="case-item">
                       <div className="case-details">
                         <h4>{caseItem.title}</h4>
@@ -352,11 +358,14 @@ const handleChatClick = () => {
                             <FaFileContract /> {caseItem.caseNumber}
                           </span>
                           <span className="meta-item">
-                            <FaCalendarCheck /> Next hearing: {caseItem.nextHearing}
+                            <FaCalendarCheck /> Next hearing:{' '}
+                            {caseItem.nextHearing}
                           </span>
                         </div>
                       </div>
-                      <div className={`case-status status-${caseItem.status.toLowerCase().replace(' ', '-')}`}>
+                      <div
+                        className={`case-status status-${caseItem.status.toLowerCase().replace(' ', '-')}`}
+                      >
                         {caseItem.status}
                       </div>
                     </li>
@@ -394,18 +403,14 @@ const handleChatClick = () => {
                       <th>Status</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    
-                    
-                    
-                  </tbody>
+                  <tbody></tbody>
                 </table>
               </div>
             </div>
           </div>
         </div>
       </div>
-      
+
       <ReactModal
         isOpen={isChatOpen}
         onRequestClose={() => setIsChatOpen(false)}

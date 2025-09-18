@@ -22,9 +22,9 @@ const ResetPassword = () => {
     setToken(tokenParam);
   }, [searchParams]);
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!token) {
       setMessage('Invalid reset link. Please request a new password reset.');
       setMessageType('error');
@@ -54,16 +54,21 @@ const ResetPassword = () => {
     setMessageType('');
 
     try {
-      const response = await axios.post('/auth/reset-password', { token, password });
+      const response = await axios.post('/auth/reset-password', {
+        token,
+        password,
+      });
       setMessage(response.data.message);
       setMessageType('success');
-      
+
       // Redirect to login after 3 seconds
       setTimeout(() => {
         navigate('/login');
       }, 3000);
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Error resetting password. Please try again.';
+      const errorMessage =
+        error.response?.data?.message ||
+        'Error resetting password. Please try again.';
       setMessage(errorMessage);
       setMessageType('error');
     } finally {
@@ -89,7 +94,7 @@ const ResetPassword = () => {
               id="password"
               placeholder="Enter new password"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
               required
               minLength="8"
             />
@@ -102,7 +107,7 @@ const ResetPassword = () => {
               id="confirmPassword"
               placeholder="Confirm new password"
               value={confirmPassword}
-              onChange={e => setConfirmPassword(e.target.value)}
+              onChange={(e) => setConfirmPassword(e.target.value)}
               required
               minLength="8"
             />

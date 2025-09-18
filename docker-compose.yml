@@ -1,24 +1,24 @@
-version: "3.8"
+version: '3.8'
 services:
   backend:
     build: ./apps/backend
-    image: doceh/advocate-backend:1.0      
+    image: doceh/advocate-backend:1.0
     container_name: backend
     ports:
-      - "5001:5001"             
+      - '5001:5001'
 
   frontend:
     build: ./apps/frontend
-    image: doceh/advocate-frontend:1.0      
+    image: doceh/advocate-frontend:1.0
     container_name: frontend
     ports:
-      - "3000:80"                
+      - '3000:80'
 
   prometheus:
     image: prom/prometheus
     container_name: prometheus
     ports:
-      - "9090:9090"
+      - '9090:9090'
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     depends_on:
@@ -29,7 +29,7 @@ services:
     image: grafana/grafana
     container_name: grafana
     ports:
-      - "3001:3000"
+      - '3001:3000'
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     depends_on:
@@ -41,7 +41,7 @@ services:
     user: root
     privileged: true
     ports:
-      - "8081:8080"
+      - '8081:8080'
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -53,7 +53,7 @@ services:
     image: prom/node-exporter
     container_name: node-exporter
     ports:
-      - "9100:9100"
+      - '9100:9100'
     command:
       - '--path.rootfs=/host'
     volumes:

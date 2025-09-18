@@ -1,17 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../hooks/client/useAuth';
 import { useFetch } from '../../../hooks/client/useFetch';
-import { Bell, CheckCircle, Clock, Calendar, Gavel, FileText } from 'lucide-react';
+import {
+  Bell,
+  CheckCircle,
+  Clock,
+  Calendar,
+  Gavel,
+  FileText,
+} from 'lucide-react';
 import '../../../styles/pages/notification.css';
 import UserService from '../../../services/client/userService';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
 
 const NotificationPage = () => {
   const { user } = useAuth();
-  const { data: notifications, loading, error, refetch } = useFetch('/users/notifications');
+  const {
+    data: notifications,
+    loading,
+    error,
+    refetch,
+  } = useFetch('/users/notifications');
   const [filter, setFilter] = useState('all');
 
-  const markAsRead = async id => {
+  const markAsRead = async (id) => {
     try {
       await fetch(`/api/notifications/${id}/read`, {
         method: 'PATCH',
@@ -39,10 +51,10 @@ const NotificationPage = () => {
   const getFilteredNotifications = () => {
     if (!notifications) return [];
     if (filter === 'all') return notifications;
-    return notifications.filter(n => n.type === filter);
+    return notifications.filter((n) => n.type === filter);
   };
 
-  const getNotificationIcon = type => {
+  const getNotificationIcon = (type) => {
     switch (type) {
       case 'appointment':
         return <Calendar className="notification-icon appointment" />;
@@ -58,11 +70,12 @@ const NotificationPage = () => {
   };
 
   const filteredNotifications = notifications ? getFilteredNotifications() : [];
-  const unreadCount = notifications ? notifications.filter(n => !n.read).length : 0;
+  const unreadCount = notifications
+    ? notifications.filter((n) => !n.read).length
+    : 0;
 
   return (
     <>
-      
       <div className="notifications-container">
         <div className="notifications-header">
           <h1>Notifications</h1>
@@ -119,7 +132,7 @@ const NotificationPage = () => {
               <p>No notifications to display</p>
             </div>
           ) : (
-            filteredNotifications.map(notification => (
+            filteredNotifications.map((notification) => (
               <div
                 key={notification.id}
                 className={`notification-item ${notification.read ? 'read' : 'unread'}`}
@@ -135,13 +148,15 @@ const NotificationPage = () => {
                     <span className="notification-time">
                       {new Date(notification.createdAt).toLocaleString()}
                     </span>
-                    {!notification.read && <span className="unread-indicator">New</span>}
+                    {!notification.read && (
+                      <span className="unread-indicator">New</span>
+                    )}
                   </div>
                 </div>
                 {!notification.read && (
                   <button
                     className="mark-read-btn"
-                    onClick={e => {
+                    onClick={(e) => {
                       e.stopPropagation();
                       markAsRead(notification.id);
                     }}

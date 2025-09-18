@@ -1,6 +1,6 @@
 // src/utils/axiosInstance.js
-import axios from "axios";
-import { getAuth, getIdToken } from "firebase/auth";
+import axios from 'axios';
+import { getAuth, getIdToken } from 'firebase/auth';
 
 const API_URL = process.env.REACT_APP_API_URL;
 
@@ -11,7 +11,7 @@ instance.interceptors.request.use(async (config) => {
   const user = auth.currentUser;
   if (user) {
     const token = await getIdToken(user);
-    config.headers["Authorization"] = `Bearer ${token}`;
+    config.headers['Authorization'] = `Bearer ${token}`;
   }
   return config;
 });

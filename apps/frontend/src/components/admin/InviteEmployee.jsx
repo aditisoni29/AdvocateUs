@@ -72,4 +72,4 @@ const InviteEmployee = () => {
   );
 };
 
-export default InviteEmployee; 
+export default InviteEmployee;

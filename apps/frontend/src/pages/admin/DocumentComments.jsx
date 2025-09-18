@@ -1,4 +1,9 @@
-import { addDoc, collection, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import {
+  addDoc,
+  collection,
+  onSnapshot,
+  serverTimestamp,
+} from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { db } from '../firebase';
 
@@ -12,7 +17,10 @@ const DocumentComments = ({ docId }) => {
     const unsub = onSnapshot(
       collection(db, `documents/${docId}/comments`),
       (snapshot) => {
-        const liveComments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const liveComments = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
         setComments(liveComments);
       }
     );

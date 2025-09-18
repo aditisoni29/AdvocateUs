@@ -7,7 +7,7 @@ const RESEND_TIME = 30; // seconds
 
 const OtpVerificationPage = () => {
   const [formData, setFormData] = useState({
-    otp: ''
+    otp: '',
   });
   const [errors, setErrors] = useState({});
   const [timer, setTimer] = useState(RESEND_TIME);
@@ -16,7 +16,7 @@ const OtpVerificationPage = () => {
 
   useEffect(() => {
     if (timer > 0) {
-      const interval = setInterval(() => setTimer(t => t - 1), 1000);
+      const interval = setInterval(() => setTimer((t) => t - 1), 1000);
       return () => clearInterval(interval);
     }
   }, [timer]);
@@ -24,28 +24,31 @@ const OtpVerificationPage = () => {
   const handleInputChange = (e) => {
     const value = e.target.value.replace(/\D/g, '');
     if (value.length <= OTP_LENGTH) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        otp: value
+        otp: value,
       }));
-      
+
       // Clear error when user starts typing
       if (errors.otp) {
-        setErrors(prev => ({
+        setErrors((prev) => ({
           ...prev,
-          otp: ''
+          otp: '',
         }));
       }
     }
   };
 
   const handleBlur = (e) => {
-    const fieldErrors = validateForm({ otp: formData.otp }, { otp: OTP_VALIDATION_RULES.otp });
-    
+    const fieldErrors = validateForm(
+      { otp: formData.otp },
+      { otp: OTP_VALIDATION_RULES.otp }
+    );
+
     if (fieldErrors.otp) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        otp: fieldErrors.otp
+        otp: fieldErrors.otp,
       }));
     }
   };
@@ -53,16 +56,16 @@ const OtpVerificationPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     // Validate OTP
     const validationErrors = validateForm(formData, OTP_VALIDATION_RULES);
-    
+
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setIsSubmitting(false);
       return;
     }
-    
+
     setErrors({});
     setMessage('OTP verified (mock).');
     // TODO: Implement OTP verification logic
@@ -82,33 +85,30 @@ const OtpVerificationPage = () => {
       <form onSubmit={handleSubmit}>
         <div>
           <label>Enter OTP</label>
-          <input 
-            type="text" 
+          <input
+            type="text"
             name="otp"
-            value={formData.otp} 
+            value={formData.otp}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            maxLength={OTP_LENGTH} 
-            required 
+            maxLength={OTP_LENGTH}
+            required
             className={errors.otp ? 'error' : ''}
             placeholder="Enter 6-digit OTP"
           />
           {errors.otp && <div className="error">{errors.otp}</div>}
         </div>
-        
+
         {message && <div className="message">{message}</div>}
-        
-        <button 
-          type="submit"
-          disabled={isSubmitting}
-        >
+
+        <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Verifying...' : 'Verify OTP'}
         </button>
       </form>
-      
+
       <div style={{ marginTop: '1em' }}>
-        <button 
-          onClick={handleResend} 
+        <button
+          onClick={handleResend}
           disabled={timer > 0}
           style={{
             background: timer > 0 ? '#9ca3af' : '#2563eb',
@@ -117,7 +117,7 @@ const OtpVerificationPage = () => {
             padding: '10px 20px',
             borderRadius: '6px',
             cursor: timer > 0 ? 'not-allowed' : 'pointer',
-            fontSize: '0.875rem'
+            fontSize: '0.875rem',
           }}
         >
           Resend OTP {timer > 0 ? `(${timer}s)` : ''}
@@ -127,4 +127,4 @@ const OtpVerificationPage = () => {
   );
 };
 
-export default OtpVerificationPage; 
+export default OtpVerificationPage;

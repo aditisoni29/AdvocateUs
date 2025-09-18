@@ -34,7 +34,9 @@ export const generatePDF = async (invoice, pdfPath) => {
     });
 
     doc.moveDown();
-    doc.fontSize(14).text(`Total Amount: ₹${invoice.totalAmount.toFixed(2)}`, { align: 'right' });
+    doc.fontSize(14).text(`Total Amount: ₹${invoice.totalAmount.toFixed(2)}`, {
+      align: 'right',
+    });
 
     doc.end();
 

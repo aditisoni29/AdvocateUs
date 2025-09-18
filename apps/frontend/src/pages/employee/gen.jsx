@@ -83,12 +83,17 @@ export default function PdfGenerationLanding() {
           <label className="block text-sm font-medium text-gray-700">
             Upload .docx Template
           </label>
-          <div className="flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:border-indigo-500" onClick={() => document.getElementById('templateInput').click()}>
+          <div
+            className="flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-6 cursor-pointer hover:border-indigo-500"
+            onClick={() => document.getElementById('templateInput').click()}
+          >
             <UploadCloud className="text-gray-400 mr-2" size={32} />
             {templateFile ? (
               <span className="text-gray-700">{templateFile.name}</span>
             ) : (
-              <span className="text-gray-500">Click to select a .docx file</span>
+              <span className="text-gray-500">
+                Click to select a .docx file
+              </span>
             )}
             <input
               id="templateInput"
@@ -144,7 +149,9 @@ export default function PdfGenerationLanding() {
           >
             <CheckCircle className="text-green-600 mr-2" size={24} />
             <div>
-              <p className="text-green-800 font-medium">Your document is ready!</p>
+              <p className="text-green-800 font-medium">
+                Your document is ready!
+              </p>
               <a
                 href={downloadUrl}
                 target="_blank"

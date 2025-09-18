@@ -1,31 +1,30 @@
 import { useEffect, useState } from 'react';
 import {
-    FaBell,
-    FaCalendarAlt,
-    FaChartLine,
-    FaCheck,
-    FaChevronRight,
-    FaClock,
-    FaComments,
-    FaFileAlt,
-    FaPlus,
-    FaUsers
+  FaBell,
+  FaCalendarAlt,
+  FaChartLine,
+  FaCheck,
+  FaChevronRight,
+  FaClock,
+  FaComments,
+  FaFileAlt,
+  FaPlus,
+  FaUsers,
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
-import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
-import DocumentUploader from "../../components/attorney/DocumentUploader";
+import DocumentFeatureCard from '../../components/attorney/DocumentFeatureCard';
+import DocumentUploader from '../../components/attorney/DocumentUploader';
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
 import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
-import DocumentVersionControl from "./Version";
+import DocumentVersionControl from './Version';
 
 import clientApi from '../../api/legal/clientManagementApi'; // adjust path if needed
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
-
 
 // Animations
 const fadeInUp = keyframes`
@@ -55,9 +54,6 @@ const spin = keyframes`
   to { transform: rotate(360deg); }
 `;
 
-
-
-
 // Styled Components
 const DashboardPage = styled.div`
   padding: 2rem 2.5rem 4rem;
@@ -81,8 +77,10 @@ const SpinnerLarge = styled.div`
   border: 4px solid rgba(99, 102, 241, 0.1);
   border-radius: 50%;
   // border-top-color: #6366f1;
-  border-top-color: var(--primary); 
-  animation: ${spin} 1s linear infinite, ${pulse} 2s ease infinite;
+  border-top-color: var(--primary);
+  animation:
+    ${spin} 1s linear infinite,
+    ${pulse} 2s ease infinite;
   margin-bottom: 1.5rem;
 `;
 
@@ -107,7 +105,7 @@ const WelcomeContainer = styled.div`
     font-size: 2.4rem;
     font-weight: 700;
     color: #1e293b;
-    // background: linear-gradient(90deg, #6366f1, #8b5cf6); 
+    // background: linear-gradient(90deg, #6366f1, #8b5cf6);
     background: var(--primary);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -168,8 +166,6 @@ const QuickActions = styled.div`
   }
 `;
 
-
-
 const DashboardGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -187,7 +183,7 @@ const DashboardGrid = styled.div`
 const DashboardCard = styled.div`
   background-color: white;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   padding: 1.75rem;
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
@@ -195,11 +191,11 @@ const DashboardCard = styled.div`
   overflow: hidden;
   animation: ${fadeInUp} 0.5s ease forwards;
   opacity: 0;
-  
+
   &:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    border-color: #c7d2fe; 
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    border-color: #c7d2fe;
   }
 
   h3 {
@@ -225,7 +221,7 @@ const ViewAll = styled.a`
   align-items: center;
   gap: 0.25rem;
   font-size: 0.85rem;
-  color: var(--primary); 
+  color: var(--primary);
   font-weight: 600;
   transition: all 0.2s ease;
 
@@ -235,7 +231,7 @@ const ViewAll = styled.a`
   }
 
   &:hover {
-    color: #8b5cf6; 
+    color: #8b5cf6;
     text-decoration: none;
     svg {
       transform: translateX(2px);
@@ -284,12 +280,12 @@ const StatItem = styled.div`
   border-radius: 10px;
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
-    border-color: #c7d2fe; 
+    border-color: #c7d2fe;
   }
 `;
 
@@ -302,12 +298,15 @@ const StatIcon = styled.div`
   justify-content: center;
   font-size: 1.25rem;
   color: white;
-  background: ${({ type }) => 
-    type === 'client' ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : 
-    type === 'case' ? 'linear-gradient(135deg, #ec4899, #f43f5e)' : 
-    type === 'matter' ? 'linear-gradient(135deg, #10b981, #14b8a6)' : 
-    'linear-gradient(135deg, #f59e0b, #ef4444)'}; 
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  background: ${({ type }) =>
+    type === 'client'
+      ? 'linear-gradient(135deg, #6366f1, #8b5cf6)'
+      : type === 'case'
+        ? 'linear-gradient(135deg, #ec4899, #f43f5e)'
+        : type === 'matter'
+          ? 'linear-gradient(135deg, #10b981, #14b8a6)'
+          : 'linear-gradient(135deg, #f59e0b, #ef4444)'};
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 `;
 
 const StatInfo = styled.div`
@@ -366,16 +365,14 @@ const ActivityItem = styled.div`
     top: 0;
     bottom: 0;
     width: 4px;
-    background: ${({ type }) => 
-      type === 'case' ? '#6366f1' : 
-      type === 'meeting' ? '#ec4899' : 
-      '#10b981'}; 
+    background: ${({ type }) =>
+      type === 'case' ? '#6366f1' : type === 'meeting' ? '#ec4899' : '#10b981'};
   }
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-color: #c7d2fe; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: #c7d2fe;
   }
 `;
 
@@ -386,14 +383,10 @@ const ActivityIcon = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${({ type }) => 
-    type === 'case' ? '#e0e7ff' : 
-    type === 'meeting' ? '#fce7f3' : 
-    '#d1fae5'}; 
-  color: ${({ type }) => 
-    type === 'case' ? '#6366f1' : 
-    type === 'meeting' ? '#ec4899' : 
-    '#10b981'}; 
+  background-color: ${({ type }) =>
+    type === 'case' ? '#e0e7ff' : type === 'meeting' ? '#fce7f3' : '#d1fae5'};
+  color: ${({ type }) =>
+    type === 'case' ? '#6366f1' : type === 'meeting' ? '#ec4899' : '#10b981'};
   font-size: 1rem;
 `;
 
@@ -461,13 +454,13 @@ const EventItem = styled.div`
     top: 0;
     bottom: 0;
     width: 4px;
-    background: linear-gradient(to right, var(--primary)); 
+    background: linear-gradient(to right, var(--primary));
   }
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-color: #c7d2fe; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: #c7d2fe;
   }
 
   @media (max-width: 768px) {
@@ -482,13 +475,13 @@ const EventDate = styled.div`
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  color: var(--primary); 
+  color: var(--primary);
   font-size: 0.9rem;
   min-width: 80px;
 
   svg {
     font-size: 1.1rem;
-    color: #8b5cf6; 
+    color: #8b5cf6;
   }
 
   @media (max-width: 768px) {
@@ -569,7 +562,7 @@ const ProgressBar = styled.div`
 
 const ProgressFill = styled.div`
   height: 100%;
-  background: linear-gradient(to right, var(--primary)); 
+  background: linear-gradient(to right, var(--primary));
   border-radius: 4px;
   transition: width 0.5s ease;
   position: relative;
@@ -622,8 +615,8 @@ const TaskLabel = styled.label`
   border: 1px solid #e2e8f0;
 
   &:hover {
-    border-color: #c7d2fe; 
-    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    border-color: #c7d2fe;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   }
 
   &::before {
@@ -640,8 +633,8 @@ const TaskLabel = styled.label`
   }
 
   ${TaskCheckbox}:checked + &::before {
-    background-color: #10b981; 
-    border-color: #10b981; 
+    background-color: #10b981;
+    border-color: #10b981;
   }
 
   ${TaskCheckbox}:checked + &::after {
@@ -731,7 +724,7 @@ const DocumentCard = styled(DashboardCard)`
 
       &:focus {
         outline: none;
-        border-color: var(--primary); 
+        border-color: var(--primary);
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
       }
     }
@@ -761,7 +754,7 @@ const DocumentCard = styled(DashboardCard)`
         left: 0;
         width: 40px;
         height: 3px;
-        //background: linear-gradient(90deg, #6366f1, #8b5cf6); 
+        //background: linear-gradient(90deg, #6366f1, #8b5cf6);
         background: var(--primary);
         border-radius: 3px;
       }
@@ -792,14 +785,15 @@ const BillingCard = styled(DashboardCard)`
     grid-column: span 1;
   }
 
-  
-
   /* Adjustments to make the BillingInvoicePage's internal elements fit nicely */
-  & h1 { /* Targeting the H1 inside BillingInvoicePage */
+  & h1 {
+    /* Targeting the H1 inside BillingInvoicePage */
     font-size: 1.75rem; /* Slightly smaller than dashboard H1 for hierarchy */
     margin: 1.5rem 0 1rem; /* Adjust margin to fit within the card */
     padding: 0 1.75rem; /* Add horizontal padding matching other cards */
-    color: var(--primary); /* Use primary color from :root for consistency with billing page */
+    color: var(
+      --primary
+    ); /* Use primary color from :root for consistency with billing page */
     text-align: left; /* Align to left within the card */
   }
 
@@ -807,7 +801,9 @@ const BillingCard = styled(DashboardCard)`
   & .billing-page-container {
     padding: 1.5rem 1.75rem; /* Match dashboard card padding for its content sections */
     /* Ensure the background color is explicitly set here if it was defined in billing-page-container but overridden by parent card */
-    background-color: var(--gray-light); /* Or whatever is defined in billinginvoice.css for .billing-page-container */
+    background-color: var(
+      --gray-light
+    ); /* Or whatever is defined in billinginvoice.css for .billing-page-container */
   }
   /* Remove the top margin from the internal billing page's h1 if it's already provided by the card */
   & .billing-page-container > h1 {
@@ -823,35 +819,33 @@ const BillingCard = styled(DashboardCard)`
   }
 `;
 
-
 const Dashboard = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [docs, setDocs] = useState([]);
-  const [selectedDocId, setSelectedDocId] = useState("");
+  const [selectedDocId, setSelectedDocId] = useState('');
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [isClockedIn, setIsClockedIn] = useState(false);
-const [clockInTime, setClockInTime] = useState(null);
-const [timeRecords, setTimeRecords] = useState(() => {
-  const saved = localStorage.getItem('timeRecords');
-  return saved ? JSON.parse(saved) : [];
-});
-const [tasks, setTasks] = useState([]);
-const [tasksLoading, setTasksLoading] = useState(true);
-const [inviteNotifications, setInviteNotifications] = useState([]);
-const [reminderNotifications, setReminderNotifications] = useState([]);
-const [notifModalOpen, setNotifModalOpen] = useState(false);
-const [notifLoading, setNotifLoading] = useState(false);
-const [notifError, setNotifError] = useState('');
-// Remove rcsOpen state, we will use navigation
-
+  const [clockInTime, setClockInTime] = useState(null);
+  const [timeRecords, setTimeRecords] = useState(() => {
+    const saved = localStorage.getItem('timeRecords');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [tasks, setTasks] = useState([]);
+  const [tasksLoading, setTasksLoading] = useState(true);
+  const [inviteNotifications, setInviteNotifications] = useState([]);
+  const [reminderNotifications, setReminderNotifications] = useState([]);
+  const [notifModalOpen, setNotifModalOpen] = useState(false);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [notifError, setNotifError] = useState('');
+  // Remove rcsOpen state, we will use navigation
 
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
   const [firmName, setFirmName] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
-  const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, "");
+  const API_BASE = process.env.REACT_APP_API_URL?.replace(/\/+$/, '');
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser } = useAuth(); // currentUser should have _id, name, etc.
@@ -860,125 +854,145 @@ const [notifError, setNotifError] = useState('');
   console.log('Employee dashboard - currentUser:', currentUser);
   console.log('Employee dashboard - socket connected:', socket?.connected);
   console.log('Employee dashboard - isConnected:', isConnected);
-  console.log('Employee dashboard - token available:', !!localStorage.getItem('token'));
-    const [userData, setUserData] = useState({
+  console.log(
+    'Employee dashboard - token available:',
+    !!localStorage.getItem('token')
+  );
+  const [userData, setUserData] = useState({
     activeClients: 0,
     pendingCases: 0,
-    notifications: 0
+    notifications: 0,
   });
-  
+
   useEffect(() => {
     const fetchStats = async () => {
       try {
         const clientRes = await clientApi.get(); // fetch all clients
         const clients = clientRes.data || [];
-  
-        const activeClients = clients.filter(c => c.status === 'active').length;
-  
-        setUserData(prev => ({
+
+        const activeClients = clients.filter(
+          (c) => c.status === 'active'
+        ).length;
+
+        setUserData((prev) => ({
           ...prev,
-          activeClients
+          activeClients,
         }));
       } catch (error) {
         console.error('Failed to fetch dashboard stats:', error);
       }
     };
-  
+
     fetchStats();
   }, []);
 
   useEffect(() => {
-  const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
-  const savedClockInTime = localStorage.getItem('clockInTime');
+    const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
+    const savedClockInTime = localStorage.getItem('clockInTime');
 
-  if (savedIsClockedIn && savedClockInTime) {
-    setIsClockedIn(true);
-    setClockInTime(new Date(savedClockInTime));
-    setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
-  }
-}, []);
-
-
-const handleClockToggle = () => {
-  const now = new Date();
-  console.log('handleClockToggle called, isClockedIn:', isClockedIn);
-  console.log('socket:', socket, 'currentUser:', currentUser);
-
-  if (!isClockedIn) {
-    console.log('Clock in process started');
-    setClockInTime(now);
-    setIsClockedIn(true);
-    setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
-
-    localStorage.setItem('isClockedIn', 'true');
-    localStorage.setItem('clockInTime', now.toISOString());
-
-    // ⬇ Emit online status for employee
-    if (socket && currentUser?._id) {
-      console.log('Emitting employeeOnline event with ID:', currentUser._id);
-      socket.emit('employeeOnline', currentUser._id);
-    } else {
-      console.log('Cannot emit employeeOnline - socket:', socket, 'currentUser._id:', currentUser?._id);
+    if (savedIsClockedIn && savedClockInTime) {
+      setIsClockedIn(true);
+      setClockInTime(new Date(savedClockInTime));
+      setAttendanceMsg(
+        'Resumed session - Clocked in at ' +
+          new Date(savedClockInTime).toLocaleTimeString()
+      );
     }
-  } else {
-    const clockOutTime = now;
-    const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000);
+  }, []);
 
-    const newRecord = {
-      date: new Date(clockInTime).toLocaleDateString(),
-      clockIn: new Date(clockInTime).toLocaleTimeString(),
-      clockOut: clockOutTime.toLocaleTimeString(),
-      totalMinutes: duration
-    };
+  const handleClockToggle = () => {
+    const now = new Date();
+    console.log('handleClockToggle called, isClockedIn:', isClockedIn);
+    console.log('socket:', socket, 'currentUser:', currentUser);
 
-    const updatedRecords = [newRecord, ...timeRecords];
-    setTimeRecords(updatedRecords);
-    localStorage.setItem('timeRecords', JSON.stringify(updatedRecords));
+    if (!isClockedIn) {
+      console.log('Clock in process started');
+      setClockInTime(now);
+      setIsClockedIn(true);
+      setAttendanceMsg('Clocked in at ' + now.toLocaleTimeString());
 
-    setClockInTime(null);
-    setIsClockedIn(false);
-    setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+      localStorage.setItem('isClockedIn', 'true');
+      localStorage.setItem('clockInTime', now.toISOString());
 
-    localStorage.removeItem('isClockedIn');
-    localStorage.removeItem('clockInTime');
-
-    // ⬇ Emit offline status for employee
-    if (socket && currentUser?._id) {
-      console.log('Emitting employeeOffline event with ID:', currentUser._id);
-      socket.emit('employeeOffline', currentUser._id);
+      // ⬇ Emit online status for employee
+      if (socket && currentUser?._id) {
+        console.log('Emitting employeeOnline event with ID:', currentUser._id);
+        socket.emit('employeeOnline', currentUser._id);
+      } else {
+        console.log(
+          'Cannot emit employeeOnline - socket:',
+          socket,
+          'currentUser._id:',
+          currentUser?._id
+        );
+      }
     } else {
-      console.log('Cannot emit employeeOffline - socket:', socket, 'currentUser._id:', currentUser?._id);
+      const clockOutTime = now;
+      const duration = Math.floor(
+        (clockOutTime - new Date(clockInTime)) / 60000
+      );
+
+      const newRecord = {
+        date: new Date(clockInTime).toLocaleDateString(),
+        clockIn: new Date(clockInTime).toLocaleTimeString(),
+        clockOut: clockOutTime.toLocaleTimeString(),
+        totalMinutes: duration,
+      };
+
+      const updatedRecords = [newRecord, ...timeRecords];
+      setTimeRecords(updatedRecords);
+      localStorage.setItem('timeRecords', JSON.stringify(updatedRecords));
+
+      setClockInTime(null);
+      setIsClockedIn(false);
+      setAttendanceMsg('Clocked out at ' + clockOutTime.toLocaleTimeString());
+
+      localStorage.removeItem('isClockedIn');
+      localStorage.removeItem('clockInTime');
+
+      // ⬇ Emit offline status for employee
+      if (socket && currentUser?._id) {
+        console.log('Emitting employeeOffline event with ID:', currentUser._id);
+        socket.emit('employeeOffline', currentUser._id);
+      } else {
+        console.log(
+          'Cannot emit employeeOffline - socket:',
+          socket,
+          'currentUser._id:',
+          currentUser?._id
+        );
+      }
     }
-  }
-};
+  };
 
+  const handleTaskToggle = (taskId, currentStatus) => {
+    const token =
+      localStorage.getItem('authToken') || localStorage.getItem('token');
 
-
-const handleTaskToggle = (taskId, currentStatus) => {
-  const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-  
-  // Toggle task in LMD system
-  fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-    body: JSON.stringify({ completed: !currentStatus }),
-  })
-    .then(res => res.json())
-    .then(() => {
-      setTasksLoading(true);
-      // Re-fetch all LMD tasks after toggle
-      fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-      })
-        .then(res => res.json())
-        .then(data => setTasks(Array.isArray(data) ? data : []))
-        .finally(() => setTasksLoading(false));
-    });
-};
-
+    // Toggle task in LMD system
+    fetch(
+      `http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks/${taskId}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ completed: !currentStatus }),
+      }
+    )
+      .then((res) => res.json())
+      .then(() => {
+        setTasksLoading(true);
+        // Re-fetch all LMD tasks after toggle
+        fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+          .then((res) => res.json())
+          .then((data) => setTasks(Array.isArray(data) ? data : []))
+          .finally(() => setTasksLoading(false));
+      });
+  };
 
   useEffect(() => {
     // This useEffect hook was previously used to set RGB CSS variables.
@@ -991,10 +1005,18 @@ const handleTaskToggle = (taskId, currentStatus) => {
   }, []);
 
   useEffect(() => {
-    console.log('Employee dashboard socket useEffect running. currentUser:', currentUser);
+    console.log(
+      'Employee dashboard socket useEffect running. currentUser:',
+      currentUser
+    );
     console.log('isConnected:', isConnected, 'socket:', socket);
     if (!currentUser?._id || !isConnected) {
-      console.log('Early return - currentUser._id:', currentUser?._id, 'isConnected:', isConnected);
+      console.log(
+        'Early return - currentUser._id:',
+        currentUser?._id,
+        'isConnected:',
+        isConnected
+      );
       return;
     }
 
@@ -1032,7 +1054,6 @@ const handleTaskToggle = (taskId, currentStatus) => {
     };
   }, [currentUser?._id]);
 
-
   async function loadDocuments() {
     setLoadingDocs(true);
     try {
@@ -1042,7 +1063,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
         setSelectedDocId(arr[0]._id);
       }
     } catch (err) {
-      console.error("Failed to load documents", err);
+      console.error('Failed to load documents', err);
     } finally {
       setLoadingDocs(false);
     }
@@ -1050,19 +1071,20 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
   useEffect(() => {
     loadDocuments();
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    const token =
+      localStorage.getItem('authToken') || localStorage.getItem('token');
     console.log('Fetching user data with token:', !!token);
-    
+
     fetch('http://localhost:5001/api/auth/me', {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
     })
-      .then(res => {
+      .then((res) => {
         console.log('User data API response status:', res.status);
         return res.json();
       })
-      .then(data => {
+      .then((data) => {
         console.log('User data API response:', data);
         const userDataToSet = data.user || data;
         console.log('Setting userData to:', userDataToSet);
@@ -1070,7 +1092,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
         setUserData(userDataToSet);
         setLoading(false);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('Failed to fetch user data', err);
         setLoading(false);
       });
@@ -1081,30 +1103,39 @@ const handleTaskToggle = (taskId, currentStatus) => {
       console.log('No currentUser._id available, skipping task fetch');
       return;
     }
-    console.log('Fetching LMD tasks for user:', currentUser._id, 'with role:', currentUser.role);
+    console.log(
+      'Fetching LMD tasks for user:',
+      currentUser._id,
+      'with role:',
+      currentUser.role
+    );
     setTasksLoading(true);
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    const token =
+      localStorage.getItem('authToken') || localStorage.getItem('token');
     console.log('Using token:', token ? 'Token available' : 'No token');
-    
+
     // Fetch tasks from LMD system (LawyerTask)
     fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
     })
-      .then(res => {
+      .then((res) => {
         console.log('LMD Task fetch response status:', res.status);
         console.log('LMD Task fetch response headers:', res.headers);
         return res.json();
       })
-      .then(data => {
+      .then((data) => {
         console.log('Fetched LMD tasks raw response:', data);
-        console.log('LMD Response structure - data length:', Array.isArray(data) ? data.length : 'Not an array');
+        console.log(
+          'LMD Response structure - data length:',
+          Array.isArray(data) ? data.length : 'Not an array'
+        );
         const tasksArray = Array.isArray(data) ? data : [];
         console.log('Final LMD tasks array:', tasksArray);
         setTasks(tasksArray);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('Failed to load LMD tasks:', err);
         console.error('Error details:', err.message, err.stack);
       })
@@ -1114,12 +1145,16 @@ const handleTaskToggle = (taskId, currentStatus) => {
   // Function to fetch firm data
   const fetchFirmData = async (firmId) => {
     try {
-      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-      const response = await fetch(`http://localhost:5001/api/v1/firms/${firmId}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const token =
+        localStorage.getItem('authToken') || localStorage.getItem('token');
+      const response = await fetch(
+        `http://localhost:5001/api/v1/firms/${firmId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       if (response.ok) {
         const firmData = await response.json();
         if (firmData.firmName) {
@@ -1134,9 +1169,12 @@ const handleTaskToggle = (taskId, currentStatus) => {
   useEffect(() => {
     console.log('Firm name useEffect triggered. userData:', userData);
     console.log('userData?.firmId:', userData?.firmId);
-    
+
     if (userData?.firmId && userData.firmId.firmName) {
-      console.log('Setting firmName from populated data:', userData.firmId.firmName);
+      console.log(
+        'Setting firmName from populated data:',
+        userData.firmId.firmName
+      );
       setFirmName(userData.firmId.firmName);
     } else if (userData?.firmId && typeof userData.firmId === 'string') {
       // If firmId is still a string (not populated), fetch firm data separately
@@ -1150,69 +1188,93 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
   // Mock data
   const recentActivity = [
-    { id: 1, type: 'case', title: 'Wilson v. State', date: '3 hours ago', action: 'Document uploaded' },
-    { id: 2, type: 'meeting', title: 'Client consultation', date: 'Yesterday', action: 'Meeting notes added' },
-    { id: 3, type: 'case', title: 'Hernandez Estate', date: '2 days ago', action: 'New deadline set' },
-    { id: 4, type: 'document', title: 'Contract Review', date: '3 days ago', action: 'Completed review' }
+    {
+      id: 1,
+      type: 'case',
+      title: 'Wilson v. State',
+      date: '3 hours ago',
+      action: 'Document uploaded',
+    },
+    {
+      id: 2,
+      type: 'meeting',
+      title: 'Client consultation',
+      date: 'Yesterday',
+      action: 'Meeting notes added',
+    },
+    {
+      id: 3,
+      type: 'case',
+      title: 'Hernandez Estate',
+      date: '2 days ago',
+      action: 'New deadline set',
+    },
+    {
+      id: 4,
+      type: 'document',
+      title: 'Contract Review',
+      date: '3 days ago',
+      action: 'Completed review',
+    },
   ];
 
   const docFeatures = [
     {
-      title: "📄 PDF Viewing & Collaboration",
-      api: "PDF Embed API",
-      description: "View PDFs in-browser with annotations.",
-      action: "View PDF",
-      icon: <FaFileAlt />
+      title: '📄 PDF Viewing & Collaboration',
+      api: 'PDF Embed API',
+      description: 'View PDFs in-browser with annotations.',
+      action: 'View PDF',
+      icon: <FaFileAlt />,
     },
     {
-      title: "🔄 PDF Conversion",
-      api: "PDF Services API",
-      description: "Convert Word/Excel/PowerPoint to PDF.",
-      action: "Convert File",
-      icon: <FaFileAlt />
+      title: '🔄 PDF Conversion',
+      api: 'PDF Services API',
+      description: 'Convert Word/Excel/PowerPoint to PDF.',
+      action: 'Convert File',
+      icon: <FaFileAlt />,
     },
     {
-      title: "🧩 Merge/Split PDFs",
-      api: "PDF Services API",
-      description: "Combine or split PDF documents.",
-      action: "Manage PDFs",
-      icon: <FaFileAlt />
+      title: '🧩 Merge/Split PDFs',
+      api: 'PDF Services API',
+      description: 'Combine or split PDF documents.',
+      action: 'Manage PDFs',
+      icon: <FaFileAlt />,
     },
     {
-      title: "✍️ E-signatures",
-      api: "Acrobat Sign API",
-      description: "Send and track legal signatures.",
-      action: "Start Signing",
-      icon: <FaFileAlt />
+      title: '✍️ E-signatures',
+      api: 'Acrobat Sign API',
+      description: 'Send and track legal signatures.',
+      action: 'Start Signing',
+      icon: <FaFileAlt />,
     },
     {
-      title: "📝 Auto Document Generation",
-      api: "Document Generation API",
-      description: "Generate documents from templates.",
-      action: "Generate Doc",
-      icon: <FaFileAlt />
+      title: '📝 Auto Document Generation',
+      api: 'Document Generation API',
+      description: 'Generate documents from templates.',
+      action: 'Generate Doc',
+      icon: <FaFileAlt />,
     },
     {
-      title: "📜 Version Control",
-      api: "Custom Backend",
-      description: "Track document versions & history.",
-      action: "View History",
-      icon: <FaFileAlt />
+      title: '📜 Version Control',
+      api: 'Custom Backend',
+      description: 'Track document versions & history.',
+      action: 'View History',
+      icon: <FaFileAlt />,
     },
     {
-      title: "💬 Real-Time Collaboration",
-      api: "Socket.IO / Firebase",
-      description: "Edit and comment with others live.",
-      action: "Collaborate",
-      icon: <FaFileAlt />
+      title: '💬 Real-Time Collaboration',
+      api: 'Socket.IO / Firebase',
+      description: 'Edit and comment with others live.',
+      action: 'Collaborate',
+      icon: <FaFileAlt />,
     },
     {
-      title: "📩 Auto-capture from Email/WhatsApp",
-      api: "Gmail/Twilio Webhooks",
-      description: "Auto-route attachments to folders.",
-      action: "Capture File",
-      icon: <FaFileAlt />
-    }
+      title: '📩 Auto-capture from Email/WhatsApp',
+      api: 'Gmail/Twilio Webhooks',
+      description: 'Auto-route attachments to folders.',
+      action: 'Capture File',
+      icon: <FaFileAlt />,
+    },
   ];
 
   // Fetch invite notifications
@@ -1220,16 +1282,27 @@ const handleTaskToggle = (taskId, currentStatus) => {
     if (!currentUser?._id) return;
     setNotifLoading(true);
     setNotifError('');
-    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/notifications`, {
-      headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
-    })
-      .then(res => res.json())
-      .then(data => {
+    fetch(
+      `http://localhost:5001/api/v1/lawyers/${currentUser._id}/notifications`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+        },
+      }
+    )
+      .then((res) => res.json())
+      .then((data) => {
         const list = Array.isArray(data) ? data : [];
-        setInviteNotifications(list.filter(n => n.type === 'invite'));
-        setReminderNotifications(list.filter(n => n.type === 'reminder' && (n.status === 'pending' || n.status === 'info')));
+        setInviteNotifications(list.filter((n) => n.type === 'invite'));
+        setReminderNotifications(
+          list.filter(
+            (n) =>
+              n.type === 'reminder' &&
+              (n.status === 'pending' || n.status === 'info')
+          )
+        );
       })
-      .catch(err => setNotifError('Failed to load notifications'))
+      .catch((err) => setNotifError('Failed to load notifications'))
       .finally(() => setNotifLoading(false));
   }, [currentUser?._id]);
 
@@ -1238,23 +1311,36 @@ const handleTaskToggle = (taskId, currentStatus) => {
     setNotifLoading(true);
     setNotifError('');
     try {
-      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-      await fetch(`http://localhost:5001/api/v1/lawyers/notifications/${notificationId}/respond`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ response: status })
-      });
+      const token =
+        localStorage.getItem('authToken') || localStorage.getItem('token');
+      await fetch(
+        `http://localhost:5001/api/v1/lawyers/notifications/${notificationId}/respond`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ response: status }),
+        }
+      );
       // Refresh notifications
-      const res = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/notifications`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
+      const res = await fetch(
+        `http://localhost:5001/api/v1/lawyers/${currentUser._id}/notifications`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       const data = await res.json();
       const list = Array.isArray(data) ? data : [];
-      setInviteNotifications(list.filter(n => n.type === 'invite'));
-      setReminderNotifications(list.filter(n => n.type === 'reminder' && (n.status === 'pending' || n.status === 'info')));
+      setInviteNotifications(list.filter((n) => n.type === 'invite'));
+      setReminderNotifications(
+        list.filter(
+          (n) =>
+            n.type === 'reminder' &&
+            (n.status === 'pending' || n.status === 'info')
+        )
+      );
     } catch (err) {
       setNotifError('Failed to update notification');
     } finally {
@@ -1276,7 +1362,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
         type: 'reminder',
         event: payload?.event || null,
       };
-      setReminderNotifications(prev => [reminderNotif, ...prev]);
+      setReminderNotifications((prev) => [reminderNotif, ...prev]);
     };
     socket.on('calendar:reminder', onReminder);
     return () => socket.off('calendar:reminder', onReminder);
@@ -1293,218 +1379,269 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
   return (
     <DashboardPage>
-  <DashboardHeader>
-    <WelcomeContainer>
-      <h1>Welcome back,{userData?.firstName} {userData?.lastName}</h1>
-      {firmName && (
-        <div style={{ fontWeight: 500, color: '#64748b', fontSize: '1.1rem', marginBottom: 4 }}>
-          <h2>Firm:{firmName}</h2>
-        </div>
-      )}
-      <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
-    </WelcomeContainer>
- <QuickActions>
-  <button className="btn btn-primary" onClick={() => navigate('/new-case-component')}>
-    <FaPlus /> New Case
-  </button>
-  <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
-    <FaCalendarAlt /> Schedule
-  </button>
-  
+      <DashboardHeader>
+        <WelcomeContainer>
+          <h1>
+            Welcome back,{userData?.firstName} {userData?.lastName}
+          </h1>
+          {firmName && (
+            <div
+              style={{
+                fontWeight: 500,
+                color: '#64748b',
+                fontSize: '1.1rem',
+                marginBottom: 4,
+              }}
+            >
+              <h2>Firm:{firmName}</h2>
+            </div>
+          )}
+          <DashboardSubtitle>
+            Here's what's happening with your practice today
+          </DashboardSubtitle>
+        </WelcomeContainer>
+        <QuickActions>
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate('/new-case-component')}
+          >
+            <FaPlus /> New Case
+          </button>
+          <button
+            className="btn btn-secondary"
+            onClick={() => navigate('/schedule-meeting')}
+          >
+            <FaCalendarAlt /> Schedule
+          </button>
 
-<Popup
-  trigger={
-    <button className="btn btn-secondary">
-      <FaClock /> Clock In/Out
-    </button>
-  }
-  position="bottom right"
-  closeOnDocumentClick
->
-  <div
-    style={{
-      padding: '1.25rem',
-      backgroundColor: 'white',
-      boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
-      border: '1px solid #e2e8f0',
-      borderRadius: '10px',
-      minWidth: '260px',
-      fontFamily: 'inherit'
-    }}
-  >
-    <div style={{ marginBottom: '0.75rem' }}>
-      <label style={{ fontWeight: 600, fontSize: '0.9rem', color: '#334155' }}>
-        Employee ID
-      </label>
-      <input
-        type="text"
-        value={employeeId}
-        onChange={(e) => setEmployeeId(e.target.value)}
-        placeholder="Enter ID"
-        style={{
-          marginTop: '0.35rem',
-          width: '100%',
-          padding: '0.5rem 0.75rem',
-          borderRadius: '8px',
-          border: '1px solid #cbd5e1',
-          fontSize: '0.95rem'
-        }}
-      />
-    </div>
+          <Popup
+            trigger={
+              <button className="btn btn-secondary">
+                <FaClock /> Clock In/Out
+              </button>
+            }
+            position="bottom right"
+            closeOnDocumentClick
+          >
+            <div
+              style={{
+                padding: '1.25rem',
+                backgroundColor: 'white',
+                boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+                border: '1px solid #e2e8f0',
+                borderRadius: '10px',
+                minWidth: '260px',
+                fontFamily: 'inherit',
+              }}
+            >
+              <div style={{ marginBottom: '0.75rem' }}>
+                <label
+                  style={{
+                    fontWeight: 600,
+                    fontSize: '0.9rem',
+                    color: '#334155',
+                  }}
+                >
+                  Employee ID
+                </label>
+                <input
+                  type="text"
+                  value={employeeId}
+                  onChange={(e) => setEmployeeId(e.target.value)}
+                  placeholder="Enter ID"
+                  style={{
+                    marginTop: '0.35rem',
+                    width: '100%',
+                    padding: '0.5rem 0.75rem',
+                    borderRadius: '8px',
+                    border: '1px solid #cbd5e1',
+                    fontSize: '0.95rem',
+                  }}
+                />
+              </div>
 
-    <button
-      onClick={handleClockToggle}
-      style={{
-        width: '100%',
-        backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
-        color: 'white',
-        padding: '0.65rem',
-        fontWeight: 600,
-        border: 'none',
-        borderRadius: '8px',
-        fontSize: '0.95rem',
-        cursor: 'pointer',
-        marginBottom: attendanceMsg ? '0.75rem' : 0,
-        transition: 'background 0.3s ease'
-      }}
-    >
-      {isClockedIn ? 'Clock Out' : 'Clock In'}
-    </button>
+              <button
+                onClick={handleClockToggle}
+                style={{
+                  width: '100%',
+                  backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
+                  color: 'white',
+                  padding: '0.65rem',
+                  fontWeight: 600,
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '0.95rem',
+                  cursor: 'pointer',
+                  marginBottom: attendanceMsg ? '0.75rem' : 0,
+                  transition: 'background 0.3s ease',
+                }}
+              >
+                {isClockedIn ? 'Clock Out' : 'Clock In'}
+              </button>
 
-    {attendanceMsg && (
-      <div
-        style={{
-          backgroundColor: attendanceMsg.includes('out') ? '#dcfce7' : '#e0f2fe',
-          color: attendanceMsg.includes('out') ? '#166534' : '#075985',
-          padding: '0.5rem 0.75rem',
-          borderRadius: '6px',
-          fontSize: '0.875rem',
-          fontWeight: 500
-        }}
-      >
-        {attendanceMsg}
-      </div>
-    )}
-  </div>
-</Popup>
+              {attendanceMsg && (
+                <div
+                  style={{
+                    backgroundColor: attendanceMsg.includes('out')
+                      ? '#dcfce7'
+                      : '#e0f2fe',
+                    color: attendanceMsg.includes('out')
+                      ? '#166534'
+                      : '#075985',
+                    padding: '0.5rem 0.75rem',
+                    borderRadius: '6px',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                  }}
+                >
+                  {attendanceMsg}
+                </div>
+              )}
+            </div>
+          </Popup>
 
-<button className="btn btn-secondary" onClick={() => navigate('/attorney/rcs')}>
-  <FaComments /> Open RCS Chat
-</button>
+          <button
+            className="btn btn-secondary"
+            onClick={() => navigate('/attorney/rcs')}
+          >
+            <FaComments /> Open RCS Chat
+          </button>
+        </QuickActions>
+      </DashboardHeader>
 
+      <DashboardCard style={{ gridColumn: 'span 12' }}>
+        <h3>
+          <FaClock /> Your Recent Time Records
+        </h3>
+        <table
+          style={{
+            width: '100%',
+            borderCollapse: 'collapse',
+            fontSize: '0.95rem',
+          }}
+        >
+          <thead>
+            <tr
+              style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}
+            >
+              <th>Date</th>
+              <th>Clock In</th>
+              <th>Clock Out</th>
+              <th>Total Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {timeRecords.length === 0 && (
+              <tr>
+                <td colSpan="4" style={{ padding: '1rem' }}>
+                  No records yet
+                </td>
+              </tr>
+            )}
+            {timeRecords.map((rec, idx) => (
+              <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                <td style={{ padding: '0.75rem' }}>{rec.date}</td>
+                <td>{rec.clockIn}</td>
+                <td>{rec.clockOut}</td>
+                <td>
+                  {Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </DashboardCard>
 
-</QuickActions>
+      <DashboardGrid>
+        {/* Stats Section */}
+        <StatsCard>
+          <h3>
+            <FaChartLine /> Practice Overview
+          </h3>
+          <StatsGrid>
+            <StatItem>
+              <StatIcon type="client">
+                <FaUsers />
+              </StatIcon>
+              <StatInfo>
+                <h4>{userData.activeClients}</h4>
+                <p>Active Clients</p>
+              </StatInfo>
+            </StatItem>
 
-</DashboardHeader>
+            <StatItem>
+              <StatIcon type="case">
+                <FaFileAlt />
+              </StatIcon>
+              <StatInfo>
+                <h4>{userData.pendingCases}</h4>
+                <p>Pending Cases</p>
+              </StatInfo>
+            </StatItem>
 
+            {/* ⬇️ Your Pending Appointments component here */}
 
-  <DashboardCard style={{ gridColumn: 'span 12' }}>
-  <h3><FaClock /> Your Recent Time Records</h3>
-  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.95rem' }}>
-    <thead>
-      <tr style={{ textAlign: 'left', borderBottom: '1px solid #e2e8f0' }}>
-        <th>Date</th>
-        <th>Clock In</th>
-        <th>Clock Out</th>
-        <th>Total Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      {timeRecords.length === 0 && (
-        <tr><td colSpan="4" style={{ padding: '1rem' }}>No records yet</td></tr>
-      )}
-      {timeRecords.map((rec, idx) => (
-        <tr key={idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-          <td style={{ padding: '0.75rem' }}>{rec.date}</td>
-          <td>{rec.clockIn}</td>
-          <td>{rec.clockOut}</td>
-          <td>{Math.floor(rec.totalMinutes / 60)}h {rec.totalMinutes % 60}m</td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</DashboardCard>
+            <StatItem>
+              <StatIcon type="matter">
+                <FaChartLine />
+              </StatIcon>
+              <StatInfo>
+                <h4>{userData.activeMatters}</h4>
+                <p>Active Matters</p>
+              </StatInfo>
+            </StatItem>
 
-
-  <DashboardGrid>
-
-    
-
-    {/* Stats Section */}
-    <StatsCard>
-  <h3><FaChartLine /> Practice Overview</h3>
-  <StatsGrid>
-    <StatItem>
-      <StatIcon type="client">
-        <FaUsers />
-      </StatIcon>
-      <StatInfo>
-        <h4>{userData.activeClients}</h4>
-        <p>Active Clients</p>
-      </StatInfo>
-    </StatItem>
-
-    <StatItem>
-      <StatIcon type="case">
-        <FaFileAlt />
-      </StatIcon>
-      <StatInfo>
-        <h4>{userData.pendingCases}</h4>
-        <p>Pending Cases</p>
-      </StatInfo>
-    </StatItem>
-
-    {/* ⬇️ Your Pending Appointments component here */}
-  
-
-    <StatItem>
-      <StatIcon type="matter">
-        <FaChartLine />
-      </StatIcon>
-      <StatInfo>
-        <h4>{userData.activeMatters}</h4>
-        <p>Active Matters</p>
-      </StatInfo>
-    </StatItem>
-
-  <StatItem style={{ cursor: 'pointer', position: 'relative' }} onClick={() => setNotifModalOpen(true)}>
-      <StatIcon type="notification">
-        <FaBell />
-    {((inviteNotifications.filter(n => n.status === 'pending').length) + reminderNotifications.length) > 0 && (
-          <span style={{
-            position: 'absolute',
-            top: 6,
-            right: 6,
-            background: '#f59e0b',
-            color: 'white',
-            borderRadius: '50%',
-            padding: '2px 8px',
-            fontSize: 14,
-            fontWeight: 700,
-            zIndex: 2
-          }}>
-      {inviteNotifications.filter(n => n.status === 'pending').length + reminderNotifications.length}
-          </span>
-        )}
-      </StatIcon>
-      <StatInfo>
-    <h4>{inviteNotifications.filter(n => n.status === 'pending').length + reminderNotifications.length}</h4>
-        <p>Notifications</p>
-      </StatInfo>
-    </StatItem>
-  </StatsGrid>
-</StatsCard>
-
+            <StatItem
+              style={{ cursor: 'pointer', position: 'relative' }}
+              onClick={() => setNotifModalOpen(true)}
+            >
+              <StatIcon type="notification">
+                <FaBell />
+                {inviteNotifications.filter((n) => n.status === 'pending')
+                  .length +
+                  reminderNotifications.length >
+                  0 && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: 6,
+                      right: 6,
+                      background: '#f59e0b',
+                      color: 'white',
+                      borderRadius: '50%',
+                      padding: '2px 8px',
+                      fontSize: 14,
+                      fontWeight: 700,
+                      zIndex: 2,
+                    }}
+                  >
+                    {inviteNotifications.filter((n) => n.status === 'pending')
+                      .length + reminderNotifications.length}
+                  </span>
+                )}
+              </StatIcon>
+              <StatInfo>
+                <h4>
+                  {inviteNotifications.filter((n) => n.status === 'pending')
+                    .length + reminderNotifications.length}
+                </h4>
+                <p>Notifications</p>
+              </StatInfo>
+            </StatItem>
+          </StatsGrid>
+        </StatsCard>
 
         <ActivityCard>
           <CardHeader>
-            <h3><FaFileAlt /> Recent Activity</h3>
+            <h3>
+              <FaFileAlt /> Recent Activity
+            </h3>
             <ViewAll to="/activity">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
           <ActivityList>
-            {recentActivity.map(activity => (
+            {recentActivity.map((activity) => (
               <ActivityItem key={activity.id} type={activity.type}>
                 <ActivityIcon type={activity.type}>
                   {activity.type === 'case' && <FaFileAlt />}
@@ -1523,12 +1660,16 @@ const handleTaskToggle = (taskId, currentStatus) => {
 
         <CalendarCard>
           <CardHeader>
-            <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <Link to="/calendar" className="view-all">View All</Link>
+            <h3>
+              <FaCalendarAlt /> Upcoming Events
+            </h3>
+            <Link to="/calendar" className="view-all">
+              View All
+            </Link>
           </CardHeader>
           <EventsList>
             {upcomingEvents.length > 0 ? (
-              upcomingEvents.map(event => (
+              upcomingEvents.map((event) => (
                 <EventItem key={event.event_id || event._id}>
                   <EventDate>
                     <FaCalendarAlt />
@@ -1537,7 +1678,12 @@ const handleTaskToggle = (taskId, currentStatus) => {
                   <EventDetails>
                     <h4>{event.title}</h4>
                     <EventMeta>
-                      <span><FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}</span>
+                      <span>
+                        <FaClock />{' '}
+                        {event.startTime
+                          ? new Date(event.startTime).toLocaleTimeString()
+                          : ''}
+                      </span>
                       <span>{event.location || ''}</span>
                     </EventMeta>
                   </EventDetails>
@@ -1549,12 +1695,11 @@ const handleTaskToggle = (taskId, currentStatus) => {
           </EventsList>
         </CalendarCard>
 
-
-
-
         <TasksCard>
           <CardHeader>
-            <h3><FaCheck /> Priority Tasks</h3>
+            <h3>
+              <FaCheck /> Priority Tasks
+            </h3>
             <ViewAll to="/task-section">
               View All <FaChevronRight />
             </ViewAll>
@@ -1565,7 +1710,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
                 <span>Overall Progress</span>
                 <span>
                   {tasks.length
-                    ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                    ? `${Math.round((tasks.filter((t) => t.status === 'completed').length / tasks.length) * 100)}%`
                     : '0%'}
                 </span>
               </ProgressInfo>
@@ -1573,7 +1718,7 @@ const handleTaskToggle = (taskId, currentStatus) => {
                 <ProgressFill
                   style={{
                     width: tasks.length
-                      ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                      ? `${Math.round((tasks.filter((t) => t.status === 'completed').length / tasks.length) * 100)}%`
                       : '0%',
                   }}
                 />
@@ -1585,62 +1730,67 @@ const handleTaskToggle = (taskId, currentStatus) => {
               ) : tasks.length === 0 ? (
                 <div>No tasks assigned.</div>
               ) : (
-                tasks.slice(0, 5).map(task => (
+                tasks.slice(0, 5).map((task) => (
                   <TaskItem key={task._id}>
                     <TaskCheckbox
                       id={`task${task._id}`}
                       checked={task.status === 'completed'}
-                      onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
+                      onChange={() =>
+                        handleTaskToggle(task._id, task.status === 'completed')
+                      }
                     />
                     <TaskLabel htmlFor={`task${task._id}`}>
                       <TaskTitle className="task-title">{task.title}</TaskTitle>
                       <TaskDue>
-                        {task.status === 'completed' ? 'Completed' : `Due ${task.dueDate}`}
+                        {task.status === 'completed'
+                          ? 'Completed'
+                          : `Due ${task.dueDate}`}
                       </TaskDue>
                     </TaskLabel>
                   </TaskItem>
                 ))
-              )
-              }
+              )}
             </TaskList>
           </TasksContent>
         </TasksCard>
 
         {/* Integration of the BillingInvoicePage within a styled card */}
         <BillingCard>
-            {/* The BillingInvoicePage component will render its own content and styles */}
-            <InvoiceBillingSystem/>
+          {/* The BillingInvoicePage component will render its own content and styles */}
+          <InvoiceBillingSystem />
         </BillingCard>
 
         <DocumentCard>
           <div className="document-header">
             <h3>📁 Document Management System</h3>
-            <p>Access and manage legal documents using integrated Adobe features</p>
+            <p>
+              Access and manage legal documents using integrated Adobe features
+            </p>
           </div>
 
           <div className="mb-4">
             <DocumentUploader
-              onUploaded={doc => {
+              onUploaded={(doc) => {
                 loadDocuments();
                 setSelectedDocId(doc._id);
               }}
             />
           </div>
-          
+
           <div className="document-selector">
             <label>Choose Document:</label>
             <select
               value={selectedDocId}
-              onChange={e => setSelectedDocId(e.target.value)}
+              onChange={(e) => setSelectedDocId(e.target.value)}
             >
-              {docs.map(doc => (
+              {docs.map((doc) => (
                 <option key={doc._id} value={doc._id}>
-                  {doc.metadata?.title || doc.fileUrl.split("/").pop()}
+                  {doc.metadata?.title || doc.fileUrl.split('/').pop()}
                 </option>
               ))}
             </select>
           </div>
-          
+
           <div className="features-grid">
             {docFeatures.map((f, idx) => (
               <DocumentFeatureCard
@@ -1652,14 +1802,14 @@ const handleTaskToggle = (taskId, currentStatus) => {
                 icon={f.icon}
                 docId={selectedDocId}
                 onClick={
-                  f.title === "📜 Version Control"
+                  f.title === '📜 Version Control'
                     ? () => navigate(`/versions/${selectedDocId}`)
                     : undefined
                 }
               />
             ))}
           </div>
-          
+
           {selectedDocId && (
             <div className="version-history">
               <h4>Version History</h4>
@@ -1674,7 +1824,10 @@ const handleTaskToggle = (taskId, currentStatus) => {
         <div
           style={{
             position: 'fixed',
-            top: 0, left: 0, right: 0, bottom: 0,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
             background: 'rgba(30,41,59,0.32)',
             zIndex: 1000,
             display: 'flex',
@@ -1703,10 +1856,27 @@ const handleTaskToggle = (taskId, currentStatus) => {
               gap: 18,
               animation: 'fadeIn 0.4s cubic-bezier(0.4,0,0.2,1)',
             }}
-            onClick={e => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-              <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1e3a8a', margin: 0, letterSpacing: 0.5 }}>Pending Notifications</h2>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: 10,
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: 24,
+                  fontWeight: 800,
+                  color: '#1e3a8a',
+                  margin: 0,
+                  letterSpacing: 0.5,
+                }}
+              >
+                Pending Notifications
+              </h2>
               <button
                 style={{
                   background: 'none',
@@ -1720,113 +1890,245 @@ const handleTaskToggle = (taskId, currentStatus) => {
                 }}
                 onClick={() => setNotifModalOpen(false)}
                 aria-label="Close"
-                onMouseOver={e => (e.currentTarget.style.color = '#1e3a8a')}
-                onMouseOut={e => (e.currentTarget.style.color = '#64748b')}
+                onMouseOver={(e) => (e.currentTarget.style.color = '#1e3a8a')}
+                onMouseOut={(e) => (e.currentTarget.style.color = '#64748b')}
               >
                 ×
               </button>
             </div>
-            <hr style={{ border: 'none', borderTop: '1.5px solid #dbeafe', margin: '0 0 18px 0' }} />
+            <hr
+              style={{
+                border: 'none',
+                borderTop: '1.5px solid #dbeafe',
+                margin: '0 0 18px 0',
+              }}
+            />
             {notifLoading ? (
-              <div style={{ textAlign: 'center', padding: 24, color: '#2563eb', fontWeight: 600, fontSize: 18 }}>Loading...</div>
+              <div
+                style={{
+                  textAlign: 'center',
+                  padding: 24,
+                  color: '#2563eb',
+                  fontWeight: 600,
+                  fontSize: 18,
+                }}
+              >
+                Loading...
+              </div>
             ) : notifError ? (
-              <div style={{ color: '#dc2626', marginBottom: 12, textAlign: 'center', fontWeight: 600 }}>{notifError}</div>
-            ) : inviteNotifications.filter(n => n.status === 'pending').length === 0 ? (
+              <div
+                style={{
+                  color: '#dc2626',
+                  marginBottom: 12,
+                  textAlign: 'center',
+                  fontWeight: 600,
+                }}
+              >
+                {notifError}
+              </div>
+            ) : inviteNotifications.filter((n) => n.status === 'pending')
+                .length === 0 ? (
               reminderNotifications.length === 0 ? (
-                <div style={{ color: '#64748b', textAlign: 'center', fontSize: 18, fontWeight: 500 }}>No pending notifications.</div>
+                <div
+                  style={{
+                    color: '#64748b',
+                    textAlign: 'center',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
+                >
+                  No pending notifications.
+                </div>
               ) : (
                 <>
-                  <div style={{ fontWeight: 800, color: '#1e3a8a' }}>Upcoming Reminders</div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    {reminderNotifications.map(n => (
-                      <div key={n._id} style={{ border: '1.5px solid #60a5fa', borderRadius: 14, padding: '12px 14px', background: '#f8fafc' }}>
-                        <div style={{ fontWeight: 700, color: '#1e3a8a' }}>{n.title}</div>
+                  <div style={{ fontWeight: 800, color: '#1e3a8a' }}>
+                    Upcoming Reminders
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 12,
+                    }}
+                  >
+                    {reminderNotifications.map((n) => (
+                      <div
+                        key={n._id}
+                        style={{
+                          border: '1.5px solid #60a5fa',
+                          borderRadius: 14,
+                          padding: '12px 14px',
+                          background: '#f8fafc',
+                        }}
+                      >
+                        <div style={{ fontWeight: 700, color: '#1e3a8a' }}>
+                          {n.title}
+                        </div>
                         <div style={{ color: '#334155' }}>{n.message}</div>
-                        <div style={{ color: '#64748b', fontSize: 13 }}>When: {n.event?.startTime ? new Date(n.event.startTime).toLocaleString() : '-'}</div>
+                        <div style={{ color: '#64748b', fontSize: 13 }}>
+                          When:{' '}
+                          {n.event?.startTime
+                            ? new Date(n.event.startTime).toLocaleString()
+                            : '-'}
+                        </div>
                       </div>
                     ))}
                   </div>
                 </>
               )
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+              >
                 {reminderNotifications.length > 0 && (
                   <>
-                    <div style={{ fontWeight: 800, color: '#1e3a8a' }}>Upcoming Reminders</div>
-                    {reminderNotifications.map(n => (
-                      <div key={n._id} style={{ border: '1.5px solid #60a5fa', borderRadius: 14, padding: '12px 14px', background: '#f8fafc' }}>
-                        <div style={{ fontWeight: 700, color: '#1e3a8a' }}>{n.title}</div>
+                    <div style={{ fontWeight: 800, color: '#1e3a8a' }}>
+                      Upcoming Reminders
+                    </div>
+                    {reminderNotifications.map((n) => (
+                      <div
+                        key={n._id}
+                        style={{
+                          border: '1.5px solid #60a5fa',
+                          borderRadius: 14,
+                          padding: '12px 14px',
+                          background: '#f8fafc',
+                        }}
+                      >
+                        <div style={{ fontWeight: 700, color: '#1e3a8a' }}>
+                          {n.title}
+                        </div>
                         <div style={{ color: '#334155' }}>{n.message}</div>
-                        <div style={{ color: '#64748b', fontSize: 13 }}>When: {n.event?.startTime ? new Date(n.event.startTime).toLocaleString() : '-'}</div>
+                        <div style={{ color: '#64748b', fontSize: 13 }}>
+                          When:{' '}
+                          {n.event?.startTime
+                            ? new Date(n.event.startTime).toLocaleString()
+                            : '-'}
+                        </div>
                       </div>
                     ))}
-                    <hr style={{ border: 'none', borderTop: '1.5px solid #dbeafe', margin: '8px 0' }} />
-                    <div style={{ fontWeight: 800, color: '#1e3a8a' }}>Pending Invites</div>
+                    <hr
+                      style={{
+                        border: 'none',
+                        borderTop: '1.5px solid #dbeafe',
+                        margin: '8px 0',
+                      }}
+                    />
+                    <div style={{ fontWeight: 800, color: '#1e3a8a' }}>
+                      Pending Invites
+                    </div>
                   </>
                 )}
-                {inviteNotifications.filter(n => n.status === 'pending').map(n => (
-                  <div
-                    key={n._id}
-                    style={{
-                      border: '1.5px solid #60a5fa',
-                      borderRadius: 14,
-                      padding: '18px 16px',
-                      background: '#f1f5f9',
-                      marginBottom: 0,
-                      boxShadow: '0 2px 8px #93c5fd22',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 8,
-                      transition: 'box-shadow 0.2s',
-                    }}
-                  >
-                    <div style={{ fontWeight: 700, color: '#1e40af', fontSize: 17, marginBottom: 2, letterSpacing: 0.2 }}>{n.title}</div>
-                    <div style={{ color: '#334155', marginBottom: 2, fontSize: 15 }}>{n.message}</div>
-                    <div style={{ color: '#64748b', fontSize: 13, marginBottom: 6 }}>Sent: {n.sentAt ? new Date(n.sentAt).toLocaleString() : '-'}</div>
-                    <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
-                      <button
+                {inviteNotifications
+                  .filter((n) => n.status === 'pending')
+                  .map((n) => (
+                    <div
+                      key={n._id}
+                      style={{
+                        border: '1.5px solid #60a5fa',
+                        borderRadius: 14,
+                        padding: '18px 16px',
+                        background: '#f1f5f9',
+                        marginBottom: 0,
+                        boxShadow: '0 2px 8px #93c5fd22',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 8,
+                        transition: 'box-shadow 0.2s',
+                      }}
+                    >
+                      <div
                         style={{
-                          background: 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
-                          color: '#166534',
                           fontWeight: 700,
-                          border: 'none',
-                          borderRadius: 8,
-                          padding: '8px 18px',
-                          cursor: 'pointer',
-                          fontSize: 15,
-                          boxShadow: '0 2px 8px #bbf7d055',
-                          transition: 'background 0.2s, box-shadow 0.2s',
+                          color: '#1e40af',
+                          fontSize: 17,
+                          marginBottom: 2,
+                          letterSpacing: 0.2,
                         }}
-                        onClick={() => handleInviteResponse(n._id, 'accepted')}
-                        disabled={notifLoading}
-                        onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #16a34a 0%, #4ade80 100%)')}
-                        onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)')}
                       >
-                        Accept
-                      </button>
-                      <button
+                        {n.title}
+                      </div>
+                      <div
                         style={{
-                          background: 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
-                          color: '#991b1b',
-                          fontWeight: 700,
-                          border: 'none',
-                          borderRadius: 8,
-                          padding: '8px 18px',
-                          cursor: 'pointer',
+                          color: '#334155',
+                          marginBottom: 2,
                           fontSize: 15,
-                          boxShadow: '0 2px 8px #fecaca55',
-                          transition: 'background 0.2s, box-shadow 0.2s',
                         }}
-                        onClick={() => handleInviteResponse(n._id, 'rejected')}
-                        disabled={notifLoading}
-                        onMouseOver={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #dc2626 0%, #fca5a5 100%)')}
-                        onMouseOut={e => (e.currentTarget.style.background = 'linear-gradient(90deg, #f87171 0%, #fecaca 100%)')}
                       >
-                        Reject
-                      </button>
+                        {n.message}
+                      </div>
+                      <div
+                        style={{
+                          color: '#64748b',
+                          fontSize: 13,
+                          marginBottom: 6,
+                        }}
+                      >
+                        Sent:{' '}
+                        {n.sentAt ? new Date(n.sentAt).toLocaleString() : '-'}
+                      </div>
+                      <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
+                        <button
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)',
+                            color: '#166534',
+                            fontWeight: 700,
+                            border: 'none',
+                            borderRadius: 8,
+                            padding: '8px 18px',
+                            cursor: 'pointer',
+                            fontSize: 15,
+                            boxShadow: '0 2px 8px #bbf7d055',
+                            transition: 'background 0.2s, box-shadow 0.2s',
+                          }}
+                          onClick={() =>
+                            handleInviteResponse(n._id, 'accepted')
+                          }
+                          disabled={notifLoading}
+                          onMouseOver={(e) =>
+                            (e.currentTarget.style.background =
+                              'linear-gradient(90deg, #16a34a 0%, #4ade80 100%)')
+                          }
+                          onMouseOut={(e) =>
+                            (e.currentTarget.style.background =
+                              'linear-gradient(90deg, #22c55e 0%, #bbf7d0 100%)')
+                          }
+                        >
+                          Accept
+                        </button>
+                        <button
+                          style={{
+                            background:
+                              'linear-gradient(90deg, #f87171 0%, #fecaca 100%)',
+                            color: '#991b1b',
+                            fontWeight: 700,
+                            border: 'none',
+                            borderRadius: 8,
+                            padding: '8px 18px',
+                            cursor: 'pointer',
+                            fontSize: 15,
+                            boxShadow: '0 2px 8px #fecaca55',
+                            transition: 'background 0.2s, box-shadow 0.2s',
+                          }}
+                          onClick={() =>
+                            handleInviteResponse(n._id, 'rejected')
+                          }
+                          disabled={notifLoading}
+                          onMouseOver={(e) =>
+                            (e.currentTarget.style.background =
+                              'linear-gradient(90deg, #dc2626 0%, #fca5a5 100%)')
+                          }
+                          onMouseOut={(e) =>
+                            (e.currentTarget.style.background =
+                              'linear-gradient(90deg, #f87171 0%, #fecaca 100%)')
+                          }
+                        >
+                          Reject
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             )}
           </div>
@@ -1850,4 +2152,3 @@ const handleTaskToggle = (taskId, currentStatus) => {
 };
 
 export default Dashboard;
-

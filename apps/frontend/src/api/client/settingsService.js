@@ -38,7 +38,10 @@ class SettingsService {
    */
   async updateNotificationPreferences(preferencesData) {
     try {
-      const response = await api.put('/settings/notifications', preferencesData);
+      const response = await api.put(
+        '/settings/notifications',
+        preferencesData
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -66,7 +69,10 @@ class SettingsService {
    */
   async deleteAccount(confirmationData) {
     try {
-      const response = await api.post('/settings/delete-account', confirmationData);
+      const response = await api.post(
+        '/settings/delete-account',
+        confirmationData
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -93,9 +99,10 @@ class SettingsService {
    */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
+    const errorMessage =
+      error.response?.data?.message || 'An unexpected error occurred';
     return new Error(errorMessage);
   }
 }
 
-export default new SettingsService(); 
+export default new SettingsService();

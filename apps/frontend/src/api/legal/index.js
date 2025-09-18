@@ -16,22 +16,28 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/legal_dashboard', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
-.then(() => console.log('Connected to MongoDB'))
-.catch(err => console.error('MongoDB connection error:', err));
+mongoose
+  .connect(
+    process.env.MONGODB_URI || 'mongodb://localhost:27017/legal_dashboard',
+    {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    }
+  )
+  .then(() => console.log('Connected to MongoDB'))
+  .catch((err) => console.error('MongoDB connection error:', err));
 
 // Authentication middleware
 const authenticateToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
-  
-  if (!token) return res.status(401).json({ message: 'Authentication required' });
+
+  if (!token)
+    return res.status(401).json({ message: 'Authentication required' });
 
   jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
-    if (err) return res.status(403).json({ message: 'Invalid or expired token' });
+    if (err)
+      return res.status(403).json({ message: 'Invalid or expired token' });
     req.user = user;
     next();
   });
@@ -42,42 +48,42 @@ const taskSchema = new mongoose.Schema({
   title: {
     type: String,
     required: true,
-    trim: true
+    trim: true,
   },
   description: {
     type: String,
-    trim: true
+    trim: true,
   },
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: true,
   },
   dueDate: {
     type: Date,
-    required: true
+    required: true,
   },
   completed: {
     type: Boolean,
-    default: false
+    default: false,
   },
   priority: {
     type: String,
     enum: ['low', 'medium', 'high'],
-    default: 'medium'
+    default: 'medium',
   },
   caseId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Case'
+    ref: 'Case',
   },
   createdAt: {
     type: Date,
-    default: Date.now
+    default: Date.now,
   },
   updatedAt: {
     type: Date,
-    default: Date.now
-  }
+    default: Date.now,
+  },
 });
 
 const Task = mongoose.model('Task', taskSchema);
@@ -86,8 +92,10 @@ const Task = mongoose.model('Task', taskSchema);
 // Get all tasks for current user
 app.get('/api/tasks', authenticateToken, async (req, res) => {
   try {
-    const tasks = await Task.find({ userId: req.user.id })
-      .sort({ dueDate: 1, priority: -1 });
+    const tasks = await Task.find({ userId: req.user.id }).sort({
+      dueDate: 1,
+      priority: -1,
+    });
     res.json(tasks);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
@@ -99,19 +107,23 @@ app.get('/api/tasks/priority', authenticateToken, async (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 5;
     const currentDate = new Date();
-    
+
     // Get tasks that are due soon or high priority
     const tasks = await Task.find({
       userId: req.user.id,
       completed: false,
       $or: [
         { priority: 'high' },
-        { dueDate: { $lte: new Date(currentDate.getTime() + 7 * 24 * 60 * 60 * 1000) } }
-      ]
+        {
+          dueDate: {
+            $lte: new Date(currentDate.getTime() + 7 * 24 * 60 * 60 * 1000),
+          },
+        },
+      ],
     })
-    .sort({ dueDate: 1, priority: -1 })
-    .limit(limit);
-    
+      .sort({ dueDate: 1, priority: -1 })
+      .limit(limit);
+
     res.json(tasks);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
@@ -121,15 +133,15 @@ app.get('/api/tasks/priority', authenticateToken, async (req, res) => {
 // Get task by ID
 app.get('/api/tasks/:id', authenticateToken, async (req, res) => {
   try {
-    const task = await Task.findOne({ 
-      _id: req.params.id, 
-      userId: req.user.id 
+    const task = await Task.findOne({
+      _id: req.params.id,
+      userId: req.user.id,
     });
-    
+
     if (!task) {
       return res.status(404).json({ message: 'Task not found' });
     }
-    
+
     res.json(task);
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
@@ -140,20 +152,22 @@ app.get('/api/tasks/:id', authenticateToken, async (req, res) => {
 app.post('/api/tasks', authenticateToken, async (req, res) => {
   try {
     const { title, description, dueDate, priority, caseId } = req.body;
-    
+
     if (!title || !dueDate) {
-      return res.status(400).json({ message: 'Title and due date are required' });
+      return res
+        .status(400)
+        .json({ message: 'Title and due date are required' });
     }
-    
+
     const newTask = new Task({
       title,
       description,
       dueDate,
       priority: priority || 'medium',
       caseId,
-      userId: req.user.id
+      userId: req.user.id,
     });
-    
+
     const savedTask = await newTask.save();
     res.status(201).json(savedTask);
   } catch (err) {
@@ -164,18 +178,19 @@ app.post('/api/tasks', authenticateToken, async (req, res) => {
 // Update a task
 app.put('/api/tasks/:id', authenticateToken, async (req, res) => {
   try {
-    const { title, description, dueDate, priority, caseId, completed } = req.body;
-    
+    const { title, description, dueDate, priority, caseId, completed } =
+      req.body;
+
     // Find task and check ownership
-    const task = await Task.findOne({ 
-      _id: req.params.id, 
-      userId: req.user.id 
+    const task = await Task.findOne({
+      _id: req.params.id,
+      userId: req.user.id,
     });
-    
+
     if (!task) {
       return res.status(404).json({ message: 'Task not found' });
     }
-    
+
     // Update task fields
     if (title) task.title = title;
     if (description !== undefined) task.description = description;
@@ -183,9 +198,9 @@ app.put('/api/tasks/:id', authenticateToken, async (req, res) => {
     if (priority) task.priority = priority;
     if (caseId !== undefined) task.caseId = caseId;
     if (completed !== undefined) task.completed = completed;
-    
+
     task.updatedAt = Date.now();
-    
+
     const updatedTask = await task.save();
     res.json(updatedTask);
   } catch (err) {
@@ -197,21 +212,21 @@ app.put('/api/tasks/:id', authenticateToken, async (req, res) => {
 app.patch('/api/tasks/:id/toggle', authenticateToken, async (req, res) => {
   try {
     const { completed } = req.body;
-    
+
     // Find task and check ownership
-    const task = await Task.findOne({ 
-      _id: req.params.id, 
-      userId: req.user.id 
+    const task = await Task.findOne({
+      _id: req.params.id,
+      userId: req.user.id,
     });
-    
+
     if (!task) {
       return res.status(404).json({ message: 'Task not found' });
     }
-    
+
     // Toggle completion status
     task.completed = completed !== undefined ? completed : !task.completed;
     task.updatedAt = Date.now();
-    
+
     const updatedTask = await task.save();
     res.json(updatedTask);
   } catch (err) {
@@ -222,15 +237,15 @@ app.patch('/api/tasks/:id/toggle', authenticateToken, async (req, res) => {
 // Delete a task
 app.delete('/api/tasks/:id', authenticateToken, async (req, res) => {
   try {
-    const task = await Task.findOneAndDelete({ 
-      _id: req.params.id, 
-      userId: req.user.id 
+    const task = await Task.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user.id,
     });
-    
+
     if (!task) {
       return res.status(404).json({ message: 'Task not found' });
     }
-    
+
     res.json({ message: 'Task deleted successfully' });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });

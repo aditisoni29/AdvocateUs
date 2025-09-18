@@ -1,9 +1,17 @@
 import React from 'react';
 
 const ClientForm = ({
-  formData, onChange, onSubmit, onCancel,
-  isEdit, loading, tags, setTags,
-  documents, setDocuments, availableTags
+  formData,
+  onChange,
+  onSubmit,
+  onCancel,
+  isEdit,
+  loading,
+  tags,
+  setTags,
+  documents,
+  setDocuments,
+  availableTags,
 }) => {
   const handleTagAdd = (e) => {
     const value = e.target.value;
@@ -13,7 +21,7 @@ const ClientForm = ({
   };
 
   const handleTagRemove = (tag) => {
-    setTags(tags.filter(t => t !== tag));
+    setTags(tags.filter((t) => t !== tag));
   };
 
   const handleFileChange = (e) => {
@@ -41,7 +49,9 @@ const ClientForm = ({
           max-width: 800px;
           background: #ffffff;
           border-radius: 1rem;
-          box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+          box-shadow:
+            0 20px 25px -5px rgba(0, 0, 0, 0.1),
+            0 10px 10px -5px rgba(0, 0, 0, 0.04);
           padding: 3rem 2.5rem;
           position: relative;
           overflow: hidden;
@@ -368,7 +378,12 @@ const ClientForm = ({
           left: -100%;
           width: 100%;
           height: 100%;
-          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.2),
+            transparent
+          );
           transition: left 0.6s;
         }
 
@@ -532,24 +547,28 @@ const ClientForm = ({
               {isEdit ? 'Edit Client' : 'Add New Client'}
             </h2>
             <p className="client-form-subtitle">
-              {isEdit ? 'Update client information and details' : 'Fill in the details to create a new client profile'}
+              {isEdit
+                ? 'Update client information and details'
+                : 'Fill in the details to create a new client profile'}
             </p>
           </div>
 
           <form onSubmit={onSubmit} className="client-form">
             <div className="client-form-grid">
-              {["name", "email", "phone", "company"].map(field => (
+              {['name', 'email', 'phone', 'company'].map((field) => (
                 <div key={field} className="client-form-group">
                   <label className="client-form-label">
                     {field.replace(/_/g, ' ')}
-                    {["name", "email"].includes(field) && <span style={{color: '#ef4444'}}> *</span>}
+                    {['name', 'email'].includes(field) && (
+                      <span style={{ color: '#ef4444' }}> *</span>
+                    )}
                   </label>
                   <input
-                    type={field === "email" ? "email" : "text"}
+                    type={field === 'email' ? 'email' : 'text'}
                     name={field}
                     value={formData[field]}
                     onChange={onChange}
-                    required={["name", "email"].includes(field)}
+                    required={['name', 'email'].includes(field)}
                     className="client-form-input"
                     placeholder={`Enter ${field.replace(/_/g, ' ')}`}
                   />
@@ -585,10 +604,10 @@ const ClientForm = ({
             <div className="client-form-grid">
               <div className="client-form-group">
                 <label className="client-form-label">Status</label>
-                <select 
-                  name="status" 
-                  value={formData.status} 
-                  onChange={onChange} 
+                <select
+                  name="status"
+                  value={formData.status}
+                  onChange={onChange}
                   className="client-form-select"
                 >
                   <option value="active">Active</option>
@@ -598,10 +617,10 @@ const ClientForm = ({
               </div>
               <div className="client-form-group">
                 <label className="client-form-label">Type</label>
-                <select 
-                  name="type" 
-                  value={formData.type} 
-                  onChange={onChange} 
+                <select
+                  name="type"
+                  value={formData.type}
+                  onChange={onChange}
                   className="client-form-select"
                 >
                   <option value="individual">Individual</option>
@@ -623,15 +642,13 @@ const ClientForm = ({
             </div>
 
             <div className="client-tags-section">
-              <div className="client-tags-header">
-                🏷️ Tags & Categories
-              </div>
+              <div className="client-tags-header">🏷️ Tags & Categories</div>
               <div className="client-tags-container">
-                {tags.map(tag => (
+                {tags.map((tag) => (
                   <span className="client-tag-chip" key={tag}>
                     {tag}
-                    <span 
-                      onClick={() => handleTagRemove(tag)} 
+                    <span
+                      onClick={() => handleTagRemove(tag)}
                       className="client-tag-remove"
                       title="Remove tag"
                     >
@@ -639,26 +656,30 @@ const ClientForm = ({
                     </span>
                   </span>
                 ))}
-                <select 
-                  onChange={handleTagAdd} 
-                  defaultValue="" 
+                <select
+                  onChange={handleTagAdd}
+                  defaultValue=""
                   className="client-tag-select"
                 >
-                  <option value="" disabled>Add Tag</option>
-                  {availableTags.filter(tag => !tags.includes(tag)).map(tag => (
-                    <option key={tag} value={tag}>{tag}</option>
-                  ))}
+                  <option value="" disabled>
+                    Add Tag
+                  </option>
+                  {availableTags
+                    .filter((tag) => !tags.includes(tag))
+                    .map((tag) => (
+                      <option key={tag} value={tag}>
+                        {tag}
+                      </option>
+                    ))}
                 </select>
               </div>
             </div>
 
             <div className="client-documents-section">
-              <div className="client-documents-header">
-                📁 Upload Documents
-              </div>
-              <input 
-                type="file" 
-                onChange={handleFileChange} 
+              <div className="client-documents-header">📁 Upload Documents</div>
+              <input
+                type="file"
+                onChange={handleFileChange}
                 className="client-file-input"
                 accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png"
               />
@@ -674,19 +695,23 @@ const ClientForm = ({
             </div>
 
             <div className="client-form-actions">
-              <button 
-                type="button" 
-                className="client-form-btn client-btn-secondary" 
+              <button
+                type="button"
+                className="client-form-btn client-btn-secondary"
                 onClick={onCancel}
               >
                 Cancel
               </button>
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className={`client-form-btn client-btn-primary ${loading ? 'client-form-loading' : ''}`}
                 disabled={loading}
               >
-                {loading ? 'Processing...' : (isEdit ? 'Update Client' : 'Create Client')}
+                {loading
+                  ? 'Processing...'
+                  : isEdit
+                    ? 'Update Client'
+                    : 'Create Client'}
               </button>
             </div>
           </form>

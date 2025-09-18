@@ -30,4 +30,4 @@ const RootRedirect = () => {
   return <Navigate to="/home" replace />;
 };
 
-export default RootRedirect; 
+export default RootRedirect;

@@ -13,7 +13,7 @@ const TimeTracking = () => {
     const res = await fetch(`${API}/clock-in`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ employeeId: currentUser.employeeId })
+      body: JSON.stringify({ employeeId: currentUser.employeeId }),
     });
     const data = await res.json();
     setMessage(data.message);
@@ -23,7 +23,7 @@ const TimeTracking = () => {
     const res = await fetch(`${API}/clock-out`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ employeeId: currentUser.employeeId })
+      body: JSON.stringify({ employeeId: currentUser.employeeId }),
     });
     const data = await res.json();
     setMessage(data.message);
@@ -36,12 +36,12 @@ const TimeTracking = () => {
       employeeId: currentUser.employeeId,
       startDate: form.startDate.value,
       endDate: form.endDate.value,
-      reason: form.reason.value
+      reason: form.reason.value,
     };
     const res = await fetch(`${API}/leave-request`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
     });
     const data = await res.json();
     setMessage(data.message);

@@ -2,7 +2,12 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { FaTag, FaTimes, FaPlus } from 'react-icons/fa';
 
-const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) => {
+const TagManager = ({
+  tags = [],
+  availableTags = [],
+  onAddTag,
+  onRemoveTag,
+}) => {
   const [selectedTag, setSelectedTag] = useState('');
 
   const handleAddTag = (tag) => {
@@ -22,20 +27,20 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
           padding: 1.5rem;
           margin-bottom: 1.5rem;
         }
-        
+
         .tag-header {
           display: flex;
           align-items: center;
           margin-bottom: 1rem;
           color: #2d3748;
         }
-        
+
         .tag-title {
           font-size: 1.125rem;
           font-weight: 600;
           margin: 0 0 0 0.625rem;
         }
-        
+
         .tag-list {
           display: flex;
           flex-wrap: wrap;
@@ -43,7 +48,7 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
           margin-bottom: 1rem;
           min-height: 2.5rem;
         }
-        
+
         .tag-item {
           display: inline-flex;
           align-items: center;
@@ -54,7 +59,7 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
           font-size: 0.875rem;
           font-weight: 500;
         }
-        
+
         .tag-remove {
           margin-left: 0.375rem;
           color: #e53e3e;
@@ -63,18 +68,18 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
           border: none;
           padding: 0;
         }
-        
+
         .no-tags {
           color: #a0aec0;
           font-style: italic;
           font-size: 0.875rem;
         }
-        
+
         .tag-controls {
           display: flex;
           gap: 0.5rem;
         }
-        
+
         .tag-select {
           flex: 1;
           border: 1px solid #e2e8f0;
@@ -82,7 +87,7 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
           padding: 0.5rem;
           font-size: 0.875rem;
         }
-        
+
         .tag-add-btn {
           display: flex;
           align-items: center;
@@ -95,11 +100,11 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
           cursor: pointer;
           transition: background-color 0.2s;
         }
-        
+
         .tag-add-btn:hover {
           background-color: #3182ce;
         }
-        
+
         .tag-add-btn:disabled {
           background-color: #a0aec0;
           cursor: not-allowed;
@@ -110,14 +115,14 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
         <FaTag className="icon" />
         <h3 className="tag-title">Tags</h3>
       </div>
-      
+
       <div className="tag-list">
         {tags.length > 0 ? (
           tags.map((tag, idx) => (
             <span key={idx} className="tag-item">
               {tag}
-              <button 
-                onClick={() => onRemoveTag(tag)} 
+              <button
+                onClick={() => onRemoveTag(tag)}
                 className="tag-remove"
                 aria-label={`Remove ${tag} tag`}
               >
@@ -129,7 +134,7 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
           <span className="no-tags">No tags assigned</span>
         )}
       </div>
-      
+
       <div className="tag-controls">
         <select
           value={selectedTag}
@@ -138,13 +143,14 @@ const TagManager = ({ tags = [], availableTags = [], onAddTag, onRemoveTag }) =>
         >
           <option value="none">Add tag...</option>
           {availableTags
-            .filter(tag => !tags.includes(tag))
+            .filter((tag) => !tags.includes(tag))
             .map((tag, idx) => (
-              <option key={idx} value={tag}>{tag}</option>
-            ))
-          }
+              <option key={idx} value={tag}>
+                {tag}
+              </option>
+            ))}
         </select>
-        
+
         <button
           onClick={() => handleAddTag(selectedTag)}
           disabled={!selectedTag || selectedTag === 'none'}

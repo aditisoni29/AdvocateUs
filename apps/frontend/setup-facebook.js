@@ -21,7 +21,7 @@ REACT_APP_API_URL=http://localhost:5001/api
 # Google OAuth Configuration (if not already set)
 REACT_APP_GOOGLE_CLIENT_ID=your_google_client_id_here
 `;
-  
+
   fs.writeFileSync(envPath, envContent);
   console.log('✅ .env file created successfully!');
 } else {
@@ -36,4 +36,4 @@ console.log('4. Run your app with HTTPS: set HTTPS=true&&npm start');
 console.log('5. Test Facebook login on your login/signup pages');
 
 console.log('\n📖 For detailed instructions, see: FACEBOOK_SETUP.md');
-console.log('\n�� Happy coding!'); 
+console.log('\n�� Happy coding!');

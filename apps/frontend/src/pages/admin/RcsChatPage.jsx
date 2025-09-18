@@ -8,7 +8,10 @@ const RcsChatPage = () => {
   return (
     <div style={{ padding: 24 }}>
       <h2>Real-Time Communication System</h2>
-      <RcsChatRoom currentUser={currentUser} onClose={() => window.history.back()} />
+      <RcsChatRoom
+        currentUser={currentUser}
+        onClose={() => window.history.back()}
+      />
     </div>
   );
 };

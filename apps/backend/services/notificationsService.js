@@ -1,5 +1,5 @@
-import sgMail from "@sendgrid/mail";
-import twilio from "twilio";
+import sgMail from '@sendgrid/mail';
+import twilio from 'twilio';
 
 // Initialize SendGrid
 sgMail.setApiKey(process.env.SENDGRID_KEY);
@@ -25,8 +25,8 @@ export async function sendEmail(to, subject, html) {
     await sgMail.send(msg);
     console.log(`Email sent to ${to}`);
   } catch (error) {
-    console.error("Error sending email:", error.response || error);
-    throw new Error("Email delivery failed");
+    console.error('Error sending email:', error.response || error);
+    throw new Error('Email delivery failed');
   }
 }
 
@@ -45,7 +45,7 @@ export async function sendSMSReminder(to, body) {
     });
     console.log(`SMS sent to ${to}, SID: ${message.sid}`);
   } catch (error) {
-    console.error("Error sending SMS:", error);
-    throw new Error("SMS delivery failed");
+    console.error('Error sending SMS:', error);
+    throw new Error('SMS delivery failed');
   }
 }

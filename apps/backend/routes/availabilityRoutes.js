@@ -1,10 +1,13 @@
 // src/routes/availabilityRoutes.js
-import express from "express";
+import express from 'express';
 import {
-    getAvailability,
-    setAvailability
-} from "../controllers/legal/availabilityController.js";
-import { requireRoles, verifyJwt } from "../middlewares/auth/auth.middleware.js";
+  getAvailability,
+  setAvailability,
+} from '../controllers/legal/availabilityController.js';
+import {
+  requireRoles,
+  verifyJwt,
+} from '../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
@@ -16,8 +19,8 @@ router.use(verifyJwt);
  * • Clients, Lawyers & Admins can fetch availability
  */
 router.get(
-  "/:lawyerId",
-  requireRoles("client","lawyer","admin","employee"),
+  '/:lawyerId',
+  requireRoles('client', 'lawyer', 'admin', 'employee'),
   getAvailability
 );
 
@@ -26,8 +29,8 @@ router.get(
  * • Only Lawyers & Admins can set availability
  */
 router.post(
-  "/lawyer",
-  requireRoles("lawyer","admin","employee"),
+  '/lawyer',
+  requireRoles('lawyer', 'admin', 'employee'),
   setAvailability
 );
 

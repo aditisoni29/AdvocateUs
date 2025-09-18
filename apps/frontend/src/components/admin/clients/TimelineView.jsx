@@ -22,27 +22,27 @@ const TimelineView = ({ timeline = [] }) => {
           padding: 1.5rem;
           margin-bottom: 1.5rem;
         }
-        
+
         .timeline-header {
           display: flex;
           align-items: center;
           margin-bottom: 1rem;
           color: #2d3748;
         }
-        
+
         .timeline-title {
           font-size: 1.125rem;
           font-weight: 600;
           margin: 0 0 0 0.625rem;
         }
-        
+
         .timeline-list {
           list-style: none;
           padding: 0;
           margin: 0;
           position: relative;
         }
-        
+
         .timeline-list:before {
           content: '';
           position: absolute;
@@ -52,17 +52,17 @@ const TimelineView = ({ timeline = [] }) => {
           width: 2px;
           background: #e2e8f0;
         }
-        
+
         .timeline-item {
           position: relative;
           padding-left: 2rem;
           margin-bottom: 1.5rem;
         }
-        
+
         .timeline-item:last-child {
           margin-bottom: 0;
         }
-        
+
         .timeline-item:before {
           content: '';
           position: absolute;
@@ -74,7 +74,7 @@ const TimelineView = ({ timeline = [] }) => {
           background: #4299e1;
           z-index: 1;
         }
-        
+
         .timeline-date {
           display: flex;
           align-items: center;
@@ -83,24 +83,24 @@ const TimelineView = ({ timeline = [] }) => {
           font-size: 0.875rem;
           margin-bottom: 0.25rem;
         }
-        
+
         .timeline-event {
           display: flex;
           color: #4a5568;
           line-height: 1.5;
           font-size: 0.875rem;
         }
-        
+
         .timeline-icon {
           margin-right: 0.5rem;
           color: #718096;
         }
-        
+
         .event-icon {
           margin-right: 0.5rem;
           color: #4299e1;
         }
-        
+
         .no-events {
           color: #a0aec0;
           font-style: italic;
@@ -108,20 +108,20 @@ const TimelineView = ({ timeline = [] }) => {
           text-align: center;
           font-size: 0.875rem;
         }
-        
+
         @media (max-width: 640px) {
           .timeline-container {
             padding: 1rem;
           }
-          
+
           .timeline-item {
             padding-left: 1.5rem;
           }
-          
+
           .timeline-list:before {
             left: 0.5rem;
           }
-          
+
           .timeline-item:before {
             left: 0.25rem;
           }
@@ -132,7 +132,7 @@ const TimelineView = ({ timeline = [] }) => {
         <FaHistory className="timeline-icon" size={18} />
         <h3 className="timeline-title">Timeline</h3>
       </div>
-      
+
       <ul className="timeline-list">
         {timeline.length > 0 ? (
           timeline.map((item, idx) => (
@@ -158,10 +158,8 @@ const TimelineView = ({ timeline = [] }) => {
 TimelineView.propTypes = {
   timeline: PropTypes.arrayOf(
     PropTypes.shape({
-      date: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.instanceOf(Date)
-      ]).isRequired,
+      date: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)])
+        .isRequired,
       event: PropTypes.string.isRequired,
       details: PropTypes.string,
     })

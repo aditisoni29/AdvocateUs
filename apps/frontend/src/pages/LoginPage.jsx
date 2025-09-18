@@ -10,13 +10,21 @@ import '../styles/pages/SignupGlobal.css';
 import { LOGIN_VALIDATION_RULES, validateForm } from '../utils/validation';
 
 const LoginPage = () => {
-  const { login, setUserData, isAuthenticated, currentUser, error: authError, setError, facebookLogin } = useAuth();
+  const {
+    login,
+    setUserData,
+    isAuthenticated,
+    currentUser,
+    error: authError,
+    setError,
+    facebookLogin,
+  } = useAuth();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     email: '',
     password: '',
-    rememberMe: false
+    rememberMe: false,
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
@@ -37,27 +45,31 @@ const LoginPage = () => {
     return <Navigate to={dashboardPath} replace />;
   }
 
-  const handleInputChange = e => {
+  const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === 'checkbox' ? checked : value,
     }));
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
-  const handleBlur = e => {
+  const handleBlur = (e) => {
     const { name } = e.target;
     const fieldErrors = validateForm(
       { [name]: formData[name] },
       { [name]: LOGIN_VALIDATION_RULES[name] }
     );
     if (fieldErrors[name]) {
-      setErrors(prev => ({ ...prev, [name]: fieldErrors[name] }));
+      setErrors((prev) => ({ ...prev, [name]: fieldErrors[name] }));
     } else {
-      setErrors(prev => { const copy = { ...prev }; delete copy[name]; return copy; });
+      setErrors((prev) => {
+        const copy = { ...prev };
+        delete copy[name];
+        return copy;
+      });
     }
   };
 
@@ -73,10 +85,10 @@ const LoginPage = () => {
     }
   };
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e?.preventDefault();
     e?.stopPropagation();
-    
+
     setIsSubmitting(true);
     setErrors({}); // Clear previous errors
 
@@ -102,15 +114,20 @@ const LoginPage = () => {
       navigate(dashboardPath);
     } catch (apiError) {
       // Get the error message from the backend
-      const errorMessage = apiError.message || apiError.response?.data?.message || 'Login failed';
-      
-      if (errorMessage.toLowerCase().includes('user not registered') || 
-          errorMessage.toLowerCase().includes('please sign up')) {
+      const errorMessage =
+        apiError.message || apiError.response?.data?.message || 'Login failed';
+
+      if (
+        errorMessage.toLowerCase().includes('user not registered') ||
+        errorMessage.toLowerCase().includes('please sign up')
+      ) {
         setErrors({ general: 'User not registered. Please sign up!' });
-      } else if (errorMessage.toLowerCase().includes('invalid') || 
-                 errorMessage.toLowerCase().includes('incorrect') ||
-                 errorMessage.toLowerCase().includes('not found') ||
-                 apiError.response?.status === 401) {
+      } else if (
+        errorMessage.toLowerCase().includes('invalid') ||
+        errorMessage.toLowerCase().includes('incorrect') ||
+        errorMessage.toLowerCase().includes('not found') ||
+        apiError.response?.status === 401
+      ) {
         setErrors({ general: 'Invalid email or password' });
       } else {
         // For other types of errors, show the original message
@@ -124,10 +141,10 @@ const LoginPage = () => {
   const handleGoogleSuccess = async (credentialResponse) => {
     setIsGoogleLoading(true);
     setErrors({});
-    
+
     try {
       const response = await api.post('/v1/auth/google/login', {
-        credential: credentialResponse.credential
+        credential: credentialResponse.credential,
       });
 
       const data = response.data;
@@ -135,11 +152,11 @@ const LoginPage = () => {
       if (response.status === 200) {
         const token = data.accessToken || data.token;
         const user = data.user;
-        
+
         if (token && user) {
           setUserData(user, token);
         }
-        
+
         // Role-based redirect
         const roleToDashboardPath = {
           client: '/dashboard',
@@ -151,10 +168,16 @@ const LoginPage = () => {
         const dashboardPath = roleToDashboardPath[user.role] || '/dashboard';
         navigate(dashboardPath);
       } else {
-        setErrors({ general: data.message || 'Google login failed. Please try again.' });
+        setErrors({
+          general: data.message || 'Google login failed. Please try again.',
+        });
       }
     } catch (error) {
-      setErrors({ general: error.response?.data?.message || 'Google login failed. Please try again.' });
+      setErrors({
+        general:
+          error.response?.data?.message ||
+          'Google login failed. Please try again.',
+      });
     } finally {
       setIsGoogleLoading(false);
     }
@@ -169,15 +192,15 @@ const LoginPage = () => {
     setIsFacebookLoading(true);
     try {
       console.log('🔍 Facebook OAuth login success:', facebookData);
-      
+
       const response = await api.post('/auth/facebook', {
-        access_token: facebookData.accessToken
+        access_token: facebookData.accessToken,
       });
-      
+
       const { user, token } = response.data;
       await login({ email: user.email, password: '' }, token);
       setUserData(user);
-      
+
       console.log('🔍 Login successful, user data:', user);
       console.log('🔍 User role:', user.role);
 
@@ -193,7 +216,9 @@ const LoginPage = () => {
       navigate(dashboardPath);
     } catch (error) {
       console.error('🔍 Facebook login error:', error);
-      setErrors({ general: error.message || 'Facebook login failed. Please try again.' });
+      setErrors({
+        general: error.message || 'Facebook login failed. Please try again.',
+      });
     } finally {
       setIsFacebookLoading(false);
     }
@@ -216,15 +241,38 @@ const LoginPage = () => {
         >
           {/* Remove form action and prevent default form submission */}
           <div className="signup-form-main">
-            <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 8 }}>
+            <h2
+              className="signup-heading"
+              style={{ textAlign: 'center', marginBottom: 8 }}
+            >
               Sign In
             </h2>
-            <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#6b7280', fontWeight: 500, fontSize: 16 }}>
+            <p
+              className="signup-desc"
+              style={{
+                textAlign: 'center',
+                marginBottom: 24,
+                color: '#6b7280',
+                fontWeight: 500,
+                fontSize: 16,
+              }}
+            >
               Welcome back! Please log in to your account.
             </p>
 
             {(errors.general || authError) && (
-              <div className="signup-error-main" style={{ textAlign: 'center', marginBottom: 16, color: '#dc2626', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' }}>
+              <div
+                className="signup-error-main"
+                style={{
+                  textAlign: 'center',
+                  marginBottom: 16,
+                  color: '#dc2626',
+                  backgroundColor: '#fef2f2',
+                  padding: '12px',
+                  borderRadius: '8px',
+                  border: '1px solid #fecaca',
+                }}
+              >
                 {authError || errors.general}
               </div>
             )}
@@ -265,7 +313,9 @@ const LoginPage = () => {
               required
               placeholder="you@email.com"
             />
-            {errors.email && <div className="signup-error-main">{errors.email}</div>}
+            {errors.email && (
+              <div className="signup-error-main">{errors.email}</div>
+            )}
 
             <label className="signup-label-main">Password</label>
             <div style={{ position: 'relative' }}>
@@ -282,7 +332,7 @@ const LoginPage = () => {
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(prev => !prev)}
+                onClick={() => setShowPassword((prev) => !prev)}
                 style={{
                   position: 'absolute',
                   right: 10,
@@ -293,16 +343,37 @@ const LoginPage = () => {
                   color: '#2563eb',
                   fontWeight: 600,
                   cursor: 'pointer',
-                  fontSize: 14
+                  fontSize: 14,
                 }}
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
             </div>
-            {errors.password && <div className="signup-error-main">{errors.password}</div>}
+            {errors.password && (
+              <div className="signup-error-main">{errors.password}</div>
+            )}
 
-            <div className="password-options" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, marginBottom: 20 }}>
-              <label className="signup-label-main" style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 500, fontSize: 15, margin: 0 }}>
+            <div
+              className="password-options"
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginTop: 12,
+                marginBottom: 20,
+              }}
+            >
+              <label
+                className="signup-label-main"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontWeight: 500,
+                  fontSize: 15,
+                  margin: 0,
+                }}
+              >
                 <input
                   type="checkbox"
                   name="rememberMe"
@@ -312,7 +383,16 @@ const LoginPage = () => {
                 />
                 <span>Remember me</span>
               </label>
-              <Link to="/auth/reset-password" className="forgot-password" style={{ color: '#2563eb', fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+              <Link
+                to="/auth/reset-password"
+                className="forgot-password"
+                style={{
+                  color: '#2563eb',
+                  fontWeight: 600,
+                  fontSize: 14,
+                  textDecoration: 'none',
+                }}
+              >
                 Forgot Password?
               </Link>
             </div>
@@ -330,7 +410,8 @@ const LoginPage = () => {
             </motion.button>
 
             <div className="signup-login-link">
-              Don&apos;t have an account? <Link to="/auth/signup-type">Sign up</Link>
+              Don&apos;t have an account?{' '}
+              <Link to="/auth/signup-type">Sign up</Link>
             </div>
           </div>
         </motion.div>
@@ -341,7 +422,7 @@ const LoginPage = () => {
         style={{
           backgroundImage: "url('/high-angle-man-working-as-lawyer.jpg')",
           backgroundSize: 'cover',
-          backgroundPosition: 'center'
+          backgroundPosition: 'center',
         }}
       >
         <div
@@ -354,14 +435,19 @@ const LoginPage = () => {
             flexDirection: 'column',
             justifyContent: 'center',
             alignItems: 'center',
-            textAlign: 'center'
+            textAlign: 'center',
           }}
         >
-          <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
+          <h2
+            style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}
+          >
             Expert Legal Support Awaits
           </h2>
-          <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
-            Access your personalized legal dashboard and connect with your attorneys
+          <p
+            style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}
+          >
+            Access your personalized legal dashboard and connect with your
+            attorneys
           </p>
         </div>
       </div>

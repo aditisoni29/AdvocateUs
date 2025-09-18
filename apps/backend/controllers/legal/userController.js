@@ -1,9 +1,9 @@
-import User from "../../models/user.js";
+import User from '../../models/user.js';
 import {
   registerUserService,
   loginUserService,
-} from "../../services/authService.js";
-import jwt from "jsonwebtoken";
+} from '../../services/authService.js';
+import jwt from 'jsonwebtoken';
 
 // REGISTER
 export const registerUser = async (req, res) => {
@@ -15,8 +15,8 @@ export const registerUser = async (req, res) => {
     const token = await registerUserService(userData);
     res.status(201).json({ token });
   } catch (err) {
-    console.error("Register Error:", err);
-    res.status(400).json({ error: "Registration failed" });
+    console.error('Register Error:', err);
+    res.status(400).json({ error: 'Registration failed' });
   }
 };
 
@@ -27,23 +27,25 @@ export const loginUser = async (req, res) => {
     const token = await loginUserService(email, password);
     res.json({ token });
   } catch (err) {
-    console.error("Login Error:", err);
-    res.status(401).json({ error: err.message || "User not registered. Please sign up!" });
+    console.error('Login Error:', err);
+    res
+      .status(401)
+      .json({ error: err.message || 'User not registered. Please sign up!' });
   }
 };
 
 // LOGOUT
 export const logoutUser = (req, res) => {
-  res.clearCookie("accessToken");
-  res.clearCookie("refreshToken");
-  res.json({ message: "Logged out successfully" });
+  res.clearCookie('accessToken');
+  res.clearCookie('refreshToken');
+  res.json({ message: 'Logged out successfully' });
 };
 
 // REFRESH TOKEN
 export const refreshAccessToken = (req, res) => {
   const refreshToken = req.cookies?.refreshToken;
   if (!refreshToken) {
-    return res.status(401).json({ error: "Refresh token missing" });
+    return res.status(401).json({ error: 'Refresh token missing' });
   }
 
   try {
@@ -51,22 +53,22 @@ export const refreshAccessToken = (req, res) => {
     const accessToken = jwt.sign(
       { id: decoded.id, email: decoded.email },
       process.env.JWT_SECRET,
-      { expiresIn: "15m" }
+      { expiresIn: '15m' }
     );
     res.json({ accessToken });
   } catch (err) {
-    res.status(403).json({ error: "Invalid refresh token" });
+    res.status(403).json({ error: 'Invalid refresh token' });
   }
 };
 
 // CURRENT USER
 export const getCurrentUser = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select("-password");
-    if (!user) return res.status(404).json({ error: "User not found" });
+    const user = await User.findById(req.user.id).select('-password');
+    if (!user) return res.status(404).json({ error: 'User not found' });
     res.json(user);
   } catch (err) {
-    res.status(500).json({ error: "Error fetching current user" });
+    res.status(500).json({ error: 'Error fetching current user' });
   }
 };
 
@@ -75,24 +77,22 @@ export const changeCurrentPassword = async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   const user = await User.findById(req.user.id);
   if (!user || !(await user.comparePassword(currentPassword))) {
-    return res.status(400).json({ error: "Current password is incorrect" });
+    return res.status(400).json({ error: 'Current password is incorrect' });
   }
   user.password = newPassword;
   await user.save();
-  res.json({ message: "Password updated successfully" });
+  res.json({ message: 'Password updated successfully' });
 };
 
 // UPDATE PROFILE
 export const updateAccountDetails = async (req, res) => {
   try {
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user.id,
-      req.body,
-      { new: true }
-    ).select("-password");
+    const updatedUser = await User.findByIdAndUpdate(req.user.id, req.body, {
+      new: true,
+    }).select('-password');
     res.json(updatedUser);
   } catch (err) {
-    res.status(400).json({ error: "Failed to update profile" });
+    res.status(400).json({ error: 'Failed to update profile' });
   }
 };
 
@@ -104,6 +104,6 @@ export const updateUserAvatar = async (req, res) => {
     await user.save();
     res.json({ avatar: user.avatar });
   } catch (err) {
-    res.status(500).json({ error: "Failed to update avatar" });
+    res.status(500).json({ error: 'Failed to update avatar' });
   }
 };

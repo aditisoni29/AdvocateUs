@@ -6,7 +6,7 @@ import '../../styles/pages/SignupGlobal.css';
 import {
   LAWYER_REGISTRATION_VALIDATION_RULES,
   LAWYER_STEP2_VALIDATION_RULES,
-  validateForm
+  validateForm,
 } from '../../utils/validation';
 import SignupLawyerStep1 from './SignupLawyerStep1';
 import SignupLawyerStep2 from './SignupLawyerStep2';
@@ -30,7 +30,7 @@ const initialStep2 = {
   years: '',
   specialization: '',
   cityState: '',
-  barIdFile: null,  // Add this for Bar Council ID file
+  barIdFile: null, // Add this for Bar Council ID file
   idProof: null,
 };
 
@@ -39,7 +39,10 @@ const SignupLawyer = (props) => {
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState({ ...initialStep1, ...initialStep2 });
+  const [formData, setFormData] = useState({
+    ...initialStep1,
+    ...initialStep2,
+  });
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,7 +54,7 @@ const SignupLawyer = (props) => {
   // Watch for Google prefill data
   useEffect(() => {
     if (accountType) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         userType: accountType,
       }));
@@ -60,17 +63,23 @@ const SignupLawyer = (props) => {
 
   // Watch for Google prefill data from props
   useEffect(() => {
-    if (props.googlePrefill && (props.googlePrefill.fullName || props.googlePrefill.email)) {
-      setFormData(prev => ({
+    if (
+      props.googlePrefill &&
+      (props.googlePrefill.fullName || props.googlePrefill.email)
+    ) {
+      setFormData((prev) => ({
         ...prev,
         fullName: props.googlePrefill.fullName || prev.fullName,
-        email: props.googlePrefill.email || prev.email
+        email: props.googlePrefill.email || prev.email,
       }));
     }
   }, [props.googlePrefill]);
 
   const handleNext = () => {
-    const validationErrors = validateForm(formData, LAWYER_REGISTRATION_VALIDATION_RULES);
+    const validationErrors = validateForm(
+      formData,
+      LAWYER_REGISTRATION_VALIDATION_RULES
+    );
     if (Object.keys(validationErrors).length) {
       setErrors(validationErrors);
       return;
@@ -82,10 +91,13 @@ const SignupLawyer = (props) => {
   const handleSubmit = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setIsSubmitting(true);
-    
+
     try {
       // Step-2 validation
-      const validationErrors = validateForm(formData, LAWYER_STEP2_VALIDATION_RULES);
+      const validationErrors = validateForm(
+        formData,
+        LAWYER_STEP2_VALIDATION_RULES
+      );
       if (Object.keys(validationErrors).length) {
         setErrors(validationErrors);
         return;
@@ -134,11 +146,11 @@ const SignupLawyer = (props) => {
         specialties: formData.specialization,
         cityState: formData.cityState,
         hasBarIdFile: !!formData.barIdFile,
-        hasIdProof: !!formData.idProof
+        hasIdProof: !!formData.idProof,
       });
 
       const user = await signup(payload); // get user from signup
-      
+
       // Redirect based on role
       if (user.role === 'lawyer' || user.role === 'attorney') {
         navigate('/attorney-dashboard');
@@ -154,12 +166,13 @@ const SignupLawyer = (props) => {
       console.log('[SignupLawyer] Registration successful');
     } catch (error) {
       console.error('Registration error:', error);
-      
+
       // Handle different types of errors
       let errorMessage = 'Registration failed. Please try again.';
 
       // Check multiple possible error message locations
-      const errorMsg = error.message ||
+      const errorMsg =
+        error.message ||
         error.response?.data?.message ||
         error.data?.message ||
         error.originalError?.response?.data?.message ||
@@ -169,21 +182,34 @@ const SignupLawyer = (props) => {
 
       if (errorMsg) {
         // Check for various duplicate email error patterns
-        if (errorMsg.toLowerCase().includes('duplicate') ||
+        if (
+          errorMsg.toLowerCase().includes('duplicate') ||
           errorMsg.toLowerCase().includes('already exists') ||
           errorMsg.toLowerCase().includes('email already') ||
           errorMsg.toLowerCase().includes('email already registered') ||
           errorMsg.toLowerCase().includes('e11000') ||
           errorMsg.toLowerCase().includes('unique constraint') ||
-          errorMsg.toLowerCase().includes('email is already')) {
-          errorMessage = 'An account with this email already exists. Please sign in or use a different email.';
+          errorMsg.toLowerCase().includes('email is already')
+        ) {
+          errorMessage =
+            'An account with this email already exists. Please sign in or use a different email.';
         } else if (errorMsg.toLowerCase().includes('validation')) {
           errorMessage = 'Please check your information and try again.';
-        } else if (errorMsg.toLowerCase().includes('network') || errorMsg.toLowerCase().includes('connection')) {
-          errorMessage = 'Network error. Please check your connection and try again.';
-        } else if (errorMsg.toLowerCase().includes('bar') || errorMsg.toLowerCase().includes('bar number')) {
+        } else if (
+          errorMsg.toLowerCase().includes('network') ||
+          errorMsg.toLowerCase().includes('connection')
+        ) {
+          errorMessage =
+            'Network error. Please check your connection and try again.';
+        } else if (
+          errorMsg.toLowerCase().includes('bar') ||
+          errorMsg.toLowerCase().includes('bar number')
+        ) {
           errorMessage = 'Please provide a valid bar number.';
-        } else if (errorMsg.toLowerCase().includes('phone') || errorMsg.toLowerCase().includes('contact')) {
+        } else if (
+          errorMsg.toLowerCase().includes('phone') ||
+          errorMsg.toLowerCase().includes('contact')
+        ) {
           errorMessage = 'Please provide a valid phone number.';
         } else {
           errorMessage = errorMsg;
@@ -196,7 +222,7 @@ const SignupLawyer = (props) => {
       // Set ref and state for consistency
       errorRef.current = errorMessage;
       setGeneralError(errorMessage);
-      setForceUpdate(prev => prev + 1);
+      setForceUpdate((prev) => prev + 1);
 
       // Create error element and append it to the form immediately
       const errorDiv = document.createElement('div');
@@ -219,7 +245,7 @@ const SignupLawyer = (props) => {
       if (form) {
         // Remove any existing error messages first
         const existingErrors = form.querySelectorAll('.signup-error-main');
-        existingErrors.forEach(el => {
+        existingErrors.forEach((el) => {
           if (el.parentNode === form) {
             form.removeChild(el);
           }
@@ -239,8 +265,8 @@ const SignupLawyer = (props) => {
         credentials: 'include',
         body: JSON.stringify({
           token: credentialResponse.credential,
-          accountType: accountType || 'lawyer'
-        })
+          accountType: accountType || 'lawyer',
+        }),
       });
       if (!response.ok) {
         const errorData = await response.json();
@@ -268,7 +294,7 @@ const SignupLawyer = (props) => {
     <div>
       {step === 1 ? (
         <div>
-          <ProgressBarComponent 
+          <ProgressBarComponent
             steps={LAWYER_STEPS}
             currentStep={step}
             title="Lawyer Signup"
@@ -290,7 +316,7 @@ const SignupLawyer = (props) => {
         </div>
       ) : (
         <div>
-          <ProgressBarComponent 
+          <ProgressBarComponent
             steps={LAWYER_STEPS}
             currentStep={step}
             title="Lawyer Signup"
@@ -311,17 +337,20 @@ const SignupLawyer = (props) => {
 
       {/* General Error Display */}
       {(globalError || errorRef.current || generalError) && (
-        <div className="signup-error-main" style={{
-          textAlign: 'center',
-          marginTop: 16,
-          padding: '12px',
-          backgroundColor: '#fef2f2',
-          border: '1px solid #fecaca',
-          borderRadius: '8px',
-          color: '#dc2626',
-          fontSize: '14px',
-          fontWeight: 'bold'
-        }}>
+        <div
+          className="signup-error-main"
+          style={{
+            textAlign: 'center',
+            marginTop: 16,
+            padding: '12px',
+            backgroundColor: '#fef2f2',
+            border: '1px solid #fecaca',
+            borderRadius: '8px',
+            color: '#dc2626',
+            fontSize: '14px',
+            fontWeight: 'bold',
+          }}
+        >
           {globalError || errorRef.current || generalError}
         </div>
       )}

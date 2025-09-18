@@ -5,12 +5,23 @@ import FacebookLogin from '../../components/auth/FacebookLogin';
 import GoogleLogin from '../../components/auth/GoogleLogin';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
-import { LAWYER_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
+import {
+  LAWYER_REGISTRATION_VALIDATION_RULES,
+  validateForm,
+} from '../../utils/validation';
 
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001';
+const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001';
 
 const LawIcon = () => (
-  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', margin: '0 auto 12px auto' }}>
+  <svg
+    width="44"
+    height="44"
+    viewBox="0 0 44 44"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    style={{ display: 'block', margin: '0 auto 12px auto' }}
+  >
     <rect x="10" y="18" width="24" height="18" rx="3" fill="#2563eb" />
     <rect x="16" y="10" width="12" height="8" rx="2" fill="#3b82f6" />
     <rect x="20" y="6" width="4" height="4" rx="1.5" fill="#60a5fa" />
@@ -29,7 +40,7 @@ const SignupLawyerStep1 = ({
   setShowPassword,
   showConfirmPassword,
   setShowConfirmPassword,
-  onNext
+  onNext,
 }) => {
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -45,14 +56,14 @@ const SignupLawyerStep1 = ({
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
     if (errors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: ''
+        [name]: '',
       }));
     }
     if (name === 'email') {
@@ -65,11 +76,13 @@ const SignupLawyerStep1 = ({
 
   const handleBlur = (e) => {
     const { name } = e.target;
-    const fieldErrors = validateForm(formData, { [name]: LAWYER_REGISTRATION_VALIDATION_RULES[name] });
+    const fieldErrors = validateForm(formData, {
+      [name]: LAWYER_REGISTRATION_VALIDATION_RULES[name],
+    });
     if (fieldErrors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: fieldErrors[name]
+        [name]: fieldErrors[name],
       }));
     }
   };
@@ -81,18 +94,24 @@ const SignupLawyerStep1 = ({
 
   const sendEmailOtp = async () => {
     if (!formData.email) {
-      setErrors(prev => ({ ...prev, email: 'Email is required' }));
+      setErrors((prev) => ({ ...prev, email: 'Email is required' }));
       return;
     }
     setIsSendingEmailOtp(true);
     setEmailVerificationError('');
     setEmailVerificationInfo('');
     try {
-      const res = await axios.post(`${API_BASE_URL}/api/auth/send-email-otp`, { email: formData.email.toLowerCase().trim() });
+      const res = await axios.post(`${API_BASE_URL}/api/auth/send-email-otp`, {
+        email: formData.email.toLowerCase().trim(),
+      });
       setEmailVerificationStep('otp');
-      setEmailVerificationInfo(res?.data?.message || 'OTP has been sent to your email');
+      setEmailVerificationInfo(
+        res?.data?.message || 'OTP has been sent to your email'
+      );
     } catch (error) {
-      setEmailVerificationError(error.response?.data?.message || 'Failed to send verification code');
+      setEmailVerificationError(
+        error.response?.data?.message || 'Failed to send verification code'
+      );
     } finally {
       setIsSendingEmailOtp(false);
     }
@@ -106,10 +125,15 @@ const SignupLawyerStep1 = ({
     setIsVerifyingEmailOtp(true);
     setEmailVerificationError('');
     try {
-      await axios.post(`${API_BASE_URL}/api/auth/verify-email-otp`, { email: formData.email.toLowerCase().trim(), otp: emailOtp });
+      await axios.post(`${API_BASE_URL}/api/auth/verify-email-otp`, {
+        email: formData.email.toLowerCase().trim(),
+        otp: emailOtp,
+      });
       setEmailVerificationStep('verified');
     } catch (error) {
-      setEmailVerificationError(error.response?.data?.message || 'Invalid verification code');
+      setEmailVerificationError(
+        error.response?.data?.message || 'Invalid verification code'
+      );
     } finally {
       setIsVerifyingEmailOtp(false);
     }
@@ -134,10 +158,10 @@ const SignupLawyerStep1 = ({
       }
     };
     const info = decodeJwt(credentialResponse.credential);
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       fullName: info.name || prev.fullName,
-      email: info.email || prev.email
+      email: info.email || prev.email,
     }));
   };
 
@@ -148,10 +172,10 @@ const SignupLawyerStep1 = ({
   };
 
   const handleFacebookSuccess = (facebookData) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       fullName: facebookData.name || prev.fullName,
-      email: facebookData.email || prev.email
+      email: facebookData.email || prev.email,
     }));
   };
 
@@ -164,12 +188,18 @@ const SignupLawyerStep1 = ({
   return (
     <div>
       <LawIcon />
-      
+
       <p
         className="signup-desc"
-        style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}
+        style={{
+          textAlign: 'center',
+          marginBottom: 24,
+          color: '#3b4252',
+          fontWeight: 500,
+        }}
       >
-        Register as a legal professional to access your dashboard and manage your cases efficiently.
+        Register as a legal professional to access your dashboard and manage
+        your cases efficiently.
       </p>
 
       <form onSubmit={handleSubmit} className="signup-form-main">
@@ -186,7 +216,15 @@ const SignupLawyerStep1 = ({
             placeholder="e.g. Jane Smith"
           />
           {errors.fullName && (
-            <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
+            <div
+              className="signup-error-main"
+              style={{
+                color: '#dc2626',
+                fontSize: '13px',
+                marginTop: '4px',
+                fontWeight: '500',
+              }}
+            >
               {errors.fullName}
             </div>
           )}
@@ -195,14 +233,14 @@ const SignupLawyerStep1 = ({
         <div>
           <label className="signup-label-main">Email</label>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <input 
+            <input
               className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
-              type="email" 
+              type="email"
               name="email"
-              value={formData.email} 
+              value={formData.email}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
+              required
               placeholder="you@email.com"
               style={{ flex: 1 }}
               disabled={emailVerificationStep === 'verified'}
@@ -220,7 +258,7 @@ const SignupLawyerStep1 = ({
                   border: 'none',
                   borderRadius: '4px',
                   cursor: 'pointer',
-                  fontSize: 13
+                  fontSize: 13,
                 }}
               >
                 {isSendingEmailOtp ? 'Sending...' : 'Verify Email'}
@@ -228,17 +266,27 @@ const SignupLawyerStep1 = ({
             )}
           </div>
           {errors.email && (
-            <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
+            <div
+              className="signup-error-main"
+              style={{
+                color: '#dc2626',
+                fontSize: '13px',
+                marginTop: '4px',
+                fontWeight: '500',
+              }}
+            >
               {errors.email}
             </div>
           )}
           {!!emailVerificationInfo && (
-            <div style={{
-              color: '#16a34a',
-              fontSize: '13px',
-              marginTop: '4px',
-              fontWeight: 500
-            }}>
+            <div
+              style={{
+                color: '#16a34a',
+                fontSize: '13px',
+                marginTop: '4px',
+                fontWeight: 500,
+              }}
+            >
               {emailVerificationInfo}
             </div>
           )}
@@ -248,7 +296,7 @@ const SignupLawyerStep1 = ({
                 type="text"
                 placeholder="Enter verification code"
                 value={emailOtp}
-                onChange={e => setEmailOtp(e.target.value)}
+                onChange={(e) => setEmailOtp(e.target.value)}
                 className="signup-input-main"
                 style={{ marginBottom: '8px' }}
               />
@@ -264,7 +312,7 @@ const SignupLawyerStep1 = ({
                   border: 'none',
                   borderRadius: '4px',
                   cursor: 'pointer',
-                  fontSize: 13
+                  fontSize: 13,
                 }}
               >
                 {isVerifyingEmailOtp ? 'Verifying...' : 'Verify Code'}
@@ -272,26 +320,40 @@ const SignupLawyerStep1 = ({
             </div>
           )}
           {emailVerificationStep === 'verified' && (
-            <div style={{
-              color: '#10b981',
-              marginTop: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z" fill="currentColor"/>
+            <div
+              style={{
+                color: '#10b981',
+                marginTop: '8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"
+                  fill="currentColor"
+                />
               </svg>
               Email verified
             </div>
           )}
           {emailVerificationError && (
-            <div className="signup-error-main" style={{
-              color: '#dc2626',
-              fontSize: '13px',
-              marginTop: '4px',
-              fontWeight: '500'
-            }}>
+            <div
+              className="signup-error-main"
+              style={{
+                color: '#dc2626',
+                fontSize: '13px',
+                marginTop: '4px',
+                fontWeight: '500',
+              }}
+            >
               {emailVerificationError}
             </div>
           )}
@@ -310,7 +372,15 @@ const SignupLawyerStep1 = ({
             placeholder="+1 555 123 4567"
           />
           {errors.phone && (
-            <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
+            <div
+              className="signup-error-main"
+              style={{
+                color: '#dc2626',
+                fontSize: '13px',
+                marginTop: '4px',
+                fontWeight: '500',
+              }}
+            >
               {errors.phone}
             </div>
           )}
@@ -318,7 +388,9 @@ const SignupLawyerStep1 = ({
 
         {/* Add Bar ID field to Step 1 */}
         <div>
-          <label className="signup-label-main">Bar Number <span style={{color:'red'}}>*</span></label>
+          <label className="signup-label-main">
+            Bar Number <span style={{ color: 'red' }}>*</span>
+          </label>
           <input
             className={`signup-input-main ${errors.barId ? 'signup-input-error' : ''}`}
             type="text"
@@ -330,7 +402,15 @@ const SignupLawyerStep1 = ({
             placeholder="Enter your bar number"
           />
           {errors.barId && (
-            <div className="signup-error-main" style={{ color: '#dc2626', fontSize: '13px', marginTop: '4px', fontWeight: '500' }}>
+            <div
+              className="signup-error-main"
+              style={{
+                color: '#dc2626',
+                fontSize: '13px',
+                marginTop: '4px',
+                fontWeight: '500',
+              }}
+            >
               {errors.barId}
             </div>
           )}
@@ -363,13 +443,15 @@ const SignupLawyerStep1 = ({
                 color: '#2563eb',
                 fontWeight: 600,
                 cursor: 'pointer',
-                fontSize: 14
+                fontSize: 14,
               }}
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
-          {errors.password && <div className="signup-error-main">{errors.password}</div>}
+          {errors.password && (
+            <div className="signup-error-main">{errors.password}</div>
+          )}
         </div>
 
         <div>
@@ -399,23 +481,31 @@ const SignupLawyerStep1 = ({
                 color: '#2563eb',
                 fontWeight: 600,
                 cursor: 'pointer',
-                fontSize: 14
+                fontSize: 14,
               }}
             >
               {showConfirmPassword ? 'Hide' : 'Show'}
             </button>
           </div>
-          {errors.confirmPassword && <div className="signup-error-main">{errors.confirmPassword}</div>}
+          {errors.confirmPassword && (
+            <div className="signup-error-main">{errors.confirmPassword}</div>
+          )}
         </div>
 
-        <button type="submit" className="btn btn-primary btn-large" disabled={isSubmitting}>
+        <button
+          type="submit"
+          className="btn btn-primary btn-large"
+          disabled={isSubmitting}
+        >
           {isSubmitting ? 'Processing...' : 'Next Step'}
         </button>
       </form>
-     
+
       {/* Social Login Buttons */}
       <div style={{ textAlign: 'center', marginTop: 24 }}>
-        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: 16 }}>or continue with</div>
+        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: 16 }}>
+          or continue with
+        </div>
 
         {/* Google OAuth Button */}
         <div style={{ marginBottom: 12 }}>

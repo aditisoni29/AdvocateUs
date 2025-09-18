@@ -12,13 +12,15 @@ const positions = [
   {
     title: 'Legal Intern',
     location: 'Remote / San Francisco, CA',
-    description: 'Assist attorneys with research, case preparation, and client communications.',
+    description:
+      'Assist attorneys with research, case preparation, and client communications.',
     link: '#',
   },
   {
     title: 'Paralegal',
     location: 'Remote / Chicago, IL',
-    description: 'Support attorneys in document management, filings, and case organization.',
+    description:
+      'Support attorneys in document management, filings, and case organization.',
     link: '#',
   },
 ];

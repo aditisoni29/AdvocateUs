@@ -1,5 +1,5 @@
-import jwt from "jsonwebtoken";
-import User from "../models/user.js";
+import jwt from 'jsonwebtoken';
+import User from '../models/user.js';
 
 export async function verifySocketJwt(token) {
   if (!token) {
@@ -15,7 +15,9 @@ export async function verifySocketJwt(token) {
     throw new Error('Invalid or expired token');
   }
 
-  const user = await User.findById(payload._id).select('-password -refreshToken');
+  const user = await User.findById(payload._id).select(
+    '-password -refreshToken'
+  );
   if (!user) {
     console.log('[verifySocketJwt] User not found for _id:', payload._id);
     throw new Error('User not found');
