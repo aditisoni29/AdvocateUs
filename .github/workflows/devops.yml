@@ -100,18 +100,21 @@ jobs:
 
     - name: Install dependencies
       run: |
-        cd apps/frontend
+        working-directory: apps/frontend
         npm ci --legacy-peer-deps
 
     - name: Build frontend
       run: |
-        cd apps/frontend
+        working-directory: apps/frontend
         CI=false npm run build
 
     - name: Install Vercel CLI
       run: npm install -g vercel
 
-    - name: Deploy Frontend to Vercel
-      run: |
-        cd apps/frontend
-        vercel --prod --token ${{ secrets.VERCEL_TOKEN }} --yes  
+    - name: Vercel build
+      working-directory: apps/frontend
+      run: vercel build --token ${{ secrets.VERCEL_TOKEN }}
+
+    - name: Deploy Frontend to Vercel (prebuilt)
+      working-directory: apps/frontend
+      run: vercel deploy --prebuilt --prod --token ${{ secrets.VERCEL_TOKEN }} --yes  
