@@ -71,13 +71,19 @@ jobs:
     container: ghcr.io/railwayapp/cli:latest
     env:
       RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      PROJECT_ID: b3d2ce6a-58dd-42f4-b53c-990eaa246bfa
       SVC_ID: 1e735486-2a23-4d51-9f70-6b0261bfcbad
+      ENV_ID: 9ab90c69-ecab-43a1-9e25-966618837e0b
+      
     steps:
     - name: Redeploy Backend
-      run: railway redeploy --service $SVC_ID --yes
+      run: railway redeploy \
+        --project $PROJECT_ID \
+        --environment $ENV_ID \
+        --service $SVC_ID \
+        --yes
  
           
-
   build-frontend:
     name: Build & Push Frontend
     runs-on: ubuntu-latest
