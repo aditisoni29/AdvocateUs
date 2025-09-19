@@ -76,8 +76,14 @@ jobs:
       ENV_ID: 9ab90c69-ecab-43a1-9e25-966618837e0b
       
     steps:
-    - name: Redeploy Backend
-      run: railway redeploy --service $SVC_ID --environment $ENV_ID --yes
+    - name: 🔍 Check Railway Status
+      run: railway status --json # Use --json for cleaner output in logs
+
+    - name: 📋 List Available Services
+      run: railway service
+
+    - name: 🚀 Redeploy Backend
+      run: railway redeploy --service $SVC_ID --yes
  
           
   build-frontend:
