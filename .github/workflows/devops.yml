@@ -74,17 +74,16 @@ jobs:
       - name: Install Railway CLI
         run: curl -sSL https://railway.app/install.sh | sh
 
-      - name: Login to Railway (CI)
-        run: railway login --ci
+      - name: Login to Railway
+        run: railway whoami
         env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
 
       - name: Set Railway Project
         run: railway link --project b3d2ce6a-58dd-42f4-b53c-990eaa246bfa
 
       - name: Deploy Backend Docker
-        run: |
-          railway up --detach
+        run: railway up --detach
 
   build-frontend:
     name: Build & Push Frontend
