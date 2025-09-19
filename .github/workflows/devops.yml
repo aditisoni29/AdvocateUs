@@ -72,12 +72,12 @@ jobs:
     IMAGE_NAME: doceh/backend:latest
    steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v3
 
     - name: Deploy prebuilt Docker image
       run: |
         # Deploy to Railway using the prebuilt Docker image
-        railway up --project b3d2ce6a-58dd-42f4-b53c-990eaa246bfa --detach -- docker run $IMAGE_NAME
+        railway up -- --project b3d2ce6a-58dd-42f4-b53c-990eaa246bfa --detach --image $IMAGE_NAME
 
 
   build-frontend:
