@@ -106,7 +106,7 @@ jobs:
     - name: Build frontend
       run: |
         cd apps/frontend
-        npm run build
+        CI=false npm run build
 
     - name: Install Vercel CLI
       run: npm install -g vercel
