@@ -34,6 +34,9 @@ jobs:
       - name: Run ESLint (Frontend)
         run: npx eslint apps/frontend --ext .js,.jsx
 
+      - name: Run Prettier Check
+        run: npx prettier --check "**/*.{js,jsx,json,css,md}"  
+
   build-backend:
     name: Build & Push Backend
     runs-on: ubuntu-latest
