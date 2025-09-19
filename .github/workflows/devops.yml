@@ -77,7 +77,7 @@ jobs:
       
     steps:
     - name: Redeploy Backend
-      run: railway redeploy --service $SVC_ID --yes
+      run: railway redeploy --service $SVC_ID --environment $ENV_ID --yes
  
           
   build-frontend:
