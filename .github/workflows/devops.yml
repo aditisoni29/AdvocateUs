@@ -64,20 +64,21 @@ jobs:
           docker push "$IMAGE_NAME_LOWER:latest"
 
   deploy-backend:
-    name: Deploy Backend to Railway
-    runs-on: ubuntu-latest
-    container: ghcr.io/railwayapp/cli:latest
-    env:
-      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-      IMAGE_NAME: doceh/backend:latest   # Docker image you pushed
-    steps:
+   name: Deploy Backend to Railway
+   runs-on: ubuntu-latest
+   container: ghcr.io/railwayapp/cli:latest
+   env:
+    RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    IMAGE_NAME: doceh/backend:latest
+   steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
-    - name: Deploy Backend Docker
+    - name: Deploy prebuilt Docker image
       run: |
-        # Deploy directly using the Docker image
-        railway up --image $IMAGE_NAME --detach --project b3d2ce6a-58dd-42f4-b53c-990eaa246bfa
+        # Deploy to Railway using the prebuilt Docker image
+        railway up --project b3d2ce6a-58dd-42f4-b53c-990eaa246bfa --detach -- docker run $IMAGE_NAME
+
 
   build-frontend:
     name: Build & Push Frontend
