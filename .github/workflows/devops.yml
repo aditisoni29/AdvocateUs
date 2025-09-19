@@ -70,14 +70,13 @@ jobs:
     needs: build-backend
     container: ghcr.io/railwayapp/cli:latest
     env:
-      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }} # add this in GitHub secrets
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
       SVC_ID: 1e735486-2a23-4d51-9f70-6b0261bfcbad
       IMAGE_NAME: docker.io/${{ secrets.REGISTRY_USERNAME }}/backend:latest
     steps:
-    - uses: actions/checkout@v3
-
-    - name: Deploy Backend
-      run: railway service $SVC_ID update --image $IMAGE_NAME
+  
+    - name: Deploy Backend to Railway
+      run: railway up --service=$SVC_ID --image=$IMAGE_NAME --detach
  
           
 
