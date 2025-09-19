@@ -27,6 +27,7 @@ import {
 import { useAuth } from '../../context/client/AuthContext';
 import logo from '../../assets/client assets/images/AU-Logo.png';
 import './AdminSidebar.css';
+import { FaChevronLeft } from "react-icons/fa";
 
 const isMobile = () => window.innerWidth <= 768;
 
@@ -159,21 +160,27 @@ const AdminSidebar = ({ isOpen, onToggle }) => {
         <div className="sidebar-header">
           <Link to="/admin-dashboard" className="sidebar-logo" tabIndex={0} aria-label="Go to dashboard">
             <img src={logo} alt="AdvocateUs Logo" />
-            <h2 style={{
-              fontFamily: "'Cormorant Garamond', serif",
-              fontWeight: 700,
-              fontSize: '1.8rem',
-              color: '#ffffff',
-              margin: 0,
-              letterSpacing: '-0.5px',
-            }}>
-              AdvocateUs
-            </h2>
-          </Link>
-          <button className="sidebar-toggle" onClick={onToggle} aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'} tabIndex={0}>
-            <FaChevronRight />
-          </button>
-        </div>
+              <h2 style={{
+                fontFamily: "'Cormorant Garamond', serif",
+                fontWeight: 700,
+                fontSize: '1.8rem',
+                color: '#193569',
+                margin: 0,
+                letterSpacing: '-0.5px',
+              }}>
+                AdvocateUs
+              </h2>
+               
+            </Link>   
+            <button      
+              className="sidebar-toggle"      
+              onClick={onToggle}      
+              aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}      
+              tabIndex={0}   
+            >     
+              <FaChevronLeft />
+            </button>
+            </div>
 
         {/* User Profile Section */}
         <div className="sidebar-user-profile">

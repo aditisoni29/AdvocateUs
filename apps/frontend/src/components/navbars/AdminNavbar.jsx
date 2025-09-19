@@ -37,11 +37,11 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
       position: 'sticky',
       top: 0,
       zIndex: 9999,
-      background: 'white',
+      background: '#193569',
       borderBottom: '1px solid #e5e7eb',
       boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
       width: '100%',
-      minHeight: '64px'
+      minHeight: '74px'
     }}>
       <div className="navbar-container" style={{ 
         maxWidth: '1280px',
@@ -102,7 +102,7 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
             <span className="navbar-logo-text" style={{
               fontSize: '1.25rem',
               fontWeight: 700,
-              color: '#1f2937',
+              color: '#ffffff',
               fontFamily: 'Cormorant Garamond, serif'
             }}>AdvocateUs</span>
           </Link>

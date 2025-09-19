@@ -566,7 +566,7 @@ display: flex;
     color: #193569;
     border-color: #403482;
   }
-  .attorney-sidebar .quick-action-btn.secondary:hover { background: #403482; }
+  .attorney-sidebar .quick-action-btn.secondary:hover { background: #bcb4e7; }
   .attorney-sidebar .footer-item:hover { background: #e5e7eb; color: #193569; }
   .attorney-sidebar .footer-item.logout:hover { background: #7f1d1d; color: #fca5a5; }
   .attorney-sidebar .sidebar-toggle {

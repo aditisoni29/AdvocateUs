@@ -36,10 +36,26 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           {/* Sidebar Toggle Button - Only show on dashboard pages */}
           {isDashboardPage && (
             <button
+               onClick={onSidebarToggle}
               className="navbar-sidebar-toggle"
-              onClick={onSidebarToggle}
               aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-              title={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: '#ffffff',
+                border: '1px solid #e5e7eb',
+                color: '#6b7280',
+                cursor: 'pointer',
+                padding: '0.5rem',
+                borderRadius: '8px',
+                marginRight: '1rem',
+                minWidth: '40px',
+                minHeight: '40px',
+                position: 'absolute',
+                left: 0,
+                zIndex: 10
+              }}
             >
               {sidebarOpen ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -88,10 +104,10 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 className="navbar-user-button"
               >
                 <div className={`navbar-user-avatar client`} style={{
-                  width: '2rem',
+                   width: '2rem',
                   height: '2rem',
                   borderRadius: '50%',
-                  backgroundColor: '#8b4513',
+                  backgroundColor: '#059669',
                   color: 'white',
                   display: 'flex',
                   alignItems: 'center',
@@ -124,13 +140,7 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     to="/profile"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem'
-                    }}
+                 
                   >
                     Profile
                   </Link>
@@ -138,13 +148,7 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     to="/dashboard/settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem'
-                    }}
+                 
                   >
                     Settings
                   </Link>
@@ -152,31 +156,14 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     to="/dashboard/billing"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem'
-                    }}
+                 
                   >
                     Billing
                   </Link>
                   <button
                     onClick={handleLogout}
                     className="navbar-dropdown-item"
-                    style={{
-                      display: 'block',
-                      width: '100%',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
+                    
                   >
                     Logout
                   </button>

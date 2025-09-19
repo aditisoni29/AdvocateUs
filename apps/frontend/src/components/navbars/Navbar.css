@@ -184,7 +184,7 @@
   top: 100%;
   right: 0;
   margin-top: 0.5rem;
-  background: navabr;
+  background: #e5e7eb;
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -198,9 +198,9 @@
   width: 100%;
   padding: 0.75rem 1rem;
   text-align: left;
-  background: none;
+  background: #e5e7eb;
   border: none;
-  color: #ffffff;
+  color: #374151;
   font-size: 0.875rem;
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -209,7 +209,7 @@
 
 .navbar-dropdown-item:hover {
   background-color: #f9fafb;
-  color: #FFF9AF;
+  color: #374151;
 }
 
 .navbar-dropdown-item:first-child {
