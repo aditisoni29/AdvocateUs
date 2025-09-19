@@ -26,7 +26,7 @@ import "./index.css";
 
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 import VerifyEmail from './pages/VerifyEmail.jsx';
-import Feedback from "./Feedback"; 
+import Feedback from "./pages/Feedback"; 
 
 // Lazy-loaded components
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -778,6 +778,18 @@ function App() {
                   {/* NEW: Feedback Route */}
                     <Route
                       path="/Feedback"
+                      element={
+                        <ProtectedRoute requiredRole={["client", "lawyer", "attorney", "admin", "firm", "employee"]}>
+                          <DashboardLayout>
+                            <Feedback />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+                  {/* Dashboard Feedback Route for client navbar consistency */}
+                    <Route
+                      path="/dashboard/feedback"
                       element={
                         <ProtectedRoute requiredRole={["client", "lawyer", "attorney", "admin", "firm", "employee"]}>
                           <DashboardLayout>

@@ -18,11 +18,30 @@ const Feedback = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Feedback submitted:", formData);
-    alert("✅ Thank you for your feedback!");
-    setFormData({ name: "", url: "", feedback: "", screenshot: null });
+    if (!formData.name.trim() || !formData.url.trim() || !formData.feedback.trim()) {
+      alert('Please fill in name, URL and feedback.');
+      return;
+    }
+    try {
+      const apiBase = (process.env.REACT_APP_BACKEND_URL || 'http://localhost:5001') + '/api/feedback/request';
+      const payload = new FormData();
+      payload.append('name', formData.name.trim());
+      payload.append('url', formData.url.trim());
+      payload.append('feedback', formData.feedback.trim());
+      if (formData.screenshot) {
+        payload.append('screenshot', formData.screenshot);
+      }
+      const res = await fetch(apiBase, { method: 'POST', body: payload });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to submit feedback');
+      alert('✅ Thank you for your feedback!');
+      setFormData({ name: '', url: '', feedback: '', screenshot: null });
+    } catch (err) {
+      console.error('Feedback submit failed:', err);
+      alert(err.message || 'Failed to submit feedback');
+    }
   };
 
   return (
