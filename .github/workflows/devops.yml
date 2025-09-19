@@ -98,12 +98,20 @@ jobs:
     steps:
     - uses: actions/checkout@v3
 
+    - name: Install dependencies
+      run: |
+        cd apps/frontend
+        npm ci --legacy-peer-deps
+
+    - name: Build frontend
+      run: |
+        cd apps/frontend
+        npm run build
+
     - name: Install Vercel CLI
       run: npm install -g vercel
 
     - name: Deploy Frontend to Vercel
       run: |
         cd apps/frontend
-        NPM_FLAGS="--legacy-peer-deps" vercel --prod --token ${{ secrets.VERCEL_TOKEN }} --yes
-        
-# vercel --prod --token ${{ secrets.VERCEL_TOKEN }} --confirm
+        vercel --prod --prebuilt --token ${{ secrets.VERCEL_TOKEN }} --yes  
