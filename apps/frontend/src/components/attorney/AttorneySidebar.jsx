@@ -20,6 +20,7 @@ import {
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logo from '../../assets/client assets/images/AU-Logo.png';
 import { useAuth } from '../../context/client/AuthContext';
+import { FaChevronLeft } from "react-icons/fa";
 import './AttorneySidebar.css';
 
 const isMobile = () => window.innerWidth <= 768;
@@ -154,7 +155,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
     fontFamily: "'Cormorant Garamond', serif",
     fontWeight: 700,
     fontSize: '1.8rem',
-    color: '#ffffff',
+    color: '#193569',
     margin: 0,
     letterSpacing: '-0.5px',
   }}>
@@ -168,7 +169,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
   aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}      
   tabIndex={0}   
 >     
-  <FaChevronRight />   
+  <FaChevronLeft />
 </button>
 </div>
 
@@ -274,6 +275,10 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
             <FaQuestionCircle />
             <span>Help</span>
           </Link>
+          <Link to="/Feedback" className="footer-item" tabIndex={0} aria-label="Feedback">
+              <FaComments />
+              <span>Feedback</span>
+            </Link>
           <button onClick={handleLogout} className="footer-item logout" tabIndex={0} aria-label="Logout">
             <FaSignOutAlt />
             <span>Logout</span>

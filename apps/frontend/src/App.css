@@ -2,7 +2,7 @@
   --primary: #1a365d;
   --primary-light: #2c4f7c;
   --primary-dark: #0f2942;
-  --secondary: #9c4221;
+  --secondary: #1a365d;
   --secondary-light: #c05621;
   --accent: #d69e2e;
   --accent-light: #ecc94b;
@@ -2641,7 +2641,7 @@ body {
 }
 
 .invoice-create-btn:hover {
-  background-color: #2563EB;
+  background-color: #3c72c9;
 }
 
 /* Notifications */
@@ -2976,7 +2976,7 @@ body {
 }
 
 .invoice-submit-btn:hover {
-  background-color: #2563EB;
+  background-color: #3c72c9;
 }
 
 /* Invoice Detail Modal */
@@ -3031,7 +3031,7 @@ body {
 }
 
 .invoice-status-pending {
-  color: #92400E;
+  color: #403482;
   background-color: #FEF9C3;
 }
 
@@ -3133,7 +3133,7 @@ body {
 }
 
 .invoice-action-button-primary:hover {
-  background-color: #2563EB;
+  background-color: #3c72c9;
 }
 
 .invoice-action-button-success {
@@ -3418,7 +3418,7 @@ body {
 }
 
 .invoice-stat-value-yellow {
-  color: #92400E;
+  color: #403482;
 }
 
 .invoice-stat-value-blue {
@@ -3822,7 +3822,7 @@ body {
 
 .uploaded-file-tag {
   background: #f1f5f9;
-  color: #9c4221;
+  color: #1a365d;
   font-size: 0.8rem;
   font-weight: 600;
   border-radius: 6px;
@@ -4063,7 +4063,7 @@ body {
 }
 .file-title-bold {
   font-weight: 700;
-  color: #222;
+  color: #f6f6f6;
   margin-bottom: 0.25rem;
 }
 .pill-tag {
@@ -4110,10 +4110,10 @@ body {
 .meta-icon {
   margin-right: 2px;
   font-size: 1rem;
-  color: #444;
+  color: #f4f4f4;
 }
 .brown-btn {
-  background: #a0522d !important;
+  background: #193569 !important;
   border: none !important;
   color: #fff !important;
   font-weight: 600;
@@ -4122,7 +4122,7 @@ body {
   transition: background 0.2s;
 }
 .brown-btn:hover, .brown-btn:focus {
-  background: #7a3b1d !important;
+  background: #403482 !important;
 }
 .full-width-btn {
   width: 100%;
@@ -4193,7 +4193,7 @@ body {
 
 .file-meta-block .meta-title {
   font-weight: 700;
-  color: #222;
+  color: #f2f2f2;
   margin-bottom: 0.25rem;
 }
 .file-meta-block .meta-group {
@@ -4437,7 +4437,7 @@ body {
 .file-icon-modern {
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, #1a365d 0%, #a0522d 100%);
+  background: linear-gradient(135deg, #1a365d 0%, #193569 100%);
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -4559,7 +4559,7 @@ body {
 }
 
 .client-management-add-btn:hover {
-  background: #2563eb;
+  background: #3c72c9;
 }
 
 .client-management-table {
@@ -4621,7 +4621,7 @@ body {
 
 .client-management-table .status-pending {
   background: #fef9c3;
-  color: #92400e;
+  color: #403482;
   border-radius: 999px;
   padding: 0.2rem 0.8rem;
   font-size: 0.85rem;
@@ -4632,7 +4632,7 @@ body {
 .client-management-table .action-btn {
   background: none;
   border: none;
-  color: #3b82f6;
+  color: #3c72c9;
   font-weight: 500;
   cursor: pointer;
   margin-right: 0.5rem;
@@ -4644,7 +4644,7 @@ body {
 }
 
 .client-management-table .action-btn:hover {
-  color: #2563eb;
+  color: #3c72c9;
 }
 
 /* Form Styles */
@@ -4706,7 +4706,7 @@ body {
 }
 
 .client-management-form .btn-primary:hover {
-  background: #2563eb;
+  background: #3c72c9;
 }
 
 .client-management-form .btn-secondary {

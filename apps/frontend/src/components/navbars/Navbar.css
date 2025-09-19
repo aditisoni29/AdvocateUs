@@ -1,6 +1,6 @@
 /* Navbar Base Styles */
 .navbar {
-  background: white;
+  background: #193569;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   position: sticky;
   top: 0;
@@ -31,7 +31,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
+  background: #193569;
   border: 1px solid #e5e7eb;
   color: #6b7280;
   cursor: pointer;
@@ -49,14 +49,14 @@
 
 .navbar-sidebar-toggle:hover {
   background-color: #f9fafb;
-  color: #374151;
+  color: #193569;
   border-color: #d1d5db;
   transform: translateY(-1px);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .navbar-sidebar-toggle:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #FFF9AF;
   outline-offset: 2px;
 }
 
@@ -86,7 +86,7 @@
 .navbar-logo-text {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1f2937;
+  color: #ffffff;
   font-family: 'Cormorant Garamond', serif;
   transition: opacity 0.3s ease, visibility 0.3s ease;
 }
@@ -102,7 +102,7 @@
 }
 
 .navbar-link {
-  color: #374151;
+  color: #ffffff;
   text-decoration: none;
   font-weight: 500;
   font-size: 0.875rem;
@@ -112,11 +112,11 @@
 }
 
 .navbar-link:hover {
-  color: #2563eb;
+  color: #FFF9AF;
 }
 
 .navbar-link.active {
-  color: #2563eb;
+  color: #FFF9AF;
   font-weight: 600;
 }
 
@@ -127,7 +127,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background-color: #2563eb;
+  background-color: #FFF9AF;
   border-radius: 1px;
 }
 
@@ -152,12 +152,12 @@
   border-radius: 0.375rem;
   cursor: pointer;
   transition: background-color 0.2s ease;
-  color: #374151;
+  color: #ffffff;
 }
 
 .navbar-user-button:hover {
-  background-color: #f3f4f6;
-  color: #2563eb;
+  background-color: #193569;
+  color: #FFF9AF;
 }
 
 .navbar-user-avatar {
@@ -169,7 +169,7 @@
   justify-content: center;
   font-size: 0.875rem;
   font-weight: 600;
-  color: white;
+  color: #193569;
   flex-shrink: 0;
 }
 
@@ -184,7 +184,7 @@
   top: 100%;
   right: 0;
   margin-top: 0.5rem;
-  background: white;
+  background: navabr;
   border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -200,7 +200,7 @@
   text-align: left;
   background: none;
   border: none;
-  color: #374151;
+  color: #ffffff;
   font-size: 0.875rem;
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -209,7 +209,7 @@
 
 .navbar-dropdown-item:hover {
   background-color: #f9fafb;
-  color: #2563eb;
+  color: #FFF9AF;
 }
 
 .navbar-dropdown-item:first-child {
@@ -230,7 +230,7 @@
 }
 
 .navbar-auth-link {
-  color: #374151;
+  color: #ffffff;
   text-decoration: none;
   font-weight: 500;
   font-size: 0.875rem;
@@ -238,12 +238,12 @@
 }
 
 .navbar-auth-link:hover {
-  color: #2563eb;
+  color: #FFF9AF;
 }
 
 .navbar-auth-button {
-  background-color: #2563eb;
-  color: white;
+  background-color: #FFF9AF;
+  color: #193569;
   padding: 0.5rem 1rem;
   border-radius: 0.375rem;
   text-decoration: none;
@@ -255,7 +255,7 @@
 }
 
 .navbar-auth-button:hover {
-  background-color: #1d4ed8;
+  background-color: #193569;
 }
 
 /* Mobile Menu Button */
@@ -266,13 +266,13 @@
   padding: 0.5rem;
   border-radius: 0.375rem;
   cursor: pointer;
-  color: #374151;
+  color: #ffffff;
   transition: background-color 0.2s ease;
 }
 
 .navbar-mobile-button:hover {
   background-color: #f3f4f6;
-  color: #2563eb;
+  color: #FFF9AF;
 }
 
 .navbar-mobile-button svg {
@@ -298,7 +298,7 @@
 }
 
 .navbar-mobile-link {
-  color: #374151;
+  color: #ffffff;
   text-decoration: none;
   font-weight: 500;
   font-size: 1rem;
@@ -307,11 +307,11 @@
 }
 
 .navbar-mobile-link:hover {
-  color: #2563eb;
+  color: #FFF9AF;
 }
 
 .navbar-mobile-link.active {
-  color: #2563eb;
+  color: #FFF9AF;
   font-weight: 600;
 }
 
@@ -325,7 +325,7 @@
 }
 
 .navbar-mobile-auth-link {
-  color: #374151;
+  color: #ffffff;
   text-decoration: none;
   font-weight: 500;
   font-size: 1rem;
@@ -334,12 +334,12 @@
 }
 
 .navbar-mobile-auth-link:hover {
-  color: #2563eb;
+  color: #FFF9AF;
 }
 
 .navbar-mobile-auth-button {
-  background-color: #2563eb;
-  color: white;
+  background-color: #FFF9AF;
+  color: #193569;
   padding: 0.75rem 1rem;
   border-radius: 0.375rem;
   text-decoration: none;
@@ -395,7 +395,7 @@
 
 /* Role-specific avatar colors */
 .navbar-user-avatar.client {
-  background-color: #2563eb;
+  background-color: #FFF9AF;
 }
 
 .navbar-user-avatar.attorney {

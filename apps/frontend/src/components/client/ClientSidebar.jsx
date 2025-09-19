@@ -225,10 +225,7 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
       src={AU_logo}
       alt="AdvocateUs Logo"
       style={{
-        width: '40px',
-        height: '40px',
-        marginRight: '0.5rem',
-        verticalAlign: 'middle',
+       height: '2rem', width: 'auto'
       }}
     />
     <h2 style={{
@@ -350,6 +347,10 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
             <FaQuestionCircle />
             <span>Help</span>
           </Link>
+           <Link to="/Feedback" className="footer-item" tabIndex={0} aria-label="Feedback">
+    <FaComments />
+    <span>Feedback</span>
+  </Link>
           <button onClick={handleLogout} className="footer-item logout" tabIndex={0} aria-label="Logout">
             <FaSignOutAlt />
             <span>Logout</span>

@@ -16,7 +16,7 @@ body {
   top: 0; left: 0; right: 0;
   height: 64px;
   width: 100vw;
-  background: #fff;
+  background: #193569;
   z-index: 100;
   box-shadow: 0 2px 14px rgba(34, 44, 64, 0.06);
   display: flex;
@@ -136,7 +136,7 @@ body {
   width: 100%;
 }
 .signup-input-main:focus {
-  border: 1.5px solid #2563eb;
+  border: 1.5px solid #193569;
   box-shadow: 0 2px 8px rgba(37,99,235,0.08);
 }
 .signup-btn-primary-main {
@@ -164,7 +164,7 @@ body {
   color: #444;
 }
 .signup-login-link a {
-  color: #2563eb;
+  color: #193569;
   font-weight: 600;
   text-decoration: none;
   margin-left: 4px;
@@ -290,7 +290,7 @@ body {
   border-bottom: 1px solid #f3f4f6;
   transition: background-color 0.2s ease;
   font-size: 14px;
-  color: #374151;
+  color: #403482;
 }
 
 .city-state-dropdown-item:hover {
@@ -351,7 +351,7 @@ body {
 }
 
 .file-upload-button:hover {
-  border-color: #3b82f6;
+  border-color: #403482;
   background-color: #f8fafc;
 }
 
@@ -366,12 +366,12 @@ body {
 .upload-icon {
   width: 20px; /* Reduced from 1.5rem */
   height: 20px; /* Reduced from 1.5rem */
-  color: #6b7280;
+  color: #4a427a;
   flex-shrink: 0;
 }
 
 .file-name {
-  color: #4b5563;
+  color: #403482;
   font-size: 0.875rem;
   flex-grow: 1;
   text-align: center;
@@ -383,7 +383,7 @@ body {
   background-color: #f3f4f6;
   border-radius: 6px;
   font-size: 0.875rem;
-  color: #374151;
+  color: #403482;
 }
 
 .file-selected {
