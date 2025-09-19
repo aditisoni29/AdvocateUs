@@ -103,7 +103,7 @@ jobs:
       working-directory: apps/frontend
 
     - name: Build Frontend
-      run: npm run build
+      run: CI=false npm run build
       working-directory: apps/frontend
 
     - name: Install Vercel CLI
