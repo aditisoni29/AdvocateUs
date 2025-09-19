@@ -114,4 +114,4 @@ jobs:
     - name: Deploy Frontend to Vercel
       run: |
         cd apps/frontend
-        vercel --prod --prebuilt --token ${{ secrets.VERCEL_TOKEN }} --yes  
+        vercel --prod --token ${{ secrets.VERCEL_TOKEN }} --yes  
