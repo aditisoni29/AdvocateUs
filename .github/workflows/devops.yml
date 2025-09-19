@@ -72,11 +72,12 @@ jobs:
     env:
       RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }} # add this in GitHub secrets
       SVC_ID: 1e735486-2a23-4d51-9f70-6b0261bfcbad
+      IMAGE_NAME: docker.io/${{ secrets.REGISTRY_USERNAME }}/backend:latest
     steps:
     - uses: actions/checkout@v3
 
     - name: Deploy Backend
-      run: railway service $SVC_ID redeploy --image $IMAGE_NAME
+      run: railway service $SVC_ID update --image $IMAGE_NAME
  
           
 
