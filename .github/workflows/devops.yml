@@ -66,21 +66,18 @@ jobs:
   deploy-backend:
     name: Deploy Backend to Railway
     runs-on: ubuntu-latest
-    needs: build-backend
-    container: ghcr.io/railwayapp/cli:latest  # Use official Railway CLI container
+    container: ghcr.io/railwayapp/cli:latest
     env:
       RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      IMAGE_NAME: doceh/backend:latest   # Docker image you pushed
     steps:
     - name: Checkout code
       uses: actions/checkout@v3
 
     - name: Deploy Backend Docker
       run: |
-        # Link your Railway project
-        railway link --project b3d2ce6a-58dd-42f4-b53c-990eaa246bfa
-
-        # Deploy using your Docker image
-        railway up --image ${{ env.REGISTRY_URL }}/${{ secrets.REGISTRY_USERNAME }}/backend:latest --detach
+        # Deploy directly using the Docker image
+        railway up --image $IMAGE_NAME --detach --project b3d2ce6a-58dd-42f4-b53c-990eaa246bfa
 
   build-frontend:
     name: Build & Push Frontend
