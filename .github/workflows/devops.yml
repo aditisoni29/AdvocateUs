@@ -71,10 +71,16 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
+
+      - name: Install Railway CLI
+        run: npm install -g railway
+
+      - name: Login to Railway
+        run: railway login --ci ${{ secrets.RAILWAY_TOKEN }} 
+         
       - name: Deploy Backend to Railway
         uses: bervProject/railway-deploy@main
         with:
-          railway_token: ${{ secrets.RAILWAY_TOKEN }}
           service: "backend"
           detach: true   
           
