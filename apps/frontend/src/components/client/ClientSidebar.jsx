@@ -347,7 +347,11 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
             <FaQuestionCircle />
             <span>Help</span>
           </Link>
+<<<<<<< HEAD
            <Link to="/Feedback" className="footer-item" tabIndex={0} aria-label="Feedback">
+=======
+           <Link to="/dashboard/feedback" className="footer-item" tabIndex={0} aria-label="Feedback">
+>>>>>>> 1732ec50c1173a7adf155c332070e71bda64240e
     <FaComments />
     <span>Feedback</span>
   </Link>

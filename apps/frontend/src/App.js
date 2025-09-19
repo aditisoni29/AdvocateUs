@@ -26,6 +26,7 @@ import "./index.css";
 
 import InviteEmployee from "./pages/admin/InviteEmployee.jsx";
 import VerifyEmail from './pages/VerifyEmail.jsx';
+import Feedback from "./pages/Feedback"; 
 
 // Lazy-loaded components
 const LoginPage = lazy(() => import("./pages/LoginPage"));
@@ -78,6 +79,7 @@ const AdminDashboard = lazy(() => import("./pages/admin/dashboard"));
 //legal specific routes
 const EmployeeDashboard = lazy(() => import("./pages/employee/dashboard"));
 const MyFirm = lazy(() => import("./pages/employee/MyFirm"));
+
 
 // ADDED: Attorney-specific components
 const ClientManagement = lazy(() => import("./pages/attorney/ClientManagement"));
@@ -359,6 +361,7 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
+                
 
                   <Route
                     path="/settings"
@@ -771,6 +774,31 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
+
+                  {/* NEW: Feedback Route */}
+                    <Route
+                      path="/Feedback"
+                      element={
+                        <ProtectedRoute requiredRole={["client", "lawyer", "attorney", "admin", "firm", "employee"]}>
+                          <DashboardLayout>
+                            <Feedback />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
+                  {/* Dashboard Feedback Route for client navbar consistency */}
+                    <Route
+                      path="/dashboard/feedback"
+                      element={
+                        <ProtectedRoute requiredRole={["client", "lawyer", "attorney", "admin", "firm", "employee"]}>
+                          <DashboardLayout>
+                            <Feedback />
+                          </DashboardLayout>
+                        </ProtectedRoute>
+                      }
+                    />
+
 
                   {/* Payment Public Route */}
                   <Route path="/payment/:appointmentId" element={<PaymentPage />} />

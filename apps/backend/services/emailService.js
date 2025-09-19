@@ -30,7 +30,7 @@ const createTransporter = () => {
   });
 };
 
-export const sendEmail = async (to, subject, htmlBody, pdfPath = null, pdfFilename = null) => {
+export const sendEmail = async (to, subject, htmlBody, pdfPath = null, pdfFilename = null, attachments = null) => {
   try {
     console.log('📧 Attempting to send email to:', to);
     console.log('📧 Subject:', subject);
@@ -45,14 +45,15 @@ export const sendEmail = async (to, subject, htmlBody, pdfPath = null, pdfFilena
       html: htmlBody,
     };
 
+    const finalAttachments = [];
     if (pdfPath && pdfFilename) {
-      mailOptions.attachments = [
-        {
-          filename: pdfFilename,
-          path: pdfPath,
-          contentType: 'application/pdf'
-        }
-      ];
+      finalAttachments.push({ filename: pdfFilename, path: pdfPath, contentType: 'application/pdf' });
+    }
+    if (Array.isArray(attachments) && attachments.length > 0) {
+      finalAttachments.push(...attachments);
+    }
+    if (finalAttachments.length > 0) {
+      mailOptions.attachments = finalAttachments;
     }
 
     console.log('📧 Mail options prepared:', {
