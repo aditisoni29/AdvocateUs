@@ -76,7 +76,7 @@ jobs:
     - uses: actions/checkout@v3
 
     - name: Deploy Backend
-      run: railway service redeploy $SVC_ID --image $IMAGE_NAME
+      run: railway service $SVC_ID redeploy --image $IMAGE_NAME
  
           
 
