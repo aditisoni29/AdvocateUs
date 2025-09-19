@@ -70,8 +70,8 @@ jobs:
     needs: build-backend
     container: ghcr.io/railwayapp/cli:latest
     env:
-      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-      SVC_ID: backend   # service id or name
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }} # add this in GitHub secrets
+      SVC_ID: 1e735486-2a23-4d51-9f70-6b0261bfcbad
     steps:
     - uses: actions/checkout@v3
 
