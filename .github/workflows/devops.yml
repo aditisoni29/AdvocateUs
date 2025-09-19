@@ -104,4 +104,5 @@ jobs:
     - name: Deploy Frontend to Vercel
       run: |
         cd apps/frontend
+        npm install --legacy-peer-deps
         vercel --prod --token ${{ secrets.VERCEL_TOKEN }} --confirm
