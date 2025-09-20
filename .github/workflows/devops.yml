@@ -75,9 +75,10 @@ jobs:
         working-directory: ./apps/backend
         run: |
           GHCR_IMAGE="ghcr.io/${{ github.actor }}/backend"
-          docker build -t "$GHCR_IMAGE:$TAG" -t "$GHCR_IMAGE:latest" .
-          docker push "$GHCR_IMAGE:$TAG"
-          docker push "$GHCR_IMAGE:latest"
+          GHCR_IMAGE_LOWER=$(echo "$GHCR_IMAGE" | tr '[:upper:]' '[:lower:]')
+          docker build -t "$GHCR_IMAGE_LOWER:$TAG" -t "$GHCR_IMAGE_LOWER:latest" .
+          docker push "$GHCR_IMAGE_LOWER:$TAG"
+          docker push "$GHCR_IMAGE_LOWER:latest"
 
   
   deploy-backend:
@@ -139,9 +140,10 @@ jobs:
         working-directory: ./apps/frontend
         run: |
           GHCR_IMAGE="ghcr.io/${{ github.actor }}/frontend"
-          docker build -t "$GHCR_IMAGE:$TAG" -t "$GHCR_IMAGE:latest" .
-          docker push "$GHCR_IMAGE:$TAG"
-          docker push "$GHCR_IMAGE:latest"
+          GHCR_IMAGE_LOWER=$(echo "$GHCR_IMAGE" | tr '[:upper:]' '[:lower:]')
+          docker build -t "$GHCR_IMAGE_LOWER:$TAG" -t "$GHCR_IMAGE_LOWER:latest" .
+          docker push "$GHCR_IMAGE_LOWER:$TAG"
+          docker push "$GHCR_IMAGE_LOWER:latest"
 
   deploy-frontend:
     name: Deploy Frontend to Vercel
