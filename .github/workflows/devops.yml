@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - devops # Runs on push to devop
-  workflow_dispatch: # Allows manual run
+  pull_request:   
+  workflow_dispatch: 
 
 env:
   REGISTRY_URL: docker.io
