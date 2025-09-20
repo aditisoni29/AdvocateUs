@@ -1,8 +1,8 @@
 import express from 'express';
-import { getProfile, googleLogin, googleSignup, listAllUsers, login, logout, register, facebookSignup, facebookLogin } from '../controllers/legal/authController.js';
+import { getProfile, updateProfile, googleLogin, googleSignup, listAllUsers, login, logout, register, facebookSignup, facebookLogin } from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import { upload } from '../middlewares/legal/multer.middleware.js';
-import User from '../models/User.js'; // adjust path if needed
+import User from '.../models/User.js';
 
 
 const router = express.Router();
@@ -65,6 +65,7 @@ router.post('/login', login);
 
 // Protected routes (require authentication)
 router.get('/profile', verifyJwt, getProfile);
+router.patch('/me', verifyJwt, updateProfile);
 router.post('/logout', verifyJwt, logout);
 
 // Role-based routes

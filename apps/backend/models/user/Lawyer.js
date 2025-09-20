@@ -30,7 +30,15 @@ const lawyerSchema = new mongoose.Schema({
     }
   }],
   address: { type: String, trim: true },
-  profileComplete: { type: Boolean, default: true }, // For Google OAuth users who need to complete profile
+  // Professional Details fields
+  consultationFee: { type: String, trim: true },
+  location: { type: String, trim: true },
+  availability: { type: String, default: 'Available', enum: ['Available', 'Not Available'] },
+  specialization: { type: String, trim: true },
+  language: { type: String, trim: true },
+  bio: { type: String, trim: true },
+  testimonials: { type: String, trim: true },
+  profileComplete: { type: Boolean, default: true },
   profileImage: String
 });
 

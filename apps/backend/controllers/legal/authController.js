@@ -562,8 +562,10 @@ export const getProfile = async (req, res) => {
       userType:         user.userType,
       role:             user.role,
       contact_phone:    user.contact_phone,
+      phone:            user.phone,
       avatar:           user.avatar,
       bio:              user.bio,
+      address:          user.address,
       isEmailVerified:  user.isEmailVerified,
       isActive:         user.isActive,
       createdAt:        user.createdAt,
@@ -571,11 +573,17 @@ export const getProfile = async (req, res) => {
     };
 
     // Add type-specific fields to response
-    if (user.userType === 'attorney') {
+    if (user.userType === 'attorney' || user.role === 'lawyer') {
       userResponse.barNumber         = user.barNumber;
       userResponse.yearsOfExperience = user.yearsOfExperience;
       userResponse.practiceAreas     = user.practiceAreas;
       userResponse.specialties       = user.specialties;
+      userResponse.specialization    = user.specialization;
+      userResponse.consultationFee   = user.consultationFee;
+      userResponse.location          = user.location;
+      userResponse.availability      = user.availability;
+      userResponse.language          = user.language;
+      userResponse.testimonials      = user.testimonials;
     } else if (user.userType === 'firm') {
       userResponse.firmName           = user.firmName;
       userResponse.firmSize           = user.firmSize;
@@ -798,5 +806,86 @@ if (!user) {
   } catch (error) {
     console.error('Facebook login error:', error);
     res.status(500).json({ error: 'Facebook login failed', details: error.message });
+  }
+};
+
+export const updateProfile = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const updateData = req.body;
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const allowedFields = [
+      'phone', 'contact_phone', 'address', 'bio',
+      'specialization', 'yearsOfExperience', 'consultationFee',
+      'location', 'availability', 'language', 'testimonials'
+    ];
+
+    const filteredUpdateData = {};
+    Object.keys(updateData).forEach(key => {
+      if (allowedFields.includes(key) && updateData[key] !== undefined) {
+        filteredUpdateData[key] = updateData[key];
+      }
+    });
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      filteredUpdateData,
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const userResponse = {
+      _id:              updatedUser._id,
+      employeeId:       updatedUser.employeeId,
+      firstName:        updatedUser.firstName,
+      lastName:         updatedUser.lastName,
+      fullName:         updatedUser.fullName,
+      displayName:      updatedUser.displayName,
+      email:            updatedUser.email,
+      userType:         updatedUser.userType,
+      role:             updatedUser.role,
+      contact_phone:    updatedUser.contact_phone,
+      phone:            updatedUser.phone,
+      avatar:           updatedUser.avatar,
+      bio:              updatedUser.bio,
+      address:          updatedUser.address,
+      isEmailVerified:  updatedUser.isEmailVerified,
+      isActive:         updatedUser.isActive,
+      createdAt:        updatedUser.createdAt,
+      updatedAt:        updatedUser.updatedAt
+    };
+
+    if (updatedUser.userType === 'attorney' || updatedUser.role === 'lawyer') {
+      userResponse.barNumber         = updatedUser.barNumber;
+      userResponse.yearsOfExperience = updatedUser.yearsOfExperience;
+      userResponse.practiceAreas     = updatedUser.practiceAreas;
+      userResponse.specialties       = updatedUser.specialties;
+      userResponse.specialization    = updatedUser.specialization;
+      userResponse.consultationFee   = updatedUser.consultationFee;
+      userResponse.location          = updatedUser.location;
+      userResponse.availability      = updatedUser.availability;
+      userResponse.language          = updatedUser.language;
+      userResponse.testimonials      = updatedUser.testimonials;
+    }
+
+    res.json({ 
+      message: 'Profile updated successfully',
+      user: userResponse
+    });
+
+  } catch (error) {
+    console.error('Update profile error:', error);
+    res.status(500).json({ 
+      error: 'Failed to update profile', 
+      details: error.message 
+    });
   }
 };

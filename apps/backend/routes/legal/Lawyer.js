@@ -27,7 +27,15 @@ router.get('/', async (req, res) => {
   // Use real online status for lawyers and employees
   const withAvailability = lawyersAndFirms.map(user => ({
     ...user,
-    isOnline: (user.role === 'lawyer' || user.role === 'employee') ? onlineLawyers.has(user._id.toString()) : undefined
+    isOnline: (user.role === 'lawyer' || user.role === 'employee') ? onlineLawyers.has(user._id.toString()) : undefined,
+    // Ensure professional details are included
+    consultationFee: user.consultationFee,
+    location: user.location,
+    availability: user.availability,
+    specialization: user.specialization,
+    language: user.language,
+    bio: user.bio,
+    testimonials: user.testimonials
   }));
 
   res.json(withAvailability);

@@ -467,9 +467,10 @@ const FindLawyers = () => {
                     <div className="lawyer-location">
                       <FaMapMarkerAlt className="info-icon" />
                       <span>
-                        {lawyer.firmAddress ||
+                        {lawyer.location ||
+                          lawyer.firmAddress ||
                           lawyer.cityState ||
-                          lawyer.location ||
+                          lawyer.address ||
                           "N/A"}
                       </span>
                     </div>
@@ -519,7 +520,7 @@ const FindLawyers = () => {
 
                     <div className="lawyer-rate">
                       <span className="rate">
-                        ${lawyer.consultationFee || lawyer.hourlyRate || "N/A"}/hour
+                        {lawyer.consultationFee ? `$${lawyer.consultationFee}` : (lawyer.hourlyRate ? `$${lawyer.hourlyRate}/hour` : "N/A")}
                       </span>
                     </div>
 

@@ -1091,6 +1091,11 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
     const userId = req.user._id; // Changed from req.user.id to req.user._id
     const updates = { ...req.body };
 
+    console.log('=== PROFILE UPDATE DEBUG ===');
+    console.log('User ID:', userId);
+    console.log('Request body:', req.body);
+    console.log('Updates object:', updates);
+
     // If ID proof is uploaded, add its filename to updates
     if (req.file) {
       updates.idProof = req.file.filename;
@@ -1108,6 +1113,9 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
       return res.status(404).json({ message: 'User not found.' });
     }
 
+    console.log('Existing user role:', existingUser.role);
+    console.log('Updates to apply:', updates);
+
     // Use the appropriate model based on role for updates
     let user;
     if (existingUser.role === 'client') {
@@ -1119,6 +1127,15 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
     } else {
       // For other roles, use the base User model
       user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+    }
+
+    console.log('Updated user:', user ? 'Success' : 'Failed');
+    if (user) {
+      console.log('Updated user data:', {
+        consultationFee: user.consultationFee,
+        location: user.location,
+        availability: user.availability
+      });
     }
 
     if (!user) {
