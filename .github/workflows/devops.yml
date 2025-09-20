@@ -53,7 +53,8 @@ jobs:
         run: echo "✅ Running frontend tests, Jest" 
 
   build-backend:
-    needs: [lint, test-backend]
+    # needs: [lint, test-backend]
+    needs: [test-backend]
     name: Build & Push Backend
     runs-on: ubuntu-latest
     steps:
