@@ -2,7 +2,7 @@ import express from 'express';
 import { getProfile, updateProfile, googleLogin, googleSignup, listAllUsers, login, logout, register, facebookSignup, facebookLogin } from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import { upload } from '../middlewares/legal/multer.middleware.js';
-import User from '.../models/User.js';
+import User from '../models/User.js';
 
 
 const router = express.Router();
