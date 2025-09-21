@@ -12,7 +12,7 @@ WARP.md
 .env
 /env.local
 /apps/backend/.env
-
+.env
 # testing
 /coverage
 
