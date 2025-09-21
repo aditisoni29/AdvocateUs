@@ -1,5 +1,5 @@
 // services/twilioService.js
-import 'dotenv/config'; // ← this loads your .env into process.env
+// import 'dotenv/config';
 import twilio from 'twilio';
 
 const client = twilio(process.env.TWILIO_SID, process.env.TWILIO_AUTH_TOKEN);

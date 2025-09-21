@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import dotenv from 'dotenv';
+// import dotenv from 'dotenv';
 import { v2 as cloudinary } from 'cloudinary';
 import { fileURLToPath } from 'url';
 import ApiError from '../utils/ApiError.js';
@@ -8,7 +8,7 @@ import { ApiResponse } from '../utils/ApiRsponse.js';
 import Image from '../models/Image.models.js';
 import connectDB from '../db/index.js';
 
-dotenv.config();
+// dotenv.config();
 
 // ✅ Cloudinary Configuration
 cloudinary.config({
