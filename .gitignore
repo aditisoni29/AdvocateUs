@@ -9,6 +9,9 @@
 /apps/backend/uploads/
 /apps/backend/routes/uploads/
 WARP.md
+.env
+/env.local
+/apps/backend/.env
 
 # testing
 /coverage
