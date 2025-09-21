@@ -34,35 +34,35 @@
 // ENVIRONMENT GUARD CLAUSE
 // This block MUST be the first thing to run.
 // =================================================================
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+// import dotenv from 'dotenv';
+// import path from 'path';
+// import { fileURLToPath } from 'url';
 
-console.log(`--- Application Starting ---`);
-console.log(`Initial NODE_ENV: ${process.env.NODE_ENV}`);
+// console.log(`--- Application Starting ---`);
+// console.log(`Initial NODE_ENV: ${process.env.NODE_ENV}`);
 
-if (process.env.NODE_ENV !== 'production') {
-  console.log('✅ Development mode detected. Loading .env file.');
-  const __filename = fileURLToPath(import.meta.url);
-  const __dirname = path.dirname(__filename);
-  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
-} else {
-  console.log('✅ Production mode detected. Skipping .env file.');
-}
+// if (process.env.NODE_ENV !== 'production') {
+//   console.log('✅ Development mode detected. Loading .env file.');
+//   const __filename = fileURLToPath(import.meta.url);
+//   const __dirname = path.dirname(__filename);
+//   dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+// } else {
+//   console.log('✅ Production mode detected. Skipping .env file.');
+// }
 
-// Final check
-console.log(`MONGODB_URI is set: ${!!process.env.MONGODB_URI}`);
-console.log(`GMAIL_USER is set: ${!!process.env.GMAIL_USER}`);
+// // Final check
+// console.log(`MONGODB_URI is set: ${!!process.env.MONGODB_URI}`);
+// console.log(`GMAIL_USER is set: ${!!process.env.GMAIL_USER}`);
 
-if (process.env.NODE_ENV === 'production' && !process.env.MONGODB_URI) {
-  console.error(
-    '❌ FATAL ERROR: In production mode, but MONGODB_URI is not defined.'
-  );
-  console.error(
-    '❌ This indicates a problem with the environment variables provided by the host.'
-  );
-  process.exit(1); // Exit immediately with an error code
-}
+// if (process.env.NODE_ENV === 'production' && !process.env.MONGODB_URI) {
+//   console.error(
+//     '❌ FATAL ERROR: In production mode, but MONGODB_URI is not defined.'
+//   );
+//   console.error(
+//     '❌ This indicates a problem with the environment variables provided by the host.'
+//   );
+//   process.exit(1); // Exit immediately with an error code
+// }
 // =================================================================
 // END GUARD CLAUSE
 // =================================================================
