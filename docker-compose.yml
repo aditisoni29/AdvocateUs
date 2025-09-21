@@ -6,8 +6,9 @@ services:
     container_name: backend
     ports:
       - '5001:5001'
-    env_file:
-      - ./.env
+    command: npm run dev
+    # env_file:
+    #   - ./.env
 
   frontend:
     build: ./apps/frontend
