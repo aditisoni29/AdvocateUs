@@ -21,7 +21,7 @@
     "date-fns": "2.30.0",
     "dayjs": "^1.11.13",
     "dotenv": "^17.2.0",
-    "firebase": "^11.10.0",
+    "firebase": "^12.3.0",
     "framer-motion": "^12.23.0",
     "fs": "^0.0.1-security",
     "i18next": "^21.10.0",
