@@ -18,7 +18,7 @@ const makeDateTime = (dateISO, timeStr, timeZone) =>
  */
 export const getAvailability = async (req, res) => {
   const { lawyerId } = req.params;
-  const { date }     = req.query;
+  const { date } = req.query;
   if (!date) {
     return res.status(400).json({ message: 'Missing ?date=YYYY-MM-DD' });
   }
@@ -32,8 +32,8 @@ export const getAvailability = async (req, res) => {
     // 1) Load availability template for that weekday
     const dayOfWeek = dayjs(date).day(); // 0=Sunday…6=Saturday
     const availDoc = await LawyerAvailability.findOne({
-      lawyer_id:  lawyerId,
-      day_of_week: dayOfWeek
+      lawyer_id: lawyerId,
+      day_of_week: dayOfWeek,
     });
     if (!availDoc) {
       return res.json({ slots: [] });
@@ -41,33 +41,39 @@ export const getAvailability = async (req, res) => {
 
     // 2) Fetch existing appointments that overlap that date
     const dayStart = new Date(`${date}T00:00:00Z`);
-    const dayEnd   = new Date(`${date}T23:59:59Z`);
+    const dayEnd = new Date(`${date}T23:59:59Z`);
     const busy = await Appointment.find({
       lawyer_id: lawyerId,
-      status:    { $in: ['pending','confirmed'] },
+      status: { $in: ['pending', 'confirmed'] },
       $or: [
-        { start_datetime: { $lt: dayEnd }, end_datetime: { $gt: dayStart } }
-      ]
+        { start_datetime: { $lt: dayEnd }, end_datetime: { $gt: dayStart } },
+      ],
     }).select('start_datetime end_datetime mode');
 
     // 3) Build free slots by subtracting busy from template
-    const freeSlots = availDoc.available_slots.map(slotStr => {
-      // slotStr e.g. "10:00|video" or just "10:00"
-      const [time, mode] = slotStr.split('|');
-      const effectiveMode = mode || 'in-person'; // Default to 'in-person' if mode is missing
-      
-      // assume 30m default
-      const start = makeDateTime(date, time, availDoc.timezone || 'UTC');
-      const end   = dayjs(start).add(30, 'minute').toDate();
+    const freeSlots = availDoc.available_slots
+      .map((slotStr) => {
+        // slotStr e.g. "10:00|video" or just "10:00"
+        const [time, mode] = slotStr.split('|');
+        const effectiveMode = mode || 'in-person'; // Default to 'in-person' if mode is missing
 
-      // check overlap
-      const isBusy = busy.some(appt =>
-        appt.start_datetime < end && appt.end_datetime > start
-      );
-      return isBusy
-        ? null
-        : { start: time, end: dayjs(end).format('HH:mm'), mode: effectiveMode };
-    }).filter(Boolean);
+        // assume 30m default
+        const start = makeDateTime(date, time, availDoc.timezone || 'UTC');
+        const end = dayjs(start).add(30, 'minute').toDate();
+
+        // check overlap
+        const isBusy = busy.some(
+          (appt) => appt.start_datetime < end && appt.end_datetime > start
+        );
+        return isBusy
+          ? null
+          : {
+              start: time,
+              end: dayjs(end).format('HH:mm'),
+              mode: effectiveMode,
+            };
+      })
+      .filter(Boolean);
 
     return res.json({ slots: freeSlots });
   } catch (err) {

@@ -6,7 +6,7 @@ import {
   MimeType,
   PDFServices,
   SDKError,
-  ServicePrincipalCredentials
+  ServicePrincipalCredentials,
 } from '@adobe/pdfservices-node-sdk';
 import fs from 'fs';
 import path from 'path';
@@ -14,26 +14,28 @@ import { fileURLToPath } from 'url';
 import { uploadToS3 } from '../../middlewares/uploadS3.js';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname  = path.dirname(__filename);
+const __dirname = path.dirname(__filename);
 
 export const convertToPDF = async (req, res) => {
   try {
     const file = req.file;
     if (!file) {
-      return res.status(400).json({ error: 'No file uploaded for conversion.' });
+      return res
+        .status(400)
+        .json({ error: 'No file uploaded for conversion.' });
     }
     console.log(`📄 Converting "${file.originalname}" to PDF`);
 
     // 1) Credentials
     const credentials = new ServicePrincipalCredentials({
-      clientId:     process.env.ADOBE_CLIENT_ID,
-      clientSecret: process.env.ADOBE_CLIENT_SECRET
+      clientId: process.env.ADOBE_CLIENT_ID,
+      clientSecret: process.env.ADOBE_CLIENT_SECRET,
     });
 
     // 2) SDK instance
     const pdfServices = new PDFServices({
       credentials,
-      httpTimeout: 30000
+      httpTimeout: 30000,
     });
 
     // 3) Upload the source file
@@ -41,10 +43,16 @@ export const convertToPDF = async (req, res) => {
     const inputAsset = await pdfServices.upload({
       readStream: fs.createReadStream(file.path),
       mimeType:
-        file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? MimeType.DOCX
-      : file.mimetype === 'application/vnd.openxmlformats-officedocument.presentationml.presentation' ? MimeType.PPTX
-      : file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'  ? MimeType.XLSX
-      : MimeType.PDF
+        file.mimetype ===
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          ? MimeType.DOCX
+          : file.mimetype ===
+              'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+            ? MimeType.PPTX
+            : file.mimetype ===
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+              ? MimeType.XLSX
+              : MimeType.PDF,
     });
     console.log('✅ Upload complete');
 
@@ -58,12 +66,12 @@ export const convertToPDF = async (req, res) => {
     console.log('⏳ Waiting for conversion to finish…');
     const result = await pdfServices.getJobResult({
       pollingURL,
-      resultType: CreatePDFResult
+      resultType: CreatePDFResult,
     });
 
     // 6) Download the PDF
     const streamAsset = await pdfServices.getContent({
-      asset: result.result.asset
+      asset: result.result.asset,
     });
 
     // 7) Write to disk
@@ -90,14 +98,17 @@ export const convertToPDF = async (req, res) => {
 
     // 9) Respond
     return res.json({ message: 'Conversion successful', url: s3Url });
-
   } catch (err) {
     console.error('❌ PDF Conversion Error:', err);
     if (req.file?.path) fs.unlinkSync(req.file.path);
 
     if (err instanceof SDKError) {
-      return res.status(500).json({ error: 'Adobe SDK Error', details: err.message });
+      return res
+        .status(500)
+        .json({ error: 'Adobe SDK Error', details: err.message });
     }
-    return res.status(500).json({ error: 'PDF conversion failed', details: err.message });
+    return res
+      .status(500)
+      .json({ error: 'PDF conversion failed', details: err.message });
   }
 };

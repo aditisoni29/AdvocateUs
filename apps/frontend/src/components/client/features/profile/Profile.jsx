@@ -6,28 +6,29 @@ import './Profile.css';
 
 const Profile = () => {
   const { currentUser, updateProfile } = useAuth();
-  const { values, errors, touched, handleChange, handleBlur, handleSubmit } = useForm(
-    {
-      name: currentUser?.name || '',
-      email: currentUser?.email || '',
-      phone: currentUser?.phone || '',
-      address: currentUser?.address || '',
-    },
-    {
-      name: { required: true },
-      email: {
-        required: true,
-        pattern: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-        message: 'Invalid email address',
+  const { values, errors, touched, handleChange, handleBlur, handleSubmit } =
+    useForm(
+      {
+        name: currentUser?.name || '',
+        email: currentUser?.email || '',
+        phone: currentUser?.phone || '',
+        address: currentUser?.address || '',
       },
-      phone: {
-        pattern: /^[0-9]{10}$/,
-        message: 'Invalid phone number',
-      },
-    }
-  );
+      {
+        name: { required: true },
+        email: {
+          required: true,
+          pattern: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+          message: 'Invalid email address',
+        },
+        phone: {
+          pattern: /^[0-9]{10}$/,
+          message: 'Invalid phone number',
+        },
+      }
+    );
 
-  const onSubmit = async formData => {
+  const onSubmit = async (formData) => {
     try {
       await updateProfile(formData);
       // Show success message
@@ -51,7 +52,9 @@ const Profile = () => {
             onBlur={handleBlur}
             className={touched.name && errors.name ? 'error' : ''}
           />
-          {touched.name && errors.name && <div className="error-message">{errors.name}</div>}
+          {touched.name && errors.name && (
+            <div className="error-message">{errors.name}</div>
+          )}
         </div>
 
         <div className="form-group">
@@ -65,7 +68,9 @@ const Profile = () => {
             onBlur={handleBlur}
             className={touched.email && errors.email ? 'error' : ''}
           />
-          {touched.email && errors.email && <div className="error-message">{errors.email}</div>}
+          {touched.email && errors.email && (
+            <div className="error-message">{errors.email}</div>
+          )}
         </div>
 
         <div className="form-group">
@@ -79,7 +84,9 @@ const Profile = () => {
             onBlur={handleBlur}
             className={touched.phone && errors.phone ? 'error' : ''}
           />
-          {touched.phone && errors.phone && <div className="error-message">{errors.phone}</div>}
+          {touched.phone && errors.phone && (
+            <div className="error-message">{errors.phone}</div>
+          )}
         </div>
 
         <div className="form-group">

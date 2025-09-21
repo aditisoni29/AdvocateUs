@@ -2,20 +2,23 @@
 
 import AWS from 'aws-sdk';
 import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+// import path from 'path';
+// import { fileURLToPath } from 'url';
 
 // Load env early
-import dotenv from 'dotenv';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// import dotenv from 'dotenv';
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
-dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Adjust path if needed
-console.log("[DEBUG] AWS_REGION at runtime (uploadS3.js):", process.env.AWS_REGION);
+// dotenv.config({ path: path.resolve(__dirname, '../../../.env') }); // Adjust path if needed
+// console.log(
+//   '[DEBUG] AWS_REGION at runtime (uploadS3.js):',
+//   process.env.AWS_REGION
+// );
 // Configure AWS SDK
 const s3 = new AWS.S3({
-  accessKeyId: process.env.AWS_ACCESS_KEY_ID,        // match your .env keys
-  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY, 
+  accessKeyId: process.env.AWS_ACCESS_KEY_ID, // match your .env keys
+  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
   region: process.env.AWS_REGION,
   signatureVersion: 'v4', // Ensure AWS4-HMAC-SHA256 is used
 });
@@ -34,7 +37,7 @@ export async function uploadToS3(filePath, key) {
     Key: key,
     Body: fileContent,
     ContentType: 'application/pdf',
-    ACL: 'public-read'
+    ACL: 'public-read',
   };
 
   const { Location } = await s3.upload(params).promise();

@@ -2,19 +2,21 @@ import React from 'react';
 import styled from 'styled-components';
 
 const ProgressContainer = styled.div`
-  position: ${props => props.inline ? 'relative' : 'fixed'};
-  top: ${props => props.inline ? 'auto' : '0'};
-  left: ${props => props.inline ? 'auto' : '0'};
-  right: ${props => props.inline ? 'auto' : '0'};
-  z-index: ${props => props.inline ? 'auto' : '1000'};
+  position: ${(props) => (props.inline ? 'relative' : 'fixed')};
+  top: ${(props) => (props.inline ? 'auto' : '0')};
+  left: ${(props) => (props.inline ? 'auto' : '0')};
+  right: ${(props) => (props.inline ? 'auto' : '0')};
+  z-index: ${(props) => (props.inline ? 'auto' : '1000')};
   background: white;
-  border-bottom: ${props => props.inline ? 'none' : '1px solid var(--gray-light)'};
+  border-bottom: ${(props) =>
+    props.inline ? 'none' : '1px solid var(--gray-light)'};
   padding: 0.75rem 0;
-  box-shadow: ${props => props.inline ? 'none' : '0 2px 8px rgba(0, 0, 0, 0.1)'};
-  backdrop-filter: ${props => props.inline ? 'none' : 'blur(10px)'};
-  border-radius: ${props => props.inline ? '8px' : '0'};
-  margin-bottom: ${props => props.inline ? '1rem' : '0'};
-  
+  box-shadow: ${(props) =>
+    props.inline ? 'none' : '0 2px 8px rgba(0, 0, 0, 0.1)'};
+  backdrop-filter: ${(props) => (props.inline ? 'none' : 'blur(10px)')};
+  border-radius: ${(props) => (props.inline ? '8px' : '0')};
+  margin-bottom: ${(props) => (props.inline ? '1rem' : '0')};
+
   @media (max-width: 768px) {
     padding: 0.5rem 0;
   }
@@ -24,7 +26,7 @@ const ProgressWrapper = styled.div`
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
-  
+
   @media (max-width: 768px) {
     padding: 0 0.75rem;
   }
@@ -59,7 +61,7 @@ const ProgressBar = styled.div`
     z-index: 2;
     transform: translateY(-50%);
     border-radius: 2px;
-    width: ${props => props.progress}%;
+    width: ${(props) => props.progress}%;
     transition: width 0.3s ease;
   }
 `;
@@ -145,19 +147,19 @@ const ProgressText = styled.div`
   font-size: 0.875rem;
   font-weight: 500;
   margin-bottom: 0.5rem;
-  
+
   @media (max-width: 768px) {
     font-size: 0.75rem;
     margin-bottom: 0.25rem;
   }
 `;
 
-const ProgressBarComponent = ({ 
-  steps, 
-  currentStep, 
-  title = "Signup Progress",
+const ProgressBarComponent = ({
+  steps,
+  currentStep,
+  title = 'Signup Progress',
   showPercentage = true,
-  inline = false
+  inline = false,
 }) => {
   const progress = ((currentStep - 1) / (steps.length - 1)) * 100;
 
@@ -173,7 +175,7 @@ const ProgressBarComponent = ({
             const stepNumber = index + 1;
             const isActive = stepNumber === currentStep;
             const isCompleted = stepNumber < currentStep;
-            
+
             return (
               <ProgressStep
                 key={stepNumber}

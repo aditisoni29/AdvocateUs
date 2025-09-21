@@ -1,7 +1,15 @@
 import React from 'react';
 import { GoogleLogin as GoogleOAuthLogin } from '@react-oauth/google';
 
-const GoogleLogin = ({ onSuccess, onError, isLoading, setIsLoading, width = "100%", text = "signup_with", size = "large" }) => {
+const GoogleLogin = ({
+  onSuccess,
+  onError,
+  isLoading,
+  setIsLoading,
+  width = '100%',
+  text = 'signup_with',
+  size = 'large',
+}) => {
   return (
     <div style={{ width: width }}>
       <GoogleOAuthLogin
@@ -17,4 +25,4 @@ const GoogleLogin = ({ onSuccess, onError, isLoading, setIsLoading, width = "100
   );
 };
 
-export default GoogleLogin; 
+export default GoogleLogin;

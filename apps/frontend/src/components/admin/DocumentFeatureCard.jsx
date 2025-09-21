@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 
 function isValidObjectId(id) {
   return /^[a-f\d]{24}$/i.test(id);
@@ -8,22 +8,22 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId }) => {
   const navigate = useNavigate();
 
   const routeMap = {
-    "View PDF": docId ? `/admin/view-document/${docId}` : null,
-    "Convert File": "/convert",
-    "Manage PDFs": "/merge-split",
-    "Start Signing": "/sign",
-    "Generate Doc": "/generate",
-    "View History": docId ? `/versions/${docId}` : null,
-    "Collaborate": "/collaborate",
-    "Capture File": "/capture",
-    "Upload": "/upload",
+    'View PDF': docId ? `/admin/view-document/${docId}` : null,
+    'Convert File': '/convert',
+    'Manage PDFs': '/merge-split',
+    'Start Signing': '/sign',
+    'Generate Doc': '/generate',
+    'View History': docId ? `/versions/${docId}` : null,
+    Collaborate: '/collaborate',
+    'Capture File': '/capture',
+    Upload: '/upload',
   };
 
   const handleCardClick = (e) => {
     addRipple(e);
     const route = routeMap[action];
-    if (!route || (action === "View PDF" && !isValidObjectId(docId))) {
-      alert("Please select a valid document first");
+    if (!route || (action === 'View PDF' && !isValidObjectId(docId))) {
+      alert('Please select a valid document first');
       return;
     }
     navigate(route);
@@ -33,8 +33,8 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId }) => {
     e.stopPropagation();
     addRipple(e);
     const route = routeMap[action];
-    if (!route || (action === "View PDF" && !isValidObjectId(docId))) {
-      alert("Please select a valid document first");
+    if (!route || (action === 'View PDF' && !isValidObjectId(docId))) {
+      alert('Please select a valid document first');
       return;
     }
     navigate(route);

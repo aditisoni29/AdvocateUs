@@ -8,7 +8,9 @@ const { ObjectId } = mongoose.Types;
 // GET /api/rules
 router.get('/', async (req, res, next) => {
   try {
-    const rules = await Rule.find({ ownerId: req.user.id }).sort({ createdAt: -1 });
+    const rules = await Rule.find({ ownerId: req.user.id }).sort({
+      createdAt: -1,
+    });
     res.json(rules);
   } catch (err) {
     next(err);
@@ -20,10 +22,15 @@ router.get('/', async (req, res, next) => {
 router.post('/', async (req, res, next) => {
   try {
     const { sourceType, condition, folder } = req.body;
-    if (!['email','whatsapp'].includes(sourceType)) {
+    if (!['email', 'whatsapp'].includes(sourceType)) {
       return res.status(400).json({ message: 'Invalid sourceType.' });
     }
-    const rule = await Rule.create({ ownerId: req.user.id, sourceType, condition, folder });
+    const rule = await Rule.create({
+      ownerId: req.user.id,
+      sourceType,
+      condition,
+      folder,
+    });
     res.status(201).json(rule);
   } catch (err) {
     next(err);
@@ -35,7 +42,8 @@ router.post('/', async (req, res, next) => {
 router.patch('/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
-    if (!ObjectId.isValid(id)) return res.status(400).json({ message: 'Invalid rule ID.' });
+    if (!ObjectId.isValid(id))
+      return res.status(400).json({ message: 'Invalid rule ID.' });
     const update = {};
     if (req.body.condition) update.condition = req.body.condition;
     if (req.body.folder) update.folder = req.body.folder;
@@ -55,9 +63,11 @@ router.patch('/:id', async (req, res, next) => {
 router.delete('/:id', async (req, res, next) => {
   try {
     const { id } = req.params;
-    if (!ObjectId.isValid(id)) return res.status(400).json({ message: 'Invalid rule ID.' });
+    if (!ObjectId.isValid(id))
+      return res.status(400).json({ message: 'Invalid rule ID.' });
     const result = await Rule.deleteOne({ _id: id, ownerId: req.user.id });
-    if (!result.deletedCount) return res.status(404).json({ message: 'Rule not found.' });
+    if (!result.deletedCount)
+      return res.status(404).json({ message: 'Rule not found.' });
     res.json({ success: true });
   } catch (err) {
     next(err);
@@ -65,7 +75,6 @@ router.delete('/:id', async (req, res, next) => {
 });
 
 export default router;
-
 
 // Integration in webhook intake (e.g., in routes/documents.js)
 

@@ -31,7 +31,9 @@ export const UserProfileProvider = ({ children }) => {
         } catch (err) {
           console.error('Failed to fetch user profile:', err);
           console.error('User profile fetch error details:', err);
-          setProfileError(err.response?.data?.message || 'Failed to load profile');
+          setProfileError(
+            err.response?.data?.message || 'Failed to load profile'
+          );
           setUserProfile(null); // Clear profile on error
         } finally {
           setProfileLoading(false);
@@ -57,7 +59,8 @@ export const UserProfileProvider = ({ children }) => {
       return { success: true, user: response.data.user };
     } catch (err) {
       console.error('Failed to update user profile:', err);
-      const errorMessage = err.response?.data?.message || 'Failed to update profile';
+      const errorMessage =
+        err.response?.data?.message || 'Failed to update profile';
       setProfileError(errorMessage);
       return { success: false, message: errorMessage };
     } finally {
@@ -72,7 +75,11 @@ export const UserProfileProvider = ({ children }) => {
     updateUserProfile,
   };
 
-  return <UserProfileContext.Provider value={value}>{children}</UserProfileContext.Provider>;
+  return (
+    <UserProfileContext.Provider value={value}>
+      {children}
+    </UserProfileContext.Provider>
+  );
 };
 
-export default UserProfileProvider; 
+export default UserProfileProvider;

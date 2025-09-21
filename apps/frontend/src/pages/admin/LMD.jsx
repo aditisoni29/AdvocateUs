@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { FaChevronDown, FaCircle, FaEnvelope, FaLinkedinIn, FaTwitter,FaUserPlus } from 'react-icons/fa';
+import {
+  FaChevronDown,
+  FaCircle,
+  FaEnvelope,
+  FaLinkedinIn,
+  FaTwitter,
+  FaUserPlus,
+} from 'react-icons/fa';
 import styled, { createGlobalStyle } from 'styled-components';
 import image from '../../assets/images/law-office.jpg';
 import NotificationsTab from '../../components/admin/NotificationsTab.jsx';
@@ -8,8 +15,8 @@ import ProfileTab from '../../components/admin/ProfileTab.jsx';
 import TasksTab from '../../components/admin/TasksTab.jsx';
 import { useSocket } from '../../context/SocketContext';
 import api from '../../services/legal/axios.js';
-import { Link } from "react-router-dom";
-// import { FaChevronDown, FaCircle, FaUserPlus } from "react-icons/fa"; 
+import { Link } from 'react-router-dom';
+// import { FaChevronDown, FaCircle, FaUserPlus } from "react-icons/fa";
 const GlobalStyle = createGlobalStyle`
 
   body {
@@ -60,7 +67,9 @@ const AttorneysPage = styled.div`
 `;
 
 const AttorneysHero = styled.section`
-  background: linear-gradient(rgba(26, 54, 93, 0.6), rgba(26, 54, 93, 0.65)), url(${image});
+  background:
+    linear-gradient(rgba(26, 54, 93, 0.6), rgba(26, 54, 93, 0.65)),
+    url(${image});
   background-size: cover;
   background-position: center;
   height: 450px;
@@ -92,7 +101,7 @@ const AttorneysHero = styled.section`
 
   @media (max-width: 768px) {
     height: 350px;
-    
+
     h1 {
       font-size: 2.4rem;
     }
@@ -100,7 +109,7 @@ const AttorneysHero = styled.section`
 
   @media (max-width: 480px) {
     height: 300px;
-    
+
     h1 {
       font-size: 2rem;
     }
@@ -241,12 +250,12 @@ const BackButton = styled.button`
   color: var(--primary);
   font-size: 1rem;
   cursor: pointer;
-  &:hover { text-decoration: underline; }
+  &:hover {
+    text-decoration: underline;
+  }
 `;
 
 // Make DetailCardContent narrower & centered
-
-
 
 const FilterGroup = styled.div`
   position: relative;
@@ -289,7 +298,7 @@ const FilterHeader = styled.button`
   align-items: center;
   justify-content: space-between;
   transition: all 0.2s ease;
-  
+
   &:hover {
     border-color: var(--primary-light);
   }
@@ -327,7 +336,7 @@ const DropdownMenu = styled.div`
   z-index: 10;
   max-height: 300px;
   overflow-y: auto;
-  display: ${props => props.$isOpen ? 'block' : 'none'};
+  display: ${(props) => (props.$isOpen ? 'block' : 'none')};
 `;
 
 const DropdownItem = styled.button`
@@ -383,11 +392,11 @@ const OnlineStatus = styled.span`
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  
+
   &.online {
     color: #2ecc71;
   }
-  
+
   &.offline {
     color: #e74c3c;
   }
@@ -399,11 +408,11 @@ const AttorneyStatusBadge = styled.span`
   gap: 0.3rem;
   font-size: 0.8rem;
   margin-left: 0.5rem;
-  
+
   &.online {
     color: #2ecc71;
   }
-  
+
   &.offline {
     color: #e74c3c;
   }
@@ -441,7 +450,9 @@ const AttorneyCard = styled.article`
   border-radius: 10px;
   overflow: hidden;
   box-shadow: var(--shadow);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   border: 1px solid var(--gray-medium);
   display: flex;
   flex-direction: column;
@@ -626,8 +637,8 @@ const AttorneyDetailCard = styled.div`
   justify-content: center;
   z-index: 1000;
   padding: 2rem;
-  opacity: ${props => props.$isOpen ? 1 : 0};
-  visibility: ${props => props.$isOpen ? 'visible' : 'hidden'};
+  opacity: ${(props) => (props.$isOpen ? 1 : 0)};
+  visibility: ${(props) => (props.$isOpen ? 'visible' : 'hidden')};
   transition: all 0.3s ease;
 
   @media (max-width: 768px) {
@@ -648,11 +659,17 @@ const DetailCardContent = styled.div`
   overflow-y: auto;
   position: relative;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  animation: ${props => props.$isOpen ? 'fadeInUp 0.4s ease' : 'none'};
+  animation: ${(props) => (props.$isOpen ? 'fadeInUp 0.4s ease' : 'none')};
 
   @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @media (max-width: 768px) {
@@ -670,7 +687,7 @@ const DetailCardHeader = styled.div`
   top: 0;
   background-color: white;
   z-index: 1;
-  
+
   h3 {
     font-size: 1.8rem;
     margin: 0;
@@ -739,7 +756,7 @@ const DetailCardImage = styled.div`
   border-radius: 8px;
   overflow: hidden;
   height: 350px;
-  
+
   img {
     width: 100%;
     height: 100%;
@@ -835,8 +852,9 @@ const DetailList = styled.dl`
 
   @media (max-width: 480px) {
     gap: 0.4rem 0.8rem;
-    
-    dt, dd {
+
+    dt,
+    dd {
       font-size: 0.9rem;
     }
   }
@@ -882,7 +900,7 @@ const SocialLinks = styled.div`
 
   @media (max-width: 480px) {
     gap: 0.8rem;
-    
+
     a {
       font-size: 1.3rem;
     }
@@ -978,44 +996,42 @@ const TeamCTA = styled.section`
   }
 `;
 
-
-
 // — your GlobalStyle and all styled-components (copy from your AttorneyCardStyles) —
 /* … */
 
-const   OurAttorneys = () => {
-  const [lawyers, setLawyers]       = useState([]);
-  const [loading, setLoading]       = useState(true);
-  const [sortDropdownOpen, setSortDropdownOpen]     = useState(false);
+const OurAttorneys = () => {
+  const [lawyers, setLawyers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
-  const [error, setError]           = useState(null);
-  const [sortBy, setSortBy]         = useState('name-asc');
-  const [filterBy, setFilterBy]     = useState('all');
+  const [error, setError] = useState(null);
+  const [sortBy, setSortBy] = useState('name-asc');
+  const [filterBy, setFilterBy] = useState('all');
   const [selectedLawyer, setSelectedLawyer] = useState(null);
-  const [activeTab, setActiveTab]   = useState('profile');
+  const [activeTab, setActiveTab] = useState('profile');
   const sortRef = useRef();
   const filterRef = useRef();
   const [onlineStatuses, setOnlineStatuses] = useState({});
   const { socket, isConnected } = useSocket();
 
-
   console.log('LMD.jsx render', { selectedLawyer, activeTab });
 
   useEffect(() => {
-    console.log("lawyerDashboard mounted");
-    api.get('/lawyers')
-      .then(res => {
+    console.log('lawyerDashboard mounted');
+    api
+      .get('/lawyers')
+      .then((res) => {
         let arr = Array.isArray(res.data) ? res.data : res.data.lawyers || [];
         console.log('Fetched lawyers/employees data:', arr);
         // Normalize _id for online status tracking
-        arr = arr.map(lawyer => ({
+        arr = arr.map((lawyer) => ({
           ...lawyer,
-          _id: lawyer._id || lawyer.id
+          _id: lawyer._id || lawyer.id,
         }));
         console.log('Normalized lawyers/employees data:', arr);
         setLawyers(arr);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('Error fetching lawyers:', err);
         setError(err.message);
       })
@@ -1023,33 +1039,43 @@ const   OurAttorneys = () => {
   }, []);
 
   useEffect(() => {
-    console.log('LMD socket useEffect - isConnected:', isConnected, 'socket:', socket);
+    console.log(
+      'LMD socket useEffect - isConnected:',
+      isConnected,
+      'socket:',
+      socket
+    );
     if (!isConnected) return;
     const handleLawyerStatusChanged = ({ lawyerId, status }) => {
       console.log('Received lawyerStatusChanged:', lawyerId, status);
-      setLawyers(prev =>
-        prev.map(l =>
+      setLawyers((prev) =>
+        prev.map((l) =>
           l._id === lawyerId ? { ...l, isOnline: status === 'online' } : l
         )
       );
     };
-    
+
     const handleEmployeeStatusChanged = ({ employeeId, status }) => {
       console.log('Received employeeStatusChanged:', employeeId, status);
       console.log('Current lawyers state before update:', lawyers);
-      setLawyers(prev => {
-        const updated = prev.map(l => {
-          console.log(`Comparing ${l._id} with ${employeeId}:`, l._id === employeeId);
-          return l._id === employeeId ? { ...l, isOnline: status === 'online' } : l;
+      setLawyers((prev) => {
+        const updated = prev.map((l) => {
+          console.log(
+            `Comparing ${l._id} with ${employeeId}:`,
+            l._id === employeeId
+          );
+          return l._id === employeeId
+            ? { ...l, isOnline: status === 'online' }
+            : l;
         });
         console.log('Updated lawyers state:', updated);
         return updated;
       });
     };
-    
+
     socket.on('lawyerStatusChanged', handleLawyerStatusChanged);
     socket.on('employeeStatusChanged', handleEmployeeStatusChanged);
-    
+
     return () => {
       socket.off('lawyerStatusChanged', handleLawyerStatusChanged);
       socket.off('employeeStatusChanged', handleEmployeeStatusChanged);
@@ -1060,29 +1086,36 @@ const   OurAttorneys = () => {
   const sorted = [...lawyers].sort((a, b) => {
     const aName = a.firstName || a.name || '';
     const bName = b.firstName || b.name || '';
-    if (sortBy === 'name-asc')   return aName.localeCompare(bName);
-    if (sortBy === 'name-desc')  return bName.localeCompare(aName);
-    if (sortBy === 'exp-high')   return (b.yearsOfExperience||0) - (a.yearsOfExperience||0);
-    if (sortBy === 'exp-low')    return (a.yearsOfExperience||0) - (b.yearsOfExperience||0);
+    if (sortBy === 'name-asc') return aName.localeCompare(bName);
+    if (sortBy === 'name-desc') return bName.localeCompare(aName);
+    if (sortBy === 'exp-high')
+      return (b.yearsOfExperience || 0) - (a.yearsOfExperience || 0);
+    if (sortBy === 'exp-low')
+      return (a.yearsOfExperience || 0) - (b.yearsOfExperience || 0);
     return 0;
   });
 
   // filter
-  const filtered = sorted.filter(l => {
-    if (filterBy === 'online')   return l.isOnline;
-    if (filterBy === 'offline')  return !l.isOnline;
-    if (filterBy === 'senior')   return (l.yearsOfExperience||0) >= 10;
-    if (filterBy === 'junior')   return (l.yearsOfExperience||0) < 10;
+  const filtered = sorted.filter((l) => {
+    if (filterBy === 'online') return l.isOnline;
+    if (filterBy === 'offline') return !l.isOnline;
+    if (filterBy === 'senior') return (l.yearsOfExperience || 0) >= 10;
+    if (filterBy === 'junior') return (l.yearsOfExperience || 0) < 10;
     return true;
   });
 
-  const onlineCount = lawyers.filter(l => l.isOnline).length;
+  const onlineCount = lawyers.filter((l) => l.isOnline).length;
 
   const selectLawyer = (l) => {
     console.log('selectLawyer called with:', l);
     setSelectedLawyer(l);
     setActiveTab('profile');
-    console.log('After selectLawyer: selectedLawyer', l, 'activeTab', 'profile');
+    console.log(
+      'After selectLawyer: selectedLawyer',
+      l,
+      'activeTab',
+      'profile'
+    );
   };
   const closeDetail = () => {
     console.log('closeDetail called');
@@ -1090,11 +1123,11 @@ const   OurAttorneys = () => {
   };
 
   if (loading) return <p>Loading…</p>;
-  if (error)   return <p style={{ color: 'red' }}>Error: {error}</p>;
+  if (error) return <p style={{ color: 'red' }}>Error: {error}</p>;
 
   return (
     <>
-      <GlobalStyle/>
+      <GlobalStyle />
       <AttorneysPage>
         <AttorneysHero>
           <HeroContent>
@@ -1105,176 +1138,198 @@ const   OurAttorneys = () => {
         <AttorneysContainer>
           {/* only show filters + status when no card is selected */}
           {!selectedLawyer && (
+            // FaUserPlus is optional, just for icon
 
-// FaUserPlus is optional, just for icon
+            <>
+              <FilterControls
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '16px', // ✅ consistent spacing between groups
+                  flexWrap: 'wrap',
+                }}
+              >
+                {/* 🔹 Sort By */}
+                <FilterGroup ref={sortRef}>
+                  <FilterLabel>Sort by:</FilterLabel>
+                  <FilterSelect>
+                    <FilterHeader
+                      onClick={() => setSortDropdownOpen((o) => !o)}
+                    >
+                      {
+                        {
+                          'name-asc': 'Name A–Z',
+                          'name-desc': 'Name Z–A',
+                          'exp-high': 'Experience High→Low',
+                          'exp-low': 'Experience Low→High',
+                        }[sortBy]
+                      }
+                      <FaChevronDown />
+                    </FilterHeader>
+                    <DropdownMenu $isOpen={sortDropdownOpen}>
+                      {[
+                        ['name-asc', 'Name (A–Z)'],
+                        ['name-desc', 'Name (Z–A)'],
+                        ['exp-high', 'Experience (High→Low)'],
+                        ['exp-low', 'Experience (Low→High)'],
+                      ].map(([val, label]) => (
+                        <DropdownItem
+                          key={val}
+                          className={sortBy === val ? 'active' : ''}
+                          onClick={() => {
+                            setSortBy(val);
+                            setSortDropdownOpen(false);
+                          }}
+                        >
+                          {label}
+                        </DropdownItem>
+                      ))}
+                    </DropdownMenu>
+                  </FilterSelect>
+                </FilterGroup>
 
-<>
-  <FilterControls
-    style={{
-      display: "flex",
-      alignItems: "center",
-      gap: "16px", // ✅ consistent spacing between groups
-      flexWrap: "wrap",
-    }}
-  >
-    {/* 🔹 Sort By */}
-    <FilterGroup ref={sortRef}>
-      <FilterLabel>Sort by:</FilterLabel>
-      <FilterSelect>
-        <FilterHeader onClick={() => setSortDropdownOpen(o => !o)}>
-          {{
-            "name-asc": "Name A–Z",
-            "name-desc": "Name Z–A",
-            "exp-high": "Experience High→Low",
-            "exp-low": "Experience Low→High",
-          }[sortBy]}
-          <FaChevronDown />
-        </FilterHeader>
-        <DropdownMenu $isOpen={sortDropdownOpen}>
-          {[
-            ["name-asc", "Name (A–Z)"],
-            ["name-desc", "Name (Z–A)"],
-            ["exp-high", "Experience (High→Low)"],
-            ["exp-low", "Experience (Low→High)"],
-          ].map(([val, label]) => (
-            <DropdownItem
-              key={val}
-              className={sortBy === val ? "active" : ""}
-              onClick={() => {
-                setSortBy(val);
-                setSortDropdownOpen(false);
-              }}
-            >
-              {label}
-            </DropdownItem>
-          ))}
-        </DropdownMenu>
-      </FilterSelect>
-    </FilterGroup>
+                {/* 🔹 Filter By */}
+                <FilterGroup ref={filterRef}>
+                  <FilterLabel>Filter by:</FilterLabel>
+                  <FilterSelect>
+                    <FilterHeader
+                      onClick={() => setFilterDropdownOpen((o) => !o)}
+                    >
+                      {
+                        {
+                          all: 'All Attorneys',
+                          online: 'Online',
+                          offline: 'Offline',
+                          senior: 'Senior (≥10)',
+                          junior: 'Junior (<10)',
+                        }[filterBy]
+                      }
+                      <FaChevronDown />
+                    </FilterHeader>
+                    <DropdownMenu $isOpen={filterDropdownOpen}>
+                      {[
+                        ['all', 'All Attorneys'],
+                        ['online', 'Online'],
+                        ['offline', 'Offline'],
+                        ['senior', 'Senior (≥10 yrs)'],
+                        ['junior', 'Junior (<10 yrs)'],
+                      ].map(([val, label]) => (
+                        <DropdownItem
+                          key={val}
+                          className={filterBy === val ? 'active' : ''}
+                          onClick={() => {
+                            setFilterBy(val);
+                            setFilterDropdownOpen(false);
+                          }}
+                        >
+                          {label}
+                        </DropdownItem>
+                      ))}
+                    </DropdownMenu>
+                  </FilterSelect>
+                </FilterGroup>
 
-    {/* 🔹 Filter By */}
-    <FilterGroup ref={filterRef}>
-      <FilterLabel>Filter by:</FilterLabel>
-      <FilterSelect>
-        <FilterHeader onClick={() => setFilterDropdownOpen(o => !o)}>
-          {{
-            all: "All Attorneys",
-            online: "Online",
-            offline: "Offline",
-            senior: "Senior (≥10)",
-            junior: "Junior (<10)",
-          }[filterBy]}
-          <FaChevronDown />
-        </FilterHeader>
-        <DropdownMenu $isOpen={filterDropdownOpen}>
-          {[
-            ["all", "All Attorneys"],
-            ["online", "Online"],
-            ["offline", "Offline"],
-            ["senior", "Senior (≥10 yrs)"],
-            ["junior", "Junior (<10 yrs)"],
-          ].map(([val, label]) => (
-            <DropdownItem
-              key={val}
-              className={filterBy === val ? "active" : ""}
-              onClick={() => {
-                setFilterBy(val);
-                setFilterDropdownOpen(false);
-              }}
-            >
-              {label}
-            </DropdownItem>
-          ))}
-        </DropdownMenu>
-      </FilterSelect>
-    </FilterGroup>
+                {/* 🔹 Invite Employee */}
+                <FilterGroup>
+                  <Link
+                    to="/admin/invite-employee"
+                    className="invite-btn"
+                    style={{
+                      marginTop: '24px', // ✅ aligns with dropdowns
+                      marginLeft: '88px', // ✅ pushes to right
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      height: '40px',
+                      gap: '6px',
+                      padding: '6px 12px', // ✅ same vertical rhythm as dropdowns
+                      background: '#2563eb',
+                      color: '#fff',
+                      borderRadius: '6px',
+                      textDecoration: 'none',
+                      fontWeight: '500',
+                      fontSize: '14px',
+                      whiteSpace: 'nowrap',
+                      lineHeight: '1.2',
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                      transition: 'background 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = '#1d4ed8';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = '#2563eb';
+                    }}
+                  >
+                    <FaUserPlus size={14} /> Invite Employee
+                  </Link>
+                </FilterGroup>
+              </FilterControls>
 
-    {/* 🔹 Invite Employee */}
-    <FilterGroup>
-      <Link
-        to="/admin/invite-employee"
-        className="invite-btn"
-        style={{
-          marginTop: "24px", // ✅ aligns with dropdowns
-          marginLeft: "88px", // ✅ pushes to right
-          display: "inline-flex",
-          alignItems: "center",
-          height: "40px",
-          gap: "6px",
-          padding: "6px 12px", // ✅ same vertical rhythm as dropdowns
-          background: "#2563eb",
-          color: "#fff",
-          borderRadius: "6px",
-          textDecoration: "none",
-          fontWeight: "500",
-          fontSize: "14px",
-          whiteSpace: "nowrap",
-          lineHeight: "1.2",
-          boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-          transition: "background 0.2s ease",
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = "#1d4ed8";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = "#2563eb";
-        }}
-      >
-        <FaUserPlus size={14} /> Invite Employee
-      </Link>
-    </FilterGroup>
-  </FilterControls>
-
-  {/* 🔹 Availability Status */}
-  <StatusIndicator
-    style={{
-      marginTop: "12px", // ✅ clear spacing from filters
-      display: "flex",
-      alignItems: "center",
-      gap: "8px",
-      fontSize: "14px",
-      color: "#374151",
-    }}
-  >
-    <span>Availability:</span>
-    <OnlineStatus className="online">
-      <FaCircle /> {onlineCount} Online
-    </OnlineStatus>
-    <span>•</span>
-    <OnlineStatus className="offline">
-      <FaCircle /> {lawyers.length - onlineCount} Offline
-    </OnlineStatus>
-  </StatusIndicator>
-</>
-
+              {/* 🔹 Availability Status */}
+              <StatusIndicator
+                style={{
+                  marginTop: '12px', // ✅ clear spacing from filters
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontSize: '14px',
+                  color: '#374151',
+                }}
+              >
+                <span>Availability:</span>
+                <OnlineStatus className="online">
+                  <FaCircle /> {onlineCount} Online
+                </OnlineStatus>
+                <span>•</span>
+                <OnlineStatus className="offline">
+                  <FaCircle /> {lawyers.length - onlineCount} Offline
+                </OnlineStatus>
+              </StatusIndicator>
+            </>
           )}
 
           {/* grid vs detail */}
           {!selectedLawyer ? (
             <AttorneysGrid>
-              {filtered.map(l => (
+              {filtered.map((l) => (
                 <AttorneyCard key={l._id} onClick={() => selectLawyer(l)}>
                   <AttorneyImageContainer>
                     <AttorneyImage
-                      src={l.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(l.firstName + ' ' + l.lastName) + '&background=1a365d&color=fff&size=256&font-size=0.3'}
+                      src={
+                        l.avatar ||
+                        'https://ui-avatars.com/api/?name=' +
+                          encodeURIComponent(l.firstName + ' ' + l.lastName) +
+                          '&background=1a365d&color=fff&size=256&font-size=0.3'
+                      }
                       alt={`${l.firstName} ${l.lastName}`}
                     />
                     <AttorneySocial>
-                      <a href={`mailto:${l.email}`}><FaEnvelope/></a>
-                      <a href="#"><FaLinkedinIn/></a>
-                      <a href="#"><FaTwitter/></a>
+                      <a href={`mailto:${l.email}`}>
+                        <FaEnvelope />
+                      </a>
+                      <a href="#">
+                        <FaLinkedinIn />
+                      </a>
+                      <a href="#">
+                        <FaTwitter />
+                      </a>
                     </AttorneySocial>
                   </AttorneyImageContainer>
                   <AttorneyInfo>
                     <h3>
                       {l.name || `${l.firstName || ''} ${l.lastName || ''}`}
-                      <AttorneyStatusBadge className={l.isOnline ? 'online' : 'offline'}>
-                        <FaCircle size={8}/> {l.isOnline ? 'Online' : 'Offline'}
+                      <AttorneyStatusBadge
+                        className={l.isOnline ? 'online' : 'offline'}
+                      >
+                        <FaCircle size={8} />{' '}
+                        {l.isOnline ? 'Online' : 'Offline'}
                       </AttorneyStatusBadge>
                     </h3>
                     <AttorneyTitle>{l.practiceAreas?.[0] || '—'}</AttorneyTitle>
                     <AttorneySpecialties>
-                      {l.specialties?.map(s => <SpecialtyTag key={s}>{s}</SpecialtyTag>)}
+                      {l.specialties?.map((s) => (
+                        <SpecialtyTag key={s}>{s}</SpecialtyTag>
+                      ))}
                     </AttorneySpecialties>
                     <MoreDetailsButton>View Details</MoreDetailsButton>
                   </AttorneyInfo>
@@ -1285,47 +1340,51 @@ const   OurAttorneys = () => {
             <div className="detail-wrapper">
               {console.log('selectedLawyer', selectedLawyer)}
               {console.log('activeTab', activeTab)}
-                <button
-                  onClick={closeDetail}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    background: '#f4f6fa',
-                    color: '#1a365d',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '8px 18px',
-                    fontSize: '1rem',
-                    fontWeight: 500,
-                    boxShadow: '0 2px 8px rgba(30,64,175,0.06)',
-                    cursor: 'pointer',
-                    marginBottom: 18,
-                    transition: 'background 0.2s, box-shadow 0.2s',
-                  }}
-                  onMouseOver={e => {
-                    e.currentTarget.style.background = '#e8ecf4';
-                    e.currentTarget.style.boxShadow = '0 4px 16px rgba(30,64,175,0.10)';
-                  }}
-                  onMouseOut={e => {
-                    e.currentTarget.style.background = '#f4f6fa';
-                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(30,64,175,0.06)';
-                  }}
-                >
-                  <span style={{ fontSize: '1.1rem', marginRight: 6 }}>←</span> Back to List
-                </button>
-                <nav
-                  style={{
-                    display: 'flex',
-                    gap: '2.2rem',
-                    marginBottom: '2.2rem',
-                    background: '#f4f6fa',
-                    borderRadius: '10px',
-                    padding: '8px 18px',
-                    boxShadow: '0 2px 8px rgba(30,64,175,0.04)',
-                  }}
-                >
-                  {['profile','tasks','notifications','payments'].map(tab => (
+              <button
+                onClick={closeDetail}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  background: '#f4f6fa',
+                  color: '#1a365d',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '8px 18px',
+                  fontSize: '1rem',
+                  fontWeight: 500,
+                  boxShadow: '0 2px 8px rgba(30,64,175,0.06)',
+                  cursor: 'pointer',
+                  marginBottom: 18,
+                  transition: 'background 0.2s, box-shadow 0.2s',
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.background = '#e8ecf4';
+                  e.currentTarget.style.boxShadow =
+                    '0 4px 16px rgba(30,64,175,0.10)';
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.background = '#f4f6fa';
+                  e.currentTarget.style.boxShadow =
+                    '0 2px 8px rgba(30,64,175,0.06)';
+                }}
+              >
+                <span style={{ fontSize: '1.1rem', marginRight: 6 }}>←</span>{' '}
+                Back to List
+              </button>
+              <nav
+                style={{
+                  display: 'flex',
+                  gap: '2.2rem',
+                  marginBottom: '2.2rem',
+                  background: '#f4f6fa',
+                  borderRadius: '10px',
+                  padding: '8px 18px',
+                  boxShadow: '0 2px 8px rgba(30,64,175,0.04)',
+                }}
+              >
+                {['profile', 'tasks', 'notifications', 'payments'].map(
+                  (tab) => (
                     <button
                       key={tab}
                       onClick={() => {
@@ -1335,37 +1394,53 @@ const   OurAttorneys = () => {
                         console.log('Tab changed to', tab);
                         if (tab === 'notifications') {
                           console.log('Notifications tab clicked!');
-                          console.log('selectedLawyer._id:', selectedLawyer?._id);
+                          console.log(
+                            'selectedLawyer._id:',
+                            selectedLawyer?._id
+                          );
                         }
                       }}
-                     style={{
-                       border: 'none',
-                       background: 'none',
-                       padding: '8px 0',
-                       fontSize: '1.08rem',
-                       fontWeight: 500,
-                       color: activeTab === tab ? '#1a365d' : '#64748b',
-                       borderBottom: activeTab === tab ? '2.5px solid #2563eb' : '2.5px solid transparent',
-                       transition: 'color 0.2s, border-bottom 0.2s',
-                       cursor: 'pointer',
-                       outline: 'none',
-                       minWidth: 90,
-                     }}
+                      style={{
+                        border: 'none',
+                        background: 'none',
+                        padding: '8px 0',
+                        fontSize: '1.08rem',
+                        fontWeight: 500,
+                        color: activeTab === tab ? '#1a365d' : '#64748b',
+                        borderBottom:
+                          activeTab === tab
+                            ? '2.5px solid #2563eb'
+                            : '2.5px solid transparent',
+                        transition: 'color 0.2s, border-bottom 0.2s',
+                        cursor: 'pointer',
+                        outline: 'none',
+                        minWidth: 90,
+                      }}
                     >
                       {tab.charAt(0).toUpperCase() + tab.slice(1)}
                     </button>
-                  ))}
-                </nav>
+                  )
+                )}
+              </nav>
 
-              {activeTab === 'profile'       && selectedLawyer && <ProfileTab       lawyer={selectedLawyer} />}
-              {activeTab === 'tasks'         && selectedLawyer && <TasksTab         lawyerId={selectedLawyer._id} />}
+              {activeTab === 'profile' && selectedLawyer && (
+                <ProfileTab lawyer={selectedLawyer} />
+              )}
+              {activeTab === 'tasks' && selectedLawyer && (
+                <TasksTab lawyerId={selectedLawyer._id} />
+              )}
               {activeTab === 'notifications' && selectedLawyer && (
                 <div>
-                  {console.log('Rendering NotificationsTab with lawyerId:', selectedLawyer._id)}
+                  {console.log(
+                    'Rendering NotificationsTab with lawyerId:',
+                    selectedLawyer._id
+                  )}
                   <NotificationsTab lawyerId={selectedLawyer._id} />
                 </div>
               )}
-              {activeTab === 'payments'      && selectedLawyer && <PaymentsTab      lawyerId={selectedLawyer._id} />}
+              {activeTab === 'payments' && selectedLawyer && (
+                <PaymentsTab lawyerId={selectedLawyer._id} />
+              )}
             </div>
           )}
         </AttorneysContainer>

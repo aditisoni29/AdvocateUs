@@ -69,7 +69,7 @@ const ChatInterface = ({ onClose, userIsPaid }) => {
       });
 
       const data = await response.json();
-      const botReply = data.reply || "⚠ Sorry, no response received.";
+      const botReply = data.reply || '⚠ Sorry, no response received.';
 
       setMessages((prev) => [
         ...prev,
@@ -152,73 +152,91 @@ const ChatInterface = ({ onClose, userIsPaid }) => {
   };
 
   if (!languageSelected) {
-  return (
-    <div
-      style={{
-        width: 380,
-        height: '60vh',
-        border: '1px solid #2c3e50',
-        borderRadius: 10,
-        backgroundColor: '#fff',
-        position: 'fixed',
-        bottom: 24,
-        right: 24,
-        zIndex: 9999,
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {/* Header with Close Button */}
-      <div style={{ 
-        backgroundColor: '#9c4221', 
-        padding: 10, 
-        borderRadius: '10px 10px 0 0', 
-        color: 'white', 
-        fontWeight: 'bold', 
-        fontSize: 16, 
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center' 
-      }}>
-        <span>AU Assistant</span>
-        <button
-          onClick={onClose}
+    return (
+      <div
+        style={{
+          width: 380,
+          height: '60vh',
+          border: '1px solid #2c3e50',
+          borderRadius: 10,
+          backgroundColor: '#fff',
+          position: 'fixed',
+          bottom: 24,
+          right: 24,
+          zIndex: 9999,
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        {/* Header with Close Button */}
+        <div
           style={{
-            background: 'none',
-            border: 'none',
-            color: '#fff',
-            fontSize: 18,
-            cursor: 'pointer',
+            backgroundColor: '#9c4221',
+            padding: 10,
+            borderRadius: '10px 10px 0 0',
+            color: 'white',
+            fontWeight: 'bold',
+            fontSize: 16,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
           }}
-          title="Close"
-          aria-label="Close chatbot"
         >
-          ✖
-        </button>
-      </div>
+          <span>AU Assistant</span>
+          <button
+            onClick={onClose}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: '#fff',
+              fontSize: 18,
+              cursor: 'pointer',
+            }}
+            title="Close"
+            aria-label="Close chatbot"
+          >
+            ✖
+          </button>
+        </div>
 
-      {/* Language Selection */}
-      <div style={{ 
-        flex: 1, 
-        display: 'flex', 
-        flexDirection: 'column', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        padding: 20 
-      }}>
-        <p style={{ fontSize: 15, fontWeight: 500, marginBottom: 24 }}>
-          🌐 Please choose your preferred language:
-        </p>
-        <div style={{ display: 'flex', gap: 14 }}>
-          <button onClick={() => handleLanguageSelect('en')} style={langBtnStyle}>English</button>
-          <button onClick={() => handleLanguageSelect('hi')} style={langBtnStyle}>हिंदी</button>
-          <button onClick={() => handleLanguageSelect('hinglish')} style={langBtnStyle}>Hinglish</button>
+        {/* Language Selection */}
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 20,
+          }}
+        >
+          <p style={{ fontSize: 15, fontWeight: 500, marginBottom: 24 }}>
+            🌐 Please choose your preferred language:
+          </p>
+          <div style={{ display: 'flex', gap: 14 }}>
+            <button
+              onClick={() => handleLanguageSelect('en')}
+              style={langBtnStyle}
+            >
+              English
+            </button>
+            <button
+              onClick={() => handleLanguageSelect('hi')}
+              style={langBtnStyle}
+            >
+              हिंदी
+            </button>
+            <button
+              onClick={() => handleLanguageSelect('hinglish')}
+              style={langBtnStyle}
+            >
+              Hinglish
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  );
-}
-
+    );
+  }
 
   return (
     <div

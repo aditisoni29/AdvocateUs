@@ -1,9 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  FaSearch, FaFilter, FaCalendarAlt, FaBuilding, 
-  FaGavel, FaClock, FaStar, FaDownload, FaBell, 
-  FaTimes, FaUserTie, FaUsers, FaInfoCircle, 
-  FaEnvelope, FaPrint, FaShareAlt, FaBookmark 
+import {
+  FaSearch,
+  FaFilter,
+  FaCalendarAlt,
+  FaBuilding,
+  FaGavel,
+  FaClock,
+  FaStar,
+  FaDownload,
+  FaBell,
+  FaTimes,
+  FaUserTie,
+  FaUsers,
+  FaInfoCircle,
+  FaEnvelope,
+  FaPrint,
+  FaShareAlt,
+  FaBookmark,
 } from 'react-icons/fa';
 import courthouseImage from '../assets/images/courthouse.jpg';
 import { DateRangePicker } from 'react-date-range';
@@ -23,8 +36,8 @@ const CauseList = () => {
     {
       startDate: new Date(),
       endDate: new Date(),
-      key: 'selection'
-    }
+      key: 'selection',
+    },
   ]);
   const [selectedCase, setSelectedCase] = useState(null);
   const [showCaseDetails, setShowCaseDetails] = useState(false);
@@ -44,7 +57,7 @@ const CauseList = () => {
     { id: 'high', name: 'High Court', icon: <FaGavel /> },
     { id: 'district', name: 'District Court', icon: <FaGavel /> },
     { id: 'family', name: 'Family Court', icon: <FaUsers /> },
-    { id: 'special', name: 'Special Court', icon: <FaGavel /> }
+    { id: 'special', name: 'Special Court', icon: <FaGavel /> },
   ];
 
   // Date filters
@@ -53,7 +66,7 @@ const CauseList = () => {
     { id: 'tomorrow', name: 'Tomorrow' },
     { id: 'thisWeek', name: 'This Week' },
     { id: 'nextWeek', name: 'Next Week' },
-    { id: 'custom', name: 'Custom Date' }
+    { id: 'custom', name: 'Custom Date' },
   ];
 
   // Case types for filtering
@@ -63,7 +76,7 @@ const CauseList = () => {
     { id: 'civil', name: 'Civil' },
     { id: 'family', name: 'Family' },
     { id: 'tax', name: 'Tax' },
-    { id: 'administrative', name: 'Administrative' }
+    { id: 'administrative', name: 'Administrative' },
   ];
 
   // Mock data - in a real application, this would come from an API
@@ -84,17 +97,26 @@ const CauseList = () => {
           status: 'Scheduled',
           parties: ['State of California', 'Robert Johnson'],
           type: 'Criminal',
-          description: 'Appeal hearing regarding murder conviction. This case involves complex legal arguments about evidence admissibility and constitutional rights. The defense is challenging the search warrant execution that led to key evidence.',
+          description:
+            'Appeal hearing regarding murder conviction. This case involves complex legal arguments about evidence admissibility and constitutional rights. The defense is challenging the search warrant execution that led to key evidence.',
           isStarred: true,
           isBookmarked: false,
           caseHistory: [
-            { date: '2025-03-15', event: 'Initial hearing', outcome: 'Adjourned for further evidence' },
-            { date: '2025-02-28', event: 'Pre-trial conference', outcome: 'Witness list finalized' }
+            {
+              date: '2025-03-15',
+              event: 'Initial hearing',
+              outcome: 'Adjourned for further evidence',
+            },
+            {
+              date: '2025-02-28',
+              event: 'Pre-trial conference',
+              outcome: 'Witness list finalized',
+            },
           ],
           documents: [
             { name: 'Appeal Brief', type: 'pdf', size: '2.4 MB' },
-            { name: 'Evidence List', type: 'pdf', size: '1.2 MB' }
-          ]
+            { name: 'Evidence List', type: 'pdf', size: '1.2 MB' },
+          ],
         },
         {
           id: 2,
@@ -109,17 +131,26 @@ const CauseList = () => {
           status: 'Scheduled',
           parties: ['Smith Enterprises Inc.', 'Global Tech Solutions'],
           type: 'Civil',
-          description: 'Patent infringement case regarding technology patents. The plaintiff alleges unauthorized use of proprietary algorithms in the defendant\'s software products. Expert witnesses will testify about technical similarities.',
+          description:
+            "Patent infringement case regarding technology patents. The plaintiff alleges unauthorized use of proprietary algorithms in the defendant's software products. Expert witnesses will testify about technical similarities.",
           isStarred: false,
           isBookmarked: true,
           caseHistory: [
-            { date: '2025-04-01', event: 'Discovery completed', outcome: 'Both parties submitted evidence' },
-            { date: '2025-03-20', event: 'Motion hearing', outcome: 'Motion to dismiss denied' }
+            {
+              date: '2025-04-01',
+              event: 'Discovery completed',
+              outcome: 'Both parties submitted evidence',
+            },
+            {
+              date: '2025-03-20',
+              event: 'Motion hearing',
+              outcome: 'Motion to dismiss denied',
+            },
           ],
           documents: [
             { name: 'Patent Documents', type: 'pdf', size: '3.1 MB' },
-            { name: 'Expert Report', type: 'pdf', size: '1.8 MB' }
-          ]
+            { name: 'Expert Report', type: 'pdf', size: '1.8 MB' },
+          ],
         },
         {
           id: 3,
@@ -134,16 +165,21 @@ const CauseList = () => {
           status: 'Scheduled',
           parties: ['James Thompson', 'City Council of Springfield'],
           type: 'Administrative',
-          description: 'Challenge to zoning regulation enforcement. The plaintiff claims the new zoning laws unfairly restrict property development rights. The case may set precedent for similar challenges in the region.',
+          description:
+            'Challenge to zoning regulation enforcement. The plaintiff claims the new zoning laws unfairly restrict property development rights. The case may set precedent for similar challenges in the region.',
           isStarred: false,
           isBookmarked: false,
           caseHistory: [
-            { date: '2025-04-10', event: 'Preliminary hearing', outcome: 'Case accepted for full hearing' }
+            {
+              date: '2025-04-10',
+              event: 'Preliminary hearing',
+              outcome: 'Case accepted for full hearing',
+            },
           ],
           documents: [
             { name: 'Zoning Regulations', type: 'pdf', size: '4.2 MB' },
-            { name: 'Plaintiff\'s Submission', type: 'pdf', size: '2.7 MB' }
-          ]
+            { name: "Plaintiff's Submission", type: 'pdf', size: '2.7 MB' },
+          ],
         },
         {
           id: 4,
@@ -158,17 +194,26 @@ const CauseList = () => {
           status: 'Scheduled',
           parties: ['Sarah Parker', 'Michael Parker'],
           type: 'Family',
-          description: 'Child custody and visitation rights determination. Both parents are seeking primary custody of two minor children. A court-appointed psychologist will present findings on the children\'s best interests.',
+          description:
+            "Child custody and visitation rights determination. Both parents are seeking primary custody of two minor children. A court-appointed psychologist will present findings on the children's best interests.",
           isStarred: true,
           isBookmarked: true,
           caseHistory: [
-            { date: '2025-03-28', event: 'Mediation session', outcome: 'No agreement reached' },
-            { date: '2025-03-15', event: 'Psychological evaluation', outcome: 'Reports submitted' }
+            {
+              date: '2025-03-28',
+              event: 'Mediation session',
+              outcome: 'No agreement reached',
+            },
+            {
+              date: '2025-03-15',
+              event: 'Psychological evaluation',
+              outcome: 'Reports submitted',
+            },
           ],
           documents: [
             { name: 'Custody Proposal', type: 'pdf', size: '1.1 MB' },
-            { name: 'Psychological Report', type: 'pdf', size: '2.3 MB' }
-          ]
+            { name: 'Psychological Report', type: 'pdf', size: '2.3 MB' },
+          ],
         },
         {
           id: 5,
@@ -183,17 +228,26 @@ const CauseList = () => {
           status: 'Scheduled',
           parties: ['United States', 'Morris Corporation'],
           type: 'Tax',
-          description: 'Corporate tax evasion case involving alleged offshore account concealment. The government claims $47 million in unpaid taxes. The defense argues the transactions were legal tax planning strategies.',
+          description:
+            'Corporate tax evasion case involving alleged offshore account concealment. The government claims $47 million in unpaid taxes. The defense argues the transactions were legal tax planning strategies.',
           isStarred: false,
           isBookmarked: false,
           caseHistory: [
-            { date: '2025-04-05', event: 'Pre-trial motions', outcome: 'Some evidence excluded' },
-            { date: '2025-03-22', event: 'Discovery deadline', outcome: 'Both sides complied' }
+            {
+              date: '2025-04-05',
+              event: 'Pre-trial motions',
+              outcome: 'Some evidence excluded',
+            },
+            {
+              date: '2025-03-22',
+              event: 'Discovery deadline',
+              outcome: 'Both sides complied',
+            },
           ],
           documents: [
             { name: 'Tax Assessment', type: 'pdf', size: '5.6 MB' },
-            { name: 'Financial Records', type: 'pdf', size: '8.2 MB' }
-          ]
+            { name: 'Financial Records', type: 'pdf', size: '8.2 MB' },
+          ],
         },
         {
           id: 6,
@@ -208,22 +262,27 @@ const CauseList = () => {
           status: 'Scheduled',
           parties: ['Environmental Defense League', 'National Resources Inc.'],
           type: 'Civil',
-          description: 'Environmental protection case challenging logging permits in protected areas. The NGO claims violations of environmental impact assessment regulations. The case has drawn significant public interest.',
+          description:
+            'Environmental protection case challenging logging permits in protected areas. The NGO claims violations of environmental impact assessment regulations. The case has drawn significant public interest.',
           isStarred: false,
           isBookmarked: true,
           caseHistory: [
-            { date: '2025-04-12', event: 'Injunction hearing', outcome: 'Temporary stay granted' }
+            {
+              date: '2025-04-12',
+              event: 'Injunction hearing',
+              outcome: 'Temporary stay granted',
+            },
           ],
           documents: [
             { name: 'Environmental Report', type: 'pdf', size: '7.8 MB' },
-            { name: 'Permit Documents', type: 'pdf', size: '3.4 MB' }
-          ]
-        }
+            { name: 'Permit Documents', type: 'pdf', size: '3.4 MB' },
+          ],
+        },
       ];
 
       setCauseListItems(mockCauseList);
-      setStarredCases(mockCauseList.filter(item => item.isStarred));
-      setBookmarkedCases(mockCauseList.filter(item => item.isBookmarked));
+      setStarredCases(mockCauseList.filter((item) => item.isStarred));
+      setBookmarkedCases(mockCauseList.filter((item) => item.isBookmarked));
       setIsLoading(false);
     }, 1000);
   }, []);
@@ -231,7 +290,10 @@ const CauseList = () => {
   // Close date picker when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (datePickerRef.current && !datePickerRef.current.contains(event.target)) {
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target)
+      ) {
         setShowCustomDatePicker(false);
       }
       if (filtersRef.current && !filtersRef.current.contains(event.target)) {
@@ -251,19 +313,19 @@ const CauseList = () => {
   };
 
   const toggleStar = (id) => {
-    const updatedItems = causeListItems.map(item => 
+    const updatedItems = causeListItems.map((item) =>
       item.id === id ? { ...item, isStarred: !item.isStarred } : item
     );
     setCauseListItems(updatedItems);
-    setStarredCases(updatedItems.filter(item => item.isStarred));
+    setStarredCases(updatedItems.filter((item) => item.isStarred));
   };
 
   const toggleBookmark = (id) => {
-    const updatedItems = causeListItems.map(item => 
+    const updatedItems = causeListItems.map((item) =>
       item.id === id ? { ...item, isBookmarked: !item.isBookmarked } : item
     );
     setCauseListItems(updatedItems);
-    setBookmarkedCases(updatedItems.filter(item => item.isBookmarked));
+    setBookmarkedCases(updatedItems.filter((item) => item.isBookmarked));
   };
 
   const handleDateFilterClick = (filterId) => {
@@ -302,11 +364,13 @@ const CauseList = () => {
 
   const shareCase = (caseItem) => {
     if (navigator.share) {
-      navigator.share({
-        title: `Case: ${caseItem.title}`,
-        text: `Check out this case scheduled for ${formatDate(caseItem.date)} at ${caseItem.time}`,
-        url: window.location.href,
-      }).catch(err => console.log('Error sharing:', err));
+      navigator
+        .share({
+          title: `Case: ${caseItem.title}`,
+          text: `Check out this case scheduled for ${formatDate(caseItem.date)} at ${caseItem.time}`,
+          url: window.location.href,
+        })
+        .catch((err) => console.log('Error sharing:', err));
     } else {
       // Fallback for browsers that don't support Web Share API
       alert('Web Share API not supported in your browser');
@@ -314,13 +378,14 @@ const CauseList = () => {
   };
 
   // Filter cases based on search term, active filter, court, and case type
-  const filteredCases = causeListItems.filter(item => {
-    const matchesSearch = (
+  const filteredCases = causeListItems.filter((item) => {
+    const matchesSearch =
       item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.caseNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.parties.some(party => party.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-    
+      item.parties.some((party) =>
+        party.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+
     // Filter by date
     let dateMatch = true;
     const itemDate = new Date(item.date);
@@ -328,7 +393,7 @@ const CauseList = () => {
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
-    
+
     if (activeFilter === 'today') {
       dateMatch = itemDate.toDateString() === today.toDateString();
     } else if (activeFilter === 'tomorrow') {
@@ -350,31 +415,33 @@ const CauseList = () => {
       endDate.setHours(23, 59, 59, 999);
       dateMatch = itemDate >= startDate && itemDate <= endDate;
     }
-    
+
     // Filter by court
     const courtMatch = activeCourt === 'all' || item.court === activeCourt;
-    
+
     // Filter by case type if not 'all'
-    const typeMatch = activeTab === 'all' || item.type.toLowerCase() === activeTab.toLowerCase();
-    
+    const typeMatch =
+      activeTab === 'all' ||
+      item.type.toLowerCase() === activeTab.toLowerCase();
+
     return matchesSearch && dateMatch && courtMatch && typeMatch;
   });
 
   // Group cases by date for display
   const groupCasesByDate = (cases) => {
     const grouped = {};
-    
-    cases.forEach(item => {
+
+    cases.forEach((item) => {
       const dateStr = item.date.toISOString().split('T')[0];
       if (!grouped[dateStr]) {
         grouped[dateStr] = [];
       }
       grouped[dateStr].push(item);
     });
-    
+
     return grouped;
   };
-  
+
   const groupedCases = groupCasesByDate(filteredCases);
 
   // Format date for display
@@ -382,7 +449,12 @@ const CauseList = () => {
     if (!(date instanceof Date)) {
       date = new Date(date);
     }
-    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const options = {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    };
     return date.toLocaleDateString(undefined, options);
   };
 
@@ -397,14 +469,15 @@ const CauseList = () => {
         <div className="hero-content">
           <h1>Court Cause Lists</h1>
           <p className="subtitle">
-            Stay updated with the latest court schedules, case statuses, and hearing details across all jurisdictions.
+            Stay updated with the latest court schedules, case statuses, and
+            hearing details across all jurisdictions.
           </p>
-          
+
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="search-bar">
-            <input 
-              type="text" 
-              placeholder="Search by case number, title, or party name..." 
+            <input
+              type="text"
+              placeholder="Search by case number, title, or party name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -417,16 +490,22 @@ const CauseList = () => {
 
       <div className="main-content">
         {/* Filter Controls */}
-        <div className={`filters-container ${showFilters ? 'mobile-visible' : ''}`} ref={filtersRef}>
+        <div
+          className={`filters-container ${showFilters ? 'mobile-visible' : ''}`}
+          ref={filtersRef}
+        >
           <div className="filter-header">
             <h3>Filters</h3>
-            <button className="close-filters" onClick={() => setShowFilters(false)}>
+            <button
+              className="close-filters"
+              onClick={() => setShowFilters(false)}
+            >
               <FaTimes />
             </button>
           </div>
-          
+
           <div className="tabs">
-            {caseTypes.map(type => (
+            {caseTypes.map((type) => (
               <button
                 key={type.id}
                 onClick={() => setActiveTab(type.id)}
@@ -439,7 +518,7 @@ const CauseList = () => {
 
           <div className="date-filters">
             <h4>Date Range</h4>
-            {dateFilters.map(filter => (
+            {dateFilters.map((filter) => (
               <button
                 key={filter.id}
                 onClick={() => handleDateFilterClick(filter.id)}
@@ -448,7 +527,7 @@ const CauseList = () => {
                 <FaCalendarAlt /> {filter.name}
               </button>
             ))}
-            
+
             {showCustomDatePicker && (
               <div className="date-range-picker-container" ref={datePickerRef}>
                 <DateRangePicker
@@ -466,7 +545,7 @@ const CauseList = () => {
           <div className="court-filter">
             <h4>Court Type</h4>
             <div className="court-buttons">
-              {courts.map(court => (
+              {courts.map((court) => (
                 <button
                   key={court.id}
                   onClick={() => setActiveCourt(court.id)}
@@ -480,7 +559,10 @@ const CauseList = () => {
         </div>
 
         {/* Mobile Filter Toggle */}
-        <button className="mobile-filter-toggle" onClick={() => setShowFilters(!showFilters)}>
+        <button
+          className="mobile-filter-toggle"
+          onClick={() => setShowFilters(!showFilters)}
+        >
           <FaFilter /> {showFilters ? 'Hide Filters' : 'Show Filters'}
         </button>
 
@@ -490,10 +572,11 @@ const CauseList = () => {
             <div className="notification-content">
               <FaBell size={20} />
               <p>
-                <strong>Stay Updated!</strong> Enable notifications to receive alerts about your starred cases.
+                <strong>Stay Updated!</strong> Enable notifications to receive
+                alerts about your starred cases.
               </p>
             </div>
-            <button 
+            <button
               className="enable-btn"
               onClick={() => setNotificationEnabled(true)}
             >
@@ -510,7 +593,7 @@ const CauseList = () => {
               Your Starred Cases
             </h2>
             <div className="starred-cases-grid">
-              {starredCases.map(item => (
+              {starredCases.map((item) => (
                 <div
                   key={item.id}
                   className="case-card"
@@ -525,12 +608,12 @@ const CauseList = () => {
                   >
                     <FaStar />
                   </button>
-                  
+
                   <div className="case-header">
                     <h3>{item.title}</h3>
                     <p className="case-number">{item.caseNumber}</p>
                   </div>
-                  
+
                   <div className="case-details">
                     <p>
                       <FaCalendarAlt className="icon" />
@@ -545,14 +628,12 @@ const CauseList = () => {
                       {item.courtName} • {item.courtroom}
                     </p>
                   </div>
-                  
+
                   <div className="case-footer">
                     <span className={`status-tag ${item.status.toLowerCase()}`}>
                       {item.status}
                     </span>
-                    <span className="type-tag">
-                      {item.type}
-                    </span>
+                    <span className="type-tag">{item.type}</span>
                   </div>
                 </div>
               ))}
@@ -568,7 +649,7 @@ const CauseList = () => {
               Your Bookmarked Cases
             </h2>
             <div className="bookmarked-cases-grid">
-              {bookmarkedCases.map(item => (
+              {bookmarkedCases.map((item) => (
                 <div
                   key={item.id}
                   className="case-card"
@@ -583,12 +664,12 @@ const CauseList = () => {
                   >
                     <FaBookmark />
                   </button>
-                  
+
                   <div className="case-header">
                     <h3>{item.title}</h3>
                     <p className="case-number">{item.caseNumber}</p>
                   </div>
-                  
+
                   <div className="case-details">
                     <p>
                       <FaCalendarAlt className="icon" />
@@ -599,14 +680,12 @@ const CauseList = () => {
                       {item.judge}
                     </p>
                   </div>
-                  
+
                   <div className="case-footer">
                     <span className={`status-tag ${item.status.toLowerCase()}`}>
                       {item.status}
                     </span>
-                    <span className="type-tag">
-                      {item.type}
-                    </span>
+                    <span className="type-tag">{item.type}</span>
                   </div>
                 </div>
               ))}
@@ -635,102 +714,106 @@ const CauseList = () => {
             </div>
           ) : filteredCases.length > 0 ? (
             <div className="causelist-dates">
-              {Object.keys(groupedCases).sort().map(date => (
-                <div key={date} className="date-group">
-                  <h3>
-                    <FaCalendarAlt className="icon" /> {formatDate(date)}
-                  </h3>
-                  
-                  <div className="cases-list">
-                    {groupedCases[date].map(item => (
-                      <div
-                        key={item.id}
-                        className="case-item"
-                        onClick={() => viewCaseDetails(item)}
-                      >
-                        <div className="case-actions">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleStar(item.id);
-                            }}
-                            className={`star-btn ${item.isStarred ? 'starred' : ''}`}
-                          >
-                            <FaStar />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleBookmark(item.id);
-                            }}
-                            className={`bookmark-btn ${item.isBookmarked ? 'bookmarked' : ''}`}
-                          >
-                            <FaBookmark />
-                          </button>
-                        </div>
-                        
-                        <div className="case-main">
-                          <div className="case-info">
-                            <h3>{item.title}</h3>
-                            <p className="case-meta">
-                              <strong>Case Number:</strong> {item.caseNumber}
-                            </p>
-                            
-                            <div>
-                              <p className="parties">
-                                <FaUsers className="icon" /> {item.parties.join(' vs. ')}
+              {Object.keys(groupedCases)
+                .sort()
+                .map((date) => (
+                  <div key={date} className="date-group">
+                    <h3>
+                      <FaCalendarAlt className="icon" /> {formatDate(date)}
+                    </h3>
+
+                    <div className="cases-list">
+                      {groupedCases[date].map((item) => (
+                        <div
+                          key={item.id}
+                          className="case-item"
+                          onClick={() => viewCaseDetails(item)}
+                        >
+                          <div className="case-actions">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleStar(item.id);
+                              }}
+                              className={`star-btn ${item.isStarred ? 'starred' : ''}`}
+                            >
+                              <FaStar />
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleBookmark(item.id);
+                              }}
+                              className={`bookmark-btn ${item.isBookmarked ? 'bookmarked' : ''}`}
+                            >
+                              <FaBookmark />
+                            </button>
+                          </div>
+
+                          <div className="case-main">
+                            <div className="case-info">
+                              <h3>{item.title}</h3>
+                              <p className="case-meta">
+                                <strong>Case Number:</strong> {item.caseNumber}
                               </p>
-                              <p className="case-desc">
-                                <FaInfoCircle className="icon" /> {item.description.substring(0, 120)}...
+
+                              <div>
+                                <p className="parties">
+                                  <FaUsers className="icon" />{' '}
+                                  {item.parties.join(' vs. ')}
+                                </p>
+                                <p className="case-desc">
+                                  <FaInfoCircle className="icon" />{' '}
+                                  {item.description.substring(0, 120)}...
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="case-meta-info">
+                              <p>
+                                <FaClock className="icon" />
+                                {formatTime(item.time)}
+                              </p>
+                              <p>
+                                <FaUserTie className="icon" />
+                                {item.judge}
+                              </p>
+                              <p>
+                                <FaBuilding className="icon" />
+                                {item.courtName}
+                              </p>
+                              <p>
+                                <FaGavel className="icon" />
+                                {item.courtroom}
                               </p>
                             </div>
                           </div>
-                          
-                          <div className="case-meta-info">
-                            <p>
-                              <FaClock className="icon" />
-                              {formatTime(item.time)}
-                            </p>
-                            <p>
-                              <FaUserTie className="icon" />
-                              {item.judge}
-                            </p>
-                            <p>
-                              <FaBuilding className="icon" />
-                              {item.courtName}
-                            </p>
-                            <p>
-                              <FaGavel className="icon" />
-                              {item.courtroom}
-                            </p>
+
+                          <div className="case-footer">
+                            <div>
+                              <span
+                                className={`status-tag ${item.status.toLowerCase()}`}
+                              >
+                                {item.status}
+                              </span>
+                              <span className="type-tag">{item.type}</span>
+                            </div>
+
+                            <button
+                              className="details-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                viewCaseDetails(item);
+                              }}
+                            >
+                              View Details
+                            </button>
                           </div>
                         </div>
-                        
-                        <div className="case-footer">
-                          <div>
-                            <span className={`status-tag ${item.status.toLowerCase()}`}>
-                              {item.status}
-                            </span>
-                            <span className="type-tag">
-                              {item.type}
-                            </span>
-                          </div>
-                          
-                          <button 
-                            className="details-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              viewCaseDetails(item);
-                            }}
-                          >
-                            View Details
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           ) : (
             <div className="empty-state">
@@ -747,22 +830,20 @@ const CauseList = () => {
             Download complete schedules for each court in PDF format
           </p>
           <div className="court-cards">
-            {courts.filter(court => court.id !== 'all').map(court => (
-              <div key={court.id} className="court-card">
-                <div className="court-icon">
-                  {court.icon}
+            {courts
+              .filter((court) => court.id !== 'all')
+              .map((court) => (
+                <div key={court.id} className="court-card">
+                  <div className="court-icon">{court.icon}</div>
+                  <h3>{court.name}</h3>
+                  <div className="card-actions">
+                    <button className="download-btn">
+                      <FaDownload /> PDF
+                    </button>
+                    <button className="view-btn">View All</button>
+                  </div>
                 </div>
-                <h3>{court.name}</h3>
-                <div className="card-actions">
-                  <button className="download-btn">
-                    <FaDownload /> PDF
-                  </button>
-                  <button className="view-btn">
-                    View All
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))}
           </div>
         </section>
 
@@ -771,16 +852,18 @@ const CauseList = () => {
           <div className="subscription-content">
             <h2>Stay Updated with Email Alerts</h2>
             <p>
-              Receive timely notifications about your cases, hearing schedules, and important updates.
+              Receive timely notifications about your cases, hearing schedules,
+              and important updates.
             </p>
             {emailSubscribed ? (
               <div className="success-message">
-                Thank you for subscribing! You'll receive notifications for upcoming cases.
+                Thank you for subscribing! You'll receive notifications for
+                upcoming cases.
               </div>
             ) : (
               <form className="subscribe-form" onSubmit={handleEmailSubmit}>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   placeholder="Your email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -803,28 +886,45 @@ const CauseList = () => {
             <button className="close-modal" onClick={closeCaseDetails}>
               <FaTimes />
             </button>
-            
+
             <div className="modal-header">
               <h2>{selectedCase.title}</h2>
               <p className="case-number">{selectedCase.caseNumber}</p>
             </div>
-            
+
             <div className="modal-body">
               <div className="case-details-section">
                 <h3>Case Details</h3>
                 <div className="details-grid">
                   <div>
-                    <p><strong>Court:</strong> {selectedCase.courtName}</p>
-                    <p><strong>Courtroom:</strong> {selectedCase.courtroom}</p>
-                    <p><strong>Judge:</strong> {selectedCase.judge}</p>
+                    <p>
+                      <strong>Court:</strong> {selectedCase.courtName}
+                    </p>
+                    <p>
+                      <strong>Courtroom:</strong> {selectedCase.courtroom}
+                    </p>
+                    <p>
+                      <strong>Judge:</strong> {selectedCase.judge}
+                    </p>
                   </div>
                   <div>
-                    <p><strong>Date:</strong> {formatDate(selectedCase.date)}</p>
-                    <p><strong>Time:</strong> {formatTime(selectedCase.time)}</p>
-                    <p><strong>Status:</strong> <span className={`status-tag ${selectedCase.status.toLowerCase()}`}>{selectedCase.status}</span></p>
+                    <p>
+                      <strong>Date:</strong> {formatDate(selectedCase.date)}
+                    </p>
+                    <p>
+                      <strong>Time:</strong> {formatTime(selectedCase.time)}
+                    </p>
+                    <p>
+                      <strong>Status:</strong>{' '}
+                      <span
+                        className={`status-tag ${selectedCase.status.toLowerCase()}`}
+                      >
+                        {selectedCase.status}
+                      </span>
+                    </p>
                   </div>
                 </div>
-                
+
                 <div className="parties-section">
                   <h4>Parties Involved</h4>
                   <ul>
@@ -833,20 +933,22 @@ const CauseList = () => {
                     ))}
                   </ul>
                 </div>
-                
+
                 <div className="description-section">
                   <h4>Case Description</h4>
                   <p>{selectedCase.description}</p>
                 </div>
               </div>
-              
+
               <div className="case-history-section">
                 <h3>Case History</h3>
                 {selectedCase.caseHistory.length > 0 ? (
                   <div className="timeline">
                     {selectedCase.caseHistory.map((event, index) => (
                       <div key={index} className="timeline-item">
-                        <div className="timeline-date">{formatDate(event.date)}</div>
+                        <div className="timeline-date">
+                          {formatDate(event.date)}
+                        </div>
                         <div className="timeline-content">
                           <h4>{event.event}</h4>
                           <p>{event.outcome}</p>
@@ -858,7 +960,7 @@ const CauseList = () => {
                   <p>No case history available</p>
                 )}
               </div>
-              
+
               <div className="documents-section">
                 <h3>Case Documents</h3>
                 {selectedCase.documents.length > 0 ? (
@@ -867,7 +969,9 @@ const CauseList = () => {
                       <div key={index} className="document-item">
                         <div className="document-info">
                           <span className="document-name">{doc.name}</span>
-                          <span className="document-meta">{doc.type.toUpperCase()} • {doc.size}</span>
+                          <span className="document-meta">
+                            {doc.type.toUpperCase()} • {doc.size}
+                          </span>
                         </div>
                         <button className="download-btn">
                           <FaDownload /> Download
@@ -880,21 +984,25 @@ const CauseList = () => {
                 )}
               </div>
             </div>
-            
+
             <div className="modal-footer">
-              <button 
+              <button
                 className="btn btn-primary"
                 onClick={() => toggleStar(selectedCase.id)}
               >
-                <FaStar /> {selectedCase.isStarred ? 'Unstar Case' : 'Star Case'}
+                <FaStar />{' '}
+                {selectedCase.isStarred ? 'Unstar Case' : 'Star Case'}
               </button>
-              <button 
+              <button
                 className="btn btn-secondary"
                 onClick={() => toggleBookmark(selectedCase.id)}
               >
-                <FaBookmark /> {selectedCase.isBookmarked ? 'Remove Bookmark' : 'Bookmark Case'}
+                <FaBookmark />{' '}
+                {selectedCase.isBookmarked
+                  ? 'Remove Bookmark'
+                  : 'Bookmark Case'}
               </button>
-              <button 
+              <button
                 className="btn btn-outline"
                 onClick={() => shareCase(selectedCase)}
               >
@@ -959,7 +1067,12 @@ const CauseList = () => {
         }
 
         /* Typography */
-        h1, h2, h3, h4, h5, h6 {
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
           font-family: 'Cormorant Garamond', 'Times New Roman', serif;
           font-weight: 600;
           margin-bottom: 1rem;
@@ -1007,7 +1120,7 @@ const CauseList = () => {
           align-items: center;
           justify-content: center;
           padding: 0.75rem 1.5rem;
-                    border: none;
+          border: none;
           border-radius: var(--border-radius);
           font-weight: 600;
           cursor: pointer;
@@ -1057,7 +1170,9 @@ const CauseList = () => {
         }
 
         .hero-section {
-          background: linear-gradient(rgba(26, 54, 93, 0.8), rgba(26, 54, 93, 0.8)),url(${courthouseImage});
+          background:
+            linear-gradient(rgba(26, 54, 93, 0.8), rgba(26, 54, 93, 0.8)),
+            url(${courthouseImage});
           background-size: cover;
           background-position: center;
           height: 450px;
@@ -1267,11 +1382,13 @@ const CauseList = () => {
         }
 
         /* Starred and Bookmarked Sections */
-        .starred-section, .bookmarked-section {
+        .starred-section,
+        .bookmarked-section {
           margin-bottom: 3rem;
         }
 
-        .starred-section h2, .bookmarked-section h2 {
+        .starred-section h2,
+        .bookmarked-section h2 {
           display: flex;
           align-items: center;
           gap: 0.5rem;
@@ -1286,7 +1403,8 @@ const CauseList = () => {
           color: var(--secondary);
         }
 
-        .starred-cases-grid, .bookmarked-cases-grid {
+        .starred-cases-grid,
+        .bookmarked-cases-grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
           gap: 1.5rem;
@@ -1308,7 +1426,8 @@ const CauseList = () => {
           box-shadow: var(--shadow);
         }
 
-        .star-btn, .bookmark-btn {
+        .star-btn,
+        .bookmark-btn {
           position: absolute;
           top: 1rem;
           right: 1rem;
@@ -1320,7 +1439,8 @@ const CauseList = () => {
           transition: var(--transition);
         }
 
-        .star-btn:hover, .bookmark-btn:hover {
+        .star-btn:hover,
+        .bookmark-btn:hover {
           transform: scale(1.1);
         }
 
@@ -1360,7 +1480,8 @@ const CauseList = () => {
           margin-top: 1rem;
         }
 
-        .status-tag, .type-tag {
+        .status-tag,
+        .type-tag {
           display: inline-block;
           padding: 0.25rem 0.5rem;
           border-radius: var(--border-radius-sm);
@@ -1416,7 +1537,8 @@ const CauseList = () => {
           gap: 0.5rem;
         }
 
-        .download-btn, .print-btn {
+        .download-btn,
+        .print-btn {
           display: flex;
           align-items: center;
           gap: 0.5rem;
@@ -1427,7 +1549,8 @@ const CauseList = () => {
           cursor: pointer;
         }
 
-        .download-btn:hover, .print-btn:hover {
+        .download-btn:hover,
+        .print-btn:hover {
           background-color: var(--gray-medium);
         }
 
@@ -1494,7 +1617,8 @@ const CauseList = () => {
           margin-bottom: 1rem;
         }
 
-        .parties, .case-desc {
+        .parties,
+        .case-desc {
           display: flex;
           align-items: flex-start;
           gap: 0.5rem;
@@ -1571,7 +1695,9 @@ const CauseList = () => {
         }
 
         @keyframes spin {
-          to { transform: rotate(360deg); }
+          to {
+            transform: rotate(360deg);
+          }
         }
 
         /* Download Section */
@@ -1621,7 +1747,8 @@ const CauseList = () => {
           gap: 0.5rem;
         }
 
-        .download-btn, .view-btn {
+        .download-btn,
+        .view-btn {
           padding: 0.5rem 1rem;
           font-size: 0.9rem;
         }
@@ -1790,7 +1917,7 @@ const CauseList = () => {
         }
 
         .parties-section li:before {
-          content: "•";
+          content: '•';
           position: absolute;
           left: -1rem;
           color: var(--primary);
@@ -1811,7 +1938,7 @@ const CauseList = () => {
         }
 
         .timeline:before {
-          content: "";
+          content: '';
           position: absolute;
           left: 0.5rem;
           top: 0;
@@ -1832,7 +1959,7 @@ const CauseList = () => {
         }
 
         .timeline-date:before {
-          content: "";
+          content: '';
           position: absolute;
           left: -1.75rem;
           top: 0.5rem;
@@ -1992,7 +2119,8 @@ const CauseList = () => {
             padding: 2rem 1rem;
           }
 
-          .starred-cases-grid, .bookmarked-cases-grid {
+          .starred-cases-grid,
+          .bookmarked-cases-grid {
             grid-template-columns: 1fr;
           }
 
@@ -2010,14 +2138,6 @@ const CauseList = () => {
 };
 
 export default CauseList;
-
-
-
-
-
-
-
-
 
 // import React, { useState, useEffect } from 'react';
 // import { FaSearch, FaFilter, FaCalendarAlt, FaBuilding, FaGavel, FaClock, FaStar, FaDownload, FaBell } from 'react-icons/fa';
@@ -2148,7 +2268,7 @@ export default CauseList;
 //   };
 
 //   const toggleStar = (id) => {
-//     setCauseListItems(causeListItems.map(item => 
+//     setCauseListItems(causeListItems.map(item =>
 //       item.id === id ? { ...item, isStarred: !item.isStarred } : item
 //     ));
 //   };
@@ -2160,14 +2280,14 @@ export default CauseList;
 //       item.caseNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
 //       item.parties.some(party => party.toLowerCase().includes(searchTerm.toLowerCase()))
 //     );
-    
+
 //     // Filter by date
 //     let dateMatch = true;
 //     const itemDate = new Date(item.date);
 //     const today = new Date();
 //     const tomorrow = new Date();
 //     tomorrow.setDate(today.getDate() + 1);
-    
+
 //     if (activeFilter === 'today') {
 //       dateMatch = itemDate.toDateString() === today.toDateString();
 //     } else if (activeFilter === 'tomorrow') {
@@ -2183,27 +2303,27 @@ export default CauseList;
 //       endOfNextWeek.setDate(startOfNextWeek.getDate() + 6);
 //       dateMatch = itemDate >= startOfNextWeek && itemDate <= endOfNextWeek;
 //     }
-    
+
 //     // Filter by court
 //     const courtMatch = activeCourt === 'all' || item.court === activeCourt;
-    
+
 //     return matchesSearch && dateMatch && courtMatch;
 //   });
 
 //   // Group cases by date for display
 //   const groupCasesByDate = (cases) => {
 //     const grouped = {};
-    
+
 //     cases.forEach(item => {
 //       if (!grouped[item.date]) {
 //         grouped[item.date] = [];
 //       }
 //       grouped[item.date].push(item);
 //     });
-    
+
 //     return grouped;
 //   };
-  
+
 //   const groupedCases = groupCasesByDate(filteredCases);
 
 //   // Format date for display
@@ -2221,19 +2341,19 @@ export default CauseList;
 //           <p className="subtitle">
 //             Stay updated with the latest court schedules, case statuses, and hearing details across all jurisdictions.
 //           </p>
-          
+
 //           {/* Search Bar */}
-//           <form onSubmit={handleSearch} className="search-bar" style={{ 
-//             maxWidth: '700px', 
-//             margin: '2rem auto', 
+//           <form onSubmit={handleSearch} className="search-bar" style={{
+//             maxWidth: '700px',
+//             margin: '2rem auto',
 //             display: 'flex',
 //             background: 'white',
 //             borderRadius: '8px',
 //             overflow: 'hidden',
 //             boxShadow: 'var(--shadow-md)'}}>
-//             <input 
-//               type="text" 
-//               placeholder="Search by case number, title, or party name..." 
+//             <input
+//               type="text"
+//               placeholder="Search by case number, title, or party name..."
 //               value={searchTerm}
 //               onChange={(e) => setSearchTerm(e.target.value)}
 //               style={{
@@ -2243,8 +2363,8 @@ export default CauseList;
 //                 fontSize: '1rem'
 //               }}
 //             />
-//             <button 
-//               type="submit" 
+//             <button
+//               type="submit"
 //               className="btn btn-primary"
 //               style={{
 //                 borderRadius: '0',
@@ -2327,12 +2447,12 @@ export default CauseList;
 //                   >
 //                     <FaStar />
 //                   </button>
-                  
+
 //                   <div className="case-header">
 //                     <h3>{item.title}</h3>
 //                     <p className="case-number">{item.caseNumber}</p>
 //                   </div>
-                  
+
 //                   <div className="case-details">
 //                     <p>
 //                       <FaCalendarAlt style={{ color: 'var(--secondary)' }} />
@@ -2347,7 +2467,7 @@ export default CauseList;
 //                       {item.courtName} • {item.courtroom}
 //                     </p>
 //                   </div>
-                  
+
 //                   <div className="case-footer">
 //                     <span className={`status-tag ${item.status.toLowerCase()}`}>
 //                       {item.status}
@@ -2383,7 +2503,7 @@ export default CauseList;
 //                   <h3>
 //                     <FaCalendarAlt /> {formatDate(date)}
 //                   </h3>
-                  
+
 //                   <div className="cases-list">
 //                     {groupedCases[date].map(item => (
 //                       <div
@@ -2396,14 +2516,14 @@ export default CauseList;
 //                         >
 //                           <FaStar />
 //                         </button>
-                        
+
 //                         <div className="case-main">
 //                           <div className="case-info">
 //                             <h3>{item.title}</h3>
 //                             <p className="case-meta">
 //                               <strong>Case Number:</strong> {item.caseNumber}
 //                             </p>
-                            
+
 //                             <div>
 //                               <p>
 //                                 <strong>Parties:</strong> {item.parties.join(' vs. ')}
@@ -2413,7 +2533,7 @@ export default CauseList;
 //                               </p>
 //                             </div>
 //                           </div>
-                          
+
 //                           <div className="case-meta-info">
 //                             <p>
 //                               <FaClock style={{ color: 'var(--secondary)' }} />
@@ -2432,7 +2552,7 @@ export default CauseList;
 //                             </p>
 //                           </div>
 //                         </div>
-                        
+
 //                         <div className="case-footer">
 //                           <div>
 //                             <span className={`status-tag ${item.status.toLowerCase()}`}>
@@ -2442,7 +2562,7 @@ export default CauseList;
 //                               {item.type}
 //                             </span>
 //                           </div>
-                          
+
 //                           <button className="details-btn">
 //                             View Details
 //                           </button>
@@ -2489,8 +2609,8 @@ export default CauseList;
 //               Receive timely notifications about your cases, hearing schedules, and important updates.
 //             </p>
 //             <form className="subscribe-form">
-//               <input 
-//                 type="email" 
+//               <input
+//                 type="email"
 //                 placeholder="Your email address"
 //               />
 //               <button type="submit">
@@ -2523,8 +2643,6 @@ export default CauseList;
 //         //   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 //         //   --transition: all 0.2s ease;
 //         // }
-
-
 
 //         :root {
 //   --primary: #1a365d;
@@ -3236,11 +3354,11 @@ export default CauseList;
 //         }
 
 //         @keyframes fadeInUp {
-//           from { 
+//           from {
 //             opacity: 0;
 //             transform: translateY(20px);
 //           }
-//           to { 
+//           to {
 //             opacity: 1;
 //             transform: translateY(0);
 //           }
@@ -3255,11 +3373,11 @@ export default CauseList;
 //           .main-content {
 //             padding: 1.5rem;
 //           }
-          
+
 //           .hero-section {
 //             padding: 4rem 1.5rem;
 //           }
-          
+
 //           .search-form {
 //             max-width: 100%;
 //           }
@@ -3269,65 +3387,65 @@ export default CauseList;
 //           .filters-container {
 //             display: none;
 //           }
-          
+
 //           .mobile-filter-toggle {
 //             display: flex;
 //           }
-          
+
 //           .hero-section {
 //             padding: 3rem 1rem;
 //           }
-          
+
 //           .hero-section h1 {
 //             font-size: 2rem;
 //           }
-          
+
 //           .search-form {
 //             flex-direction: column;
 //           }
-          
+
 //           .search-form button {
 //             width: 100%;
 //             justify-content: center;
 //             border-radius: 0 0 8px 8px;
 //           }
-          
+
 //           .notification-banner {
 //             flex-direction: column;
 //             text-align: center;
 //             gap: 1rem;
 //           }
-          
+
 //           .enable-btn {
 //             width: 100%;
 //           }
-          
+
 //           .starred-cases-grid {
 //             grid-template-columns: 1fr;
 //           }
-          
+
 //           .case-main {
 //             flex-direction: column;
 //             gap: 1.5rem;
 //           }
-          
+
 //           .case-info, .case-meta-info {
 //             min-width: 100%;
 //           }
-          
+
 //           .case-footer {
 //             flex-direction: column;
 //             gap: 1rem;
 //           }
-          
+
 //           .details-btn {
 //             width: 100%;
 //           }
-          
+
 //           .subscribe-form {
 //             flex-direction: column;
 //           }
-          
+
 //           .subscribe-form button {
 //             padding: 0.75rem;
 //           }
@@ -3337,7 +3455,7 @@ export default CauseList;
 //           .main-content {
 //             padding: 1rem;
 //           }
-          
+
 //           .court-cards {
 //             grid-template-columns: 1fr;
 //           }

@@ -4,7 +4,7 @@ const CRMClientSchema = new mongoose.Schema({
   clientId: String,
   name: String,
   status: String,
-  lastInteraction: Date
+  lastInteraction: Date,
 });
 
 module.exports = mongoose.model('CRMClient', CRMClientSchema);

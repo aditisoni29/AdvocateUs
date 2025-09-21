@@ -1,12 +1,12 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { 
-  FaHistory, 
-  FaCalendarAlt, 
-  FaCheckCircle, 
-  FaTimesCircle, 
+import {
+  FaHistory,
+  FaCalendarAlt,
+  FaCheckCircle,
+  FaTimesCircle,
   FaHourglassHalf,
-  FaFileSignature
+  FaFileSignature,
 } from 'react-icons/fa';
 import { format } from 'date-fns';
 
@@ -41,41 +41,41 @@ const ConsentHistory = ({ consents }) => {
           padding: 1.5rem;
           margin-bottom: 1.5rem;
         }
-        
+
         .consent-header {
           display: flex;
           align-items: center;
           margin-bottom: 1rem;
           color: #2d3748;
         }
-        
+
         .consent-title {
           font-size: 1.125rem;
           font-weight: 600;
           margin: 0 0 0 0.625rem;
         }
-        
+
         .consent-list {
           list-style: none;
           padding: 0;
           margin: 0;
         }
-        
+
         .consent-item {
           padding: 1rem 0;
           border-bottom: 1px solid #edf2f7;
           transition: all 0.2s ease;
         }
-        
+
         .consent-item:hover {
           background-color: #f8fafc;
           transform: translateX(2px);
         }
-        
+
         .consent-item:last-child {
           border-bottom: none;
         }
-        
+
         .consent-date {
           display: flex;
           align-items: center;
@@ -84,7 +84,7 @@ const ConsentHistory = ({ consents }) => {
           font-weight: 500;
           font-size: 0.875rem;
         }
-        
+
         .consent-action {
           display: flex;
           align-items: center;
@@ -93,7 +93,7 @@ const ConsentHistory = ({ consents }) => {
           padding-left: 1.5rem;
           font-size: 0.875rem;
         }
-        
+
         .no-consents {
           color: #a0aec0;
           font-style: italic;
@@ -101,33 +101,33 @@ const ConsentHistory = ({ consents }) => {
           text-align: center;
           font-size: 0.875rem;
         }
-        
+
         .icon {
           margin-right: 0.375rem;
           min-width: 14px;
         }
-        
+
         .approved {
           color: #38a169;
         }
-        
+
         .revoked {
           color: #e53e3e;
         }
-        
+
         .pending {
           color: #d69e2e;
         }
-        
+
         @media (max-width: 640px) {
           .consent-history-container {
             padding: 1rem;
           }
-          
+
           .consent-action {
             padding-left: 0;
           }
-          
+
           .consent-title {
             font-size: 1rem;
           }
@@ -138,7 +138,7 @@ const ConsentHistory = ({ consents }) => {
         <FaHistory className="icon" size={18} />
         <h3 className="consent-title">Consent History</h3>
       </div>
-      
+
       <ul className="consent-list">
         {consents && consents.length > 0 ? (
           consents.map((consent, idx) => (
@@ -164,10 +164,8 @@ const ConsentHistory = ({ consents }) => {
 ConsentHistory.propTypes = {
   consents: PropTypes.arrayOf(
     PropTypes.shape({
-      date: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.instanceOf(Date)
-      ]).isRequired,
+      date: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)])
+        .isRequired,
       action: PropTypes.string.isRequired,
       details: PropTypes.string,
     })

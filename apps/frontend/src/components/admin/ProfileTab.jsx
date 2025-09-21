@@ -3,7 +3,7 @@
 import {
   EnvelopeIcon,
   MapPinIcon,
-  PhoneIcon
+  PhoneIcon,
 } from '@heroicons/react/24/outline';
 
 const cardStyle = {
@@ -109,20 +109,36 @@ export default function ProfileTab({ lawyer }) {
   return (
     <div style={cardStyle}>
       {/* Avatar, Name, Role, Bar Number, Experience */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          width: '100%',
+        }}
+      >
         <img
-          src={lawyer.avatar || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(lawyer.firstName + ' ' + lawyer.lastName) + '&background=1a365d&color=fff&size=128'}
+          src={
+            lawyer.avatar ||
+            'https://ui-avatars.com/api/?name=' +
+              encodeURIComponent(lawyer.firstName + ' ' + lawyer.lastName) +
+              '&background=1a365d&color=fff&size=128'
+          }
           alt="Avatar"
           style={avatarStyle}
         />
-        <h2 style={nameStyle}>{lawyer.firstName} {lawyer.lastName}</h2>
+        <h2 style={nameStyle}>
+          {lawyer.firstName} {lawyer.lastName}
+        </h2>
         <span style={roleStyle}>{lawyer.role}</span>
         <div style={infoBlockStyle}>
           <div>
-            <span style={infoLabelStyle}>Bar Number:</span> {lawyer.barNumber || '—'}
+            <span style={infoLabelStyle}>Bar Number:</span>{' '}
+            {lawyer.barNumber || '—'}
           </div>
           <div>
-            <span style={infoLabelStyle}>Experience:</span> {lawyer.yearsOfExperience ?? 0} years
+            <span style={infoLabelStyle}>Experience:</span>{' '}
+            {lawyer.yearsOfExperience ?? 0} years
           </div>
         </div>
       </div>
@@ -133,9 +149,15 @@ export default function ProfileTab({ lawyer }) {
       <div style={{ width: '100%' }}>
         <h3 style={sectionTitleStyle}>Practice Areas</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 0 }}>
-          {lawyer.practiceAreas?.length ? lawyer.practiceAreas.map((area, i) => (
-            <span key={i} style={tagStyle}>{area}</span>
-          )) : <span style={{ color: '#9ca3af' }}>—</span>}
+          {lawyer.practiceAreas?.length ? (
+            lawyer.practiceAreas.map((area, i) => (
+              <span key={i} style={tagStyle}>
+                {area}
+              </span>
+            ))
+          ) : (
+            <span style={{ color: '#9ca3af' }}>—</span>
+          )}
         </div>
       </div>
 
@@ -143,9 +165,15 @@ export default function ProfileTab({ lawyer }) {
       <div style={{ width: '100%' }}>
         <h3 style={sectionTitleStyle}>Specialties</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 0 }}>
-          {lawyer.specialties?.length ? lawyer.specialties.map((s, i) => (
-            <span key={i} style={tagGreenStyle}>{s}</span>
-          )) : <span style={{ color: '#9ca3af' }}>—</span>}
+          {lawyer.specialties?.length ? (
+            lawyer.specialties.map((s, i) => (
+              <span key={i} style={tagGreenStyle}>
+                {s}
+              </span>
+            ))
+          ) : (
+            <span style={{ color: '#9ca3af' }}>—</span>
+          )}
         </div>
       </div>
 

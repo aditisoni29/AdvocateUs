@@ -27,18 +27,22 @@ class ErrorBoundary extends React.Component {
             <h2>Something went wrong</h2>
             <p>We're sorry, but there was an error loading this component.</p>
             <div className="error-actions">
-              <button 
+              <button
                 className="retry-button"
                 onClick={() => {
-                  this.setState({ hasError: false, error: null, errorInfo: null });
+                  this.setState({
+                    hasError: false,
+                    error: null,
+                    errorInfo: null,
+                  });
                   window.location.reload();
                 }}
               >
                 Retry
               </button>
-              <button 
+              <button
                 className="home-button"
-                onClick={() => window.location.href = '/'}
+                onClick={() => (window.location.href = '/')}
               >
                 Go to Home
               </button>
@@ -67,7 +71,7 @@ class ErrorBoundary extends React.Component {
 export const withErrorHandling = (WrappedComponent) => {
   return function WithErrorHandling(props) {
     const { handleError } = useError();
-    
+
     return (
       <ErrorBoundary>
         <WrappedComponent {...props} onError={handleError} />

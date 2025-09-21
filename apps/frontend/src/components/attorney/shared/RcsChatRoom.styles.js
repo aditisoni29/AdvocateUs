@@ -105,7 +105,9 @@ export const ThreadItem = styled.div`
   gap: 1rem;
   cursor: pointer;
   border-radius: 0.75rem;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   background-color: ${(props) => (props.active ? theme.bubble : 'transparent')};
   position: relative;
   overflow: hidden;
@@ -156,7 +158,8 @@ export const OnlineStatus = styled.div`
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: ${(props) => (props.isOnline ? theme.accent : theme.mediumGray)};
+  background-color: ${(props) =>
+    props.isOnline ? theme.accent : theme.mediumGray};
   border: 2px solid ${theme.light};
   flex-shrink: 0;
   position: absolute;
@@ -211,7 +214,9 @@ export const IconButton = styled.button`
   cursor: pointer;
   font-size: 1.25rem;
   color: ${theme.mediumGray};
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
   &:hover {
     color: ${theme.primary};
     transform: scale(1.1);
@@ -233,10 +238,12 @@ export const MessageBubble = styled.div`
   gap: 0.5rem;
   max-width: 70%;
   animation: ${fadeIn} 0.3s ease-out;
-  ${(props) => props.isMine && css`
-    align-self: flex-end;
-    flex-direction: row-reverse;
-  `}
+  ${(props) =>
+    props.isMine &&
+    css`
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    `}
 `;
 
 export const MessageContent = styled.div`
@@ -255,15 +262,18 @@ export const MessageContent = styled.div`
     color: ${theme.textLight};
     margin-bottom: 0.25rem;
     display: block;
-    ${(props) => props.isMine && css`
-      display: none;
-    `}
+    ${(props) =>
+      props.isMine &&
+      css`
+        display: none;
+      `}
   }
 `;
 
 export const MessageTimestamp = styled.span`
   font-size: 0.75rem;
-  color: ${(props) => (props.isMine ? 'rgba(255, 255, 255, 0.7)' : theme.textLight)};
+  color: ${(props) =>
+    props.isMine ? 'rgba(255, 255, 255, 0.7)' : theme.textLight};
   display: block;
   margin-top: 0.25rem;
   text-align: ${(props) => (props.isMine ? 'right' : 'left')};
@@ -291,7 +301,9 @@ export const SendButton = styled.button`
   font-size: 1rem;
   cursor: pointer;
   margin-left: 0.5rem;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   &:hover {
     background-color: #0b5ed7;
   }
@@ -312,7 +324,9 @@ export const TypingIndicator = styled.div`
 export const TypingDotsStyled = styled.div`
   display: inline-flex;
   gap: 4px;
-  &::before, &::after, & {
+  &::before,
+  &::after,
+  & {
     content: '';
     display: block;
     width: 6px;

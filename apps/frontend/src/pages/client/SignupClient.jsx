@@ -1,4 +1,3 @@
-
 import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import PhoneInput from 'react-phone-number-input';
@@ -8,9 +7,13 @@ import FacebookLogin from '../../components/auth/FacebookLogin';
 import GoogleLogin from '../../components/auth/GoogleLogin';
 import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/SignupGlobal.css';
-import { CLIENT_REGISTRATION_VALIDATION_RULES, validateForm } from '../../utils/validation';
+import {
+  CLIENT_REGISTRATION_VALIDATION_RULES,
+  validateForm,
+} from '../../utils/validation';
 
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001';
+const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001';
 
 // Global variable to store error message
 let globalError = '';
@@ -22,7 +25,8 @@ const LawIcon = () => (
 );
 
 const SignupClient = ({ googlePrefill }) => {
-  const { signup, isAuthenticated, currentUser, refreshAuth, facebookLogin } = useAuth();
+  const { signup, isAuthenticated, currentUser, refreshAuth, facebookLogin } =
+    useAuth();
   const navigate = useNavigate();
   const { accountType } = useParams(); // Get the role from the URL
   const [formData, setFormData] = useState({
@@ -30,7 +34,7 @@ const SignupClient = ({ googlePrefill }) => {
     email: '',
     phone: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
@@ -41,9 +45,9 @@ const SignupClient = ({ googlePrefill }) => {
   const [idProofFile, setIdProofFile] = useState(null);
   const errorRef = useRef('');
   const [forceUpdate, setForceUpdate] = useState(0);
-    const [isFacebookLoading, setIsFacebookLoading] = useState(false);
+  const [isFacebookLoading, setIsFacebookLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  
+
   // Phone Number Verification
   // Email Verification
   const [emailVerificationStep, setEmailVerificationStep] = useState('input'); // 'input', 'otp', 'verified'
@@ -55,18 +59,24 @@ const SignupClient = ({ googlePrefill }) => {
 
   const sendEmailOtp = async () => {
     if (!formData.email) {
-      setErrors(prev => ({ ...prev, email: 'Email is required' }));
+      setErrors((prev) => ({ ...prev, email: 'Email is required' }));
       return;
     }
     setIsSendingEmailOtp(true);
     setEmailVerificationError('');
     setEmailVerificationInfo('');
     try {
-  const res = await axios.post(`${API_BASE_URL}/api/auth/send-email-otp`, { email: formData.email.toLowerCase().trim() });
+      const res = await axios.post(`${API_BASE_URL}/api/auth/send-email-otp`, {
+        email: formData.email.toLowerCase().trim(),
+      });
       setEmailVerificationStep('otp');
-      setEmailVerificationInfo(res?.data?.message || 'OTP has been sent to your email');
+      setEmailVerificationInfo(
+        res?.data?.message || 'OTP has been sent to your email'
+      );
     } catch (error) {
-      setEmailVerificationError(error.response?.data?.message || 'Failed to send verification code');
+      setEmailVerificationError(
+        error.response?.data?.message || 'Failed to send verification code'
+      );
     } finally {
       setIsSendingEmailOtp(false);
     }
@@ -80,10 +90,15 @@ const SignupClient = ({ googlePrefill }) => {
     setIsVerifyingEmailOtp(true);
     setEmailVerificationError('');
     try {
-  await axios.post(`${API_BASE_URL}/api/auth/verify-email-otp`, { email: formData.email.toLowerCase().trim(), otp: emailOtp });
+      await axios.post(`${API_BASE_URL}/api/auth/verify-email-otp`, {
+        email: formData.email.toLowerCase().trim(),
+        otp: emailOtp,
+      });
       setEmailVerificationStep('verified');
     } catch (error) {
-      setEmailVerificationError(error.response?.data?.message || 'Invalid verification code');
+      setEmailVerificationError(
+        error.response?.data?.message || 'Invalid verification code'
+      );
     } finally {
       setIsVerifyingEmailOtp(false);
     }
@@ -94,20 +109,20 @@ const SignupClient = ({ googlePrefill }) => {
   const [isVerifying, setIsVerifying] = useState(false);
   const [verificationError, setVerificationError] = useState('');
 
-   const handlePhoneChange = (value) => {
-    setFormData(prev => ({
+  const handlePhoneChange = (value) => {
+    setFormData((prev) => ({
       ...prev,
-      phone: value
+      phone: value,
     }));
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
-      phone: ''
+      phone: '',
     }));
   };
 
   const sendVerificationCode = async () => {
     if (!formData.phone) {
-      setErrors(prev => ({ ...prev, phone: 'Phone number is required' }));
+      setErrors((prev) => ({ ...prev, phone: 'Phone number is required' }));
       return;
     }
 
@@ -115,12 +130,14 @@ const SignupClient = ({ googlePrefill }) => {
     setVerificationError('');
 
     try {
-      await axios.post('/api/phone/send-verification-code', { 
-        phoneNumber: formData.phone 
+      await axios.post('/api/phone/send-verification-code', {
+        phoneNumber: formData.phone,
       });
       setVerificationStep('verify');
     } catch (error) {
-      setVerificationError(error.response?.data?.error || 'Failed to send verification code');
+      setVerificationError(
+        error.response?.data?.error || 'Failed to send verification code'
+      );
     } finally {
       setIsSendingCode(false);
     }
@@ -138,11 +155,13 @@ const SignupClient = ({ googlePrefill }) => {
     try {
       await axios.post('/api/phone/verify-code', {
         phoneNumber: formData.phone,
-        code: verificationCode
+        code: verificationCode,
       });
       setVerificationStep('verified');
     } catch (error) {
-      setVerificationError(error.response?.data?.error || 'Invalid verification code');
+      setVerificationError(
+        error.response?.data?.error || 'Invalid verification code'
+      );
     } finally {
       setIsVerifying(false);
     }
@@ -153,27 +172,28 @@ const SignupClient = ({ googlePrefill }) => {
     setVerificationError('');
 
     try {
-      await axios.post('/api/phone/send-verification-code', { 
-        phoneNumber: formData.phone 
+      await axios.post('/api/phone/send-verification-code', {
+        phoneNumber: formData.phone,
       });
       setVerificationError('New code sent successfully');
     } catch (error) {
-      setVerificationError(error.response?.data?.error || 'Failed to resend verification code');
+      setVerificationError(
+        error.response?.data?.error || 'Failed to resend verification code'
+      );
     } finally {
       setIsSendingCode(false);
     }
   };
-
 
   // Remove pendingRedirect
 
   // Watch for Google prefill data
   useEffect(() => {
     if (googlePrefill) {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         fullName: googlePrefill.fullName || prev.fullName,
-        email: googlePrefill.email || prev.email
+        email: googlePrefill.email || prev.email,
       }));
     }
   }, [googlePrefill]);
@@ -186,30 +206,38 @@ const SignupClient = ({ googlePrefill }) => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
-    
+
     // Clear error for this specific field when user starts typing
     if (errors[name]) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[name];
         return newErrors;
       });
     }
-    
+
     // Real-time validation for certain fields
-    if (name === 'email' || name === 'phone' || name === 'password' || name === 'confirmPassword') {
-      const fieldErrors = validateForm({ ...formData, [name]: value }, { [name]: CLIENT_REGISTRATION_VALIDATION_RULES[name] });
+    if (
+      name === 'email' ||
+      name === 'phone' ||
+      name === 'password' ||
+      name === 'confirmPassword'
+    ) {
+      const fieldErrors = validateForm(
+        { ...formData, [name]: value },
+        { [name]: CLIENT_REGISTRATION_VALIDATION_RULES[name] }
+      );
       if (fieldErrors[name]) {
-        setErrors(prev => ({
+        setErrors((prev) => ({
           ...prev,
-          [name]: fieldErrors[name]
+          [name]: fieldErrors[name],
         }));
       } else {
-        setErrors(prev => {
+        setErrors((prev) => {
           const newErrors = { ...prev };
           delete newErrors[name];
           return newErrors;
@@ -221,15 +249,17 @@ const SignupClient = ({ googlePrefill }) => {
   const handleBlur = (e) => {
     const { name } = e.target;
     // Pass full formData so confirmPassword validation works correctly
-    const fieldErrors = validateForm(formData, { [name]: CLIENT_REGISTRATION_VALIDATION_RULES[name] });
+    const fieldErrors = validateForm(formData, {
+      [name]: CLIENT_REGISTRATION_VALIDATION_RULES[name],
+    });
     if (fieldErrors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: fieldErrors[name]
+        [name]: fieldErrors[name],
       }));
     } else {
       // Clear error if field is valid
-      setErrors(prev => {
+      setErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[name];
         return newErrors;
@@ -246,28 +276,33 @@ const SignupClient = ({ googlePrefill }) => {
     setIsSubmitting(true);
     // Fetch CSRF token directly before signup using absolute backend URL
     try {
-      await fetch('http://localhost:5001/api/csrf-token', { credentials: 'include' });
+      await fetch('http://localhost:5001/api/csrf-token', {
+        credentials: 'include',
+      });
     } catch (err) {
       console.error('Failed to fetch CSRF token:', err);
     }
-    
+
     // Clear only field-specific errors, not general errors
-    setErrors(prev => {
+    setErrors((prev) => {
       const newErrors = { ...prev };
       // Remove field-specific errors but keep general error
-      Object.keys(newErrors).forEach(key => {
+      Object.keys(newErrors).forEach((key) => {
         if (key !== 'general') {
           delete newErrors[key];
         }
       });
       return newErrors;
     });
-    
+
     try {
       // Client-side validation
-      const validationErrors = validateForm(formData, CLIENT_REGISTRATION_VALIDATION_RULES);
+      const validationErrors = validateForm(
+        formData,
+        CLIENT_REGISTRATION_VALIDATION_RULES
+      );
       if (Object.keys(validationErrors).length > 0) {
-        setErrors(prev => ({ ...prev, ...validationErrors }));
+        setErrors((prev) => ({ ...prev, ...validationErrors }));
         setIsSubmitting(false);
         return;
       }
@@ -275,7 +310,7 @@ const SignupClient = ({ googlePrefill }) => {
       const payload = { ...formData };
       delete payload.fullName;
       payload.name = formData.fullName.trim();
-      
+
       // Use FormData for file upload
       const formPayload = new FormData();
       Object.entries(payload).forEach(([key, value]) => {
@@ -284,50 +319,58 @@ const SignupClient = ({ googlePrefill }) => {
       if (idProofFile) {
         formPayload.append('idProof', idProofFile);
       }
-      
+
       await signup(formPayload); // signup will update AuthContext
       await refreshAuth(); // ensure context is updated by verifying token
       setSuccess(true);
     } catch (error) {
       // Handle different types of errors
       let errorMessage = 'Registration failed. Please try again.';
-      
+
       // Check multiple possible error message locations
-      const errorMsg = error.message || 
-                      error.response?.data?.message || 
-                      error.data?.message ||
-                      error.originalError?.response?.data?.message ||
-                      error.response?.data?.error || 
-                      error.response?.data?.msg ||
-                      '';
-      
+      const errorMsg =
+        error.message ||
+        error.response?.data?.message ||
+        error.data?.message ||
+        error.originalError?.response?.data?.message ||
+        error.response?.data?.error ||
+        error.response?.data?.msg ||
+        '';
+
       if (errorMsg) {
         // Check for various duplicate email error patterns
-        if (errorMsg.toLowerCase().includes('duplicate') || 
-            errorMsg.toLowerCase().includes('already exists') ||
-            errorMsg.toLowerCase().includes('email already') ||
-            errorMsg.toLowerCase().includes('email already registered') ||
-            errorMsg.toLowerCase().includes('e11000') ||
-            errorMsg.toLowerCase().includes('unique constraint') ||
-            errorMsg.toLowerCase().includes('email is already')) {
-          errorMessage = 'An account with this email already exists. Please sign in or use a different email.';
+        if (
+          errorMsg.toLowerCase().includes('duplicate') ||
+          errorMsg.toLowerCase().includes('already exists') ||
+          errorMsg.toLowerCase().includes('email already') ||
+          errorMsg.toLowerCase().includes('email already registered') ||
+          errorMsg.toLowerCase().includes('e11000') ||
+          errorMsg.toLowerCase().includes('unique constraint') ||
+          errorMsg.toLowerCase().includes('email is already')
+        ) {
+          errorMessage =
+            'An account with this email already exists. Please sign in or use a different email.';
         } else if (errorMsg.toLowerCase().includes('validation')) {
           errorMessage = 'Please check your information and try again.';
-        } else if (errorMsg.toLowerCase().includes('network') || errorMsg.toLowerCase().includes('connection')) {
-          errorMessage = 'Network error. Please check your connection and try again.';
+        } else if (
+          errorMsg.toLowerCase().includes('network') ||
+          errorMsg.toLowerCase().includes('connection')
+        ) {
+          errorMessage =
+            'Network error. Please check your connection and try again.';
         } else {
           errorMessage = errorMsg;
         }
       }
-      
+
       // Store error in global variable for immediate access
       globalError = errorMessage;
-      
+
       // Set ref and state for consistency
       errorRef.current = errorMessage;
       setGeneralError(errorMessage);
-      setForceUpdate(prev => prev + 1);
-      
+      setForceUpdate((prev) => prev + 1);
+
       // Create error element and append it to the form immediately
       const errorDiv = document.createElement('div');
       errorDiv.className = 'signup-error-main';
@@ -343,7 +386,7 @@ const SignupClient = ({ googlePrefill }) => {
         font-weight: bold;
       `;
       errorDiv.textContent = errorMessage;
-      
+
       // Find the form and insert the error at the top
       const form = document.querySelector('.signup-form-main');
       if (form) {
@@ -364,8 +407,8 @@ const SignupClient = ({ googlePrefill }) => {
         credentials: 'include',
         body: JSON.stringify({
           token: credentialResponse.credential,
-          accountType: accountType || 'client' // fallback to client if not present
-        })
+          accountType: accountType || 'client', // fallback to client if not present
+        }),
       });
       if (!response.ok) {
         const errorData = await response.json();
@@ -400,15 +443,15 @@ const SignupClient = ({ googlePrefill }) => {
     setIsFacebookLoading(true);
     try {
       console.log('🔍 Facebook OAuth signup success:', facebookData);
-      
+
       // Add role information for client signup
       const facebookDataWithRole = {
         ...facebookData,
-        role: 'client'
+        role: 'client',
       };
-      
+
       const user = await facebookLogin(facebookDataWithRole);
-      
+
       console.log('🔍 Signup successful, user data:', user);
       console.log('🔍 User role:', user.role);
 
@@ -416,7 +459,9 @@ const SignupClient = ({ googlePrefill }) => {
       navigate('/dashboard');
     } catch (error) {
       console.error('🔍 Facebook signup error:', error);
-      setGeneralError(error.message || 'Facebook signup failed. Please try again.');
+      setGeneralError(
+        error.message || 'Facebook signup failed. Please try again.'
+      );
     } finally {
       setIsFacebookLoading(false);
     }
@@ -431,51 +476,70 @@ const SignupClient = ({ googlePrefill }) => {
   return (
     <div>
       <LawIcon />
-      <h2 className="signup-heading" style={{ textAlign: 'center', marginBottom: 4 }}>Client Registration</h2>
-      <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#3b4252', fontWeight: 500 }}>
-        Register as a client to securely access legal services and manage your cases with confidence.
+      <h2
+        className="signup-heading"
+        style={{ textAlign: 'center', marginBottom: 4 }}
+      >
+        Client Registration
+      </h2>
+      <p
+        className="signup-desc"
+        style={{
+          textAlign: 'center',
+          marginBottom: 24,
+          color: '#3b4252',
+          fontWeight: 500,
+        }}
+      >
+        Register as a client to securely access legal services and manage your
+        cases with confidence.
       </p>
-      
+
       <form onSubmit={handleSubmit} className="signup-form-main">
         {/* General Error Display */}
         {(globalError || errorRef.current || generalError) && (
-          <div className="signup-error-main" style={{ 
-            textAlign: 'center', 
-            marginBottom: 16, 
-            padding: '12px', 
-            backgroundColor: '#fef2f2', 
-            border: '1px solid #fecaca', 
-            borderRadius: '8px',
-            color: '#dc2626',
-            fontSize: '14px',
-            fontWeight: 'bold'
-          }}>
+          <div
+            className="signup-error-main"
+            style={{
+              textAlign: 'center',
+              marginBottom: 16,
+              padding: '12px',
+              backgroundColor: '#fef2f2',
+              border: '1px solid #fecaca',
+              borderRadius: '8px',
+              color: '#dc2626',
+              fontSize: '14px',
+              fontWeight: 'bold',
+            }}
+          >
             {globalError || errorRef.current || generalError}
           </div>
         )}
-        
+
         <label className="signup-label-main">Full Name</label>
-        <input 
+        <input
           className={`signup-input-main ${errors.fullName ? 'signup-input-error' : ''}`}
-          type="text" 
+          type="text"
           name="fullName"
-          value={formData.fullName} 
+          value={formData.fullName}
           onChange={handleInputChange}
           onBlur={handleBlur}
-          required 
-          placeholder="e.g. John Doe" 
+          required
+          placeholder="e.g. John Doe"
         />
         {errors.fullName && (
-          <div className="signup-error-main" style={{ 
-            color: '#dc2626', 
-            fontSize: '13px', 
-            marginTop: '4px',
-            fontWeight: '500'
-          }}>
+          <div
+            className="signup-error-main"
+            style={{
+              color: '#dc2626',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: '500',
+            }}
+          >
             {errors.fullName}
           </div>
         )}
-        
 
         <label className="signup-label-main">Email</label>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -504,7 +568,7 @@ const SignupClient = ({ googlePrefill }) => {
                 border: 'none',
                 borderRadius: '4px',
                 cursor: 'pointer',
-                fontSize: 13
+                fontSize: 13,
               }}
             >
               {isSendingEmailOtp ? 'Sending...' : 'Verify Email'}
@@ -512,22 +576,27 @@ const SignupClient = ({ googlePrefill }) => {
           )}
         </div>
         {errors.email && (
-          <div className="signup-error-main" style={{
-            color: '#dc2626',
-            fontSize: '13px',
-            marginTop: '4px',
-            fontWeight: '500'
-          }}>
+          <div
+            className="signup-error-main"
+            style={{
+              color: '#dc2626',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: '500',
+            }}
+          >
             {errors.email}
           </div>
         )}
         {!!emailVerificationInfo && (
-          <div style={{
-            color: '#16a34a',
-            fontSize: '13px',
-            marginTop: '4px',
-            fontWeight: 500
-          }}>
+          <div
+            style={{
+              color: '#16a34a',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: 500,
+            }}
+          >
             {emailVerificationInfo}
           </div>
         )}
@@ -537,7 +606,7 @@ const SignupClient = ({ googlePrefill }) => {
               type="text"
               placeholder="Enter verification code"
               value={emailOtp}
-              onChange={e => setEmailOtp(e.target.value)}
+              onChange={(e) => setEmailOtp(e.target.value)}
               className="signup-input-main"
               style={{ marginBottom: '8px' }}
             />
@@ -553,7 +622,7 @@ const SignupClient = ({ googlePrefill }) => {
                 border: 'none',
                 borderRadius: '4px',
                 cursor: 'pointer',
-                fontSize: 13
+                fontSize: 13,
               }}
             >
               {isVerifyingEmailOtp ? 'Verifying...' : 'Verify Code'}
@@ -561,30 +630,44 @@ const SignupClient = ({ googlePrefill }) => {
           </div>
         )}
         {emailVerificationStep === 'verified' && (
-          <div style={{
-            color: '#10b981',
-            marginTop: '8px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
-          }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z" fill="currentColor"/>
+          <div
+            style={{
+              color: '#10b981',
+              marginTop: '8px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"
+                fill="currentColor"
+              />
             </svg>
             Email verified
           </div>
         )}
         {emailVerificationError && (
-          <div className="signup-error-main" style={{
-            color: '#dc2626',
-            fontSize: '13px',
-            marginTop: '4px',
-            fontWeight: '500'
-          }}>
+          <div
+            className="signup-error-main"
+            style={{
+              color: '#dc2626',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: '500',
+            }}
+          >
             {emailVerificationError}
           </div>
         )}
-        
+
         <label className="signup-label-main">Phone</label>
         {verificationStep === 'input' && (
           <>
@@ -597,17 +680,23 @@ const SignupClient = ({ googlePrefill }) => {
               className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
               onBlur={() => {
                 if (!formData.phone) {
-                  setErrors(prev => ({ ...prev, phone: 'Phone number is required' }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    phone: 'Phone number is required',
+                  }));
                 }
               }}
             />
             {errors.phone && (
-              <div className="signup-error-main" style={{ 
-                color: '#dc2626', 
-                fontSize: '13px', 
-                marginTop: '4px',
-                fontWeight: '500'
-              }}>
+              <div
+                className="signup-error-main"
+                style={{
+                  color: '#dc2626',
+                  fontSize: '13px',
+                  marginTop: '4px',
+                  fontWeight: '500',
+                }}
+              >
                 {errors.phone}
               </div>
             )}
@@ -623,7 +712,7 @@ const SignupClient = ({ googlePrefill }) => {
                 color: 'white',
                 border: 'none',
                 borderRadius: '4px',
-                cursor: 'pointer'
+                cursor: 'pointer',
               }}
             >
               {isSendingCode ? 'Sending...' : 'Send Verification Code'}
@@ -656,7 +745,7 @@ const SignupClient = ({ googlePrefill }) => {
                   color: 'white',
                   border: 'none',
                   borderRadius: '4px',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
                 }}
               >
                 {isVerifying ? 'Verifying...' : 'Verify Code'}
@@ -672,7 +761,7 @@ const SignupClient = ({ googlePrefill }) => {
                   color: 'white',
                   border: 'none',
                   borderRadius: '4px',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
                 }}
               >
                 Resend Code
@@ -682,42 +771,56 @@ const SignupClient = ({ googlePrefill }) => {
         )}
 
         {verificationStep === 'verified' && (
-          <div style={{ 
-            color: '#10b981',
-            marginTop: '10px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px'
-          }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z" fill="currentColor"/>
+          <div
+            style={{
+              color: '#10b981',
+              marginTop: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"
+                fill="currentColor"
+              />
             </svg>
             Phone number verified
           </div>
         )}
 
         {verificationError && (
-          <div className="signup-error-main" style={{ 
-            color: '#dc2626', 
-            fontSize: '13px', 
-            marginTop: '4px',
-            fontWeight: '500'
-          }}>
+          <div
+            className="signup-error-main"
+            style={{
+              color: '#dc2626',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: '500',
+            }}
+          >
             {verificationError}
           </div>
         )}
 
         <label className="signup-label-main">Password</label>
         <div style={{ position: 'relative' }}>
-          <input 
+          <input
             className={`signup-input-main ${errors.password ? 'signup-input-error' : ''}`}
-            type={showPassword ? 'text' : 'password'} 
+            type={showPassword ? 'text' : 'password'}
             name="password"
-            value={formData.password} 
+            value={formData.password}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
-            placeholder="Password" 
+            required
+            placeholder="Password"
             style={{ paddingRight: 80 }}
           />
           <button
@@ -733,34 +836,37 @@ const SignupClient = ({ googlePrefill }) => {
               color: '#2563eb',
               fontWeight: 600,
               cursor: 'pointer',
-              fontSize: 14
+              fontSize: 14,
             }}
           >
             {showPassword ? 'Hide' : 'Show'}
           </button>
         </div>
         {errors.password && (
-          <div className="signup-error-main" style={{ 
-            color: '#dc2626', 
-            fontSize: '13px', 
-            marginTop: '4px',
-            fontWeight: '500'
-          }}>
+          <div
+            className="signup-error-main"
+            style={{
+              color: '#dc2626',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: '500',
+            }}
+          >
             {errors.password}
           </div>
         )}
-        
+
         <label className="signup-label-main">Confirm Password</label>
         <div style={{ position: 'relative' }}>
-          <input 
+          <input
             className={`signup-input-main ${errors.confirmPassword ? 'signup-input-error' : ''}`}
-            type={showConfirmPassword ? 'text' : 'password'} 
+            type={showConfirmPassword ? 'text' : 'password'}
             name="confirmPassword"
-            value={formData.confirmPassword} 
+            value={formData.confirmPassword}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
-            placeholder="Confirm Password" 
+            required
+            placeholder="Confirm Password"
             style={{ paddingRight: 80 }}
           />
           <button
@@ -776,23 +882,26 @@ const SignupClient = ({ googlePrefill }) => {
               color: '#2563eb',
               fontWeight: 600,
               cursor: 'pointer',
-              fontSize: 14
+              fontSize: 14,
             }}
           >
             {showConfirmPassword ? 'Hide' : 'Show'}
           </button>
         </div>
         {errors.confirmPassword && (
-          <div className="signup-error-main" style={{ 
-            color: '#dc2626', 
-            fontSize: '13px', 
-            marginTop: '4px',
-            fontWeight: '500'
-          }}>
+          <div
+            className="signup-error-main"
+            style={{
+              color: '#dc2626',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: '500',
+            }}
+          >
             {errors.confirmPassword}
           </div>
         )}
-        
+
         <label className="signup-label-main">ID Proof</label>
         <input
           type="file"
@@ -800,57 +909,62 @@ const SignupClient = ({ googlePrefill }) => {
           accept="image/*,application/pdf"
           onChange={handleFileChange}
         />
-        
-                 <button 
-           type="submit" 
-           className="btn btn-primary btn-large"
-           disabled={isSubmitting}
-         >
-           {isSubmitting ? 'Creating Account...' : 'Sign Up'}
-         </button>
-       </form>
-       
-       {/* Social Login Buttons - Below the form */}
-       <div style={{ textAlign: 'center', marginTop: 24 }}>
-         <div style={{ color: '#64748b', fontSize: '14px', marginBottom: 16 }}>or continue with</div>
-         
-                   {/* Google OAuth Button */}
-          <div style={{ marginBottom: 12 }}>
-            <GoogleLogin 
-              onSuccess={handleGoogleSuccess} 
-              onError={handleGoogleError}
-              isLoading={isGoogleLoading}
-              setIsLoading={setIsGoogleLoading}
-            />
-          </div>
-         
-         {/* Facebook OAuth Button */}
-         <div style={{ marginBottom: 16 }}>
-           <FacebookLogin
-             onSuccess={handleFacebookSuccess}
-             onError={handleFacebookError}
-             isLoading={isFacebookLoading}
-             setIsLoading={setIsFacebookLoading}
-           />
-         </div>
-       </div>
-       
-       {success && (
-         <div className="signup-success-main" style={{
-           textAlign: 'center',
-           marginTop: 16,
-           padding: '12px',
-           backgroundColor: '#f0fdf4',
-           border: '1px solid #bbf7d0',
-           borderRadius: '8px',
-           color: '#166534',
-           fontSize: '14px'
-         }}>
-           ✅ Signup successful! Redirecting to dashboard...
-         </div>
-       )}
-     </div>
-   );
- };
 
-export default SignupClient; 
+        <button
+          type="submit"
+          className="btn btn-primary btn-large"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Creating Account...' : 'Sign Up'}
+        </button>
+      </form>
+
+      {/* Social Login Buttons - Below the form */}
+      <div style={{ textAlign: 'center', marginTop: 24 }}>
+        <div style={{ color: '#64748b', fontSize: '14px', marginBottom: 16 }}>
+          or continue with
+        </div>
+
+        {/* Google OAuth Button */}
+        <div style={{ marginBottom: 12 }}>
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+            isLoading={isGoogleLoading}
+            setIsLoading={setIsGoogleLoading}
+          />
+        </div>
+
+        {/* Facebook OAuth Button */}
+        <div style={{ marginBottom: 16 }}>
+          <FacebookLogin
+            onSuccess={handleFacebookSuccess}
+            onError={handleFacebookError}
+            isLoading={isFacebookLoading}
+            setIsLoading={setIsFacebookLoading}
+          />
+        </div>
+      </div>
+
+      {success && (
+        <div
+          className="signup-success-main"
+          style={{
+            textAlign: 'center',
+            marginTop: 16,
+            padding: '12px',
+            backgroundColor: '#f0fdf4',
+            border: '1px solid #bbf7d0',
+            borderRadius: '8px',
+            color: '#166534',
+            fontSize: '14px',
+          }}
+        >
+          ✅ Signup successful! Redirecting to dashboard...
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SignupClient;

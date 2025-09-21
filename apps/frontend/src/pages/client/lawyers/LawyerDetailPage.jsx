@@ -39,14 +39,21 @@ const LawyerDetailPage = () => {
       friday: '9:00 AM - 4:00 PM',
     },
     education: [
-      { degree: 'Juris Doctor (J.D.)', institution: 'Harvard Law School', year: '2008' },
+      {
+        degree: 'Juris Doctor (J.D.)',
+        institution: 'Harvard Law School',
+        year: '2008',
+      },
       {
         degree: 'Bachelor of Arts in Political Science',
         institution: 'Yale University',
         year: '2005',
       },
     ],
-    barAssociations: ['American Bar Association', 'New York State Bar Association'],
+    barAssociations: [
+      'American Bar Association',
+      'New York State Bar Association',
+    ],
     languages: ['English', 'Spanish', 'French'],
     about:
       'Sarah J. Williams is a distinguished attorney with over 15 years of experience in corporate law. She specializes in mergers and acquisitions, contract negotiations, and corporate governance. Sarah has represented numerous Fortune 500 companies and has successfully handled complex legal matters with the highest level of professionalism and expertise.',
@@ -96,7 +103,10 @@ const LawyerDetailPage = () => {
     if (!user) {
       // If user is not logged in, redirect to login page
       navigate('/login', {
-        state: { from: `/lawyers/${id}`, message: 'Please log in to book an appointment' },
+        state: {
+          from: `/lawyers/${id}`,
+          message: 'Please log in to book an appointment',
+        },
       });
       return;
     }
@@ -112,7 +122,11 @@ const LawyerDetailPage = () => {
       </div>
     );
   if (error)
-    return <div className="error-container">Error loading lawyer details. Please try again.</div>;
+    return (
+      <div className="error-container">
+        Error loading lawyer details. Please try again.
+      </div>
+    );
 
   return (
     <div className="lawyer-detail-page">
@@ -158,7 +172,9 @@ const LawyerDetailPage = () => {
               <div className="availability-schedule">
                 {Object.entries(lawyerData.availability).map(([day, hours]) => (
                   <div key={day} className="schedule-row">
-                    <div className="day">{day.charAt(0).toUpperCase() + day.slice(1)}</div>
+                    <div className="day">
+                      {day.charAt(0).toUpperCase() + day.slice(1)}
+                    </div>
                     <div className="hours">{hours}</div>
                   </div>
                 ))}
@@ -181,7 +197,10 @@ const LawyerDetailPage = () => {
               </div>
               <div className="lawyer-actions">
                 <div className="lawyer-fee">{lawyerData.consultationFee}</div>
-                <button className="btn btn-primary book-button" onClick={handleBookAppointment}>
+                <button
+                  className="btn btn-primary book-button"
+                  onClick={handleBookAppointment}
+                >
                   <FaCalendarAlt /> Book Appointment
                 </button>
               </div>
@@ -265,9 +284,11 @@ const LawyerDetailPage = () => {
                     <div className="associations-section">
                       <h3>Bar Associations</h3>
                       <ul className="associations-list">
-                        {lawyerData.barAssociations.map((association, index) => (
-                          <li key={index}>{association}</li>
-                        ))}
+                        {lawyerData.barAssociations.map(
+                          (association, index) => (
+                            <li key={index}>{association}</li>
+                          )
+                        )}
                       </ul>
                     </div>
                   </div>
@@ -277,7 +298,7 @@ const LawyerDetailPage = () => {
                   <div className="reviews-tab">
                     <h3>Client Reviews</h3>
                     <div className="reviews-list">
-                      {lawyerData.reviews.map(review => (
+                      {lawyerData.reviews.map((review) => (
                         <div key={review.id} className="review-item">
                           <div className="review-header">
                             <div className="review-user">{review.user}</div>
@@ -285,7 +306,11 @@ const LawyerDetailPage = () => {
                               {[...Array(5)].map((_, i) => (
                                 <FaStar
                                   key={i}
-                                  className={i < review.rating ? 'star-filled' : 'star-empty'}
+                                  className={
+                                    i < review.rating
+                                      ? 'star-filled'
+                                      : 'star-empty'
+                                  }
                                 />
                               ))}
                             </div>

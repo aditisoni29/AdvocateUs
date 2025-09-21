@@ -20,7 +20,7 @@ const BackToTop = () => {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: 'smooth',
     });
   };
 
@@ -30,7 +30,7 @@ const BackToTop = () => {
       position: 'fixed',
       right: '20px',
       bottom: '90px', // was 20px, now 90px to avoid overlap with Help Desk
-      zIndex: 1000
+      zIndex: 1000,
     },
     button: {
       width: '50px',
@@ -45,26 +45,27 @@ const BackToTop = () => {
       alignItems: 'center',
       justifyContent: 'center',
       boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-      transition: 'all 0.3s ease'
+      transition: 'all 0.3s ease',
     },
     buttonHover: {
-      background: '#2c4f7c'
-    }
+      background: '#2c4f7c',
+    },
   };
 
   return (
-    <motion.div 
+    <motion.div
       style={styles.container}
       initial={{ y: 100 }}
       animate={{ y: isVisible ? 0 : 100 }}
-      transition={{ type: 'spring', damping: 10 }}>
+      transition={{ type: 'spring', damping: 10 }}
+    >
       {isVisible && (
         <motion.button
           style={styles.button}
           onClick={scrollToTop}
-          whileHover={{ 
+          whileHover={{
             scale: 1.05,
-            ...styles.buttonHover
+            ...styles.buttonHover,
           }}
           whileTap={{ scale: 0.95 }}
           title="Back to Top"

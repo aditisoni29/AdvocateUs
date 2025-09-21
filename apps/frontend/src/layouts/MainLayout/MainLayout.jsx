@@ -32,7 +32,9 @@ const MainLayout = ({ children }) => {
 
   // Pages without footer
   const noFooterPages = ['/chat', '/video-call', '/payment'];
-  const hideFooter = noFooterPages.some(path => location.pathname.includes(path));
+  const hideFooter = noFooterPages.some((path) =>
+    location.pathname.includes(path)
+  );
 
   // Choose navbar based on role
   let NavbarComponent = PublicNavbar;
@@ -61,11 +63,9 @@ const MainLayout = ({ children }) => {
       <header className={`navbar-wrapper ${scrolled ? 'scrolled' : ''}`}>
         <NavbarComponent />
       </header>
-      
-      <main className="main-content">
-        {children}
-      </main>
-      
+
+      <main className="main-content">{children}</main>
+
       {!hideFooter && <RoleBasedFooter />}
     </div>
   );

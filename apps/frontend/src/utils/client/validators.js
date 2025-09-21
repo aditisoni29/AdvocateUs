@@ -3,7 +3,7 @@
  */
 
 // Email validation
-export const validateEmail = email => {
+export const validateEmail = (email) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!email) return 'Email is required';
   if (!emailRegex.test(email)) return 'Please enter a valid email address';
@@ -11,7 +11,7 @@ export const validateEmail = email => {
 };
 
 // Password validation
-export const validatePassword = password => {
+export const validatePassword = (password) => {
   if (!password) return 'Password is required';
   if (password.length < 8) return 'Password must be at least 8 characters';
 
@@ -19,33 +19,39 @@ export const validatePassword = password => {
   const hasUppercase = /[A-Z]/.test(password);
   const hasLowercase = /[a-z]/.test(password);
   const hasNumber = /[0-9]/.test(password);
-  const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/.test(password);
+  const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/.test(
+    password
+  );
 
-  if (!hasUppercase) return 'Password must contain at least one uppercase letter';
-  if (!hasLowercase) return 'Password must contain at least one lowercase letter';
+  if (!hasUppercase)
+    return 'Password must contain at least one uppercase letter';
+  if (!hasLowercase)
+    return 'Password must contain at least one lowercase letter';
   if (!hasNumber) return 'Password must contain at least one number';
-  if (!hasSpecialChar) return 'Password must contain at least one special character';
+  if (!hasSpecialChar)
+    return 'Password must contain at least one special character';
 
   return '';
 };
 
 // Name validation
-export const validateName = name => {
+export const validateName = (name) => {
   if (!name) return 'Name is required';
   if (name.length < 2) return 'Name must be at least 2 characters';
   return '';
 };
 
 // Phone number validation
-export const validatePhone = phone => {
+export const validatePhone = (phone) => {
   const phoneRegex = /^\d{10}$/;
   if (!phone) return 'Phone number is required';
-  if (!phoneRegex.test(phone)) return 'Please enter a valid 10-digit phone number';
+  if (!phoneRegex.test(phone))
+    return 'Please enter a valid 10-digit phone number';
   return '';
 };
 
 // Date validation
-export const validateDate = date => {
+export const validateDate = (date) => {
   if (!date) return 'Date is required';
 
   const selectedDate = new Date(date);
@@ -67,7 +73,7 @@ export const validateTime = (time, date) => {
 };
 
 // Credit card validation
-export const validateCreditCard = cardNumber => {
+export const validateCreditCard = (cardNumber) => {
   // Remove all non-digit characters
   const digits = cardNumber.replace(/\D/g, '');
 
@@ -96,7 +102,7 @@ export const validateCreditCard = cardNumber => {
 };
 
 // CVV validation
-export const validateCVV = cvv => {
+export const validateCVV = (cvv) => {
   const cvvRegex = /^\d{3,4}$/;
   if (!cvv) return 'CVV is required';
   if (!cvvRegex.test(cvv)) return 'Please enter a valid CVV (3 or 4 digits)';
@@ -104,10 +110,11 @@ export const validateCVV = cvv => {
 };
 
 // Expiry date validation
-export const validateExpiry = expiry => {
+export const validateExpiry = (expiry) => {
   const expiryRegex = /^(0[1-9]|1[0-2])\/([0-9]{2})$/;
   if (!expiry) return 'Expiry date is required';
-  if (!expiryRegex.test(expiry)) return 'Please enter a valid expiry date (MM/YY)';
+  if (!expiryRegex.test(expiry))
+    return 'Please enter a valid expiry date (MM/YY)';
 
   const [month, year] = expiry.split('/');
   const expiryDate = new Date(2000 + parseInt(year), parseInt(month) - 1, 1);
@@ -118,7 +125,7 @@ export const validateExpiry = expiry => {
 };
 
 // ZIP code validation
-export const validateZip = zip => {
+export const validateZip = (zip) => {
   const zipRegex = /^\d{5}(-\d{4})?$/;
   if (!zip) return 'ZIP code is required';
   if (!zipRegex.test(zip)) return 'Please enter a valid ZIP code';
@@ -130,7 +137,7 @@ export const validateForm = (formData, validations) => {
   const errors = {};
   let isValid = true;
 
-  Object.keys(validations).forEach(field => {
+  Object.keys(validations).forEach((field) => {
     const value = formData[field];
     const validation = validations[field];
     const error = validation(value, formData);

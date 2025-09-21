@@ -1,6 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { FaArrowLeft, FaPaperPlane, FaSearch, FaEllipsisV, FaPhone, FaVideo } from 'react-icons/fa';
-import LawyerService from '../../../api/client/lawyerService';  // import service
+import {
+  FaArrowLeft,
+  FaPaperPlane,
+  FaSearch,
+  FaEllipsisV,
+  FaPhone,
+  FaVideo,
+} from 'react-icons/fa';
+import LawyerService from '../../../api/client/lawyerService'; // import service
 import './MessagesPage.css';
 
 const MessagesPage = () => {
@@ -24,7 +31,7 @@ const MessagesPage = () => {
           setTotalLawyers(res.length);
         } else {
           setContacts(res.lawyers || []);
-          setTotalLawyers(res.total || (res.lawyers?.length || 0));
+          setTotalLawyers(res.total || res.lawyers?.length || 0);
         }
       } catch (err) {
         console.error('Failed to fetch lawyers:', err.message);
@@ -35,8 +42,11 @@ const MessagesPage = () => {
     fetchLawyers();
   }, []);
 
-  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  useEffect(() => { scrollToBottom(); }, [messages]);
+  const scrollToBottom = () =>
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   const handleSendMessage = (e) => {
     e.preventDefault();
@@ -56,7 +66,8 @@ const MessagesPage = () => {
     setSelectedContact(contact);
     setShowMobileChat(true);
 
-    const fullName = `${contact.firstName || ""} ${contact.lastName || ""}`.trim();
+    const fullName =
+      `${contact.firstName || ''} ${contact.lastName || ''}`.trim();
 
     setMessages([
       {
@@ -71,8 +82,9 @@ const MessagesPage = () => {
   const handleBackToContacts = () => setShowMobileChat(false);
 
   // ✅ FIXED FILTER
-  const filteredContacts = contacts.filter(contact => {
-    const fullName = `${contact.firstName || ""} ${contact.lastName || ""}`.toLowerCase();
+  const filteredContacts = contacts.filter((contact) => {
+    const fullName =
+      `${contact.firstName || ''} ${contact.lastName || ''}`.toLowerCase();
     return fullName.includes(searchTerm.toLowerCase());
   });
 
@@ -84,11 +96,15 @@ const MessagesPage = () => {
   return (
     <div className="messages-page">
       <div className="messages-container">
-        
         {/* Contacts Sidebar */}
-        <div className={`contacts-sidebar ${showMobileChat ? 'mobile-hidden' : ''}`}>
+        <div
+          className={`contacts-sidebar ${showMobileChat ? 'mobile-hidden' : ''}`}
+        >
           <div className="sidebar-header">
-            <FaArrowLeft className="back-icon" onClick={() => window.history.back()} />
+            <FaArrowLeft
+              className="back-icon"
+              onClick={() => window.history.back()}
+            />
             <h2>Messages</h2>
           </div>
 
@@ -110,7 +126,8 @@ const MessagesPage = () => {
               <p className="no-results">No lawyers found</p>
             ) : (
               filteredContacts.map((contact) => {
-                const fullName = `${contact.firstName || ""} ${contact.lastName || ""}`.trim();
+                const fullName =
+                  `${contact.firstName || ''} ${contact.lastName || ''}`.trim();
                 return (
                   <div
                     key={contact._id || contact.id}
@@ -123,14 +140,18 @@ const MessagesPage = () => {
                         alt={fullName}
                         className="contact-avatar"
                       />
-                      <span className={`status-indicator ${contact.status || 'offline'}`}></span>
+                      <span
+                        className={`status-indicator ${contact.status || 'offline'}`}
+                      ></span>
                     </div>
                     <div className="contact-info">
                       <div className="contact-header">
                         <div className="contact-name">{fullName}</div>
                       </div>
                       <div className="contact-last-message">
-                        {contact.specialization || contact.specialties?.join(", ") || 'Available for consultation'}
+                        {contact.specialization ||
+                          contact.specialties?.join(', ') ||
+                          'Available for consultation'}
                       </div>
                     </div>
                   </div>
@@ -146,30 +167,48 @@ const MessagesPage = () => {
             <>
               <div className="chat-header">
                 <div className="chat-header-left">
-                  <FaArrowLeft className="mobile-back-icon" onClick={handleBackToContacts} />
+                  <FaArrowLeft
+                    className="mobile-back-icon"
+                    onClick={handleBackToContacts}
+                  />
                   <img
-                    src={selectedContact.avatarUrl || 'https://i.pravatar.cc/150'}
+                    src={
+                      selectedContact.avatarUrl || 'https://i.pravatar.cc/150'
+                    }
                     alt={`${selectedContact.firstName} ${selectedContact.lastName}`}
                     className="chat-avatar"
                   />
                   <div className="chat-header-info">
                     <h3>{`${selectedContact.firstName} ${selectedContact.lastName}`}</h3>
-                    <span className="status">{selectedContact.status || 'offline'}</span>
+                    <span className="status">
+                      {selectedContact.status || 'offline'}
+                    </span>
                   </div>
                 </div>
                 <div className="chat-header-actions">
-                  <button className="action-btn"><FaPhone /></button>
-                  <button className="action-btn"><FaVideo /></button>
-                  <button className="action-btn"><FaEllipsisV /></button>
+                  <button className="action-btn">
+                    <FaPhone />
+                  </button>
+                  <button className="action-btn">
+                    <FaVideo />
+                  </button>
+                  <button className="action-btn">
+                    <FaEllipsisV />
+                  </button>
                 </div>
               </div>
 
               <div className="chat-body">
                 {messages.map((msg) => (
-                  <div key={msg.id} className={`message-wrapper ${msg.sender === 'client' ? 'sent' : 'received'}`}>
+                  <div
+                    key={msg.id}
+                    className={`message-wrapper ${msg.sender === 'client' ? 'sent' : 'received'}`}
+                  >
                     <div className="message-bubble">
                       <p className="message-content">{msg.content}</p>
-                      <span className="message-timestamp">{formatTime(msg.timestamp)}</span>
+                      <span className="message-timestamp">
+                        {formatTime(msg.timestamp)}
+                      </span>
                     </div>
                   </div>
                 ))}

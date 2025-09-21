@@ -89,14 +89,16 @@ const DocumentsPage = () => {
   }, []);
 
   // Filter documents based on search term
-  const filteredDocuments = documents.filter(doc =>
+  const filteredDocuments = documents.filter((doc) =>
     doc.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   // Sort documents based on current sort settings
   const sortedDocuments = [...filteredDocuments].sort((a, b) => {
     if (sortBy === 'name') {
-      return sortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+      return sortOrder === 'asc'
+        ? a.name.localeCompare(b.name)
+        : b.name.localeCompare(a.name);
     } else if (sortBy === 'date') {
       return sortOrder === 'asc'
         ? new Date(a.uploadedDate) - new Date(b.uploadedDate)
@@ -117,7 +119,10 @@ const DocumentsPage = () => {
     setIsUploading(true);
     setUploadProgress(0);
     try {
-      await documentService.uploadDocument(file, { title: file.name, uploadedBy: 'devUser123' });
+      await documentService.uploadDocument(file, {
+        title: file.name,
+        uploadedBy: 'devUser123',
+      });
       // Optionally show a toast here
       // Refresh document list (implement your fetch logic here)
     } catch (err) {
@@ -128,9 +133,9 @@ const DocumentsPage = () => {
     }
   };
 
-  const handleDeleteDocument = id => {
+  const handleDeleteDocument = (id) => {
     // This would be replaced with an actual API call
-    setDocuments(documents.filter(doc => doc.id !== id));
+    setDocuments(documents.filter((doc) => doc.id !== id));
   };
 
   const handleCreateFolder = () => {
@@ -146,7 +151,7 @@ const DocumentsPage = () => {
     }
   };
 
-  const toggleSort = key => {
+  const toggleSort = (key) => {
     if (sortBy === key) {
       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
     } else {
@@ -167,7 +172,7 @@ const DocumentsPage = () => {
               type="text"
               placeholder="Search documents..."
               value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <button
@@ -182,7 +187,10 @@ const DocumentsPage = () => {
               onChange={handleUpload}
             />
           </button>
-          <button className="btn btn-secondary" onClick={() => setShowNewFolderModal(true)}>
+          <button
+            className="btn btn-secondary"
+            onClick={() => setShowNewFolderModal(true)}
+          >
             <FaFolderOpen /> New Folder
           </button>
         </div>
@@ -191,7 +199,10 @@ const DocumentsPage = () => {
       {isUploading && (
         <div className="upload-progress">
           <div className="progress-bar">
-            <div className="progress" style={{ width: `${uploadProgress}%` }}></div>
+            <div
+              className="progress"
+              style={{ width: `${uploadProgress}%` }}
+            ></div>
           </div>
           <span>{uploadProgress}% Uploaded</span>
         </div>
@@ -208,7 +219,7 @@ const DocumentsPage = () => {
               <FaFolderOpen /> All Documents
               <span className="folder-count">{documents.length}</span>
             </li>
-            {folders.map(folder => (
+            {folders.map((folder) => (
               <li
                 key={folder.id}
                 className={currentFolder === folder.id ? 'active' : ''}
@@ -223,13 +234,23 @@ const DocumentsPage = () => {
 
         <div className="documents-list-container">
           <div className="documents-list-header">
-            <div className="list-column name-column" onClick={() => toggleSort('name')}>
+            <div
+              className="list-column name-column"
+              onClick={() => toggleSort('name')}
+            >
               Name {sortBy === 'name' && (sortOrder === 'asc' ? '↑' : '↓')}
             </div>
-            <div className="list-column date-column" onClick={() => toggleSort('date')}>
-              Date Added {sortBy === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
+            <div
+              className="list-column date-column"
+              onClick={() => toggleSort('date')}
+            >
+              Date Added{' '}
+              {sortBy === 'date' && (sortOrder === 'asc' ? '↑' : '↓')}
             </div>
-            <div className="list-column size-column" onClick={() => toggleSort('size')}>
+            <div
+              className="list-column size-column"
+              onClick={() => toggleSort('size')}
+            >
               Size {sortBy === 'size' && (sortOrder === 'asc' ? '↑' : '↓')}
             </div>
             <div className="list-column shared-column">Shared With</div>
@@ -238,15 +259,21 @@ const DocumentsPage = () => {
 
           <div className="documents-list">
             {sortedDocuments.length > 0 ? (
-              sortedDocuments.map(doc => (
+              sortedDocuments.map((doc) => (
                 <div key={doc.id} className="document-item">
                   <div className="list-column name-column">
                     <div className="document-icon">
-                      {doc.type === 'pdf' ? <FaFilePdf className="pdf-icon" /> : <FaFileAlt />}
+                      {doc.type === 'pdf' ? (
+                        <FaFilePdf className="pdf-icon" />
+                      ) : (
+                        <FaFileAlt />
+                      )}
                     </div>
                     <div className="document-name">
                       <span>{doc.name}</span>
-                      <span className="document-type">{doc.type.toUpperCase()}</span>
+                      <span className="document-type">
+                        {doc.type.toUpperCase()}
+                      </span>
                     </div>
                   </div>
                   <div className="list-column date-column">
@@ -260,7 +287,7 @@ const DocumentsPage = () => {
                           <span key={index} className="shared-user-badge">
                             {user
                               .split(' ')
-                              .map(name => name[0])
+                              .map((name) => name[0])
                               .join('')}
                           </span>
                         ))
@@ -307,11 +334,14 @@ const DocumentsPage = () => {
               type="text"
               placeholder="Folder name"
               value={newFolderName}
-              onChange={e => setNewFolderName(e.target.value)}
+              onChange={(e) => setNewFolderName(e.target.value)}
               autoFocus
             />
             <div className="modal-actions">
-              <button className="btn btn-secondary" onClick={() => setShowNewFolderModal(false)}>
+              <button
+                className="btn btn-secondary"
+                onClick={() => setShowNewFolderModal(false)}
+              >
                 Cancel
               </button>
               <button className="btn btn-primary" onClick={handleCreateFolder}>

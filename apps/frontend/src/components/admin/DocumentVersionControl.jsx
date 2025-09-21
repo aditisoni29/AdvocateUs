@@ -15,19 +15,18 @@ export default function DocumentVersionControl({ docId }) {
   const [uploadProgress, setUploadProgress] = useState(0);
   const fileInputRef = useRef();
 
-  const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, '');
+  const API_BASE = (
+    process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1'
+  ).replace(/\/+$/, '');
 
   // Fetch version history
   const fetchVersions = async () => {
     if (!docId) return;
     try {
       const token = localStorage.getItem('authToken');
-      const res = await axios.get(
-        `${API_BASE}/documents/${docId}/versions`,
-        {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        }
-      );
+      const res = await axios.get(`${API_BASE}/documents/${docId}/versions`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       setVersions(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Error loading versions:', err);
@@ -51,21 +50,19 @@ export default function DocumentVersionControl({ docId }) {
     form.append('changeSummary', 'User uploaded new version');
     try {
       const token = localStorage.getItem('authToken');
-      await axios.post(
-        `${API_BASE}/documents/${docId}/version`,
-        form,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          onUploadProgress: (progressEvent) => {
-            if (progressEvent.total) {
-              setUploadProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total));
-            }
-          },
-        }
-      );
+      await axios.post(`${API_BASE}/documents/${docId}/version`, form, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        onUploadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            setUploadProgress(
+              Math.round((progressEvent.loaded * 100) / progressEvent.total)
+            );
+          }
+        },
+      });
       toast.success('Version saved');
       setFile(null);
       fetchVersions();
@@ -357,7 +354,7 @@ export default function DocumentVersionControl({ docId }) {
             id="versionFile"
             type="file"
             accept=".docx,.pdf"
-            onChange={e => setFile(e.target.files[0])}
+            onChange={(e) => setFile(e.target.files[0])}
             style={{ display: 'none' }}
             disabled={uploading}
           />
@@ -366,10 +363,15 @@ export default function DocumentVersionControl({ docId }) {
               <span>{file.name}</span>
               <button
                 className="dvc-remove-btn"
-                onClick={e => { e.stopPropagation(); setFile(null); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFile(null);
+                }}
                 disabled={uploading}
                 title="Remove file"
-              >✕</button>
+              >
+                ✕
+              </button>
             </div>
           )}
           {uploading && (
@@ -393,7 +395,9 @@ export default function DocumentVersionControl({ docId }) {
       <div style={{ marginTop: 32 }}>
         <div className="dvc-section-title">Version History</div>
         {versions.length === 0 ? (
-          <p style={{ color: '#64748b', marginTop: 12 }}>No versions found for this document.</p>
+          <p style={{ color: '#64748b', marginTop: 12 }}>
+            No versions found for this document.
+          </p>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table className="dvc-table">
@@ -410,15 +414,30 @@ export default function DocumentVersionControl({ docId }) {
                 {versions.map((v, idx) => (
                   <tr key={v._id}>
                     <td>
-                      <span className={`dvc-badge ${idx === versions.length - 1 ? 'dvc-badge-current' : 'dvc-badge-previous'}`}
-                        title={idx === versions.length - 1 ? 'Current Version' : 'Previous Version'}>
+                      <span
+                        className={`dvc-badge ${idx === versions.length - 1 ? 'dvc-badge-current' : 'dvc-badge-previous'}`}
+                        title={
+                          idx === versions.length - 1
+                            ? 'Current Version'
+                            : 'Previous Version'
+                        }
+                      >
                         v{versions.length - idx}
                         {idx === versions.length - 1 && <span> (current)</span>}
                       </span>
                     </td>
-                    <td>{v.timestamp ? new Date(v.timestamp).toLocaleString() : '-'}</td>
-                    <td style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <User size={16} style={{ color: '#2563eb', marginRight: 2 }} />
+                    <td>
+                      {v.timestamp
+                        ? new Date(v.timestamp).toLocaleString()
+                        : '-'}
+                    </td>
+                    <td
+                      style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+                    >
+                      <User
+                        size={16}
+                        style={{ color: '#2563eb', marginRight: 2 }}
+                      />
                       {v.updatedBy || '—'}
                     </td>
                     <td>{v.changeSummary || '-'}</td>
@@ -452,19 +471,24 @@ export default function DocumentVersionControl({ docId }) {
           <div className="dvc-modal">
             <div className="dvc-modal-title">Confirm Rollback</div>
             <div style={{ color: '#64748b', marginBottom: 18 }}>
-              Are you sure you want to rollback to this version? This will overwrite the current document.
+              Are you sure you want to rollback to this version? This will
+              overwrite the current document.
             </div>
             <div className="dvc-modal-actions">
               <button
                 className="dvc-modal-btn cancel"
                 onClick={() => setShowConfirm(false)}
                 disabled={rollingBack}
-              >Cancel</button>
+              >
+                Cancel
+              </button>
               <button
                 className="dvc-modal-btn confirm"
                 onClick={confirmRollback}
                 disabled={rollingBack}
-              >{rollingBack ? 'Rolling back…' : 'Confirm'}</button>
+              >
+                {rollingBack ? 'Rolling back…' : 'Confirm'}
+              </button>
             </div>
           </div>
         </div>

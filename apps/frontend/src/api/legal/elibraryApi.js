@@ -37,7 +37,10 @@ export const elibraryApi = {
 
   // Rate resource
   rateResource: (resourceId, ratingData) => {
-    return axiosInstance.post(`/elibrary/resources/${resourceId}/rate`, ratingData);
+    return axiosInstance.post(
+      `/elibrary/resources/${resourceId}/rate`,
+      ratingData
+    );
   },
 
   // Toggle bookmark
@@ -64,4 +67,4 @@ export const elibraryApi = {
   getRecentUpdates: () => {
     return axiosInstance.get('/recent-court-updates');
   },
-}; 
+};

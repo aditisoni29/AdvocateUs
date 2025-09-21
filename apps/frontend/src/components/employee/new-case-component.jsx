@@ -9,7 +9,7 @@ import {
   FiMapPin,
   FiUser,
   FiUsers,
-  FiX
+  FiX,
 } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import styled, { createGlobalStyle, keyframes } from 'styled-components';
@@ -259,7 +259,9 @@ const ProgressStep = styled.div`
   position: relative;
   z-index: 2;
 
-  ${({ $active }) => $active && `
+  ${({ $active }) =>
+    $active &&
+    `
     span {
       background-color: var(--primary);
       color: white;
@@ -271,7 +273,9 @@ const ProgressStep = styled.div`
     }
   `}
 
-  ${({ $completed }) => $completed && `
+  ${({ $completed }) =>
+    $completed &&
+    `
     span {
       background-color: var(--success);
       color: white;
@@ -365,7 +369,9 @@ const Label = styled.label`
   font-weight: 500;
   color: var(--text);
 
-  ${({ $required }) => $required && `
+  ${({ $required }) =>
+    $required &&
+    `
     &::after {
       content: '*';
       color: var(--error);
@@ -376,12 +382,14 @@ const Label = styled.label`
 
 const Input = styled.input`
   width: 100%;
-  padding: 0.75rem 1rem 0.75rem ${({ $hasIcon }) => $hasIcon ? '2.5rem' : '1rem'};
+  padding: 0.75rem 1rem 0.75rem
+    ${({ $hasIcon }) => ($hasIcon ? '2.5rem' : '1rem')};
   border: 1px solid var(--gray-medium);
   border-radius: var(--radius);
   font-size: 0.875rem;
   transition: var(--transition);
-  background-color: ${({ $hasIcon }) => $hasIcon ? 'var(--gray-light)' : 'white'};
+  background-color: ${({ $hasIcon }) =>
+    $hasIcon ? 'var(--gray-light)' : 'white'};
 
   &:focus {
     border-color: var(--primary);
@@ -484,117 +492,132 @@ const Spinner = styled.span`
   margin-right: 0.5rem;
 
   @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
 `;
 
 const NewCase = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    title:       '',
-    caseNumber:  '',
-    client:      '',    // ← renamed from petitioner
-    caseType:    '',
+    title: '',
+    caseNumber: '',
+    client: '', // ← renamed from petitioner
+    caseType: '',
     description: '',
-    filingDate:  '',
-    courtName:   '',
-    judge:       '',
-    priority:    'medium',
-    assignedTo:  '',
-    status:      'open'
+    filingDate: '',
+    courtName: '',
+    judge: '',
+    priority: 'medium',
+    assignedTo: '',
+    status: 'open',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError]           = useState('');
+  const [error, setError] = useState('');
   const [currentStep, setCurrentStep] = useState(1);
 
   const generateCaseNumber = useCallback(() => {
     const prefix = formData.caseType
-      ? formData.caseType.slice(0,3).toUpperCase()
+      ? formData.caseType.slice(0, 3).toUpperCase()
       : 'CAS';
-    const randomNum = Math.floor(1000 + Math.random()*9000);
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
     return `${prefix}-${randomNum}-${new Date().getFullYear()}`;
   }, [formData.caseType]);
 
   const handleChange = useCallback((e) => {
     const { name, value } = e.target;
-    setFormData(f => ({ ...f, [name]: value }));
+    setFormData((f) => ({ ...f, [name]: value }));
   }, []);
 
-  const validateStep = useCallback((step) => {
-    switch (step) {
-      case 1:
-        if (!formData.title.trim()) {
-          setError('Case title is required');
-          return false;
-        }
-        if (!formData.client.trim()) {
-          setError('Client name is required');
-          return false;
-        }
-        return true;
-      case 2:
-        if (!formData.caseType) {
-          setError('Please select a case type');
-          return false;
-        }
-        return true;
-      case 3:
-        return true;
-      default:
-        return true;
-    }
-  }, [formData.title, formData.client, formData.caseType]);
+  const validateStep = useCallback(
+    (step) => {
+      switch (step) {
+        case 1:
+          if (!formData.title.trim()) {
+            setError('Case title is required');
+            return false;
+          }
+          if (!formData.client.trim()) {
+            setError('Client name is required');
+            return false;
+          }
+          return true;
+        case 2:
+          if (!formData.caseType) {
+            setError('Please select a case type');
+            return false;
+          }
+          return true;
+        case 3:
+          return true;
+        default:
+          return true;
+      }
+    },
+    [formData.title, formData.client, formData.caseType]
+  );
 
-  const nextStep = useCallback((e) => {
-    e?.preventDefault();
-    if (!validateStep(currentStep)) return;
-    setError('');
-    setCurrentStep(s => Math.min(s+1, 3));
-  }, [currentStep, validateStep]);
+  const nextStep = useCallback(
+    (e) => {
+      e?.preventDefault();
+      if (!validateStep(currentStep)) return;
+      setError('');
+      setCurrentStep((s) => Math.min(s + 1, 3));
+    },
+    [currentStep, validateStep]
+  );
 
   const prevStep = useCallback((e) => {
     e?.preventDefault();
     setError('');
-    setCurrentStep(s => Math.max(s-1, 1));
+    setCurrentStep((s) => Math.max(s - 1, 1));
   }, []);
 
   const handleGoBack = useCallback(() => navigate(-1), [navigate]);
 
-  const handleSubmit = useCallback(async (e) => {
-    e.preventDefault();
-    if (![1,2,3].every(validateStep)) return;
+  const handleSubmit = useCallback(
+    async (e) => {
+      e.preventDefault();
+      if (![1, 2, 3].every(validateStep)) return;
 
-    setIsSubmitting(true);
-    setError('');
-    try {
-      const finalCaseData = {
-        ...formData,
-        caseNumber: formData.caseNumber || generateCaseNumber(),
-        createdAt:  new Date().toISOString(),
-        history: [{
-          date:    new Date().toISOString(),
-          event:   'Case Created',
-          details: 'Case was created in the system'
-        }]
-      };
-      const { data: saved } = await axios.post(
-        `${BACKEND_URL}/cases`,
-        finalCaseData
-      );
-      navigate(`/cases/${saved.caseNumber}`, {
-        state: {
-          caseData: saved,
-          success:  true,
-          message:  `Case "${saved.title}" created successfully`
-        }
-      });
-    } catch (err) {
-      setError(err.response?.data?.error || err.message || 'Failed to create case');
-      console.error('Error creating case:', err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [formData, generateCaseNumber, navigate, validateStep]);
+      setIsSubmitting(true);
+      setError('');
+      try {
+        const finalCaseData = {
+          ...formData,
+          caseNumber: formData.caseNumber || generateCaseNumber(),
+          createdAt: new Date().toISOString(),
+          history: [
+            {
+              date: new Date().toISOString(),
+              event: 'Case Created',
+              details: 'Case was created in the system',
+            },
+          ],
+        };
+        const { data: saved } = await axios.post(
+          `${BACKEND_URL}/cases`,
+          finalCaseData
+        );
+        navigate(`/cases/${saved.caseNumber}`, {
+          state: {
+            caseData: saved,
+            success: true,
+            message: `Case "${saved.title}" created successfully`,
+          },
+        });
+      } catch (err) {
+        setError(
+          err.response?.data?.error || err.message || 'Failed to create case'
+        );
+        console.error('Error creating case:', err);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [formData, generateCaseNumber, navigate, validateStep]
+  );
 
   return (
     <>
@@ -603,22 +626,33 @@ const NewCase = () => {
         <FormWrapper>
           <FormHeader>
             <BackButton onClick={handleGoBack}>
-              <FiArrowLeft size={18}/> Back
+              <FiArrowLeft size={18} /> Back
             </BackButton>
             <FormTitle>Create New Case</FormTitle>
-            <FormSubtitle>Enter the details for your new legal case</FormSubtitle>
+            <FormSubtitle>
+              Enter the details for your new legal case
+            </FormSubtitle>
           </FormHeader>
 
           <FormProgress>
-            <ProgressStep $active={currentStep===1} $completed={currentStep>1}>
+            <ProgressStep
+              $active={currentStep === 1}
+              $completed={currentStep > 1}
+            >
               <ProgressCircle>1</ProgressCircle>
               <ProgressLabel>Case Details</ProgressLabel>
             </ProgressStep>
-            <ProgressStep $active={currentStep===2} $completed={currentStep>2}>
+            <ProgressStep
+              $active={currentStep === 2}
+              $completed={currentStep > 2}
+            >
               <ProgressCircle>2</ProgressCircle>
               <ProgressLabel>Case Type</ProgressLabel>
             </ProgressStep>
-            <ProgressStep $active={currentStep===3} $completed={currentStep>3}>
+            <ProgressStep
+              $active={currentStep === 3}
+              $completed={currentStep > 3}
+            >
               <ProgressCircle>3</ProgressCircle>
               <ProgressLabel>Additional Info</ProgressLabel>
             </ProgressStep>
@@ -626,19 +660,25 @@ const NewCase = () => {
 
           {error && (
             <ErrorMessage>
-              <FiX size={18}/> {error}
+              <FiX size={18} /> {error}
             </ErrorMessage>
           )}
 
           <StyledForm onSubmit={handleSubmit}>
             {currentStep === 1 && (
               <FormSection $delay="100ms">
-                <SectionTitle><FiFileText size={20}/> Basic Information</SectionTitle>
+                <SectionTitle>
+                  <FiFileText size={20} /> Basic Information
+                </SectionTitle>
                 <FormRow>
                   <FormGroup>
-                    <Label htmlFor="title" $required>Case Title</Label>
-                    <div style={{ position:'relative' }}>
-                      <InputIcon><FiFileText size={18}/></InputIcon>
+                    <Label htmlFor="title" $required>
+                      Case Title
+                    </Label>
+                    <div style={{ position: 'relative' }}>
+                      <InputIcon>
+                        <FiFileText size={18} />
+                      </InputIcon>
                       <Input
                         id="title"
                         name="title"
@@ -662,9 +702,13 @@ const NewCase = () => {
                 </FormRow>
                 <FormRow>
                   <FormGroup>
-                    <Label htmlFor="client" $required>Client Name</Label>
-                    <div style={{ position:'relative' }}>
-                      <InputIcon><FiUser size={18}/></InputIcon>
+                    <Label htmlFor="client" $required>
+                      Client Name
+                    </Label>
+                    <div style={{ position: 'relative' }}>
+                      <InputIcon>
+                        <FiUser size={18} />
+                      </InputIcon>
                       <Input
                         id="client"
                         name="client"
@@ -677,8 +721,10 @@ const NewCase = () => {
                   </FormGroup>
                   <FormGroup>
                     <Label htmlFor="filingDate">Filing Date</Label>
-                    <div style={{ position:'relative' }}>
-                      <InputIcon><FiCalendar size={18}/></InputIcon>
+                    <div style={{ position: 'relative' }}>
+                      <InputIcon>
+                        <FiCalendar size={18} />
+                      </InputIcon>
                       <Input
                         type="date"
                         id="filingDate"
@@ -695,10 +741,14 @@ const NewCase = () => {
 
             {currentStep === 2 && (
               <FormSection $delay="200ms">
-                <SectionTitle><FiBriefcase size={20}/> Case Classification</SectionTitle>
+                <SectionTitle>
+                  <FiBriefcase size={20} /> Case Classification
+                </SectionTitle>
                 <FormRow>
                   <FormGroup>
-                    <Label htmlFor="caseType" $required>Case Type</Label>
+                    <Label htmlFor="caseType" $required>
+                      Case Type
+                    </Label>
                     <Select
                       id="caseType"
                       name="caseType"
@@ -712,7 +762,9 @@ const NewCase = () => {
                       <option value="corporate">Corporate Law</option>
                       <option value="estate">Estate Planning</option>
                       <option value="immigration">Immigration</option>
-                      <option value="intellectual">Intellectual Property</option>
+                      <option value="intellectual">
+                        Intellectual Property
+                      </option>
                       <option value="tax">Tax Law</option>
                       <option value="other">Other</option>
                     </Select>
@@ -747,7 +799,9 @@ const NewCase = () => {
 
             {currentStep === 3 && (
               <FormSection $delay="300ms">
-                <SectionTitle><FiMapPin size={20}/> Additional Details</SectionTitle>
+                <SectionTitle>
+                  <FiMapPin size={20} /> Additional Details
+                </SectionTitle>
                 <FormRow>
                   <FormGroup>
                     <Label htmlFor="courtName">Court Location</Label>
@@ -761,8 +815,10 @@ const NewCase = () => {
                   </FormGroup>
                   <FormGroup>
                     <Label htmlFor="judge">Presiding Judge</Label>
-                    <div style={{ position:'relative' }}>
-                      <InputIcon><FiAward size={18}/></InputIcon>
+                    <div style={{ position: 'relative' }}>
+                      <InputIcon>
+                        <FiAward size={18} />
+                      </InputIcon>
                       <Input
                         id="judge"
                         name="judge"
@@ -776,8 +832,10 @@ const NewCase = () => {
                 </FormRow>
                 <FormGroup>
                   <Label htmlFor="assignedTo">Assigned Attorney</Label>
-                  <div style={{ position:'relative' }}>
-                    <InputIcon><FiUsers size={18}/></InputIcon>
+                  <div style={{ position: 'relative' }}>
+                    <InputIcon>
+                      <FiUsers size={18} />
+                    </InputIcon>
                     <Input
                       id="assignedTo"
                       name="assignedTo"
@@ -806,11 +864,7 @@ const NewCase = () => {
               </div>
               <div style={{ display: 'flex', gap: '1rem' }}>
                 {currentStep < 3 ? (
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={nextStep}
-                  >
+                  <button type="button" className="btn" onClick={nextStep}>
                     Continue
                   </button>
                 ) : (
@@ -819,12 +873,13 @@ const NewCase = () => {
                     className="btn btn-primary"
                     disabled={isSubmitting}
                   >
-                    {isSubmitting
-                      ? <>
-                          <Spinner/> Creating Case…
-                        </>
-                      : 'Create Case'
-                    }
+                    {isSubmitting ? (
+                      <>
+                        <Spinner /> Creating Case…
+                      </>
+                    ) : (
+                      'Create Case'
+                    )}
                   </button>
                 )}
               </div>
@@ -838,37 +893,25 @@ const NewCase = () => {
 
 export default NewCase;
 
-
-
-
-
-
-
-
-
-
-
-
-
 // import React, { useState } from 'react';
 // import { useNavigate } from 'react-router-dom';
 // import styled, { createGlobalStyle, keyframes } from 'styled-components';
-// import { 
-//   FiChevronDown, 
-//   FiCalendar, 
-//   FiUser, 
-//   FiBriefcase, 
-//   FiFileText, 
-//   FiMapPin, 
-//   FiAward, 
-//   FiStar, 
-//   FiUsers, 
-//   FiX 
+// import {
+//   FiChevronDown,
+//   FiCalendar,
+//   FiUser,
+//   FiBriefcase,
+//   FiFileText,
+//   FiMapPin,
+//   FiAward,
+//   FiStar,
+//   FiUsers,
+//   FiX
 // } from 'react-icons/fi';
 
 // // Global styles
 // const GlobalStyles = createGlobalStyle`
-//   :root {    
+//   :root {
 //     --error: #ef4444;
 //     --success: #10b981;
 //     --warning: #f59e0b;
@@ -924,7 +967,7 @@ export default NewCase;
 //     min-height: calc(100vh - 80px);
 //     max-width: 1600px;
 //     margin: 0 auto;
-    
+
 //     @media (min-width: 768px) {
 //       padding: 2rem;
 //     }
@@ -992,11 +1035,11 @@ export default NewCase;
 // `;
 
 // const slideInUp = keyframes`
-//   from { 
+//   from {
 //     opacity: 0;
 //     transform: translateY(20px);
 //   }
-//   to { 
+//   to {
 //     opacity: 1;
 //     transform: translateY(0);
 //   }
@@ -1011,7 +1054,7 @@ export default NewCase;
 //   border-radius: var(--radius-md);
 //   box-shadow: var(--shadow-md);
 //   animation: ${fadeIn} 0.4s ease forwards;
-  
+
 //   @media (min-width: 768px) {
 //     padding: 2.5rem;
 //   }
@@ -1027,7 +1070,7 @@ export default NewCase;
 //   color: var(--primary);
 //   font-size: 1.5rem;
 //   font-weight: 600;
-  
+
 //   @media (min-width: 768px) {
 //     font-size: 1.75rem;
 //   }
@@ -1036,7 +1079,7 @@ export default NewCase;
 // const FormSubtitle = styled.p`
 //   color: var(--text-light);
 //   font-size: 0.875rem;
-  
+
 //   @media (min-width: 768px) {
 //     font-size: 1rem;
 //   }
@@ -1105,7 +1148,7 @@ export default NewCase;
 //   color: var(--text-light);
 //   margin-bottom: 0.5rem;
 //   transition: var(--transition);
-  
+
 //   @media (min-width: 768px) {
 //     width: 2.5rem;
 //     height: 2.5rem;
@@ -1118,7 +1161,7 @@ export default NewCase;
 //   color: var(--text-light);
 //   transition: var(--transition);
 //   text-align: center;
-  
+
 //   @media (min-width: 768px) {
 //     font-size: 0.875rem;
 //   }
@@ -1143,7 +1186,7 @@ export default NewCase;
 //   display: flex;
 //   align-items: center;
 //   gap: 0.5rem;
-  
+
 //   @media (min-width: 768px) {
 //     font-size: 1.125rem;
 //   }
@@ -1153,7 +1196,7 @@ export default NewCase;
 //   display: flex;
 //   flex-direction: column;
 //   gap: 1rem;
-  
+
 //   @media (min-width: 768px) {
 //     flex-direction: row;
 //     gap: 1.5rem;
@@ -1273,7 +1316,7 @@ export default NewCase;
 //   margin-top: 1.5rem;
 //   padding-top: 1.5rem;
 //   border-top: 1px solid var(--gray-medium);
-  
+
 //   @media (min-width: 576px) {
 //     flex-direction: row;
 //     justify-content: space-between;
@@ -1330,7 +1373,7 @@ export default NewCase;
 
 //   const validateStep = (step) => {
 //     setError('');
-    
+
 //     switch (step) {
 //       case 1:
 //         if (!formData.title.trim()) {
@@ -1355,9 +1398,9 @@ export default NewCase;
 
 //   const nextStep = (e) => {
 //     e?.preventDefault();
-    
+
 //     if (!validateStep(currentStep)) return;
-    
+
 //     setCurrentStep(prev => Math.min(prev + 1, 3));
 //   };
 
@@ -1368,7 +1411,7 @@ export default NewCase;
 
 //   const handleSubmit = async (e) => {
 //     e.preventDefault();
-    
+
 //     if (currentStep < 3) {
 //       nextStep();
 //       return;
@@ -1395,7 +1438,7 @@ export default NewCase;
 
 //       // Simulate API call
 //       await new Promise(resolve => setTimeout(resolve, 1500));
-      
+
 //       navigate(`/cases/${finalCaseData.caseNumber}`, {
 //         state: {
 //           caseData: finalCaseData,
@@ -1458,10 +1501,10 @@ export default NewCase;
 //                       <InputIcon>
 //                         <FiFileText size={18} />
 //                       </InputIcon>
-//                       <Input 
-//                         type="text" 
-//                         id="title" 
-//                         name="title" 
+//                       <Input
+//                         type="text"
+//                         id="title"
+//                         name="title"
 //                         value={formData.title}
 //                         onChange={handleChange}
 //                         placeholder="Enter case title"
@@ -1471,10 +1514,10 @@ export default NewCase;
 //                   </FormGroup>
 //                   <FormGroup>
 //                     <Label htmlFor="caseNumber">Case Number</Label>
-//                     <Input 
-//                       type="text" 
-//                       id="caseNumber" 
-//                       name="caseNumber" 
+//                     <Input
+//                       type="text"
+//                       id="caseNumber"
+//                       name="caseNumber"
 //                       value={formData.caseNumber}
 //                       onChange={handleChange}
 //                       placeholder="Optional case number"
@@ -1489,10 +1532,10 @@ export default NewCase;
 //                       <InputIcon>
 //                         <FiUser size={18} />
 //                       </InputIcon>
-//                       <Input 
-//                         type="text" 
-//                         id="client" 
-//                         name="client" 
+//                       <Input
+//                         type="text"
+//                         id="client"
+//                         name="client"
 //                         value={formData.client}
 //                         onChange={handleChange}
 //                         placeholder="Enter client name"
@@ -1506,10 +1549,10 @@ export default NewCase;
 //                       <InputIcon>
 //                         <FiCalendar size={18} />
 //                       </InputIcon>
-//                       <Input 
-//                         type="date" 
-//                         id="filingDate" 
-//                         name="filingDate" 
+//                       <Input
+//                         type="date"
+//                         id="filingDate"
+//                         name="filingDate"
 //                         value={formData.filingDate}
 //                         onChange={handleChange}
 //                         $hasIcon
@@ -1529,9 +1572,9 @@ export default NewCase;
 //                 <FormRow>
 //                   <FormGroup>
 //                     <Label htmlFor="caseType" $required>Case Type</Label>
-//                     <Select 
-//                       id="caseType" 
-//                       name="caseType" 
+//                     <Select
+//                       id="caseType"
+//                       name="caseType"
 //                       value={formData.caseType}
 //                       onChange={handleChange}
 //                     >
@@ -1549,9 +1592,9 @@ export default NewCase;
 //                   </FormGroup>
 //                   <FormGroup>
 //                     <Label htmlFor="priority">Priority Level</Label>
-//                     <Select 
-//                       id="priority" 
-//                       name="priority" 
+//                     <Select
+//                       id="priority"
+//                       name="priority"
 //                       value={formData.priority}
 //                       onChange={handleChange}
 //                     >
@@ -1565,9 +1608,9 @@ export default NewCase;
 
 //                 <FormGroup>
 //                   <Label htmlFor="description">Case Description</Label>
-//                   <TextArea 
-//                     id="description" 
-//                     name="description" 
+//                   <TextArea
+//                     id="description"
+//                     name="description"
 //                     value={formData.description}
 //                     onChange={handleChange}
 //                     placeholder="Provide a brief description of the case..."
@@ -1585,10 +1628,10 @@ export default NewCase;
 //                 <FormRow>
 //                   <FormGroup>
 //                     <Label htmlFor="courtLocation">Court Location</Label>
-//                     <Input 
-//                       type="text" 
-//                       id="courtLocation" 
-//                       name="courtLocation" 
+//                     <Input
+//                       type="text"
+//                       id="courtLocation"
+//                       name="courtLocation"
 //                       value={formData.courtLocation}
 //                       onChange={handleChange}
 //                       placeholder="Enter court location"
@@ -1600,10 +1643,10 @@ export default NewCase;
 //                       <InputIcon>
 //                         <FiAward size={18} />
 //                       </InputIcon>
-//                       <Input 
-//                         type="text" 
-//                         id="judge" 
-//                         name="judge" 
+//                       <Input
+//                         type="text"
+//                         id="judge"
+//                         name="judge"
 //                         value={formData.judge}
 //                         onChange={handleChange}
 //                         placeholder="Judge's name"
@@ -1619,10 +1662,10 @@ export default NewCase;
 //                     <InputIcon>
 //                       <FiUsers size={18} />
 //                     </InputIcon>
-//                     <Input 
-//                       type="text" 
-//                       id="assignedTo" 
-//                       name="assignedTo" 
+//                     <Input
+//                       type="text"
+//                       id="assignedTo"
+//                       name="assignedTo"
 //                       value={formData.assignedTo}
 //                       onChange={handleChange}
 //                       placeholder="Assign to attorney"
@@ -1636,8 +1679,8 @@ export default NewCase;
 //             <FormActions>
 //               <div>
 //                 {currentStep > 1 && (
-//                   <button 
-//                     type="button" 
+//                   <button
+//                     type="button"
 //                     className="btn btn-outline"
 //                     onClick={prevStep}
 //                     disabled={isSubmitting}
@@ -1648,16 +1691,16 @@ export default NewCase;
 //               </div>
 //               <div style={{ display: 'flex', gap: '1rem' }}>
 //                 {currentStep < 3 ? (
-//                   <button 
-//                     type="button" 
+//                   <button
+//                     type="button"
 //                     className="btn"
 //                     onClick={nextStep}
 //                   >
 //                     Continue
 //                   </button>
 //                 ) : (
-//                   <button 
-//                     type="submit" 
+//                   <button
+//                     type="submit"
 //                     className="btn btn-primary"
 //                     disabled={isSubmitting}
 //                   >
@@ -1680,15 +1723,6 @@ export default NewCase;
 
 // export default NewCase;
 
-
-
-
-
-
-
-
-
-
 // import React, { useState } from 'react';
 // import { useNavigate } from 'react-router-dom';
 // import styled, { createGlobalStyle, keyframes } from 'styled-components';
@@ -1698,7 +1732,7 @@ export default NewCase;
 
 // // Global styles
 // const GlobalStyles = createGlobalStyle`
-//   :root {    
+//   :root {
 //      --error: #ef4444;
 //     --success: #10b981;
 //     --warning: #f59e0b;
@@ -1817,11 +1851,11 @@ export default NewCase;
 // `;
 
 // const slideInUp = keyframes`
-//   from { 
+//   from {
 //     opacity: 0;
 //     transform: translateY(20px);
 //   }
-//   to { 
+//   to {
 //     opacity: 1;
 //     transform: translateY(0);
 //   }
@@ -2138,7 +2172,7 @@ export default NewCase;
 //   const nextStep = (e) => {
 //     // Prevent default behavior (important)
 //     if (e) e.preventDefault();
-    
+
 //     // Validate current step before proceeding
 //     if (currentStep === 1 && (!formData.title || !formData.client)) {
 //       setError('Please fill in all required fields');
@@ -2160,7 +2194,7 @@ export default NewCase;
 
 //   const handleSubmit = async (e) => {
 //     e.preventDefault();
-    
+
 //     // Only submit if we're on the final step
 //     if (currentStep < 3) {
 //       nextStep(e);
@@ -2181,16 +2215,16 @@ export default NewCase;
 //       // Simulate API call
 //       await new Promise(resolve => setTimeout(resolve, 1500));
 //       console.log('Case created:', formData);
-      
+
 //       // Show success state before redirecting
 //       setError('');
 //       await new Promise(resolve => setTimeout(resolve, 1000));
-      
-//       navigate('/cases', { 
-//         state: { 
-//           success: true, 
-//           message: `Case "${formData.title}" created successfully` 
-//         } 
+
+//       navigate('/cases', {
+//         state: {
+//           success: true,
+//           message: `Case "${formData.title}" created successfully`
+//         }
 //       });
 //     } catch (err) {
 //       setError('Failed to create case. Please try again.');
@@ -2246,10 +2280,10 @@ export default NewCase;
 //                       <InputIcon>
 //                         <FiFileText size={18} />
 //                       </InputIcon>
-//                       <Input 
-//                         type="text" 
-//                         id="title" 
-//                         name="title" 
+//                       <Input
+//                         type="text"
+//                         id="title"
+//                         name="title"
 //                         value={formData.title}
 //                         onChange={handleChange}
 //                         placeholder="Enter case title"
@@ -2259,10 +2293,10 @@ export default NewCase;
 //                   </FormGroup>
 //                   <FormGroup>
 //                     <Label htmlFor="caseNumber">Case Number</Label>
-//                     <Input 
-//                       type="text" 
-//                       id="caseNumber" 
-//                       name="caseNumber" 
+//                     <Input
+//                       type="text"
+//                       id="caseNumber"
+//                       name="caseNumber"
 //                       value={formData.caseNumber}
 //                       onChange={handleChange}
 //                       placeholder="Optional case number"
@@ -2277,10 +2311,10 @@ export default NewCase;
 //                       <InputIcon>
 //                         <FiUser size={18} />
 //                       </InputIcon>
-//                       <Input 
-//                         type="text" 
-//                         id="client" 
-//                         name="client" 
+//                       <Input
+//                         type="text"
+//                         id="client"
+//                         name="client"
 //                         value={formData.client}
 //                         onChange={handleChange}
 //                         placeholder="Enter client name"
@@ -2294,10 +2328,10 @@ export default NewCase;
 //                       <InputIcon>
 //                         <FiCalendar size={18} />
 //                       </InputIcon>
-//                       <Input 
-//                         type="date" 
-//                         id="filingDate" 
-//                         name="filingDate" 
+//                       <Input
+//                         type="date"
+//                         id="filingDate"
+//                         name="filingDate"
 //                         value={formData.filingDate}
 //                         onChange={handleChange}
 //                         $hasIcon
@@ -2317,9 +2351,9 @@ export default NewCase;
 //                 <FormRow>
 //                   <FormGroup>
 //                     <Label htmlFor="caseType" $required>Case Type</Label>
-//                     <Select 
-//                       id="caseType" 
-//                       name="caseType" 
+//                     <Select
+//                       id="caseType"
+//                       name="caseType"
 //                       value={formData.caseType}
 //                       onChange={handleChange}
 //                     >
@@ -2337,9 +2371,9 @@ export default NewCase;
 //                   </FormGroup>
 //                   <FormGroup>
 //                     <Label htmlFor="priority">Priority Level</Label>
-//                     <Select 
-//                       id="priority" 
-//                       name="priority" 
+//                     <Select
+//                       id="priority"
+//                       name="priority"
 //                       value={formData.priority}
 //                       onChange={handleChange}
 //                     >
@@ -2353,9 +2387,9 @@ export default NewCase;
 
 //                 <FormGroup>
 //                   <Label htmlFor="description">Case Description</Label>
-//                   <TextArea 
-//                     id="description" 
-//                     name="description" 
+//                   <TextArea
+//                     id="description"
+//                     name="description"
 //                     value={formData.description}
 //                     onChange={handleChange}
 //                     placeholder="Provide a brief description of the case..."
@@ -2373,10 +2407,10 @@ export default NewCase;
 //                 <FormRow>
 //                   <FormGroup>
 //                     <Label htmlFor="courtLocation">Court Location</Label>
-//                     <Input 
-//                       type="text" 
-//                       id="courtLocation" 
-//                       name="courtLocation" 
+//                     <Input
+//                       type="text"
+//                       id="courtLocation"
+//                       name="courtLocation"
 //                       value={formData.courtLocation}
 //                       onChange={handleChange}
 //                       placeholder="Enter court location"
@@ -2388,10 +2422,10 @@ export default NewCase;
 //                       <InputIcon>
 //                         <FiAward size={18} />
 //                       </InputIcon>
-//                       <Input 
-//                         type="text" 
-//                         id="judge" 
-//                         name="judge" 
+//                       <Input
+//                         type="text"
+//                         id="judge"
+//                         name="judge"
 //                         value={formData.judge}
 //                         onChange={handleChange}
 //                         placeholder="Judge's name"
@@ -2407,10 +2441,10 @@ export default NewCase;
 //                     <InputIcon>
 //                       <FiUsers size={18} />
 //                     </InputIcon>
-//                     <Input 
-//                       type="text" 
-//                       id="assignedTo" 
-//                       name="assignedTo" 
+//                     <Input
+//                       type="text"
+//                       id="assignedTo"
+//                       name="assignedTo"
 //                       value={formData.assignedTo}
 //                       onChange={handleChange}
 //                       placeholder="Assign to attorney"
@@ -2424,8 +2458,8 @@ export default NewCase;
 //             <FormActions>
 //               <div>
 //                 {currentStep > 1 && (
-//                   <button 
-//                     type="button" 
+//                   <button
+//                     type="button"
 //                     className="btn btn-outline"
 //                     onClick={prevStep}
 //                     disabled={isSubmitting}
@@ -2436,16 +2470,16 @@ export default NewCase;
 //               </div>
 //               <div style={{ display: 'flex', gap: '1rem' }}>
 //                 {currentStep < 3 ? (
-//                   <button 
-//                     type="button" 
+//                   <button
+//                     type="button"
 //                     className="btn"
 //                     onClick={nextStep}
 //                   >
 //                     Continue
 //                   </button>
 //                 ) : (
-//                   <button 
-//                     type="submit" 
+//                   <button
+//                     type="submit"
 //                     className="btn btn-primary"
 //                     disabled={isSubmitting}
 //                   >

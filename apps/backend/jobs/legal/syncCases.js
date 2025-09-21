@@ -16,8 +16,8 @@ export function startCaseSync() {
         const staleCases = await Case.find({
           $or: [
             { lastFetchedAt: { $exists: false } },
-            { lastFetchedAt: { $lt: cutoff } }
-          ]
+            { lastFetchedAt: { $lt: cutoff } },
+          ],
         }).lean();
 
         console.log(`[CaseSync] Found ${staleCases.length} stale case(s)`);
@@ -27,7 +27,10 @@ export function startCaseSync() {
             await upsertCaseFromIndianKanoon(caseNumber);
             console.log(`[CaseSync] Synced case ${caseNumber}`);
           } catch (err) {
-            console.error(`[CaseSync] Error syncing ${caseNumber}:`, err.message);
+            console.error(
+              `[CaseSync] Error syncing ${caseNumber}:`,
+              err.message
+            );
           }
         }
 
@@ -38,7 +41,7 @@ export function startCaseSync() {
     },
     {
       scheduled: true,
-      timezone: 'UTC'
+      timezone: 'UTC',
     }
   );
 

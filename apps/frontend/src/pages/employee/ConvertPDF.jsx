@@ -1,45 +1,41 @@
-import axios from "axios";
-import { useState } from "react";
-import { toast } from "react-hot-toast";
+import axios from 'axios';
+import { useState } from 'react';
+import { toast } from 'react-hot-toast';
 
 const ConvertPDF = () => {
   const [file, setFile] = useState(null);
-  const [convertedUrl, setConvertedUrl] = useState("");
+  const [convertedUrl, setConvertedUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const handleUpload = async () => {
     if (!file) {
-      toast.error("Select a file first!");
+      toast.error('Select a file first!');
       return;
     }
 
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append('file', file);
 
     setLoading(true);
     setProgress(0);
-    setConvertedUrl("");
+    setConvertedUrl('');
 
     try {
-      const base = process.env.REACT_APP_API_URL.replace(/\/+$/, "");
-      const res = await axios.post(
-        `${base}/convert`,
-        formData,
-        {
-          headers: { "Content-Type": "multipart/form-data" },
-          onUploadProgress: (event) => {
-            const percent = Math.round((event.loaded * 100) / event.total);
-            setProgress(percent);
-          }
-        }
-      );
+      const base = process.env.REACT_APP_API_URL.replace(/\/+$/, '');
+      const res = await axios.post(`${base}/convert`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (event) => {
+          const percent = Math.round((event.loaded * 100) / event.total);
+          setProgress(percent);
+        },
+      });
 
       setConvertedUrl(res.data.convertedUrl);
-      toast.success("Converted successfully!");
+      toast.success('Converted successfully!');
     } catch (err) {
-      console.error("Conversion error:", err);
-      toast.error("Conversion failed");
+      console.error('Conversion error:', err);
+      toast.error('Conversion failed');
     } finally {
       setLoading(false);
       setProgress(100);
@@ -55,7 +51,7 @@ const ConvertPDF = () => {
         onChange={(e) => {
           setFile(e.target.files[0]);
           setProgress(0);
-          setConvertedUrl("");
+          setConvertedUrl('');
         }}
         className="block mb-4"
       />
@@ -64,14 +60,16 @@ const ConvertPDF = () => {
         onClick={handleUpload}
         disabled={loading}
         className={`mt-2 px-4 py-2 rounded text-white ${
-          loading ? "bg-gray-500 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+          loading
+            ? 'bg-gray-500 cursor-not-allowed'
+            : 'bg-blue-600 hover:bg-blue-700'
         }`}
       >
         {loading
           ? progress < 100
             ? `Uploading… ${progress}%`
-            : "Processing…"
-          : "Convert"}
+            : 'Processing…'
+          : 'Convert'}
       </button>
 
       {loading && (
@@ -85,7 +83,7 @@ const ConvertPDF = () => {
 
       {convertedUrl && (
         <p className="mt-4 text-green-600">
-          Download PDF:{" "}
+          Download PDF:{' '}
           <a
             href={convertedUrl}
             className="underline"

@@ -8,14 +8,14 @@ export default function AttachmentRouter() {
 
   useEffect(() => {
     if (!isConnected) return;
-    const handlePending = data => setPending(data);
+    const handlePending = (data) => setPending(data);
     socket.on('attachment:pending', handlePending);
     return () => socket.off('attachment:pending', handlePending);
   }, [isConnected, socket]);
 
   if (!pending) return null;
 
-  return <FolderPickerModal 
-    attachment={pending} 
-    onClose={() => setPending(null)} />;
+  return (
+    <FolderPickerModal attachment={pending} onClose={() => setPending(null)} />
+  );
 }

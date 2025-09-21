@@ -23,7 +23,7 @@
   margin: 0 auto;
   background: #fff;
   border-radius: 1rem;
-  box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -52,7 +52,7 @@
   outline: none;
 }
 
-.invite-employee-container button[type="submit"] {
+.invite-employee-container button[type='submit'] {
   background: #2563eb;
   color: #fff;
   font-weight: 700;
@@ -64,7 +64,7 @@
   transition: background 0.2s;
 }
 
-.invite-employee-container button[type="submit"]:hover {
+.invite-employee-container button[type='submit']:hover {
   background: #1d4ed8;
 }
 
@@ -81,7 +81,7 @@
   margin: 2rem auto 0 auto;
   background: #fff;
   border-radius: 1rem;
-  box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
   overflow-x: auto;
 }
 
@@ -100,7 +100,7 @@
 .pending-invite-card {
   background: #fff;
   border-radius: 1rem;
-  box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.07);
   padding: 1.5rem 1.25rem;
   display: flex;
   flex-direction: column;
@@ -112,7 +112,7 @@
 .pending-invitations-card-container {
   background: #fff;
   border-radius: 1.25rem;
-  box-shadow: 0 6px 32px rgba(0,0,0,0.12);
+  box-shadow: 0 6px 32px rgba(0, 0, 0, 0.12);
   border: 1.5px solid #e5e7eb;
   padding: 2rem 1.5rem;
   margin-bottom: 2rem;
@@ -135,4 +135,4 @@
   .invite-employee-container h2 {
     font-size: 2rem;
   }
-} 
+}

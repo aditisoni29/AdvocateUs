@@ -25,10 +25,8 @@ export async function uploadDocument(file, extra = {}) {
   Object.entries(extra).forEach(([k, v]) => form.append(k, v));
 
   // POST /api/v1/documents/upload
-  const { data } = await axios.post(
-    `${API_BASE}/documents/upload`,
-    form,
-    { headers: { 'Content-Type': 'multipart/form-data' } }
-  );
+  const { data } = await axios.post(`${API_BASE}/documents/upload`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return data.document;
 }

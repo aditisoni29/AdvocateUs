@@ -82,7 +82,8 @@ const LandingPage = () => {
       id: 5,
       icon: <FaBalanceScale size={38} />,
       title: 'Transparent Pricing',
-      description: 'Clear fee structures and payment options with no hidden costs or surprises.',
+      description:
+        'Clear fee structures and payment options with no hidden costs or surprises.',
     },
     {
       id: 6,
@@ -102,8 +103,8 @@ const LandingPage = () => {
             Justice That Works <span className="accent">For You</span>
           </h1>
           <p className="landing-subtitle">
-            Connect with trusted legal professionals and manage your legal matters with confidence
-            and ease.
+            Connect with trusted legal professionals and manage your legal
+            matters with confidence and ease.
           </p>
           <div className="landing-cta-buttons">
             <Link to="/signup" className="btn btn-primary btn-large">
@@ -125,24 +126,34 @@ const LandingPage = () => {
             <div className="landing-step">
               <div className="landing-step-number">1</div>
               <h3>Create Your Account</h3>
-              <p>Sign up and tell us about your legal needs in a few simple steps.</p>
+              <p>
+                Sign up and tell us about your legal needs in a few simple
+                steps.
+              </p>
             </div>
             <div className="landing-step">
               <div className="landing-step-number">2</div>
               <h3>Find Your Match</h3>
               <p>
-                Browse profiles, reviews, and specialties to find the right lawyer for your case.
+                Browse profiles, reviews, and specialties to find the right
+                lawyer for your case.
               </p>
             </div>
             <div className="landing-step">
               <div className="landing-step-number">3</div>
               <h3>Connect Securely</h3>
-              <p>Book appointments and communicate with your lawyer through our secure platform.</p>
+              <p>
+                Book appointments and communicate with your lawyer through our
+                secure platform.
+              </p>
             </div>
             <div className="landing-step">
               <div className="landing-step-number">4</div>
               <h3>Manage Your Case</h3>
-              <p>Track progress, share documents, and stay on top of important dates.</p>
+              <p>
+                Track progress, share documents, and stay on top of important
+                dates.
+              </p>
             </div>
           </div>
         </div>
@@ -153,7 +164,7 @@ const LandingPage = () => {
         <div className="landing-container">
           <h2 className="landing-section-title">Why Choose JusticeConnect</h2>
           <div className="landing-features-grid">
-            {features.map(feature => (
+            {features.map((feature) => (
               <div className="landing-feature-card" key={feature.id}>
                 <div className="landing-feature-icon">{feature.icon}</div>
                 <h3>{feature.title}</h3>
@@ -177,7 +188,10 @@ const LandingPage = () => {
               <h3>Business Law</h3>
               <p>Contracts, Incorporation, Compliance</p>
             </Link>
-            <Link to="/find-lawyer?area=realestate" className="landing-area-card">
+            <Link
+              to="/find-lawyer?area=realestate"
+              className="landing-area-card"
+            >
               <h3>Real Estate</h3>
               <p>Property Disputes, Leases, Closings</p>
             </Link>
@@ -189,7 +203,10 @@ const LandingPage = () => {
               <h3>Personal Injury</h3>
               <p>Accidents, Malpractice, Wrongful Death</p>
             </Link>
-            <Link to="/find-lawyer?area=immigration" className="landing-area-card">
+            <Link
+              to="/find-lawyer?area=immigration"
+              className="landing-area-card"
+            >
               <h3>Immigration</h3>
               <p>Visas, Citizenship, Deportation Defense</p>
             </Link>
@@ -207,7 +224,7 @@ const LandingPage = () => {
         <div className="landing-container">
           <h2 className="landing-section-title">What Our Clients Say</h2>
           <div className="landing-testimonial-slider">
-            {testimonials.map(testimonial => (
+            {testimonials.map((testimonial) => (
               <div className="landing-testimonial-card" key={testimonial.id}>
                 <div className="landing-testimonial-content">
                   <p>"{testimonial.content}"</p>
@@ -232,7 +249,10 @@ const LandingPage = () => {
         <div className="landing-container">
           <div className="landing-cta-content">
             <h2>Ready to Connect with Legal Professionals?</h2>
-            <p>Join thousands of clients who have found the right legal help on JusticeConnect.</p>
+            <p>
+              Join thousands of clients who have found the right legal help on
+              JusticeConnect.
+            </p>
             <Link to="/signup" className="btn btn-primary btn-large">
               Create Your Free Account
             </Link>

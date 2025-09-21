@@ -1,7 +1,7 @@
 // src/components/PaymentTab.jsx
-import { useState } from "react";
-import { createOrder, verifyPayment } from "../../../services/legal/payment";
-import { loadRazorpay } from "../../../utils/legal/razorpay";
+import { useState } from 'react';
+import { createOrder, verifyPayment } from '../../../services/legal/payment';
+import { loadRazorpay } from '../../../utils/legal/razorpay';
 
 const containerStyle = {
   maxWidth: '900px',
@@ -64,61 +64,63 @@ const titleStyle = {
 };
 
 export default function PaymentsTab({ lawyerId, clientId }) {
-  const [month, setMonth]     = useState("");
-  const [amount, setAmount]   = useState("");
+  const [month, setMonth] = useState('');
+  const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handlePay = async e => {
+  const handlePay = async (e) => {
     e.preventDefault();
     if (!month) {
-      alert("Please enter a payment month");
+      alert('Please enter a payment month');
       return;
     }
     if (!amount) {
-      alert("Please enter an amount");
+      alert('Please enter an amount');
       return;
     }
 
     setLoading(true);
     try {
       // 1) Create order on your backend, now passing month
-      const { orderId, amount: amt, razorpayKey } =
-        await createOrder(lawyerId, Number(amount), month, clientId);
+      const {
+        orderId,
+        amount: amt,
+        razorpayKey,
+      } = await createOrder(lawyerId, Number(amount), month, clientId);
 
       // 2) Load Razorpay's script
       const ok = await loadRazorpay();
-      if (!ok) throw new Error("Razorpay SDK failed to load");
+      if (!ok) throw new Error('Razorpay SDK failed to load');
 
       // 3) Open the checkout widget
       const options = {
         key: razorpayKey,
         amount: amt * 100,
-        currency: "INR",
-        name: "Your Firm Name",
+        currency: 'INR',
+        name: 'Your Firm Name',
         description: `Salary payout for ${month}`,
         order_id: orderId,
-        handler: async resp => {
+        handler: async (resp) => {
           try {
             // include paymentMonth here for verification
             await verifyPayment({
-              razorpay_order_id:   orderId,
+              razorpay_order_id: orderId,
               razorpay_payment_id: resp.razorpay_payment_id,
-              razorpay_signature:  resp.razorpay_signature,
-              paymentMonth:        month
+              razorpay_signature: resp.razorpay_signature,
+              paymentMonth: month,
             });
-            alert("Payment successful!");
+            alert('Payment successful!');
           } catch (err) {
             console.error(err);
-            alert("Payment verification failed");
+            alert('Payment verification failed');
           }
         },
-        theme: { color: "#1a365d" }
+        theme: { color: '#1a365d' },
       };
       new window.Razorpay(options).open();
-
     } catch (err) {
       console.error(err);
-      alert(err.message || "Could not initiate payment");
+      alert(err.message || 'Could not initiate payment');
     } finally {
       setLoading(false);
     }
@@ -127,7 +129,10 @@ export default function PaymentsTab({ lawyerId, clientId }) {
   return (
     <div style={containerStyle}>
       <div style={titleStyle}>
-        <span role="img" aria-label="payment">💳</span> Add Payment
+        <span role="img" aria-label="payment">
+          💳
+        </span>{' '}
+        Add Payment
       </div>
       <form style={formStyle} onSubmit={handlePay}>
         <div style={fieldStyle}>
@@ -136,7 +141,7 @@ export default function PaymentsTab({ lawyerId, clientId }) {
             style={inputStyle}
             type="month"
             value={month}
-            onChange={e => setMonth(e.target.value)}
+            onChange={(e) => setMonth(e.target.value)}
             required
           />
         </div>
@@ -147,11 +152,11 @@ export default function PaymentsTab({ lawyerId, clientId }) {
             type="number"
             value={amount}
             placeholder="e.g. 12000"
-            onChange={e => setAmount(e.target.value)}
+            onChange={(e) => setAmount(e.target.value)}
           />
         </div>
         <button type="submit" style={buttonStyle} disabled={loading}>
-          {loading ? "Processing…" : "Add Payment"}
+          {loading ? 'Processing…' : 'Add Payment'}
         </button>
       </form>
     </div>

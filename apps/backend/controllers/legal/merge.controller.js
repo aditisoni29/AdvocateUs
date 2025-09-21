@@ -6,7 +6,7 @@ import {
   PDFServices,
   SDKError,
   ServicePrincipalCredentials,
-  StreamAsset
+  StreamAsset,
 } from '@adobe/pdfservices-node-sdk';
 import fs from 'fs';
 import path from 'path';
@@ -14,28 +14,30 @@ import { fileURLToPath } from 'url';
 import { uploadToS3 } from '../../middlewares/uploadS3.js';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname  = path.dirname(__filename);
+const __dirname = path.dirname(__filename);
 
 export const mergePDFHandler = async (req, res) => {
   try {
     const files = req.files;
     if (!files || files.length < 2) {
-      return res.status(400).json({ error: 'At least 2 PDF files are required to merge.' });
+      return res
+        .status(400)
+        .json({ error: 'At least 2 PDF files are required to merge.' });
     }
     console.log(`📄 Merging ${files.length} PDFs…`);
 
     // 1) Credentials
     const credentials = new ServicePrincipalCredentials({
-      clientId:     process.env.ADOBE_CLIENT_ID,
-      clientSecret: process.env.ADOBE_CLIENT_SECRET
+      clientId: process.env.ADOBE_CLIENT_ID,
+      clientSecret: process.env.ADOBE_CLIENT_SECRET,
     });
 
     // 2) PDFServices instance
     const pdfServices = new PDFServices({ credentials, httpTimeout: 30000 });
 
     // 3) Create StreamAssets
-    const streamAssets = files.map(f =>
-      new StreamAsset(fs.createReadStream(f.path), MimeType.PDF)
+    const streamAssets = files.map(
+      (f) => new StreamAsset(fs.createReadStream(f.path), MimeType.PDF)
     );
 
     // 4) Upload them
@@ -45,7 +47,7 @@ export const mergePDFHandler = async (req, res) => {
 
     // 5) Build CombinePDFParams via .addAsset()
     let combineParams = new CombinePDFParams();
-    uploadedAssets.forEach(asset => {
+    uploadedAssets.forEach((asset) => {
       combineParams = combineParams.addAsset(asset);
     });
 
@@ -58,17 +60,17 @@ export const mergePDFHandler = async (req, res) => {
     // 7) Poll for completion
     console.log('⏳ Waiting for merge to complete…');
     const result = await pdfServices.getJobResult({
-      pollingURL:   jobLocation,
-      resultType: CombinePDFResult
+      pollingURL: jobLocation,
+      resultType: CombinePDFResult,
     });
 
     // 8) Download merged PDF
     const mergedStream = await pdfServices.getContent({
-      asset: result.result.asset
+      asset: result.result.asset,
     });
 
     // 9) Save locally
-    const outputDir  = path.join(__dirname, '../../outputs');
+    const outputDir = path.join(__dirname, '../../outputs');
     if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
     const outputName = `merged-${Date.now()}.pdf`;
     const outputPath = path.join(outputDir, outputName);
@@ -83,17 +85,21 @@ export const mergePDFHandler = async (req, res) => {
 
     // 10) Upload to S3, clean up, respond
     const s3Url = await uploadToS3(outputPath, outputName);
-    files.forEach(f => fs.unlinkSync(f.path));
+    files.forEach((f) => fs.unlinkSync(f.path));
     fs.unlinkSync(outputPath);
 
     return res.json({ message: 'PDFs merged successfully', url: s3Url });
-  }
-  catch (err) {
+  } catch (err) {
     console.error('❌ Merge Error:', err);
-    if (req.files) req.files.forEach(f => fs.existsSync(f.path) && fs.unlinkSync(f.path));
+    if (req.files)
+      req.files.forEach((f) => fs.existsSync(f.path) && fs.unlinkSync(f.path));
     if (err instanceof SDKError) {
-      return res.status(500).json({ error: 'Adobe SDK Error', details: err.message });
+      return res
+        .status(500)
+        .json({ error: 'Adobe SDK Error', details: err.message });
     }
-    return res.status(500).json({ error: 'PDF merge failed', details: err.message });
+    return res
+      .status(500)
+      .json({ error: 'PDF merge failed', details: err.message });
   }
 };

@@ -1,9 +1,9 @@
-import { google } from "googleapis";
-import dotenv from "dotenv";
+import { google } from 'googleapis';
+// import dotenv from 'dotenv';
 
-dotenv.config();
+// dotenv.config();
 
-const SCOPES = ["https://www.googleapis.com/auth/calendar"];
+const SCOPES = ['https://www.googleapis.com/auth/calendar'];
 const oauth2Client = new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
@@ -14,10 +14,10 @@ export const generateGoogleMeetLink = async (eventData, credentials) => {
   try {
     oauth2Client.setCredentials(credentials); // Use stored OAuth tokens
 
-    const calendar = google.calendar({ version: "v3", auth: oauth2Client });
+    const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
 
     const event = await calendar.events.insert({
-      calendarId: "primary",
+      calendarId: 'primary',
       resource: {
         summary: eventData.summary,
         description: eventData.description,
@@ -27,7 +27,7 @@ export const generateGoogleMeetLink = async (eventData, credentials) => {
         conferenceData: {
           createRequest: {
             requestId: `meet-${Date.now()}`,
-            conferenceSolutionKey: { type: "hangoutsMeet" },
+            conferenceSolutionKey: { type: 'hangoutsMeet' },
           },
         },
       },
@@ -36,7 +36,7 @@ export const generateGoogleMeetLink = async (eventData, credentials) => {
 
     return event.data.hangoutLink; // Returns the Google Meet link
   } catch (error) {
-    console.error("Error creating Google Meet event:", error);
+    console.error('Error creating Google Meet event:', error);
     throw error;
   }
 };

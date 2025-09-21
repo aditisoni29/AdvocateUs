@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   FaCalendarAlt,
   FaClock,
@@ -6,12 +6,12 @@ import {
   FaIdCard,
   FaPen,
   FaPhone,
-  FaUser
-} from "react-icons/fa";
-import { useAuth } from "../../../hooks/client/useAuth";
-import socket, { connectWithToken } from "../../../services/client/socket";
-import api from "../../../services/legal/axios";
-import "../../../styles/pages/profile.css";
+  FaUser,
+} from 'react-icons/fa';
+import { useAuth } from '../../../hooks/client/useAuth';
+import socket, { connectWithToken } from '../../../services/client/socket';
+import api from '../../../services/legal/axios';
+import '../../../styles/pages/profile.css';
 
 const ProfilePage = () => {
   const { currentUser } = useAuth();
@@ -35,7 +35,6 @@ const ProfilePage = () => {
     testimonials: ""
   });
 
-
   const getProfileImageUrl = (idProof) => {
     if (!idProof) return null;
     // Static files are served at /uploads, not /api/uploads
@@ -45,10 +44,9 @@ const ProfilePage = () => {
     return imageUrl;
   };
 
-
-
   const fetchUser = async () => {
     try {
+
       const { data } = await api.get("/auth/me");
       setUser(data.user);
       setEditedUser(data.user);
@@ -69,24 +67,25 @@ const ProfilePage = () => {
           testimonials: Array.isArray(data.user.testimonials) ? data.user.testimonials.join('\n\n') : (data.user.testimonials || "")
         }));
       }
+
     } catch (err) {
-      console.error("❌ Failed to fetch user:", err);
+      console.error('❌ Failed to fetch user:', err);
     }
   };
 
   const fetchAppointments = async () => {
     try {
-      const { data } = await api.get("/v1/appointments/client");
+      const { data } = await api.get('/v1/appointments/client');
       setAppointments(data.appointments || []);
     } catch (err) {
-      console.error("Failed to fetch appointments:", err);
+      console.error('Failed to fetch appointments:', err);
     }
   };
 
   const handleSave = async () => {
     try {
       setIsSaving(true);
-      
+
       // Fetch CSRF token first
       let csrfToken;
       try {
@@ -99,11 +98,12 @@ const ProfilePage = () => {
         console.log('Continuing without CSRF token for testing...');
         csrfToken = null;
       }
-      
+
       // Prepare the update data - only send fields that can be updated
       const isLawyer = (editedUser?.role === 'lawyer' || editedUser?.userType === 'lawyer' || editedUser?.role === 'attorney');
       const updateData = {
         phone: editedUser.phone || editedUser.contact_phone,
+
         contact_phone: professionalData.contactPhone || editedUser.phone || editedUser.contact_phone,
         address: editedUser.address, // Keep original address field
         // Lawyer-specific mapped fields (some may be ignored by backend if not supported)
@@ -117,11 +117,13 @@ const ProfilePage = () => {
           testimonials: professionalData.testimonials,
           bio: professionalData.experienceInfo
         } : {})
+
       };
-      
+
       console.log('Sending update data:', updateData);
-      
+
       // Use the correct endpoint and method with CSRF token
+
       const headers = {};
       if (csrfToken) {
         headers['X-CSRF-Token'] = csrfToken;
@@ -129,19 +131,20 @@ const ProfilePage = () => {
       
       const { data } = await api.patch("/auth/me", updateData, { headers });
       
+
       console.log('Backend response after update:', data);
-      
+
       // Update both user and editedUser with the response data
       setUser(data.user);
       setEditedUser(data.user);
       setIsEditing(false);
       setError(null); // Clear any previous errors
-      
+
       // Refresh user data to ensure we have the latest information
       await fetchUser();
     } catch (err) {
-      console.error("Failed to update profile:", err);
-      setError(err.response?.data?.message || "Failed to update profile");
+      console.error('Failed to update profile:', err);
+      setError(err.response?.data?.message || 'Failed to update profile');
     } finally {
       setIsSaving(false);
     }
@@ -151,11 +154,11 @@ const ProfilePage = () => {
     fetchUser();
     fetchAppointments();
 
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem('token');
     if (token) connectWithToken(token);
 
-    socket.on("profileUpdated", fetchUser);
-    return () => socket.off("profileUpdated", fetchUser);
+    socket.on('profileUpdated', fetchUser);
+    return () => socket.off('profileUpdated', fetchUser);
   }, []);
 
   if (!user)
@@ -211,7 +214,6 @@ const ProfilePage = () => {
 
   return (
     <>
-     
       <div className="profile-page">
         <div className="profile-header">
           <h1>My Profile</h1>
@@ -238,32 +240,51 @@ const ProfilePage = () => {
                       onError={(e) => {
                         // Fallback to initials if image fails to load
                         e.target.style.display = 'none';
-                        const fallbackDiv = e.target.parentElement.querySelector('.profile-avatar-fallback');
+                        const fallbackDiv =
+                          e.target.parentElement.querySelector(
+                            '.profile-avatar-fallback'
+                          );
                         if (fallbackDiv) {
                           fallbackDiv.style.display = 'flex';
                         }
                       }}
                     />
-                    <div className="profile-avatar profile-avatar-fallback" style={{ display: 'none' }}>
-                      {(user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName))
-                        ?.split(" ")
+                    <div
+                      className="profile-avatar profile-avatar-fallback"
+                      style={{ display: 'none' }}
+                    >
+                      {(
+                        user.name ||
+                        (user.firstName && user.lastName
+                          ? `${user.firstName} ${user.lastName}`
+                          : user.firstName || user.lastName)
+                      )
+                        ?.split(' ')
                         .map((n) => n[0])
-                        .join("")}
+                        .join('')}
                     </div>
                   </>
                 ) : (
                   <>
-                    {console.log("❌ No idProof found, showing initials")}
+                    {console.log('❌ No idProof found, showing initials')}
                     <div className="profile-avatar">
-                      {(user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName))
-                        ?.split(" ")
+                      {(
+                        user.name ||
+                        (user.firstName && user.lastName
+                          ? `${user.firstName} ${user.lastName}`
+                          : user.firstName || user.lastName)
+                      )
+                        ?.split(' ')
                         .map((n) => n[0])
-                        .join("")}
+                        .join('')}
                     </div>
                   </>
                 )}
                 <h2 className="header-user-name">
-                  {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || "Unnamed User")}
+                  {user.name ||
+                    (user.firstName && user.lastName
+                      ? `${user.firstName} ${user.lastName}`
+                      : user.firstName || user.lastName || 'Unnamed User')}
                 </h2>
                 <div className="member-since">
                   Member since {new Date(user.createdAt).toLocaleDateString()}
@@ -287,9 +308,18 @@ const ProfilePage = () => {
                       <FaUser />
                       <strong>Name:</strong>
                       <input
-                        value={editedUser.name || (editedUser.firstName && editedUser.lastName ? `${editedUser.firstName} ${editedUser.lastName}` : editedUser.firstName || editedUser.lastName || "")}
+                        value={
+                          editedUser.name ||
+                          (editedUser.firstName && editedUser.lastName
+                            ? `${editedUser.firstName} ${editedUser.lastName}`
+                            : editedUser.firstName || editedUser.lastName || '')
+                        }
                         disabled={true}
-                        style={{ backgroundColor: '#f5f5f5', color: '#666', cursor: 'not-allowed' }}
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          color: '#666',
+                          cursor: 'not-allowed',
+                        }}
                         title="Name cannot be edited"
                       />
                     </li>
@@ -297,9 +327,13 @@ const ProfilePage = () => {
                       <FaEnvelope />
                       <strong>Email:</strong>
                       <input
-                        value={editedUser.email || ""}
+                        value={editedUser.email || ''}
                         disabled={true}
-                        style={{ backgroundColor: '#f5f5f5', color: '#666', cursor: 'not-allowed' }}
+                        style={{
+                          backgroundColor: '#f5f5f5',
+                          color: '#666',
+                          cursor: 'not-allowed',
+                        }}
                         title="Email cannot be edited"
                       />
                     </li>
@@ -307,7 +341,9 @@ const ProfilePage = () => {
                       <FaPhone />
                       <strong>Phone:</strong>
                       <input
-                        value={editedUser.phone || editedUser.contact_phone || ""}
+                        value={
+                          editedUser.phone || editedUser.contact_phone || ''
+                        }
                         onChange={(e) => {
                           const phoneValue = e.target.value;
                           setEditedUser({
@@ -323,7 +359,7 @@ const ProfilePage = () => {
                       <FaIdCard />
                       <strong>Address:</strong>
                       <input
-                        value={editedUser.address || ""}
+                        value={editedUser.address || ''}
                         onChange={(e) =>
                           setEditedUser({
                             ...editedUser,
@@ -332,13 +368,13 @@ const ProfilePage = () => {
                         }
                       />
                     </li>
-                    <li style={{ marginTop: "10px" }}>
+                    <li style={{ marginTop: '10px' }}>
                       <button
                         onClick={handleSave}
                         className="btn btn-primary btn-sm"
                         disabled={isSaving}
                       >
-                        {isSaving ? "Saving..." : "Save"}
+                        {isSaving ? 'Saving...' : 'Save'}
                       </button>
                       <button
                         onClick={() => setIsEditing(false)}
@@ -352,17 +388,22 @@ const ProfilePage = () => {
                 ) : (
                   <>
                     <li>
-                      <FaUser /> <strong>Name:</strong> {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || "N/A")}
+                      <FaUser /> <strong>Name:</strong>{' '}
+                      {user.name ||
+                        (user.firstName && user.lastName
+                          ? `${user.firstName} ${user.lastName}`
+                          : user.firstName || user.lastName || 'N/A')}
                     </li>
                     <li>
                       <FaEnvelope /> <strong>Email:</strong> {user.email}
                     </li>
                     <li>
-                      <FaPhone /> <strong>Phone:</strong> {user.phone || user.contact_phone || "N/A"}
+                      <FaPhone /> <strong>Phone:</strong>{' '}
+                      {user.phone || user.contact_phone || 'N/A'}
                     </li>
                     <li>
-                      <FaIdCard /> <strong>Address:</strong>{" "}
-                      {user.address || "N/A"}
+                      <FaIdCard /> <strong>Address:</strong>{' '}
+                      {user.address || 'N/A'}
                     </li>
                   </>
                 )}
@@ -495,7 +536,9 @@ const ProfilePage = () => {
             <div className="profile-section" id="card-appointment">
               <div className="section-header">
                 <h3>Upcoming Appointments</h3>
-                <a href="/appointments" className="view-all">View All</a>
+                <a href="/appointments" className="view-all">
+                  View All
+                </a>
               </div>
               <div className="appointments-list">
                 {appointments.length ? (
@@ -503,27 +546,27 @@ const ProfilePage = () => {
                     <div key={appt._id} className="appointment-card">
                       <div className="appointment-info">
                         <div className="appointment-primary">
-                          <h4>{appt.type || "Appointment"}</h4>
+                          <h4>{appt.type || 'Appointment'}</h4>
                           <p className="appointment-lawyer">
-                            with {appt.lawyerName || "Lawyer"}
+                            with {appt.lawyerName || 'Lawyer'}
                           </p>
                         </div>
                         <div className="appointment-details">
                           <p>
-                            <FaCalendarAlt />{" "}
+                            <FaCalendarAlt />{' '}
                             {appt.date
                               ? new Date(appt.date).toLocaleDateString(
-                                  "en-GB",
+                                  'en-GB',
                                   {
-                                    day: "numeric",
-                                    month: "short",
-                                    year: "numeric",
+                                    day: 'numeric',
+                                    month: 'short',
+                                    year: 'numeric',
                                   }
                                 )
-                              : "Date Unavailable"}
+                              : 'Date Unavailable'}
                           </p>
                           <p>
-                            <FaClock /> {appt.time || "Time Unavailable"}
+                            <FaClock /> {appt.time || 'Time Unavailable'}
                           </p>
                         </div>
                       </div>

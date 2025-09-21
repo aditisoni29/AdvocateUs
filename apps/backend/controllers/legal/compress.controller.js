@@ -6,7 +6,7 @@ import {
   CompressPDFResult,
   PDFServices,
   SDKError,
-  ServicePrincipalCredentials
+  ServicePrincipalCredentials,
 } from '@adobe/pdfservices-node-sdk';
 import fs from 'fs';
 import path from 'path';
@@ -27,29 +27,32 @@ export const compressPDFHandler = async (req, res) => {
     // --- 1) Credentials via the classic constructor
     const credentials = new ServicePrincipalCredentials({
       clientId: process.env.ADOBE_CLIENT_ID,
-      clientSecret: process.env.ADOBE_CLIENT_SECRET
+      clientSecret: process.env.ADOBE_CLIENT_SECRET,
     });
 
     // --- 2) SDK instance
     const pdfServices = new PDFServices({
       credentials,
-      httpTimeout: 30000
+      httpTimeout: 30000,
     });
 
     // --- 3) Upload
     const inputAsset = await pdfServices.upload({
       readStream: fs.createReadStream(file.path),
-      mimeType: 'application/pdf'
+      mimeType: 'application/pdf',
     });
     console.log('✅ Uploaded to Adobe');
 
     // --- 4) Params
     const compressParams = new CompressPDFParams({
-      compressionLevel: 'MEDIUM'
+      compressionLevel: 'MEDIUM',
     });
 
     // --- 5) Job submit
-    const compressJob = new CompressPDFJob({ inputAsset, params: compressParams });
+    const compressJob = new CompressPDFJob({
+      inputAsset,
+      params: compressParams,
+    });
     console.log('🔄 Submitting compression job...');
     const jobLocation = await pdfServices.submit({ job: compressJob });
     console.log('📍 Job URL:', jobLocation);
@@ -58,7 +61,7 @@ export const compressPDFHandler = async (req, res) => {
     console.log('⏳ Waiting for completion...');
     const pdfServicesResponse = await pdfServices.getJobResult({
       pollingURL: jobLocation,
-      resultType: CompressPDFResult
+      resultType: CompressPDFResult,
     });
 
     // --- 7) Download result
@@ -89,8 +92,12 @@ export const compressPDFHandler = async (req, res) => {
     console.error('❌ Compression Error:', err);
     if (req.file?.path) fs.unlinkSync(req.file.path);
     if (err instanceof SDKError) {
-      return res.status(500).json({ error: 'Adobe SDK Error', details: err.message });
+      return res
+        .status(500)
+        .json({ error: 'Adobe SDK Error', details: err.message });
     }
-    return res.status(500).json({ error: 'Compression failed', details: err.message });
+    return res
+      .status(500)
+      .json({ error: 'Compression failed', details: err.message });
   }
 };

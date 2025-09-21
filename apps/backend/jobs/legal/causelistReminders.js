@@ -1,15 +1,18 @@
-import cron from "node-cron";
-import nodemailer from "nodemailer";
-import Twilio from "twilio";
-import Causelist from "../../models/legal/Causelist.js";
-import { asyncHandler } from "../../utils/legal/asyncHandler.js";
+import cron from 'node-cron';
+import nodemailer from 'nodemailer';
+import Twilio from 'twilio';
+import Causelist from '../../models/legal/Causelist.js';
+import { asyncHandler } from '../../utils/legal/asyncHandler.js';
 
 // Initialize Twilio client
-const twilioClient = new Twilio(process.env.TWILIO_SID, process.env.TWILIO_AUTH_TOKEN);
+const twilioClient = new Twilio(
+  process.env.TWILIO_SID,
+  process.env.TWILIO_AUTH_TOKEN
+);
 
 // Initialize Nodemailer transporter
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  service: 'gmail',
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
@@ -19,7 +22,7 @@ const transporter = nodemailer.createTransport({
 // Send reminders 1 day and 1 hour before hearings
 const sendCauselistReminders = async () => {
   const now = new Date();
-  console.log("Checking for causelist reminders at", now.toISOString());
+  console.log('Checking for causelist reminders at', now.toISOString());
 
   // 1 day before (check every hour)
   const oneDayLater = new Date(now.getTime() + 24 * 60 * 60 * 1000);
@@ -34,15 +37,17 @@ const sendCauselistReminders = async () => {
       { date: { $gte: oneDayLater, $lte: oneDayWindow } }, // 1 day before
       { date: { $gte: oneHourLater, $lte: oneHourWindow } }, // 1 hour before
     ],
-    status: "scheduled",
-  }).populate("assigned_to");
+    status: 'scheduled',
+  }).populate('assigned_to');
 
   for (const causelist of causelists) {
     const lawyer = causelist.assigned_to;
-    const hearingDateTime = new Date(`${causelist.date.toISOString().split("T")[0]}T${causelist.hearing_time}:00`);
+    const hearingDateTime = new Date(
+      `${causelist.date.toISOString().split('T')[0]}T${causelist.hearing_time}:00`
+    );
     const timeDiff = (hearingDateTime - now) / (1000 * 60 * 60); // Difference in hours
 
-    const message = `Reminder: Hearing for case ${causelist.case_number} (${causelist.case_title}) on ${causelist.date.toISOString().split("T")[0]} at ${causelist.hearing_time} in ${causelist.court_name}.`;
+    const message = `Reminder: Hearing for case ${causelist.case_number} (${causelist.case_title}) on ${causelist.date.toISOString().split('T')[0]} at ${causelist.hearing_time} in ${causelist.court_name}.`;
 
     // Send SMS via Twilio to registered mobile number
     if (lawyer.contact_phone) {
@@ -51,7 +56,9 @@ const sendCauselistReminders = async () => {
         from: process.env.TWILIO_PHONE_NUMBER,
         to: lawyer.contact_phone,
       });
-      console.log(`SMS reminder sent to ${lawyer.contact_phone} for case ${causelist.case_number}`);
+      console.log(
+        `SMS reminder sent to ${lawyer.contact_phone} for case ${causelist.case_number}`
+      );
     }
 
     // Send Email via Nodemailer
@@ -62,16 +69,17 @@ const sendCauselistReminders = async () => {
         subject: `Hearing Reminder: Case ${causelist.case_number}`,
         text: message,
       });
-      console.log(`Email reminder sent to ${lawyer.contact_email} for case ${causelist.case_number}`);
+      console.log(
+        `Email reminder sent to ${lawyer.contact_email} for case ${causelist.case_number}`
+      );
     }
   }
 };
 
 // Schedule the job to run every minute to catch 1-hour reminders
-cron.schedule("* * * * *", asyncHandler(sendCauselistReminders));
+cron.schedule('* * * * *', asyncHandler(sendCauselistReminders));
 
 export default sendCauselistReminders;
-
 
 // import cron from "node-cron";
 // import Causelist from "../models/Causelist.js";

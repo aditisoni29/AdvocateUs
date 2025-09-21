@@ -13,88 +13,88 @@ const CommunicationLogs = ({ logs }) => {
           padding: 20px;
           margin-bottom: 24px;
         }
-        
+
         .logs-header {
           display: flex;
           align-items: center;
           margin-bottom: 16px;
           color: #2d3748;
         }
-        
+
         .logs-header h3 {
           font-size: 18px;
           font-weight: 600;
           margin: 0 0 0 10px;
         }
-        
+
         .logs-list {
           list-style: none;
           padding: 0;
           margin: 0;
         }
-        
+
         .log-item {
           padding: 16px 0;
           border-bottom: 1px solid #edf2f7;
           transition: background-color 0.2s ease;
         }
-        
+
         .log-item:hover {
           background-color: #f8fafc;
         }
-        
+
         .log-item:last-child {
           border-bottom: none;
         }
-        
+
         .log-meta {
           display: flex;
           align-items: center;
           margin-bottom: 8px;
           font-size: 14px;
         }
-        
+
         .log-date {
           display: flex;
           align-items: center;
           color: #4a5568;
           margin-right: 16px;
         }
-        
+
         .log-author {
           display: flex;
           align-items: center;
           color: #4a5568;
         }
-        
+
         .log-message {
           color: #4a5568;
           line-height: 1.5;
           padding-left: 24px;
         }
-        
+
         .no-logs {
           color: #a0aec0;
           font-style: italic;
           padding: 8px 0;
           text-align: center;
         }
-        
+
         .icon {
           margin-right: 6px;
           color: #718096;
         }
-        
+
         @media (max-width: 640px) {
           .communication-logs-container {
             padding: 16px;
           }
-          
+
           .log-meta {
             flex-direction: column;
             align-items: flex-start;
           }
-          
+
           .log-date {
             margin-bottom: 4px;
           }
@@ -105,7 +105,7 @@ const CommunicationLogs = ({ logs }) => {
         <FaComments className="icon" size={18} />
         <h3>Communication Logs</h3>
       </div>
-      
+
       <ul className="logs-list">
         {logs && logs.length > 0 ? (
           logs.map((log, idx) => (

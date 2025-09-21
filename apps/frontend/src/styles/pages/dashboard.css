@@ -33,8 +33,12 @@ body {
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* Dashboard Container */
@@ -47,7 +51,7 @@ body {
 /* Dashboard Header - Unified responsive container */
 .dashboard-header {
   background: white;
-  border-radius: 16px; 
+  border-radius: 16px;
   padding: 2.5rem 2rem;
   margin-bottom: 2.5rem;
   margin-top: 1.5rem;
@@ -298,7 +302,9 @@ body {
   display: flex;
   align-items: center;
   gap: 1rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .stat-card:hover {
@@ -352,7 +358,9 @@ body {
   border-radius: 16px;
   box-shadow: #403482;
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
   border: 1px solid #e9ecef;
   display: flex;
   flex-direction: column;
@@ -638,11 +646,11 @@ body {
   .dashboard-container {
     padding: 1.5rem;
   }
-  
+
   .quick-stats {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
-  
+
   .dashboard-grid {
     grid-template-columns: 1fr; /* Stack on smaller screens */
   }
@@ -652,15 +660,15 @@ body {
   .dashboard-header {
     padding: 2rem 1.75rem;
   }
-  
+
   .header-content {
     gap: 1.5rem;
   }
-  
+
   .welcome-section h1 {
     font-size: 2rem;
   }
-  
+
   .welcome-section p {
     font-size: 1.05rem;
   }
@@ -670,85 +678,85 @@ body {
   .dashboard-container {
     padding: 1rem;
   }
-  
+
   .dashboard-header {
     padding: 1.5rem;
     margin-bottom: 2rem;
   }
-  
+
   .header-content {
     flex-direction: column;
     align-items: stretch;
     gap: 1.25rem;
   }
-  
+
   .welcome-section {
     width: 100%;
   }
-  
+
   .welcome-section h1 {
     font-size: 1.75rem;
     white-space: normal;
     margin-bottom: 0.5rem;
   }
-  
+
   .welcome-section p {
     font-size: 0.95rem;
   }
-  
+
   .header-actions {
     width: 100%;
     justify-content: center;
   }
-  
+
   .chat-btn {
     width: 100%;
     max-width: 200px;
     margin: 0 auto;
     justify-content: center;
   }
-  
+
   .quick-stats {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 1rem;
     margin-bottom: 2rem;
   }
-  
+
   .stat-card {
     padding: 1rem;
   }
-  
+
   .stat-icon {
     width: 50px;
     height: 50px;
     font-size: 1.25rem;
   }
-  
+
   .stat-content h3 {
     font-size: 1.5rem;
   }
-  
+
   .dashboard-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
-  
+
   .appointment-item,
   .case-item {
     flex-direction: column;
     gap: 0.75rem;
   }
-  
+
   .appointment-status,
   .case-status {
     margin-left: 0;
     align-self: flex-start;
   }
-  
+
   .quick-links-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  
+
   .notification-menu {
     width: 320px;
     right: -20px;
@@ -759,29 +767,29 @@ body {
   .dashboard-container {
     padding: 0.75rem;
   }
-  
+
   .dashboard-header {
     padding: 1.25rem 1rem;
   }
-  
+
   .header-content {
     gap: 1rem;
   }
-  
+
   .welcome-section h1 {
     font-size: 1.5rem;
     margin-bottom: 0.5rem;
   }
-  
+
   .welcome-section p {
     font-size: 0.9rem;
   }
-  
+
   .header-actions {
     width: 100%;
     justify-content: center;
   }
-  
+
   .chat-btn {
     width: 100%;
     max-width: 180px;
@@ -790,21 +798,21 @@ body {
     padding: 0.75rem 1.25rem;
     font-size: 0.9rem;
   }
-  
+
   .card-content {
     padding: 1rem;
   }
-  
+
   .payment-table th,
   .payment-table td {
     padding: 0.75rem 0.5rem;
     font-size: 0.8rem;
   }
-  
+
   .quick-stats {
     grid-template-columns: 1fr;
   }
-  
+
   .quick-links-grid {
     grid-template-columns: 1fr;
   }
@@ -815,15 +823,15 @@ body {
   .dashboard-header {
     padding: 1rem 0.75rem;
   }
-  
+
   .welcome-section h1 {
     font-size: 1.375rem;
   }
-  
+
   .welcome-section p {
     font-size: 0.85rem;
   }
-  
+
   .chat-btn {
     max-width: 160px;
     padding: 0.625rem 1rem;
@@ -873,7 +881,7 @@ html {
   .header-actions {
     display: none;
   }
-  
+
   .dashboard-card,
   .stat-card {
     break-inside: avoid;

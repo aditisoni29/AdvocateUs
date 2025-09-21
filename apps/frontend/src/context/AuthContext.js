@@ -18,8 +18,9 @@ export const AuthProvider = ({ children }) => {
   // Fetch user profile if token exists
   useEffect(() => {
     if (token) {
-      api.get('/auth/me')
-        .then(res => setCurrentUser(res.data.user))
+      api
+        .get('/auth/me')
+        .then((res) => setCurrentUser(res.data.user))
         .catch(() => {
           // If token is invalid, remove it
           localStorage.removeItem('token');
@@ -60,7 +61,8 @@ export const AuthProvider = ({ children }) => {
           navigate('/');
       }
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'User not registered. Please sign up!';
+      const errorMessage =
+        err.response?.data?.message || 'User not registered. Please sign up!';
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {
@@ -77,8 +79,8 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('token', res.data.token);
       setCurrentUser(res.data.user);
 
-      console.log("Token:", res.data.token);
-      console.log("User Role:", res.data.user.role);
+      console.log('Token:', res.data.token);
+      console.log('User Role:', res.data.user.role);
 
       // Redirect based on role
       const { role: userRole } = res.data.user;
@@ -154,11 +156,7 @@ export const AuthProvider = ({ children }) => {
     setCurrentUser,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {

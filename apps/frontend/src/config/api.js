@@ -3,12 +3,14 @@ import { handleApiError } from '../utils/client/errorHandler';
 
 // Create axios instance with default config
 const api = axios.create({
-  baseURL: (process.env.REACT_APP_API_URL || 'http://localhost:5001/api').replace(/\/+$/, ''),
+  baseURL: (
+    process.env.REACT_APP_API_URL || 'http://localhost:5001/api'
+  ).replace(/\/+$/, ''),
   timeout: 10000,
   withCredentials: true,
   headers: {
-    'Content-Type': 'application/json'
-  }
+    'Content-Type': 'application/json',
+  },
 });
 
 let csrfToken = null;
@@ -19,7 +21,7 @@ const getCsrfToken = async () => {
     try {
       const response = await axios.get('/api/csrf-token', {
         baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5001/api',
-        withCredentials: true
+        withCredentials: true,
       });
       csrfToken = response.data.csrfToken;
     } catch (error) {
@@ -34,7 +36,8 @@ const getCsrfToken = async () => {
 api.interceptors.request.use(
   (config) => {
     // Guard against invalid tokens
-    const raw = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    const raw =
+      localStorage.getItem('token') || localStorage.getItem('authToken') || '';
     const token = raw && raw !== 'null' && raw !== 'undefined' ? raw : '';
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
@@ -49,7 +52,10 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     // Handle CSRF token errors
-    if (error.response?.status === 403 && error.response?.data?.message?.includes('CSRF')) {
+    if (
+      error.response?.status === 403 &&
+      error.response?.data?.message?.includes('CSRF')
+    ) {
       console.log('CSRF token expired, refreshing...');
       csrfToken = null; // Clear the token
       try {
@@ -61,7 +67,9 @@ api.interceptors.response.use(
       } catch (refreshError) {
         console.error('Failed to refresh CSRF token:', refreshError);
         // Don't reload the page, just reject with an error
-        return Promise.reject(new Error('CSRF token expired. Please try again.'));
+        return Promise.reject(
+          new Error('CSRF token expired. Please try again.')
+        );
       }
     }
 
@@ -69,15 +77,20 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       console.warn('API call returned 401 Unauthorized.', error.config.url);
     }
-    
+
     // Handle network errors
     if (!error.response) {
-      return Promise.reject(handleApiError({
-        ...error,
-        response: { status: 0, data: { message: 'Network error. Please check your connection.' } }
-      }));
+      return Promise.reject(
+        handleApiError({
+          ...error,
+          response: {
+            status: 0,
+            data: { message: 'Network error. Please check your connection.' },
+          },
+        })
+      );
     }
-    
+
     return Promise.reject(handleApiError(error));
   }
 );
@@ -108,10 +121,12 @@ api.interceptors.response.use(
   },
   (error) => {
     if (axios.isCancel(error)) {
-      return Promise.reject(handleApiError({
-        ...error,
-        response: { status: 499, data: { message: 'Request cancelled' } }
-      }));
+      return Promise.reject(
+        handleApiError({
+          ...error,
+          response: { status: 499, data: { message: 'Request cancelled' } },
+        })
+      );
     }
     return Promise.reject(error);
   }

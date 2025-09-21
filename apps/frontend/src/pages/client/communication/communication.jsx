@@ -58,7 +58,7 @@ const Communication = () => {
     },
   ];
 
-  const handleSendMessage = e => {
+  const handleSendMessage = (e) => {
     e.preventDefault();
     if (!message.trim()) return;
 
@@ -73,13 +73,13 @@ const Communication = () => {
     setMessage('');
   };
 
-  const initiateCall = type => {
+  const initiateCall = (type) => {
     if (type === 'audio') {
       navigate(`/audio-call/${selectedContact.id}`);
     }
   };
 
-  const formatDate = timestamp => {
+  const formatDate = (timestamp) => {
     const date = new Date(timestamp);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
@@ -91,7 +91,7 @@ const Communication = () => {
           <h2>Contacts</h2>
         </div>
         <div className="contacts-list">
-          {mockContacts.map(contact => (
+          {mockContacts.map((contact) => (
             <div
               key={contact.id}
               className={`contact-item ${selectedContact?.id === contact.id ? 'active' : ''}`}
@@ -106,7 +106,9 @@ const Communication = () => {
                 <p className="specialization">{contact.specialization}</p>
                 <p className="last-message">{contact.lastMessage}</p>
               </div>
-              {contact.unread > 0 && <span className="unread-badge">{contact.unread}</span>}
+              {contact.unread > 0 && (
+                <span className="unread-badge">{contact.unread}</span>
+              )}
             </div>
           ))}
         </div>
@@ -153,14 +155,16 @@ const Communication = () => {
               {activeTab === 'messages' ? (
                 <>
                   <div className="messages-container">
-                    {messages.map(msg => (
+                    {messages.map((msg) => (
                       <div
                         key={msg.id}
                         className={`message ${msg.sender === 'client' ? 'sent' : 'received'}`}
                       >
                         <div className="message-content">
                           <p>{msg.content}</p>
-                          <span className="message-time">{formatDate(msg.timestamp)}</span>
+                          <span className="message-time">
+                            {formatDate(msg.timestamp)}
+                          </span>
                         </div>
                       </div>
                     ))}
@@ -171,10 +175,14 @@ const Communication = () => {
                       type="text"
                       placeholder="Type your message..."
                       value={message}
-                      onChange={e => setMessage(e.target.value)}
+                      onChange={(e) => setMessage(e.target.value)}
                       className="message-input"
                     />
-                    <button type="submit" className="send-btn" disabled={!message.trim()}>
+                    <button
+                      type="submit"
+                      className="send-btn"
+                      disabled={!message.trim()}
+                    >
                       Send
                     </button>
                   </form>
@@ -184,14 +192,16 @@ const Communication = () => {
                   {calls.length === 0 ? (
                     <div className="no-calls">No call history</div>
                   ) : (
-                    calls.map(call => (
+                    calls.map((call) => (
                       <div key={call.id} className="call-item">
                         <div className="call-icon">
                           <FaPhone />
                         </div>
                         <div className="call-details">
                           <p className="call-type">Audio Call</p>
-                          <p className="call-time">{formatDate(call.timestamp)}</p>
+                          <p className="call-time">
+                            {formatDate(call.timestamp)}
+                          </p>
                         </div>
                         <div className="call-duration">{call.duration}</div>
                       </div>
@@ -205,7 +215,10 @@ const Communication = () => {
           <div className="no-selection">
             <FaUserCircle className="no-selection-icon" />
             <h3>Select a contact to start communication</h3>
-            <p>Choose a lawyer from your legal team to view messages or call history</p>
+            <p>
+              Choose a lawyer from your legal team to view messages or call
+              history
+            </p>
           </div>
         )}
       </div>

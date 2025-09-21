@@ -1,30 +1,38 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 
 function isValidObjectId(id) {
   return /^[a-f\d]{24}$/i.test(id);
 }
 
-const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled, onClick }) => {
+const DocumentFeatureCard = ({
+  title,
+  icon,
+  description,
+  action,
+  docId,
+  disabled,
+  onClick,
+}) => {
   const navigate = useNavigate();
 
   const routeMap = {
-    "View PDF": docId ? `/attorney/view-document/${docId}` : null,
-    "Convert File": "/convert",
-    "Manage PDFs": "/merge-split",
-    "Start Signing": "/sign",
-    "Generate Doc": "/generate",
-      "View History": docId ? `/versions/${docId}` : null,
-    "Collaborate": "/collaborate",
-    "Capture File": "/capture",
-    "Upload": "/upload",
+    'View PDF': docId ? `/attorney/view-document/${docId}` : null,
+    'Convert File': '/convert',
+    'Manage PDFs': '/merge-split',
+    'Start Signing': '/sign',
+    'Generate Doc': '/generate',
+    'View History': docId ? `/versions/${docId}` : null,
+    Collaborate: '/collaborate',
+    'Capture File': '/capture',
+    Upload: '/upload',
   };
 
   const handleCardClick = (e) => {
     if (disabled) return;
     addRipple(e);
     const route = routeMap[action];
-    if (!route || (action === "View PDF" && !isValidObjectId(docId))) {
-      alert("Please select a valid document first");
+    if (!route || (action === 'View PDF' && !isValidObjectId(docId))) {
+      alert('Please select a valid document first');
       return;
     }
     if (onClick) return onClick();
@@ -35,14 +43,14 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled
     e.stopPropagation();
     if (disabled) return;
     addRipple(e);
-  const route = routeMap[action];
-    if (!route || (action === "View PDF" && !isValidObjectId(docId))) {
-      alert("Please select a valid document first");
-    return;
-  }
+    const route = routeMap[action];
+    if (!route || (action === 'View PDF' && !isValidObjectId(docId))) {
+      alert('Please select a valid document first');
+      return;
+    }
     if (onClick) return onClick();
-  navigate(route);
-};
+    navigate(route);
+  };
 
   const handleKeyDown = (e) => {
     if (disabled) return;
@@ -281,10 +289,10 @@ const DocumentFeatureCard = ({ title, icon, description, action, docId, disabled
           onClick={handleButtonClick}
           className="docfeature-btn"
           disabled={disabled}
-      >
-        {action}
-      </button>
-    </div>
+        >
+          {action}
+        </button>
+      </div>
     </>
   );
 };

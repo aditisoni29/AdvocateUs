@@ -22,7 +22,9 @@ const DocumentPage = () => {
         className="text-3xl font-serif font-bold text-gray-800 mb-6 text-center sm:text-left"
       >
         Editing Document:
-        <span className="font-mono text-indigo-600 break-all ml-2">{docId}</span>
+        <span className="font-mono text-indigo-600 break-all ml-2">
+          {docId}
+        </span>
       </motion.h2>
 
       {/* Editor Card */}
@@ -32,7 +34,9 @@ const DocumentPage = () => {
         transition={{ duration: 0.4, delay: 0.4 }}
         className="bg-white border border-gray-200 rounded-lg shadow-md p-6 mb-8"
       >
-        <h3 className="text-xl font-semibold text-gray-700 mb-4">Live Editor</h3>
+        <h3 className="text-xl font-semibold text-gray-700 mb-4">
+          Live Editor
+        </h3>
         <RealTimeEditor documentId={docId} />
       </motion.div>
 

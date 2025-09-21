@@ -1,7 +1,10 @@
 // src/routes/lawyer.js
 import express from 'express';
 import { io } from '../../app.js';
-import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import {
+  requireRoles,
+  verifyJwt,
+} from '../../middlewares/auth/auth.middleware.js';
 import Appointment from '../../models/Appointment.js';
 import Notification from '../../models/legal/Notification.js';
 import Payments from '../../models/legal/Payment.js';
@@ -19,14 +22,14 @@ router.use(verifyJwt);
 // — List all lawyers and law firms —
 // GET /api/v1/lawyers
 router.get('/', async (req, res) => {
-  const lawyersAndFirms = await User
-    .find({ role: { $in: ['lawyer'] } })
+  const lawyersAndFirms = await User.find({ role: { $in: ['lawyer'] } })
     .select('-password -refreshToken')
     .lean();
 
   // Use real online status for lawyers and employees
-  const withAvailability = lawyersAndFirms.map(user => ({
+  const withAvailability = lawyersAndFirms.map((user) => ({
     ...user,
+
     isOnline: (user.role === 'lawyer' || user.role === 'employee') ? onlineLawyers.has(user._id.toString()) : undefined,
     // Ensure professional details are included
     consultationFee: user.consultationFee,
@@ -36,6 +39,7 @@ router.get('/', async (req, res) => {
     language: user.language,
     bio: user.bio,
     testimonials: user.testimonials
+
   }));
 
   res.json(withAvailability);
@@ -44,16 +48,16 @@ router.get('/', async (req, res) => {
 // — Get single lawyer —
 // GET /api/v1/lawyers/:id
 router.get('/:id', async (req, res) => {
-  const user = await User
-    .findById(req.params.id)
-    .select('-password -refreshToken');
+  const user = await User.findById(req.params.id).select(
+    '-password -refreshToken'
+  );
   if (!user) return res.status(404).json({ error: 'Not found' });
   res.json(user);
 });
 
 // — Tasks —
 // POST create a task for a lawyer (admin only)
-router.post('/:id/tasks', requireRoles('admin','firm'), async (req, res) => {
+router.post('/:id/tasks', requireRoles('admin', 'firm'), async (req, res) => {
   const task = new LawyerTask({ lawyerId: req.params.id, ...req.body });
   await task.save();
   res.status(201).json(task);
@@ -75,40 +79,56 @@ router.patch('/:lawyerId/tasks/:taskId', async (req, res) => {
     { status },
     { new: true }
   );
-  if (!task) return res.status(404).json({ success: false, message: 'Task not found' });
+  if (!task)
+    return res.status(404).json({ success: false, message: 'Task not found' });
   res.json({ success: true, task });
 });
 
 // — Notifications —
 // POST create notification (admin only)
-router.post('/:id/notifications', requireRoles('admin','firm'), async (req, res) => {
-  const notification = new Notification({ lawyerId: req.params.id, ...req.body });
-  await notification.save();
-  // Emit real-time update to the lawyer's room
-  io.to(`lawyer_${notification.lawyerId}`).emit('newInviteNotification', notification);
-  res.status(201).json(notification);
-});
-
-
-router.post('/:id/appointments', verifyJwt, requireRoles('client'), async (req, res) => {
-  try {
-    const { date, reason } = req.body;
-
-    const appointment = new Appointment({
-      clientId: req.user._id,
+router.post(
+  '/:id/notifications',
+  requireRoles('admin', 'firm'),
+  async (req, res) => {
+    const notification = new Notification({
       lawyerId: req.params.id,
-      date,
-      reason,
+      ...req.body,
     });
-
-    await appointment.save();
-    res.status(201).json({ success: true, appointment });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Failed to book appointment' });
+    await notification.save();
+    // Emit real-time update to the lawyer's room
+    io.to(`lawyer_${notification.lawyerId}`).emit(
+      'newInviteNotification',
+      notification
+    );
+    res.status(201).json(notification);
   }
-});
+);
 
+router.post(
+  '/:id/appointments',
+  verifyJwt,
+  requireRoles('client'),
+  async (req, res) => {
+    try {
+      const { date, reason } = req.body;
+
+      const appointment = new Appointment({
+        clientId: req.user._id,
+        lawyerId: req.params.id,
+        date,
+        reason,
+      });
+
+      await appointment.save();
+      res.status(201).json({ success: true, appointment });
+    } catch (err) {
+      console.error(err);
+      res
+        .status(500)
+        .json({ success: false, message: 'Failed to book appointment' });
+    }
+  }
+);
 
 // GET notifications for a lawyer (lawyer, employee, admin)
 router.get('/:id/notifications', async (req, res) => {
@@ -118,7 +138,10 @@ router.get('/:id/notifications', async (req, res) => {
 
 // GET only invite notifications for a lawyer
 router.get('/:id/invite-notifications', async (req, res) => {
-  const invites = await Notification.find({ lawyerId: req.params.id, type: 'invite' });
+  const invites = await Notification.find({
+    lawyerId: req.params.id,
+    type: 'invite',
+  });
   res.json(invites);
 });
 
@@ -139,10 +162,14 @@ router.post('/notifications/:notificationId/respond', async (req, res) => {
     { status: response },
     { new: true }
   );
-  if (!notification) return res.status(404).json({ error: 'Notification not found' });
+  if (!notification)
+    return res.status(404).json({ error: 'Notification not found' });
 
   // Emit real-time update to the lawyer's room
-  io.to(`lawyer_${notification.lawyerId}`).emit('newInviteNotification', notification);
+  io.to(`lawyer_${notification.lawyerId}`).emit(
+    'newInviteNotification',
+    notification
+  );
 
   // Debug logging
   console.log('--- INVITE ACCEPT DEBUG ---');
@@ -154,7 +181,9 @@ router.post('/notifications/:notificationId/respond', async (req, res) => {
   if (response === 'accepted') {
     try {
       // Use Lawyer model to fetch all fields
-      const user = await Lawyer.findById(notification.lawyerId).select('+password');
+      const user = await Lawyer.findById(notification.lawyerId).select(
+        '+password'
+      );
       if (user) {
         const userData = user.toObject();
         console.log('Lawyer userData before conversion:', userData); // Debug log
@@ -163,7 +192,10 @@ router.post('/notifications/:notificationId/respond', async (req, res) => {
         userData.firmId = notification.firmId;
         await User.deleteOne({ _id: notification.lawyerId });
         // Use new Employee({...}).save() to ensure all fields are saved
-        const employeeDoc = new Employee({ _id: notification.lawyerId, ...userData });
+        const employeeDoc = new Employee({
+          _id: notification.lawyerId,
+          ...userData,
+        });
         await employeeDoc.save({ validateBeforeSave: false });
         const updatedUser = await Employee.findById(notification.lawyerId);
         console.log('Employee after save:', updatedUser);
@@ -172,7 +204,10 @@ router.post('/notifications/:notificationId/respond', async (req, res) => {
       }
     } catch (err) {
       console.error('Error during lawyer-to-employee conversion:', err);
-      return res.status(500).json({ error: 'Failed to convert lawyer to employee', details: err.message });
+      return res.status(500).json({
+        error: 'Failed to convert lawyer to employee',
+        details: err.message,
+      });
     }
     // Notify the firm
     const acceptedNotif = await Notification.create({
@@ -185,7 +220,10 @@ router.post('/notifications/:notificationId/respond', async (req, res) => {
       sentAt: new Date(),
     });
     // Emit real-time update for acceptance
-    io.to(`lawyer_${notification.lawyerId}`).emit('newInviteNotification', acceptedNotif);
+    io.to(`lawyer_${notification.lawyerId}`).emit(
+      'newInviteNotification',
+      acceptedNotif
+    );
   } else if (response === 'rejected') {
     // Notify the firm
     const rejectedNotif = await Notification.create({
@@ -198,7 +236,10 @@ router.post('/notifications/:notificationId/respond', async (req, res) => {
       sentAt: new Date(),
     });
     // Emit real-time update for rejection
-    io.to(`lawyer_${notification.lawyerId}`).emit('newInviteNotification', rejectedNotif);
+    io.to(`lawyer_${notification.lawyerId}`).emit(
+      'newInviteNotification',
+      rejectedNotif
+    );
   }
 
   res.json(notification);
@@ -206,11 +247,15 @@ router.post('/notifications/:notificationId/respond', async (req, res) => {
 
 // — Payments —
 // POST record a payment for lawyer (admin only)
-router.post('/:id/payments', requireRoles('admin','firm'), async (req, res) => {
-  const payment = new Payments({ lawyerId: req.params.id, ...req.body });
-  await payment.save();
-  res.status(201).json(payment);
-});
+router.post(
+  '/:id/payments',
+  requireRoles('admin', 'firm'),
+  async (req, res) => {
+    const payment = new Payments({ lawyerId: req.params.id, ...req.body });
+    await payment.save();
+    res.status(201).json(payment);
+  }
+);
 
 // GET payments for a lawyer (lawyer, employee, admin)
 router.get('/:id/payments', async (req, res) => {

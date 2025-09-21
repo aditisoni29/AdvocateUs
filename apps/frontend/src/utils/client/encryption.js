@@ -1,6 +1,7 @@
 import CryptoJS from 'crypto-js';
 
-const ENCRYPTION_KEY = process.env.REACT_APP_ENCRYPTION_KEY || 'your-fallback-encryption-key';
+const ENCRYPTION_KEY =
+  process.env.REACT_APP_ENCRYPTION_KEY || 'your-fallback-encryption-key';
 
 /**
  * Utility functions for encrypting and decrypting sensitive data
@@ -13,7 +14,8 @@ class EncryptionService {
    */
   static encrypt(data) {
     try {
-      const dataString = typeof data === 'object' ? JSON.stringify(data) : String(data);
+      const dataString =
+        typeof data === 'object' ? JSON.stringify(data) : String(data);
       return CryptoJS.AES.encrypt(dataString, ENCRYPTION_KEY).toString();
     } catch (error) {
       console.error('Encryption failed:', error);
@@ -30,7 +32,7 @@ class EncryptionService {
     try {
       const bytes = CryptoJS.AES.decrypt(encryptedData, ENCRYPTION_KEY);
       const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
-      
+
       // Try to parse as JSON, return as string if not valid JSON
       try {
         return JSON.parse(decryptedString);
@@ -53,7 +55,9 @@ class EncryptionService {
       const arrayBuffer = await file.arrayBuffer();
       const wordArray = CryptoJS.lib.WordArray.create(arrayBuffer);
       const encrypted = CryptoJS.AES.encrypt(wordArray, ENCRYPTION_KEY);
-      return new Blob([encrypted.toString()], { type: 'application/encrypted' });
+      return new Blob([encrypted.toString()], {
+        type: 'application/encrypted',
+      });
     } catch (error) {
       console.error('File encryption failed:', error);
       throw new Error('Failed to encrypt file');
@@ -79,4 +83,4 @@ class EncryptionService {
   }
 }
 
-export default EncryptionService; 
+export default EncryptionService;

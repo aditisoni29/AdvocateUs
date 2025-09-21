@@ -1,13 +1,13 @@
 import React from 'react';
 
 // 🌀 Loading Spinner Component with Smooth Animation
-const LoadingSpinner = ({ 
-  size = 20, 
-  color = '#3b82f6', 
+const LoadingSpinner = ({
+  size = 20,
+  color = '#3b82f6',
   bgColor = 'rgba(255, 255, 255, 0.3)',
   thickness = 2,
   className = '',
-  buttonMode = false
+  buttonMode = false,
 }) => {
   const spinnerStyle = {
     display: 'inline-block',
@@ -18,19 +18,21 @@ const LoadingSpinner = ({
     borderRadius: '50%',
     animation: 'spin 0.8s linear infinite',
     verticalAlign: 'middle',
-    ...(buttonMode && { marginRight: '0.5rem' })
+    ...(buttonMode && { marginRight: '0.5rem' }),
   };
 
   return (
     <>
-      <span 
-        className={`spinner ${className}`} 
+      <span
+        className={`spinner ${className}`}
         style={spinnerStyle}
         aria-hidden="true"
       />
       <style jsx>{`
         @keyframes spin {
-          to { transform: rotate(360deg); }
+          to {
+            transform: rotate(360deg);
+          }
         }
         @media (prefers-reduced-motion: reduce) {
           .spinner {
@@ -45,11 +47,11 @@ const LoadingSpinner = ({
 };
 
 // 🎯 Button Loading State Component
-export const LoadingButton = ({ 
-  children, 
-  loading = false, 
+export const LoadingButton = ({
+  children,
+  loading = false,
   disabled = false,
-  ...props 
+  ...props
 }) => {
   return (
     <button

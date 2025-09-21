@@ -1,7 +1,19 @@
 import {
-  FaBuilding, FaCalendarPlus, FaCheckCircle, FaClock, FaComments, FaEnvelope,
-  FaFileInvoice, FaFolder, FaHistory, FaIdCard, FaMapMarkerAlt, FaPhone,
-  FaStickyNote, FaTags, FaUser
+  FaBuilding,
+  FaCalendarPlus,
+  FaCheckCircle,
+  FaClock,
+  FaComments,
+  FaEnvelope,
+  FaFileInvoice,
+  FaFolder,
+  FaHistory,
+  FaIdCard,
+  FaMapMarkerAlt,
+  FaPhone,
+  FaStickyNote,
+  FaTags,
+  FaUser,
 } from 'react-icons/fa';
 
 import api from '../../../services/legal/axios';
@@ -15,7 +27,6 @@ import DocumentVault from './DocumentVault';
 import TagManager from './TagManager';
 import TimelineView from './TimelineView';
 
-
 const ClientDetails = ({
   client,
   onEdit,
@@ -25,7 +36,7 @@ const ClientDetails = ({
   availableTags,
   documents,
   setDocuments,
-  refreshClients
+  refreshClients,
 }) => {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
@@ -34,18 +45,23 @@ const ClientDetails = ({
 
   useEffect(() => {
     if (client) {
-      console.log('ATTORNEY: Viewing client', client._id, client.name, client.email, 'userId:', client.userId);
+      console.log(
+        'ATTORNEY: Viewing client',
+        client._id,
+        client.name,
+        client.email,
+        'userId:',
+        client.userId
+      );
     }
   }, [client]);
-
- 
 
   // Function to find client's User ID by email
   const findClientUserId = async (clientEmail) => {
     try {
       console.log('🔍 Finding User ID for client email:', clientEmail);
       const response = await api.get(`/users?email=${clientEmail}&role=client`);
-      
+
       if (response.data && response.data.length > 0) {
         const user = response.data[0];
         console.log('✅ Found client user:', user._id, user.email, user.role);
@@ -79,39 +95,46 @@ const ClientDetails = ({
     console.log('🔍 Client has no userId, looking up by email...');
     const userId = await findClientUserId(client.email);
     if (userId) {
-      console.log('Opening chat with client (userId):', userId, 'client._id:', client._id);
+      console.log(
+        'Opening chat with client (userId):',
+        userId,
+        'client._id:',
+        client._id
+      );
       setClientUserId(userId);
       setIsChatOpen(true);
     } else {
-      alert('Could not find client user account. Please ensure the client has registered.');
+      alert(
+        'Could not find client user account. Please ensure the client has registered.'
+      );
     }
   };
 
   if (!client) return null;
 
- const handleSaveChanges = async () => {
-  setSaving(true);
-  try {
-    const res = await api.put(`/clients/${client._id}`, {
-      tags,
-      documents
-    });
+  const handleSaveChanges = async () => {
+    setSaving(true);
+    try {
+      const res = await api.put(`/clients/${client._id}`, {
+        tags,
+        documents,
+      });
 
-    alert('Changes saved successfully!');
-    if (typeof refreshClients === 'function') {
-      await refreshClients();
+      alert('Changes saved successfully!');
+      if (typeof refreshClients === 'function') {
+        await refreshClients();
+      }
+
+      navigate('/attorney/clients');
+    } catch (error) {
+      console.error('Save failed:', error.response?.data || error.message);
+      alert(
+        `Failed to save changes: ${error.response?.data?.message || 'Unknown error'}`
+      );
+    } finally {
+      setSaving(false);
     }
-
-    navigate('/attorney/clients');
-
-  } catch (error) {
-    console.error('Save failed:', error.response?.data || error.message);
-    alert(`Failed to save changes: ${error.response?.data?.message || 'Unknown error'}`);
-  } finally {
-    setSaving(false);
-  }
-};
-
+  };
 
   return (
     <>
@@ -141,7 +164,11 @@ const ClientDetails = ({
           justify-content: space-between;
           align-items: center;
           padding: 2rem 2.5rem;
-          background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+          background: linear-gradient(
+            135deg,
+            var(--primary-dark) 0%,
+            var(--primary) 100%
+          );
           color: var(--light);
           border-bottom: 4px solid var(--accent);
         }
@@ -211,7 +238,11 @@ const ClientDetails = ({
           grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
           gap: 3rem;
           padding: 2.5rem;
-          background: linear-gradient(135deg, var(--light) 0%, var(--gray-light) 100%);
+          background: linear-gradient(
+            135deg,
+            var(--light) 0%,
+            var(--gray-light) 100%
+          );
           border-bottom: 1px solid var(--gray-medium);
         }
 
@@ -313,7 +344,11 @@ const ClientDetails = ({
           align-items: center;
           gap: 0.75rem;
           padding: 1.5rem 2rem;
-          background: linear-gradient(135deg, var(--gray-light) 0%, var(--gray-medium) 100%);
+          background: linear-gradient(
+            135deg,
+            var(--gray-light) 0%,
+            var(--gray-medium) 100%
+          );
           border-bottom: 2px solid var(--gray-medium);
           font-size: 1.25rem;
           font-weight: 700;
@@ -342,7 +377,11 @@ const ClientDetails = ({
           flex-wrap: wrap;
           gap: 1rem;
           padding: 2rem;
-          background: linear-gradient(135deg, var(--light) 0%, var(--gray-light) 100%);
+          background: linear-gradient(
+            135deg,
+            var(--light) 0%,
+            var(--gray-light) 100%
+          );
         }
 
         /* Specific Action Buttons */
@@ -356,12 +395,20 @@ const ClientDetails = ({
         }
 
         .btn-info {
-          background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+          background: linear-gradient(
+            135deg,
+            var(--primary) 0%,
+            var(--primary-light) 100%
+          );
           color: var(--light);
         }
 
         .btn-info:hover {
-          background: linear-gradient(135deg, var(--primary-light) 0%, #1d4ed8 100%);
+          background: linear-gradient(
+            135deg,
+            var(--primary-light) 0%,
+            #1d4ed8 100%
+          );
         }
 
         .btn-danger {
@@ -390,8 +437,12 @@ const ClientDetails = ({
         }
 
         @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
         }
 
         .client-chat-modal {
@@ -407,8 +458,14 @@ const ClientDetails = ({
         }
 
         @keyframes slideUp {
-          from { transform: translateY(50px); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
+          from {
+            transform: translateY(50px);
+            opacity: 0;
+          }
+          to {
+            transform: translateY(0);
+            opacity: 1;
+          }
         }
 
         .client-chat-close {
@@ -479,45 +536,45 @@ const ClientDetails = ({
             width: 95%;
             margin: 1rem auto;
           }
-          
+
           .client-details-header {
             flex-direction: column;
             gap: 1rem;
             text-align: center;
             padding: 1.5rem;
           }
-          
+
           .client-details-title {
             font-size: 1.5rem;
           }
-          
+
           .client-header-actions {
             width: 100%;
             justify-content: center;
           }
-          
+
           .client-basic-info {
             grid-template-columns: 1fr;
             padding: 1.5rem;
             gap: 2rem;
           }
-          
+
           .client-details-content {
             grid-template-columns: 1fr;
             padding: 1.5rem;
             gap: 1.5rem;
           }
-          
+
           .client-action-buttons-container {
             flex-direction: column;
             padding: 1.5rem;
           }
-          
+
           .btn-base {
             width: 100%;
             min-width: auto;
           }
-          
+
           .client-save-container {
             padding: 1.5rem;
           }
@@ -527,27 +584,27 @@ const ClientDetails = ({
           .client-basic-info {
             grid-template-columns: 1fr;
           }
-          
+
           .client-info-row {
             flex-direction: column;
             align-items: flex-start;
             gap: 0.5rem;
             padding: 1rem 0;
           }
-          
+
           .client-info-label {
             min-width: auto;
           }
-          
+
           .client-details-content {
             grid-template-columns: 1fr;
           }
-          
+
           .client-section-header {
             padding: 1rem 1.5rem;
             font-size: 1.1rem;
           }
-          
+
           .client-section-content {
             padding: 1.5rem;
           }
@@ -595,14 +652,18 @@ const ClientDetails = ({
               <div className="client-info-row">
                 <FaStickyNote className="client-info-icon" />
                 <span className="client-info-label">Notes:</span>
-                <span className="client-info-value">{client.notes || 'No notes available'}</span>
+                <span className="client-info-value">
+                  {client.notes || 'No notes available'}
+                </span>
               </div>
             </div>
             <div className="client-info-column">
               <div className="client-info-row">
                 <FaBuilding className="client-info-icon" />
                 <span className="client-info-label">Company:</span>
-                <span className="client-info-value">{client.company || 'Not specified'}</span>
+                <span className="client-info-value">
+                  {client.company || 'Not specified'}
+                </span>
               </div>
               <div className="client-info-row">
                 <FaIdCard className="client-info-icon" />
@@ -612,12 +673,16 @@ const ClientDetails = ({
               <div className="client-info-row">
                 <FaMapMarkerAlt className="client-info-icon" />
                 <span className="client-info-label">Address:</span>
-                <span className="client-info-value">{client.address || 'Not provided'}</span>
+                <span className="client-info-value">
+                  {client.address || 'Not provided'}
+                </span>
               </div>
               <div className="client-info-row">
                 <FaIdCard className="client-info-icon" />
                 <span className="client-info-label">PAN/Aadhar:</span>
-                <span className="client-info-value">{client.pan_or_aadhar || 'Not provided'}</span>
+                <span className="client-info-value">
+                  {client.pan_or_aadhar || 'Not provided'}
+                </span>
               </div>
             </div>
           </div>
@@ -631,8 +696,10 @@ const ClientDetails = ({
                 <TagManager
                   tags={tags}
                   availableTags={availableTags}
-                  onAddTag={(tag) => tag && !tags.includes(tag) && setTags([...tags, tag])}
-                  onRemoveTag={(tag) => setTags(tags.filter(t => t !== tag))}
+                  onAddTag={(tag) =>
+                    tag && !tags.includes(tag) && setTags([...tags, tag])
+                  }
+                  onRemoveTag={(tag) => setTags(tags.filter((t) => t !== tag))}
                 />
 
                 <div className="client-section-box">
@@ -671,21 +738,21 @@ const ClientDetails = ({
               </div>
 
               <div className="client-action-buttons-container">
-                <button 
-                  className="btn-base btn-success" 
+                <button
+                  className="btn-base btn-success"
                   onClick={() => alert('Book Appointment clicked!')}
                 >
                   <FaCalendarPlus /> Book Appointment
                 </button>
-<button 
-  className="btn-base btn-info" 
-  onClick={() => navigate("/admin/rcs-chat")}
->
-  <FaComments /> Open RCS Chat
-</button>
+                <button
+                  className="btn-base btn-info"
+                  onClick={() => navigate('/admin/rcs-chat')}
+                >
+                  <FaComments /> Open RCS Chat
+                </button>
 
-                <button 
-                  className="btn-base btn-danger" 
+                <button
+                  className="btn-base btn-danger"
                   onClick={() => alert('Send Invoice clicked!')}
                 >
                   <FaFileInvoice /> Send Invoice
@@ -697,21 +764,24 @@ const ClientDetails = ({
           {isChatOpen && clientUserId && (
             <div className="client-chat-overlay">
               <div className="client-chat-modal">
-                <button 
-                  onClick={() => setIsChatOpen(false)} 
+                <button
+                  onClick={() => setIsChatOpen(false)}
                   className="client-chat-close"
                 >
                   Close Chat
                 </button>
-                <RcsChatRoom participantId={clientUserId} onClose={() => setIsChatOpen(false)} />
+                <RcsChatRoom
+                  participantId={clientUserId}
+                  onClose={() => setIsChatOpen(false)}
+                />
               </div>
             </div>
           )}
 
           <div className="client-save-container">
-            <button 
+            <button
               className="client-save-btn"
-              onClick={handleSaveChanges} 
+              onClick={handleSaveChanges}
               disabled={saving}
             >
               {saving ? 'Saving Changes...' : 'Save All Changes'}

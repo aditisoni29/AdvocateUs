@@ -10,7 +10,7 @@ const options = {
   maxPoolSize: 10, // Maintain up to 10 socket connections
   minPoolSize: 5, // Maintain at least 5 socket connections
   retryWrites: true,
-  retryReads: true
+  retryReads: true,
 };
 
 // Connection state tracking
@@ -58,7 +58,6 @@ const connectDB = async () => {
       isConnected = true;
       retryCount = 0;
     });
-
   } catch (error) {
     console.error(`Error connecting to MongoDB: ${error.message}`);
     isConnected = false;
@@ -77,7 +76,9 @@ const handleReconnect = () => {
     console.log(`Attempting to reconnect (${retryCount}/${MAX_RETRIES})...`);
     setTimeout(connectDB, RETRY_INTERVAL);
   } else {
-    console.error('Max reconnection attempts reached. Please check your MongoDB connection.');
+    console.error(
+      'Max reconnection attempts reached. Please check your MongoDB connection.'
+    );
     if (process.env.NODE_ENV === 'production') {
       process.exit(1);
     }
@@ -109,4 +110,4 @@ process.on('SIGTERM', async () => {
 });
 
 export default connectDB;
-export { closeConnection }; 
+export { closeConnection };

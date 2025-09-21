@@ -6,11 +6,11 @@ import { useSocket } from '../../context/SocketContext';
 
 export default function CaptureFile() {
   const [incomingFile, setIncomingFile] = useState(null);
-  const [showModal, setShowModal]       = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const folders = ['Legal Docs', 'Client Notes', 'Evidence'];
 
   // REST API base (for axios) *and* socket path prefix
-  const API = process.env.REACT_APP_API_URL; 
+  const API = process.env.REACT_APP_API_URL;
   console.log('[CaptureFile] API    =', API);
   console.log('[CaptureFile] folders=', folders);
 

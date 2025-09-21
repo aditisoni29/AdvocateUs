@@ -9,8 +9,10 @@ router.get('/by-firm/:firmId', verifyJwt, async (req, res) => {
   try {
     const { firmId } = req.params;
     // Exclude the current user from the results
-    const employees = await Employee.find({ firmId, _id: { $ne: req.user._id } })
-      .select('-password -refreshToken');
+    const employees = await Employee.find({
+      firmId,
+      _id: { $ne: req.user._id },
+    }).select('-password -refreshToken');
     res.status(200).json({ employees });
   } catch (err) {
     console.error('Error fetching employees by firm:', err);

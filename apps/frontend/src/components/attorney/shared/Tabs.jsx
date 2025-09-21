@@ -22,4 +22,4 @@ Tabs.propTypes = {
   onTabChange: PropTypes.func.isRequired,
 };
 
-export default Tabs; 
+export default Tabs;

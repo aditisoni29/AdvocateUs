@@ -4,7 +4,8 @@
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Password validation regex - requires at least one uppercase, one lowercase, one number, and one special character
-export const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
+export const PASSWORD_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
 
 // Phone validation regex - allows digits, spaces, dashes, and plus sign
 export const PHONE_REGEX = /^[\+]?[0-9\s\-\(\)]+$/;
@@ -75,7 +76,7 @@ export const validateRequired = (value, fieldName) => {
 export const validateName = (name, fieldName = 'Name') => {
   const requiredError = validateRequired(name, fieldName);
   if (requiredError) return requiredError;
-  
+
   if (name.length < 2) {
     return `${fieldName} must be at least 2 characters long`;
   }
@@ -98,13 +99,13 @@ export const validateBarId = (barId) => {
   // - BAR2023-001, LAW2024/123 (Letters + numbers + suffix)
   // - ABC123, LAW2024 (Simple alphanumeric)
   // - Any format that starts/ends with alphanumeric and contains valid characters
-  
+
   if (!barId || barId.trim() === '') {
     return 'Bar Council ID is required';
   }
-  
+
   const trimmedBarId = barId.trim();
-  
+
   // Basic length validation
   if (trimmedBarId.length < 3) {
     return 'Bar Council ID must be at least 3 characters';
@@ -112,49 +113,50 @@ export const validateBarId = (barId) => {
   if (trimmedBarId.length > 25) {
     return 'Bar Council ID cannot exceed 25 characters';
   }
-  
+
   // Check for valid characters (letters, numbers, hyphens, underscores, periods, forward slashes)
   if (!/^[A-Za-z0-9\-_\.\/]+$/.test(trimmedBarId)) {
     return 'Bar Council ID can only contain letters, numbers, hyphens, underscores, periods, and forward slashes';
   }
-  
+
   // Check for consecutive special characters
   if (/[\-_\.\/]{2,}/.test(trimmedBarId)) {
     return 'Bar Council ID cannot contain consecutive special characters';
   }
-  
+
   // Check for special characters at the beginning or end
   if (/^[\-_\.\/]/.test(trimmedBarId) || /[\-_\.\/]$/.test(trimmedBarId)) {
     return 'Bar Council ID cannot start or end with special characters';
   }
-  
+
   // More flexible validation - allow common patterns
   // Pattern 1: State/Region prefix (2-3 letters) + numbers (e.g., NY12345, CA2023-001)
   const statePattern = /^[A-Z]{2,3}[0-9]{3,8}(?:[\-_]?[0-9]{1,4})?$/;
-  
+
   // Pattern 2: Year prefix + numbers (e.g., 2023-001, 2024/12345)
   const yearPattern = /^[0-9]{4}[\-_\/]?[0-9]{1,6}$/;
-  
+
   // Pattern 3: Letters + numbers + optional suffix (e.g., BAR2023-001, LAW2024/123)
   const mixedPattern = /^[A-Za-z]{2,6}[0-9]{2,6}(?:[\-_\/]?[0-9]{1,4})?$/;
-  
+
   // Pattern 4: Simple alphanumeric with length 6-15 (e.g., ABC123, LAW2024)
   const simplePattern = /^[A-Za-z0-9]{6,15}$/;
-  
+
   // Pattern 5: More flexible pattern for various jurisdictions
   const flexiblePattern = /^[A-Za-z0-9][A-Za-z0-9\-_\.\/]*[A-Za-z0-9]$/;
-  
+
   // If none of the common patterns match, use flexible pattern
-  const isValidFormat = statePattern.test(trimmedBarId) || 
-                       yearPattern.test(trimmedBarId) || 
-                       mixedPattern.test(trimmedBarId) || 
-                       simplePattern.test(trimmedBarId) ||
-                       flexiblePattern.test(trimmedBarId);
-  
+  const isValidFormat =
+    statePattern.test(trimmedBarId) ||
+    yearPattern.test(trimmedBarId) ||
+    mixedPattern.test(trimmedBarId) ||
+    simplePattern.test(trimmedBarId) ||
+    flexiblePattern.test(trimmedBarId);
+
   if (!isValidFormat) {
     return 'Bar Council ID format appears invalid. Please check your Bar Council ID format.';
   }
-  
+
   return '';
 };
 
@@ -236,7 +238,8 @@ export const validateWebsite = (website) => {
     return ''; // Optional field
   }
   // Basic URL validation
-  const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+  const urlRegex =
+    /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
   if (!urlRegex.test(website)) {
     return 'Please enter a valid website URL';
   }
@@ -259,16 +262,16 @@ export const validateOtp = (otp) => {
 // Comprehensive form validation
 export const validateForm = (formData, validationRules) => {
   const errors = {};
-  
-  Object.keys(validationRules).forEach(field => {
+
+  Object.keys(validationRules).forEach((field) => {
     const value = formData[field];
     const rules = validationRules[field];
-    
+
     // Safety check: ensure rules object exists
     if (!rules) {
       return;
     }
-    
+
     // Required validation (handle both string and boolean values)
     if (rules.required) {
       if (typeof value === 'boolean') {
@@ -285,7 +288,7 @@ export const validateForm = (formData, validationRules) => {
         }
       }
     }
-    
+
     // Skip other validations if field is empty and not required
     if (typeof value === 'boolean') {
       // For checkbox fields, skip other validations
@@ -294,7 +297,7 @@ export const validateForm = (formData, validationRules) => {
     if (!value && !rules.required) {
       return;
     }
-    
+
     // Email validation
     if (rules.email) {
       const emailError = validateEmail(value);
@@ -303,7 +306,7 @@ export const validateForm = (formData, validationRules) => {
         return;
       }
     }
-    
+
     // Password validation
     if (rules.password) {
       const passwordError = validatePassword(value);
@@ -312,16 +315,19 @@ export const validateForm = (formData, validationRules) => {
         return;
       }
     }
-    
+
     // Confirm password validation
     if (rules.confirmPassword) {
-      const confirmPasswordError = validateConfirmPassword(value, formData[rules.confirmPassword]);
+      const confirmPasswordError = validateConfirmPassword(
+        value,
+        formData[rules.confirmPassword]
+      );
       if (confirmPasswordError) {
         errors[field] = confirmPasswordError;
         return;
       }
     }
-    
+
     // Phone validation
     if (rules.phone) {
       const phoneError = validatePhone(value);
@@ -330,7 +336,7 @@ export const validateForm = (formData, validationRules) => {
         return;
       }
     }
-    
+
     // Name validation
     if (rules.name) {
       const nameError = validateName(value, rules.nameField || field);
@@ -339,19 +345,23 @@ export const validateForm = (formData, validationRules) => {
         return;
       }
     }
-    
+
     // Min length validation
     if (rules.minLength && value.length < rules.minLength) {
-      errors[field] = rules.minLengthMessage || `${field} must be at least ${rules.minLength} characters`;
+      errors[field] =
+        rules.minLengthMessage ||
+        `${field} must be at least ${rules.minLength} characters`;
       return;
     }
-    
+
     // Max length validation
     if (rules.maxLength && value.length > rules.maxLength) {
-      errors[field] = rules.maxLengthMessage || `${field} cannot exceed ${rules.maxLength} characters`;
+      errors[field] =
+        rules.maxLengthMessage ||
+        `${field} cannot exceed ${rules.maxLength} characters`;
       return;
     }
-    
+
     // Custom validation
     if (rules.custom && typeof rules.custom === 'function') {
       const customError = rules.custom(value, formData);
@@ -361,7 +371,7 @@ export const validateForm = (formData, validationRules) => {
       }
     }
   });
-  
+
   return errors;
 };
 
@@ -369,7 +379,7 @@ export const validateForm = (formData, validationRules) => {
 export const LOGIN_VALIDATION_RULES = {
   email: { required: true, email: true },
   password: { required: true },
-  rememberMe: { required: false } // Optional checkbox field
+  rememberMe: { required: false }, // Optional checkbox field
 };
 
 export const CLIENT_REGISTRATION_VALIDATION_RULES = {
@@ -377,7 +387,11 @@ export const CLIENT_REGISTRATION_VALIDATION_RULES = {
   email: { required: true, email: true },
   phone: { required: true, phone: true },
   password: { required: true, password: true },
-  confirmPassword: { required: true, confirmPassword: true, confirmPassword: 'password' }
+  confirmPassword: {
+    required: true,
+    confirmPassword: true,
+    confirmPassword: 'password',
+  },
 };
 
 export const LAWYER_REGISTRATION_VALIDATION_RULES = {
@@ -385,24 +399,40 @@ export const LAWYER_REGISTRATION_VALIDATION_RULES = {
   email: { required: true, email: true },
   phone: { required: true, phone: true },
   password: { required: true, password: true },
-  confirmPassword: { required: true, confirmPassword: true, confirmPassword: 'password' }
+  confirmPassword: {
+    required: true,
+    confirmPassword: true,
+    confirmPassword: 'password',
+  },
 };
 
 export const LAW_FIRM_REGISTRATION_VALIDATION_RULES = {
-  fullName: { required: true, name: true, nameField: 'Contact Person\'s Full Name' },
+  fullName: {
+    required: true,
+    name: true,
+    nameField: "Contact Person's Full Name",
+  },
   email: { required: true, email: true },
   phone: { required: true, phone: true },
   password: { required: true, password: true },
-  confirmPassword: { required: true, confirmPassword: true, confirmPassword: 'password' }
+  confirmPassword: {
+    required: true,
+    confirmPassword: true,
+    confirmPassword: 'password',
+  },
 };
 
 export const RESET_PASSWORD_VALIDATION_RULES = {
   password: { required: true, password: true },
-  confirmPassword: { required: true, confirmPassword: true, confirmPassword: 'password' }
+  confirmPassword: {
+    required: true,
+    confirmPassword: true,
+    confirmPassword: 'password',
+  },
 };
 
 export const FORGOT_PASSWORD_VALIDATION_RULES = {
-  email: { required: true, email: true }
+  email: { required: true, email: true },
 };
 
 // Validation rules for additional forms
@@ -410,7 +440,7 @@ export const LAWYER_STEP2_VALIDATION_RULES = {
   barId: { required: true, custom: validateBarId },
   years: { required: true, custom: validateYearsOfExperience },
   specialization: { required: true, custom: validateSpecialization },
-  cityState: { required: true, custom: validateCityState }
+  cityState: { required: true, custom: validateCityState },
 };
 
 export const LAW_FIRM_STEP2_VALIDATION_RULES = {
@@ -418,13 +448,13 @@ export const LAW_FIRM_STEP2_VALIDATION_RULES = {
   firmAddress: { required: true, custom: validateFirmAddress },
   regNumber: { required: true, custom: validateRegistrationNumber },
   cityState: { required: true, custom: validateCityState },
-  website: { required: false, custom: validateWebsite }
+  website: { required: false, custom: validateWebsite },
 };
 
 export const LAW_FIRM_STEP3_VALIDATION_RULES = {
   barId: { required: true, custom: validateBarId },
   years: { required: true, custom: validateYearsOfExperience },
-  specialization: { required: true, custom: validateSpecialization }
+  specialization: { required: true, custom: validateSpecialization },
 };
 
 // Validation rules for main signup forms
@@ -433,7 +463,11 @@ export const ADMIN_SIGNUP_VALIDATION_RULES = {
   lastName: { required: true, name: true, nameField: 'Last Name' },
   email: { required: true, email: true },
   password: { required: true, password: true },
-  confirmPassword: { required: true, confirmPassword: true, confirmPassword: 'password' },
+  confirmPassword: {
+    required: true,
+    confirmPassword: true,
+    confirmPassword: 'password',
+  },
   userType: { required: true },
   adminBarNumber: { required: true, custom: validateBarId },
   adminPosition: { required: false },
@@ -450,7 +484,7 @@ export const ADMIN_SIGNUP_VALIDATION_RULES = {
   barNumber: { required: true, custom: validateBarId },
   practiceAreas: { required: true },
   yearsOfExperience: { required: true, custom: validateYearsOfExperience },
-  bio: { required: false }
+  bio: { required: false },
 };
 
 export const ATTORNEY_SIGNUP_VALIDATION_RULES = {
@@ -458,7 +492,11 @@ export const ATTORNEY_SIGNUP_VALIDATION_RULES = {
   lastName: { required: true, name: true, nameField: 'Last Name' },
   email: { required: true, email: true },
   password: { required: true, password: true },
-  confirmPassword: { required: true, confirmPassword: true, confirmPassword: 'password' },
+  confirmPassword: {
+    required: true,
+    confirmPassword: true,
+    confirmPassword: 'password',
+  },
   userType: { required: true },
   barNumber: { required: true, custom: validateBarId },
   yearsOfExperience: { required: true, custom: validateYearsOfExperience },
@@ -468,9 +506,9 @@ export const ATTORNEY_SIGNUP_VALIDATION_RULES = {
   firmSize: { required: true },
   foundedYear: { required: false },
   mainOfficeLocation: { required: false, custom: validateCityState },
-  specialties: { required: true }
+  specialties: { required: true },
 };
 
 export const OTP_VALIDATION_RULES = {
-  otp: { required: true, custom: validateOtp }
-}; 
+  otp: { required: true, custom: validateOtp },
+};

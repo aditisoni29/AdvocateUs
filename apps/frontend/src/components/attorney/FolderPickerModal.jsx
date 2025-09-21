@@ -6,7 +6,7 @@ export default function FolderPickerModal({
   fileName,
   folders,
   onSelect,
-  onClose
+  onClose,
 }) {
   const [selected, setSelected] = useState('');
 
@@ -17,24 +17,18 @@ export default function FolderPickerModal({
     <div className="modal-backdrop">
       <div className="modal">
         <h2>Save "{fileName}" to…</h2>
-        <select
-          value={selected}
-          onChange={e => setSelected(e.target.value)}
-        >
+        <select value={selected} onChange={(e) => setSelected(e.target.value)}>
           <option value="">Select a folder</option>
-          {folders.map(f => (
-            <option key={f} value={f}>{f}</option>
+          {folders.map((f) => (
+            <option key={f} value={f}>
+              {f}
+            </option>
           ))}
         </select>
-        <button
-          onClick={() => onSelect(selected)}
-          disabled={!selected}
-        >
+        <button onClick={() => onSelect(selected)} disabled={!selected}>
           Save
         </button>
-        <button onClick={onClose}>
-          Cancel
-        </button>
+        <button onClick={onClose}>Cancel</button>
       </div>
     </div>
   );

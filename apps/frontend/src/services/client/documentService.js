@@ -19,7 +19,7 @@ const documentService = {
    * @param {string} caseId - The ID of the case
    * @returns {Promise} Promise with the case documents data
    */
-  getCaseDocuments: async caseId => {
+  getCaseDocuments: async (caseId) => {
     return api.get(`${DOCUMENT_API}/case/${caseId}`);
   },
 
@@ -28,7 +28,7 @@ const documentService = {
    * @param {string} documentId - The ID of the document
    * @returns {Promise} Promise with the document data
    */
-  getDocumentById: async documentId => {
+  getDocumentById: async (documentId) => {
     return api.get(`${DOCUMENT_API}/${documentId}`);
   },
 
@@ -73,7 +73,7 @@ const documentService = {
    * @param {string} documentId - The ID of the document
    * @returns {Promise} Promise with the deletion result
    */
-  deleteDocument: async documentId => {
+  deleteDocument: async (documentId) => {
     return api.delete(`${DOCUMENT_API}/${documentId}`);
   },
 
@@ -82,7 +82,7 @@ const documentService = {
    * @param {string} documentId - The ID of the document
    * @returns {Promise} Promise with the signed URL data
    */
-  getDownloadUrl: async documentId => {
+  getDownloadUrl: async (documentId) => {
     return api.get(`${DOCUMENT_API}/${documentId}/view`);
   },
 
@@ -91,7 +91,7 @@ const documentService = {
    * @param {string} documentId - The ID of the document
    * @returns {Promise} Promise with the document preview data
    */
-  previewDocument: async documentId => {
+  previewDocument: async (documentId) => {
     return api.get(`${DOCUMENT_API}/${documentId}/preview`);
   },
 
@@ -108,7 +108,7 @@ const documentService = {
    * @param {string} documentId - The ID of the document
    * @returns {Promise} Promise with signature requirements data
    */
-  checkSignatureRequirements: async documentId => {
+  checkSignatureRequirements: async (documentId) => {
     return api.get(`${DOCUMENT_API}/${documentId}/signature-requirements`);
   },
 

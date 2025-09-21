@@ -1,47 +1,45 @@
-import axios from "axios";
-import { useState } from "react";
-import { toast } from "react-hot-toast";
+import axios from 'axios';
+import { useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { FaCheckCircle, FaFilePdf, FaFileUpload } from 'react-icons/fa';
 
 const ConvertPDF = () => {
   const [file, setFile] = useState(null);
-  const [convertedUrl, setConvertedUrl] = useState("");
+  const [convertedUrl, setConvertedUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const handleUpload = async () => {
     if (!file) {
-      toast.error("Select a file first!");
+      toast.error('Select a file first!');
       return;
     }
 
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append('file', file);
 
     setLoading(true);
     setProgress(0);
-    setConvertedUrl("");
+    setConvertedUrl('');
 
     try {
       const token = localStorage.getItem('authToken');
-      const base = (process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1').replace(/\/+$/, "");
-      const res = await axios.post(
-        `${base}/convert`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          onUploadProgress: (event) => {
-            const percent = Math.round((event.loaded * 100) / event.total);
-            setProgress(percent);
-          }
-        }
-      );
+      const base = (
+        process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1'
+      ).replace(/\/+$/, '');
+      const res = await axios.post(`${base}/convert`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        onUploadProgress: (event) => {
+          const percent = Math.round((event.loaded * 100) / event.total);
+          setProgress(percent);
+        },
+      });
 
       setConvertedUrl(res.data.convertedUrl);
-      toast.success("Converted successfully!");
+      toast.success('Converted successfully!');
 
       // Trigger download using Blob fetch (handles auth and CORS)
       if (res.data.convertedUrl) {
@@ -49,12 +47,12 @@ const ConvertPDF = () => {
         fetch(res.data.convertedUrl, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         })
-          .then(response => response.blob())
-          .then(blob => {
+          .then((response) => response.blob())
+          .then((blob) => {
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = file.name.replace(/\.[^/.]+$/, ".pdf");
+            link.download = file.name.replace(/\.[^/.]+$/, '.pdf');
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -62,8 +60,8 @@ const ConvertPDF = () => {
           });
       }
     } catch (err) {
-      console.error("Conversion error:", err);
-      toast.error("Conversion failed");
+      console.error('Conversion error:', err);
+      toast.error('Conversion failed');
     } finally {
       setLoading(false);
       setProgress(100);
@@ -215,12 +213,18 @@ const ConvertPDF = () => {
       <div className="convertpdf-bg">
         <div className="convertpdf-card">
           <h2 className="convertpdf-title">
-            <FaFilePdf style={{ color: '#ef4444', fontSize: 36 }} /> Convert Office File to PDF
+            <FaFilePdf style={{ color: '#ef4444', fontSize: 36 }} /> Convert
+            Office File to PDF
           </h2>
-          <p className="convertpdf-desc">Easily convert Word, Excel, or PowerPoint files to PDF. Your file will be processed securely and automatically downloaded.</p>
+          <p className="convertpdf-desc">
+            Easily convert Word, Excel, or PowerPoint files to PDF. Your file
+            will be processed securely and automatically downloaded.
+          </p>
 
           <label className="convertpdf-label">
-            <span className="convertpdf-label-text">Select a file to convert</span>
+            <span className="convertpdf-label-text">
+              Select a file to convert
+            </span>
             <div className="convertpdf-file-row">
               <input
                 id="file-upload"
@@ -229,7 +233,7 @@ const ConvertPDF = () => {
                 onChange={(e) => {
                   setFile(e.target.files[0]);
                   setProgress(0);
-                  setConvertedUrl("");
+                  setConvertedUrl('');
                 }}
                 className="convertpdf-file-input"
               />
@@ -254,8 +258,8 @@ const ConvertPDF = () => {
             {loading
               ? progress < 100
                 ? `Uploading… ${progress}%`
-                : "Processing…"
-              : "Convert to PDF"}
+                : 'Processing…'
+              : 'Convert to PDF'}
           </button>
 
           {loading && (

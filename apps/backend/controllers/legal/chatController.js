@@ -5,11 +5,16 @@ import SharedFile from '../../models/legal/SharedFile.model.js';
 
 export const sendMessage = async (req, res) => {
   try {
-    const { thread_id, message_text, message_type = 'text', file_url = null } = req.body;
+    const {
+      thread_id,
+      message_text,
+      message_type = 'text',
+      file_url = null,
+    } = req.body;
     const sender_id = req.user._id;
 
     if (!thread_id || !message_text) {
-      return res.status(400).json({ message: "Missing required fields" });
+      return res.status(400).json({ message: 'Missing required fields' });
     }
 
     const message = await ChatMessage.create({
@@ -21,9 +26,11 @@ export const sendMessage = async (req, res) => {
       sent_at: new Date(),
     });
 
-    res.status(200).json({ message: "Message sent", data: message });
+    res.status(200).json({ message: 'Message sent', data: message });
   } catch (err) {
-    res.status(500).json({ message: "Internal server error", error: err.message });
+    res
+      .status(500)
+      .json({ message: 'Internal server error', error: err.message });
   }
 };
 
@@ -33,7 +40,9 @@ export const shareFile = async (req, res) => {
     const file = req.file;
 
     if (!file || !clientId) {
-      return res.status(400).json({ message: 'File and clientId are required.' });
+      return res
+        .status(400)
+        .json({ message: 'File and clientId are required.' });
     }
 
     const fileDoc = await SharedFile.create({
@@ -45,7 +54,7 @@ export const shareFile = async (req, res) => {
 
     res.status(201).json(fileDoc);
   } catch (err) {
-    res.status(500).json({ message: "File upload failed", error: err.message });
+    res.status(500).json({ message: 'File upload failed', error: err.message });
   }
 };
 
@@ -55,16 +64,17 @@ export const getSharedFiles = async (req, res) => {
     const files = await SharedFile.find({ clientId });
     res.status(200).json(files);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching files", error: err.message });
+    res
+      .status(500)
+      .json({ message: 'Error fetching files', error: err.message });
   }
 };
 
 export const listThreads = async (req, res) => {
   try {
     // Admin: see all, Lawyer: only their threads
-    const filter = req.user.role === 'admin'
-      ? {}
-      : { participants: req.user._id };
+    const filter =
+      req.user.role === 'admin' ? {} : { participants: req.user._id };
     const threads = await ChatThread.find(filter).lean();
     // Deduplicate by _id
     const uniqueThreads = [];
@@ -83,23 +93,37 @@ export const listThreads = async (req, res) => {
 
 export const getOrCreateThread = async (req, res) => {
   const { participantIds } = req.body;
-  if (!participantIds || !Array.isArray(participantIds) || participantIds.length < 2) {
-    return res.status(400).json({ message: 'participantIds (array of 2+) required' });
+  if (
+    !participantIds ||
+    !Array.isArray(participantIds) ||
+    participantIds.length < 2
+  ) {
+    return res
+      .status(400)
+      .json({ message: 'participantIds (array of 2+) required' });
   }
 
   // Defensive: ensure all IDs are ObjectId
-  const normalizedParticipantIds = participantIds.map(id => mongoose.Types.ObjectId(id));
+  const normalizedParticipantIds = participantIds.map((id) =>
+    mongoose.Types.ObjectId(id)
+  );
 
   // Debug log
   console.log('Finding thread with:', {
-    participants: { $all: normalizedParticipantIds, $size: normalizedParticipantIds.length },
-    type: 'private'
+    participants: {
+      $all: normalizedParticipantIds,
+      $size: normalizedParticipantIds.length,
+    },
+    type: 'private',
   });
 
   // Find existing thread (use type: 'private', ignore firm_id for private threads)
   let thread = await ChatThread.findOne({
-    participants: { $all: normalizedParticipantIds, $size: normalizedParticipantIds.length },
-    type: 'private'
+    participants: {
+      $all: normalizedParticipantIds,
+      $size: normalizedParticipantIds.length,
+    },
+    type: 'private',
   });
 
   if (!thread) {
@@ -107,12 +131,12 @@ export const getOrCreateThread = async (req, res) => {
     console.log('No thread found, creating new thread with:', {
       participants: normalizedParticipantIds,
       created_by: req.user._id,
-      type: 'private'
+      type: 'private',
     });
     thread = await ChatThread.create({
       participants: normalizedParticipantIds,
       created_by: req.user._id,
-      type: 'private'
+      type: 'private',
     });
   } else {
     console.log('Thread found:', thread._id);

@@ -41,7 +41,9 @@
   margin-right: 1rem;
   min-width: 40px;
   min-height: 40px;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.1),
+    0 1px 2px 0 rgba(0, 0, 0, 0.06);
   position: absolute;
   left: 0;
   z-index: 10;
@@ -52,7 +54,9 @@
   color: #193569;
   border-color: #d1d5db;
   transform: translateY(-1px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .navbar-sidebar-toggle:focus {
@@ -88,7 +92,9 @@
   font-weight: 700;
   color: #ffffff;
   font-family: 'Cormorant Garamond', serif;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
 }
 
 /* Navigation Links */
@@ -361,27 +367,27 @@
   .navbar-links {
     display: none;
   }
-  
+
   .navbar-user {
     display: none;
   }
-  
+
   .navbar-auth {
     display: none;
   }
-  
+
   .navbar-mobile-button {
     display: block;
   }
-  
+
   .navbar-mobile-menu {
     display: block;
   }
-  
+
   .navbar-content {
     padding-left: 3rem;
   }
-  
+
   .navbar-logo-text {
     display: block !important;
   }
@@ -447,20 +453,20 @@
   .navbar-container {
     padding: 0 1rem;
   }
-  
+
   .navbar-content {
     padding: 0.5rem 0;
     padding-left: 3rem;
   }
-  
+
   .navbar-logo-text {
     font-size: 1.125rem;
   }
-  
+
   .navbar-sidebar-toggle {
     left: 1rem;
   }
-} 
+}
 
 /* ===== PUBLIC NAVBAR ===== */
 .public-navbar {
@@ -656,16 +662,16 @@
   .public-navbar {
     padding: 0 20px;
   }
-  
+
   .public-navbar-links,
   .public-navbar-auth {
     display: none;
   }
-  
+
   .public-navbar-mobile-button {
     display: block;
   }
-  
+
   .public-navbar-mobile-menu {
     display: block;
   }
@@ -675,11 +681,11 @@
   .public-navbar {
     padding: 0 16px;
   }
-  
+
   .public-navbar-logo-text {
     font-size: 1.2rem;
   }
-  
+
   .public-navbar-logo img {
     height: 30px;
     margin-right: 8px;

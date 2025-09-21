@@ -29,34 +29,43 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   };
 
   return (
-    <nav className="navbar" style={{ 
-      display: 'block', 
-      visibility: 'visible', 
-      opacity: 1,
-      position: 'sticky',
-      top: 0,
-      zIndex: 9999,
-      background: 'white',
-      borderBottom: '1px solid #e5e7eb',
-      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-      width: '100%',
-      minHeight: '64px'
-    }}>
-      <div className="navbar-container" style={{ 
-        maxWidth: '1280px',
-        margin: '0 auto',
-        padding: '0 1.5rem',
-        position: 'relative'
-      }}>
-        <div className="navbar-content" style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '0.75rem 0',
-          minHeight: '64px',
-          gap: '2.5rem',
-          paddingLeft: '3rem'
-        }}>
+    <nav
+      className="navbar"
+      style={{
+        display: 'block',
+        visibility: 'visible',
+        opacity: 1,
+        position: 'sticky',
+        top: 0,
+        zIndex: 9999,
+        background: 'white',
+        borderBottom: '1px solid #e5e7eb',
+        boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+        width: '100%',
+        minHeight: '64px',
+      }}
+    >
+      <div
+        className="navbar-container"
+        style={{
+          maxWidth: '1280px',
+          margin: '0 auto',
+          padding: '0 1.5rem',
+          position: 'relative',
+        }}
+      >
+        <div
+          className="navbar-content"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            padding: '0.75rem 0',
+            minHeight: '64px',
+            gap: '2.5rem',
+            paddingLeft: '3rem',
+          }}
+        >
           {/* Sidebar Toggle Button - Only show on dashboard pages */}
           {isDashboardPage && (
             <button
@@ -78,43 +87,69 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 minHeight: '40px',
                 position: 'absolute',
                 left: 0,
-                zIndex: 10
+                zIndex: 10,
               }}
             >
-              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '20px', height: '20px' }}>
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              <svg
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                style={{ width: '20px', height: '20px' }}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               </svg>
             </button>
           )}
 
           {/* Logo */}
-          <Link to="/attorney-dashboard" className="navbar-logo" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            textDecoration: 'none',
-            color: 'inherit',
-            marginRight: '2.5rem',
-            marginLeft: 0
-          }}>
-            <img src={logo} alt="AdvocateUs Logo" style={{ height: '2rem', width: 'auto' }} />
-            <span className="navbar-logo-text" style={{
-              fontSize: '1.25rem',
-              fontWeight: 700,
-              color: '#1f2937',
-              fontFamily: 'Cormorant Garamond, serif'
-            }}>AdvocateUs</span>
+          <Link
+            to="/attorney-dashboard"
+            className="navbar-logo"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              textDecoration: 'none',
+              color: 'inherit',
+              marginRight: '2.5rem',
+              marginLeft: 0,
+            }}
+          >
+            <img
+              src={logo}
+              alt="AdvocateUs Logo"
+              style={{ height: '2rem', width: 'auto' }}
+            />
+            <span
+              className="navbar-logo-text"
+              style={{
+                fontSize: '1.25rem',
+                fontWeight: 700,
+                color: '#1f2937',
+                fontFamily: 'Cormorant Garamond, serif',
+              }}
+            >
+              AdvocateUs
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="navbar-links" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '2rem',
-            listStyle: 'none',
-            margin: 0,
-            padding: 0
-          }}>
+          <ul
+            className="navbar-links"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '2rem',
+              listStyle: 'none',
+              margin: 0,
+              padding: 0,
+            }}
+          >
             {navLinks.map((link) => (
               <li key={link.to}>
                 <Link
@@ -125,7 +160,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     textDecoration: 'none',
                     fontWeight: isActive(link.to) ? 600 : 500,
                     fontSize: '0.875rem',
-                    padding: '0.5rem 0'
+                    padding: '0.5rem 0',
                   }}
                 >
                   {link.label}
@@ -135,11 +170,14 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
           </ul>
 
           {/* User Menu */}
-          <div className="navbar-user" style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '1rem'
-          }}>
+          <div
+            className="navbar-user"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '1rem',
+            }}
+          >
             <div className="navbar-user-menu" style={{ position: 'relative' }}>
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
@@ -153,48 +191,74 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   cursor: 'pointer',
                   padding: '0.5rem',
                   borderRadius: '0.375rem',
-                  transition: 'background-color 0.2s ease'
+                  transition: 'background-color 0.2s ease',
                 }}
               >
-                <div className={`navbar-user-avatar employee`} style={{
-                  width: '2rem',
-                  height: '2rem',
-                  borderRadius: '50%',
-                  backgroundColor: '#059669',
-                  color: 'white',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 600,
-                  fontSize: '0.875rem'
-                }}>
-                  {currentUser?.fullName?.charAt(0) || currentUser?.firstName?.charAt(0) || currentUser?.name?.charAt(0) || 'E'}
+                <div
+                  className={`navbar-user-avatar employee`}
+                  style={{
+                    width: '2rem',
+                    height: '2rem',
+                    borderRadius: '50%',
+                    backgroundColor: '#059669',
+                    color: 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 600,
+                    fontSize: '0.875rem',
+                  }}
+                >
+                  {currentUser?.fullName?.charAt(0) ||
+                    currentUser?.firstName?.charAt(0) ||
+                    currentUser?.name?.charAt(0) ||
+                    'E'}
                 </div>
-                <span className="navbar-user-name" style={{
-                  color: '#374151',
-                  fontWeight: 500,
-                  fontSize: '0.875rem'
-                }}>
-                  {(currentUser?.name || currentUser?.fullName || currentUser?.firstName || currentUser?.email || 'Employee')}
+                <span
+                  className="navbar-user-name"
+                  style={{
+                    color: '#374151',
+                    fontWeight: 500,
+                    fontSize: '0.875rem',
+                  }}
+                >
+                  {currentUser?.name ||
+                    currentUser?.fullName ||
+                    currentUser?.firstName ||
+                    currentUser?.email ||
+                    'Employee'}
                 </span>
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: '1rem', height: '1rem' }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                <svg
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  style={{ width: '1rem', height: '1rem' }}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
 
               {userMenuOpen && (
-                <div className="navbar-user-dropdown" style={{
-                  position: 'absolute',
-                  top: '100%',
-                  right: 0,
-                  marginTop: '0.5rem',
-                  backgroundColor: 'white',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '0.375rem',
-                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                  zIndex: 50,
-                  minWidth: '12rem'
-                }}>
+                <div
+                  className="navbar-user-dropdown"
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: '0.5rem',
+                    backgroundColor: 'white',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '0.375rem',
+                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                    zIndex: 50,
+                    minWidth: '12rem',
+                  }}
+                >
                   <Link
                     to="/attorney/profile"
                     className="navbar-dropdown-item"
@@ -204,7 +268,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                       padding: '0.5rem 1rem',
                       color: '#374151',
                       textDecoration: 'none',
-                      fontSize: '0.875rem'
+                      fontSize: '0.875rem',
                     }}
                   >
                     Profile
@@ -218,7 +282,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                       padding: '0.5rem 1rem',
                       color: '#374151',
                       textDecoration: 'none',
-                      fontSize: '0.875rem'
+                      fontSize: '0.875rem',
                     }}
                   >
                     Settings
@@ -232,7 +296,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                       padding: '0.5rem 1rem',
                       color: '#374151',
                       textDecoration: 'none',
-                      fontSize: '0.875rem'
+                      fontSize: '0.875rem',
                     }}
                   >
                     Availability
@@ -250,7 +314,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                       background: 'none',
                       border: 'none',
                       cursor: 'pointer',
-                      textAlign: 'left'
+                      textAlign: 'left',
                     }}
                   >
                     Logout
@@ -270,14 +334,29 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               background: 'none',
               border: 'none',
               cursor: 'pointer',
-              padding: '0.5rem'
+              padding: '0.5rem',
             }}
           >
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ width: '1.5rem', height: '1.5rem' }}>
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              style={{ width: '1.5rem', height: '1.5rem' }}
+            >
               {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               )}
             </svg>
           </button>
@@ -285,21 +364,27 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="navbar-mobile-menu" style={{
-            position: 'absolute',
-            top: '100%',
-            left: 0,
-            right: 0,
-            backgroundColor: 'white',
-            borderTop: '1px solid #e5e7eb',
-            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-            zIndex: 50
-          }}>
-            <ul className="navbar-mobile-links" style={{
-              listStyle: 'none',
-              margin: 0,
-              padding: '1rem'
-            }}>
+          <div
+            className="navbar-mobile-menu"
+            style={{
+              position: 'absolute',
+              top: '100%',
+              left: 0,
+              right: 0,
+              backgroundColor: 'white',
+              borderTop: '1px solid #e5e7eb',
+              boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+              zIndex: 50,
+            }}
+          >
+            <ul
+              className="navbar-mobile-links"
+              style={{
+                listStyle: 'none',
+                margin: 0,
+                padding: '1rem',
+              }}
+            >
               {navLinks.map((link) => (
                 <li key={link.to}>
                   <Link
@@ -312,7 +397,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                       color: isActive(link.to) ? '#2563eb' : '#374151',
                       textDecoration: 'none',
                       fontWeight: isActive(link.to) ? 600 : 500,
-                      fontSize: '1rem'
+                      fontSize: '1rem',
                     }}
                   >
                     {link.label}
@@ -320,10 +405,13 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 </li>
               ))}
             </ul>
-            <div className="navbar-mobile-auth" style={{
-              borderTop: '1px solid #e5e7eb',
-              padding: '1rem'
-            }}>
+            <div
+              className="navbar-mobile-auth"
+              style={{
+                borderTop: '1px solid #e5e7eb',
+                padding: '1rem',
+              }}
+            >
               <Link
                 to="/attorney/profile"
                 className="navbar-mobile-auth-link"
@@ -334,7 +422,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   color: '#374151',
                   textDecoration: 'none',
                   fontWeight: 500,
-                  fontSize: '1rem'
+                  fontSize: '1rem',
                 }}
               >
                 Profile
@@ -349,7 +437,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   color: '#374151',
                   textDecoration: 'none',
                   fontWeight: 500,
-                  fontSize: '1rem'
+                  fontSize: '1rem',
                 }}
               >
                 Settings
@@ -364,7 +452,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   color: '#374151',
                   textDecoration: 'none',
                   fontWeight: 500,
-                  fontSize: '1rem'
+                  fontSize: '1rem',
                 }}
               >
                 Availability
@@ -383,7 +471,7 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                   background: 'none',
                   border: 'none',
                   cursor: 'pointer',
-                  textAlign: 'left'
+                  textAlign: 'left',
                 }}
               >
                 Logout
@@ -396,4 +484,4 @@ const EmployeeNavbar = ({ onSidebarToggle, sidebarOpen }) => {
   );
 };
 
-export default EmployeeNavbar; 
+export default EmployeeNavbar;

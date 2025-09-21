@@ -12,7 +12,10 @@ const NotFoundPage = () => {
         </div>
         <h1>404</h1>
         <h2>Page Not Found</h2>
-        <p>We're sorry, but the page you were looking for doesn't exist or has been moved.</p>
+        <p>
+          We're sorry, but the page you were looking for doesn't exist or has
+          been moved.
+        </p>
         <div className="not-found-actions">
           <Link to="/" className="btn btn-primary">
             <FaArrowLeft className="icon-left" /> Go to Homepage

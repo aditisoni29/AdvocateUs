@@ -33,7 +33,10 @@ const AuthLayout = () => {
   // Don't redirect automatically - let individual pages handle their own redirects
   // This prevents conflicts with login/signup flows
   if (isAuthenticated && currentUser) {
-    console.log('🔍 AuthLayout: User is authenticated, role:', currentUser.role);
+    console.log(
+      '🔍 AuthLayout: User is authenticated, role:',
+      currentUser.role
+    );
     // Let individual pages handle their own redirects to avoid conflicts
   }
 

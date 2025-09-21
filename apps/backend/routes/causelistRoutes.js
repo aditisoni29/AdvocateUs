@@ -1,12 +1,12 @@
-import express from "express";
+import express from 'express';
 import {
   createCauselist,
   getCauselists,
   getCauselistsByPeriod,
   syncCauselistWithCalendar,
   updateCauselist,
-} from "../controllers/causelistController.js";
-import { requireAuth, verifyJwt } from "../middlewares/auth/auth.middleware.js";
+} from '../controllers/causelistController.js';
+import { requireAuth, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
@@ -14,10 +14,10 @@ const router = express.Router();
 router.use(verifyJwt);
 router.use(requireAuth);
 
-router.get("/", getCauselists);
-router.get("/period/:period", getCauselistsByPeriod);
-router.post("/", createCauselist);
-router.patch("/:causelistId", updateCauselist);
-router.post("/:causelistId/sync-calendar", syncCauselistWithCalendar);
+router.get('/', getCauselists);
+router.get('/period/:period', getCauselistsByPeriod);
+router.post('/', createCauselist);
+router.patch('/:causelistId', updateCauselist);
+router.post('/:causelistId/sync-calendar', syncCauselistWithCalendar);
 
 export default router;

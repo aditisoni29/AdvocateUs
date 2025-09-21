@@ -6,11 +6,11 @@ function Form({ title, subtitle, fields, submitText, onSubmit, loading }) {
     <div className="form-wrapper">
       {title && <h2 className="form-title">{title}</h2>}
       {subtitle && <p className="form-subtitle">{subtitle}</p>}
-      
+
       <form onSubmit={onSubmit} className="styled-form">
         {fields.map((field, index) => (
-          <motion.div 
-            key={field.name} 
+          <motion.div
+            key={field.name}
             className={`form-group ${field.halfWidth ? 'half-width' : ''}`}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -19,7 +19,7 @@ function Form({ title, subtitle, fields, submitText, onSubmit, loading }) {
             {field.type !== 'checkbox' && (
               <label htmlFor={field.name}>{field.label}</label>
             )}
-            
+
             {field.type === 'select' ? (
               <select
                 id={field.name}
@@ -29,8 +29,10 @@ function Form({ title, subtitle, fields, submitText, onSubmit, loading }) {
                 required={field.required}
                 className={field.error ? 'error' : ''}
               >
-                <option value="" disabled>{field.placeholder || 'Select an option'}</option>
-                {field.options.map(option => (
+                <option value="" disabled>
+                  {field.placeholder || 'Select an option'}
+                </option>
+                {field.options.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -71,15 +73,15 @@ function Form({ title, subtitle, fields, submitText, onSubmit, loading }) {
                 className={field.error ? 'error' : ''}
               />
             )}
-            
+
             {field.error && (
               <span className="error-message">{field.error}</span>
             )}
           </motion.div>
         ))}
-        
-        <motion.button 
-          type="submit" 
+
+        <motion.button
+          type="submit"
           className={`btn btn-primary ${loading ? 'loading' : ''}`}
           disabled={loading}
           whileHover={{ scale: 1.03 }}

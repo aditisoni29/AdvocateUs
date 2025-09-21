@@ -24,20 +24,24 @@ export const getMe = async (req, res) => {
       userData.phone = user.phone;
       userData.address = user.address;
       userData.profileImage = user.profileImage;
-    } else if (user.role === 'lawyer' || user.role === 'firm' || user.role === 'employee') {
+    } else if (
+      user.role === 'lawyer' ||
+      user.role === 'firm' ||
+      user.role === 'employee'
+    ) {
       userData.firstName = user.firstName;
       userData.lastName = user.lastName;
       userData.contact_phone = user.contact_phone;
       userData.address = user.address;
       userData.profileComplete = user.profileComplete;
-      
+
       // Lawyer-specific fields
       if (user.role === 'lawyer') {
         userData.barNumber = user.barNumber;
         userData.yearsOfExperience = user.yearsOfExperience;
         userData.specialties = user.specialties;
       }
-      
+
       // Firm-specific fields
       if (user.role === 'firm') {
         userData.firmName = user.firmName;
@@ -49,7 +53,7 @@ export const getMe = async (req, res) => {
         userData.yearsOfExperience = user.yearsOfExperience;
         userData.specialties = user.specialties;
       }
-      
+
       // Employee-specific fields
       if (user.role === 'employee') {
         userData.barNumber = user.barNumber;

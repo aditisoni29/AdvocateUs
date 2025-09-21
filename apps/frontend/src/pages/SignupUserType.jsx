@@ -12,24 +12,24 @@ const SignupUserType = () => {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const accountTypes = [
-    { 
-      value: 'client', 
-      label: 'Client', 
+    {
+      value: 'client',
+      label: 'Client',
       description: 'I need legal services and want to connect with lawyers',
-      icon: '👤'
+      icon: '👤',
     },
-    { 
-      value: 'lawyer', 
-      label: 'Lawyer/Attorney', 
+    {
+      value: 'lawyer',
+      label: 'Lawyer/Attorney',
       description: 'I am a legal professional providing services',
-      icon: '⚖️'
+      icon: '⚖️',
     },
-    { 
-      value: 'lawfirm', 
-      label: 'Law Firm', 
+    {
+      value: 'lawfirm',
+      label: 'Law Firm',
       description: 'I represent a law firm with multiple attorneys',
-      icon: '🏢'
-    }
+      icon: '🏢',
+    },
   ];
 
   const handleTypeSelection = (type) => {
@@ -50,7 +50,7 @@ const SignupUserType = () => {
       // Use the configured api instance instead of direct fetch
       const response = await api.post('/v1/auth/google', {
         credential: credentialResponse.credential,
-        role: selectedRole
+        role: selectedRole,
       });
 
       const data = response.data;
@@ -60,7 +60,7 @@ const SignupUserType = () => {
           // Client: Direct navigation, no extra forms
           const token = data.accessToken || data.token;
           const user = data.user;
-          
+
           if (token && user) {
             setUserData(user, token);
           }
@@ -70,8 +70,8 @@ const SignupUserType = () => {
           navigate(`/signup/${selectedRole}/step2`, {
             state: {
               googleData: data.googleData, // Pre-fill name, email
-              userId: data.userId // To link the Step 2 data
-            }
+              userId: data.userId, // To link the Step 2 data
+            },
           });
         }
       } else {
@@ -79,7 +79,10 @@ const SignupUserType = () => {
       }
     } catch (error) {
       console.error('Google signup error:', error);
-      alert(error.response?.data?.message || 'Google signup failed. Please try again.');
+      alert(
+        error.response?.data?.message ||
+          'Google signup failed. Please try again.'
+      );
     } finally {
       setIsGoogleLoading(false);
     }
@@ -98,41 +101,56 @@ const SignupUserType = () => {
     background: selected ? '#f4f8ff' : '#fff',
     color: selected ? '#2563eb' : '#374151',
     fontWeight: selected ? 600 : 500,
-    boxShadow: selected 
-      ? '0 4px 12px rgba(37, 99, 235, 0.15)' 
+    boxShadow: selected
+      ? '0 4px 12px rgba(37, 99, 235, 0.15)'
       : '0 2px 4px rgba(0, 0, 0, 0.1)',
     transition: 'all 0.2s ease',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     textAlign: 'center',
-    minHeight: 160
+    minHeight: 160,
   });
 
   return (
     <div className="signup-split-container">
       <div className="signup-split-left">
         <div className="signup-form-outer-center">
-          <h2 
-            className="signup-heading" 
+          <h2
+            className="signup-heading"
             style={{ textAlign: 'center', marginBottom: 8 }}
           >
             Choose Your Account Type
           </h2>
-          <p 
-            className="signup-desc" 
-            style={{ textAlign: 'center', marginBottom: 32, color: '#6b7280', fontWeight: 500 }}
+          <p
+            className="signup-desc"
+            style={{
+              textAlign: 'center',
+              marginBottom: 32,
+              color: '#6b7280',
+              fontWeight: 500,
+            }}
           >
-            Select the type of account that best describes your role in the legal ecosystem.
+            Select the type of account that best describes your role in the
+            legal ecosystem.
           </p>
-          
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: 24 }}>
-            {accountTypes.map(type => (
+
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '1rem',
+              marginBottom: 24,
+            }}
+          >
+            {accountTypes.map((type) => (
               <div
                 key={type.value}
                 style={cardStyle(selectedRole === type.value)}
                 onClick={() => handleTypeSelection(type.value)}
-                onKeyDown={e => e.key === 'Enter' && handleTypeSelection(type.value)}
+                onKeyDown={(e) =>
+                  e.key === 'Enter' && handleTypeSelection(type.value)
+                }
                 tabIndex={0}
                 role="button"
                 aria-pressed={selectedRole === type.value}
@@ -172,17 +190,18 @@ const SignupUserType = () => {
           </div>
         </div>
       </div>
-      
-      <div 
-        className="signup-split-right" 
+
+      <div
+        className="signup-split-right"
         style={{
-          backgroundImage: "linear-gradient(rgba(34,44,64,0.55), rgba(34,44,64,0.55)), url('/high-angle-man-working-as-lawyer.jpg')",
+          backgroundImage:
+            "linear-gradient(rgba(34,44,64,0.55), rgba(34,44,64,0.55)), url('/high-angle-man-working-as-lawyer.jpg')",
           backgroundSize: 'cover',
-          backgroundPosition: 'center'
+          backgroundPosition: 'center',
         }}
       >
-        <div 
-          className="signup-split-overlay" 
+        <div
+          className="signup-split-overlay"
           style={{
             background: 'rgba(30, 41, 59, 0.32)',
             color: '#fff',
@@ -191,14 +210,19 @@ const SignupUserType = () => {
             flexDirection: 'column',
             justifyContent: 'center',
             alignItems: 'center',
-            textAlign: 'center'
+            textAlign: 'center',
           }}
         >
-          <h2 style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
+          <h2
+            style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}
+          >
             Welcome to AdvocateUS
           </h2>
-          <p style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}>
-            Join our legal platform and connect with the right people for your legal needs.
+          <p
+            style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}
+          >
+            Join our legal platform and connect with the right people for your
+            legal needs.
           </p>
         </div>
       </div>

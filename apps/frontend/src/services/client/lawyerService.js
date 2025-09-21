@@ -16,14 +16,23 @@ class LawyerService {
         const response = await api.get('/lawyers', { params: filters });
         const data = response.data;
         if (Array.isArray(data)) return { lawyers: data, total: data.length };
-        if (data && typeof data === 'object') return { lawyers: data.lawyers || [], total: data.total || (data.lawyers?.length || 0) };
+        if (data && typeof data === 'object')
+          return {
+            lawyers: data.lawyers || [],
+            total: data.total || data.lawyers?.length || 0,
+          };
         return { lawyers: [], total: 0 };
       } catch (primaryError) {
         // Fallback: v1 legal route (requires auth)
         const fallback = await api.get('/v1/lawyers', { params: filters });
         const fdata = fallback.data;
-        if (Array.isArray(fdata)) return { lawyers: fdata, total: fdata.length };
-        if (fdata && typeof fdata === 'object') return { lawyers: fdata.lawyers || [], total: fdata.total || (fdata.lawyers?.length || 0) };
+        if (Array.isArray(fdata))
+          return { lawyers: fdata, total: fdata.length };
+        if (fdata && typeof fdata === 'object')
+          return {
+            lawyers: fdata.lawyers || [],
+            total: fdata.total || fdata.lawyers?.length || 0,
+          };
         return { lawyers: [], total: 0 };
       }
     } catch (error) {
@@ -71,7 +80,10 @@ class LawyerService {
    */
   async submitReview(lawyerId, reviewData) {
     try {
-      const response = await api.post(`/lawyers/${lawyerId}/reviews`, reviewData);
+      const response = await api.post(
+        `/lawyers/${lawyerId}/reviews`,
+        reviewData
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -87,7 +99,9 @@ class LawyerService {
   async getAvailableSlots(lawyerId, date) {
     try {
       // CORRECTED: Changed URL to point to the correct v1 availability route
-      const response = await api.get(`/v1/availability/${lawyerId}`, { params: { date } });
+      const response = await api.get(`/v1/availability/${lawyerId}`, {
+        params: { date },
+      });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -130,7 +144,9 @@ class LawyerService {
    */
   async cancelAppointment(appointmentId) {
     try {
-      const response = await api.put(`/v1/appointments/${appointmentId}/cancel`);
+      const response = await api.put(
+        `/v1/appointments/${appointmentId}/cancel`
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -145,7 +161,10 @@ class LawyerService {
    */
   async rescheduleAppointment(appointmentId, newSchedule) {
     try {
-      const response = await api.put(`/appointments/${appointmentId}/reschedule`, newSchedule);
+      const response = await api.put(
+        `/appointments/${appointmentId}/reschedule`,
+        newSchedule
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -160,7 +179,9 @@ class LawyerService {
    */
   async searchLawyers(query, filters = {}) {
     try {
-      const response = await api.get('/lawyers/search', { params: { query, ...filters } });
+      const response = await api.get('/lawyers/search', {
+        params: { query, ...filters },
+      });
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -174,7 +195,8 @@ class LawyerService {
    */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
+    const errorMessage =
+      error.response?.data?.message || 'An unexpected error occurred';
     return new Error(errorMessage);
   }
 }

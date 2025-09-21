@@ -66,7 +66,7 @@ const SelectArrow = styled(FaChevronDown)`
 
 const DatePickerContainer = styled.div`
   position: relative;
-  
+
   input {
     width: 100%;
     padding: 0.75rem 1rem 0.75rem 2.5rem;
@@ -180,12 +180,14 @@ const DebugInfo = styled.div`
 const BookAppointment = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  
+
   const [lawyers, setLawyers] = useState([]);
   const [specialties, setSpecialties] = useState([]);
   const [selectedSpecialty, setSelectedSpecialty] = useState('');
   const [selectedLawyer, setSelectedLawyer] = useState('');
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(
+    new Date().toISOString().split('T')[0]
+  );
   const [availableSlots, setAvailableSlots] = useState([]);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [notes, setNotes] = useState('');
@@ -203,13 +205,15 @@ const BookAppointment = () => {
         console.log('👥 Fetched lawyers:', data.lawyers);
         setLawyers(data.lawyers || []);
         // Extract unique specialties
-        const allSpecs = (data.lawyers || []).flatMap(lawyer => lawyer.specialties || []);
+        const allSpecs = (data.lawyers || []).flatMap(
+          (lawyer) => lawyer.specialties || []
+        );
         setSpecialties([...new Set(allSpecs)]);
       } catch (err) {
         console.error('❌ Error fetching lawyers:', err);
         setError('Failed to fetch lawyers.');
       } finally {
-        setLoading(prev => ({ ...prev, lawyers: false }));
+        setLoading((prev) => ({ ...prev, lawyers: false }));
       }
     }
     fetchLawyers();
@@ -217,7 +221,7 @@ const BookAppointment = () => {
 
   // Filter lawyers based on selected specialty
   const filteredLawyers = selectedSpecialty
-    ? lawyers.filter(lawyer => lawyer.specialties.includes(selectedSpecialty))
+    ? lawyers.filter((lawyer) => lawyer.specialties.includes(selectedSpecialty))
     : lawyers;
 
   // Reset lawyer selection when specialty changes
@@ -230,10 +234,14 @@ const BookAppointment = () => {
   const handleLawyerChange = (e) => {
     const value = e.target.value;
     const isValid = /^[0-9a-fA-F]{24}$/.test(String(value));
-    const chosen = filteredLawyers.find(l => String(l._id || l.id) === String(value));
+    const chosen = filteredLawyers.find(
+      (l) => String(l._id || l.id) === String(value)
+    );
     console.log('BookAppointment: lawyer selected', { value, isValid, chosen });
     if (!isValid) {
-      setLawyerSelectError('Invalid lawyer selection. Please pick a valid lawyer.');
+      setLawyerSelectError(
+        'Invalid lawyer selection. Please pick a valid lawyer.'
+      );
       setSelectedLawyer('');
       return;
     }
@@ -249,11 +257,16 @@ const BookAppointment = () => {
     }
 
     async function fetchSlots() {
-      setLoading(prev => ({ ...prev, slots: true }));
+      setLoading((prev) => ({ ...prev, slots: true }));
       setSelectedSlot(null); // Reset selection
       try {
-        console.log(`🔍 Fetching slots for lawyer: ${selectedLawyer}, date: ${selectedDate}`);
-        const data = await lawyerService.getAvailableSlots(selectedLawyer, selectedDate);
+        console.log(
+          `🔍 Fetching slots for lawyer: ${selectedLawyer}, date: ${selectedDate}`
+        );
+        const data = await lawyerService.getAvailableSlots(
+          selectedLawyer,
+          selectedDate
+        );
         console.log('📅 Received slots data:', data);
         setAvailableSlots(data.slots || []);
       } catch (err) {
@@ -261,7 +274,7 @@ const BookAppointment = () => {
         setError('Failed to fetch available slots.');
         setAvailableSlots([]);
       } finally {
-        setLoading(prev => ({ ...prev, slots: false }));
+        setLoading((prev) => ({ ...prev, slots: false }));
       }
     }
     fetchSlots();
@@ -269,12 +282,17 @@ const BookAppointment = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-  setLawyerSelectError('');
-    if (!selectedSpecialty || !selectedLawyer || !selectedDate || !selectedSlot) {
+    setLawyerSelectError('');
+    if (
+      !selectedSpecialty ||
+      !selectedLawyer ||
+      !selectedDate ||
+      !selectedSlot
+    ) {
       setError('Please select a specialty, lawyer, date, and time slot.');
       return;
     }
-    setLoading(prev => ({ ...prev, submitting: true }));
+    setLoading((prev) => ({ ...prev, submitting: true }));
     setError('');
     setSuccess('');
 
@@ -283,39 +301,48 @@ const BookAppointment = () => {
       const appointmentData = {
         lawyer_id: selectedLawyer,
         date: selectedDate,
-        slot: selectedSlot.start,     // Send just the time part
-        type: selectedSlot.mode,      // Send the meeting type
+        slot: selectedSlot.start, // Send just the time part
+        type: selectedSlot.mode, // Send the meeting type
         notes: notes,
       };
-      
+
       console.log('📝 Booking appointment with data:', appointmentData);
       await lawyerService.bookAppointment(appointmentData);
-      
+
       setSuccess('Appointment booked successfully! Redirecting...');
       setTimeout(() => navigate('/dashboard'), 2000);
-
     } catch (err) {
       console.error('❌ Booking error:', err);
-      setError(err.message || 'Failed to book appointment. The slot may have just been taken.');
+      setError(
+        err.message ||
+          'Failed to book appointment. The slot may have just been taken.'
+      );
     } finally {
-      setLoading(prev => ({ ...prev, submitting: false }));
+      setLoading((prev) => ({ ...prev, submitting: false }));
     }
   };
 
   return (
     <BookingContainer>
-      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
+      <FaArrowLeft
+        style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }}
+        onClick={() => window.history.back()}
+      />
       <Header>Book a New Appointment</Header>
-      
+
       {/* 🔍 Debug Info - Remove this after fixing */}
       <DebugInfo>
-        <div><strong>Debug Info:</strong></div>
+        <div>
+          <strong>Debug Info:</strong>
+        </div>
         <div>Selected Lawyer ID: {selectedLawyer}</div>
         <div>Selected Date: {selectedDate}</div>
         <div>Available Slots: {availableSlots.length}</div>
-        <div>Day of Week: {selectedDate ? new Date(selectedDate).getDay() : 'N/A'}</div>
+        <div>
+          Day of Week: {selectedDate ? new Date(selectedDate).getDay() : 'N/A'}
+        </div>
       </DebugInfo>
-      
+
       <form onSubmit={handleSubmit}>
         <FormGroup>
           <Label htmlFor="specialty">Select a Specialty</Label>
@@ -323,14 +350,18 @@ const BookAppointment = () => {
             <Select
               id="specialty"
               value={selectedSpecialty}
-              onChange={e => setSelectedSpecialty(e.target.value)}
+              onChange={(e) => setSelectedSpecialty(e.target.value)}
               required
             >
               <option value="" disabled>
-                {loading.lawyers ? 'Loading specialties...' : 'Choose a specialty'}
+                {loading.lawyers
+                  ? 'Loading specialties...'
+                  : 'Choose a specialty'}
               </option>
-              {specialties.map(spec => (
-                <option key={spec} value={spec}>{spec}</option>
+              {specialties.map((spec) => (
+                <option key={spec} value={spec}>
+                  {spec}
+                </option>
               ))}
             </Select>
             <SelectArrow />
@@ -349,7 +380,11 @@ const BookAppointment = () => {
               required
             >
               <option value="" disabled>
-                {!selectedSpecialty ? 'Choose a specialty first' : (loading.lawyers ? 'Loading lawyers...' : 'Choose a lawyer')}
+                {!selectedSpecialty
+                  ? 'Choose a specialty first'
+                  : loading.lawyers
+                    ? 'Loading lawyers...'
+                    : 'Choose a lawyer'}
               </option>
               {filteredLawyers.map((lawyer) => (
                 <option
@@ -362,7 +397,15 @@ const BookAppointment = () => {
             </Select>
             <SelectArrow />
             {lawyerSelectError && (
-              <div style={{ color: '#b91c1c', fontSize: '0.9rem', marginTop: '0.35rem' }}>{lawyerSelectError}</div>
+              <div
+                style={{
+                  color: '#b91c1c',
+                  fontSize: '0.9rem',
+                  marginTop: '0.35rem',
+                }}
+              >
+                {lawyerSelectError}
+              </div>
             )}
           </SelectWrapper>
         </FormGroup>
@@ -403,7 +446,9 @@ const BookAppointment = () => {
                 </SlotsContainer>
               </FormGroup>
             ) : (
-              <p>No available slots for this day. Please select another date.</p>
+              <p>
+                No available slots for this day. Please select another date.
+              </p>
             )}
 
             <FormGroup>
@@ -416,7 +461,10 @@ const BookAppointment = () => {
               />
             </FormGroup>
 
-            <SubmitButton type="submit" disabled={!selectedSlot || loading.submitting}>
+            <SubmitButton
+              type="submit"
+              disabled={!selectedSlot || loading.submitting}
+            >
               {loading.submitting ? 'Booking...' : 'Book Appointment'}
             </SubmitButton>
           </>

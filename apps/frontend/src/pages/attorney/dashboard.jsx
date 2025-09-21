@@ -15,22 +15,21 @@ import {
   FaPenNib,
   FaPlus,
   FaPuzzlePiece,
-  FaUsers
+  FaUsers,
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
-import DocumentFeatureCard from "../../components/attorney/DocumentFeatureCard";
-import DocumentUploader from "../../components/attorney/DocumentUploader";
+import DocumentFeatureCard from '../../components/attorney/DocumentFeatureCard';
+import DocumentUploader from '../../components/attorney/DocumentUploader';
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
 
 import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path
 import { listDocuments } from '../../services/legal/documentService';
-import DocumentVersionControl from "./Version";
+import DocumentVersionControl from './Version';
 
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
-
 
 // Animations
 const fadeInUp = keyframes`
@@ -60,9 +59,6 @@ const spin = keyframes`
   to { transform: rotate(360deg); }
 `;
 
-
-
-
 // Styled Components
 const DashboardPage = styled.div`
   padding: 2rem 2.5rem 4rem;
@@ -86,8 +82,10 @@ const SpinnerLarge = styled.div`
   border: 4px solid rgba(99, 102, 241, 0.1);
   border-radius: 50%;
   // border-top-color: #6366f1;
-  border-top-color: var(--primary); 
-  animation: ${spin} 1s linear infinite, ${pulse} 2s ease infinite;
+  border-top-color: var(--primary);
+  animation:
+    ${spin} 1s linear infinite,
+    ${pulse} 2s ease infinite;
   margin-bottom: 1.5rem;
 `;
 
@@ -112,7 +110,7 @@ const WelcomeContainer = styled.div`
     font-size: 2.4rem;
     font-weight: 700;
     color: #1e293b;
-    // background: linear-gradient(90deg, #6366f1, #8b5cf6); 
+    // background: linear-gradient(90deg, #6366f1, #8b5cf6);
     background: var(--primary);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -173,8 +171,6 @@ const QuickActions = styled.div`
   }
 `;
 
-
-
 const DashboardGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -192,7 +188,7 @@ const DashboardGrid = styled.div`
 const DashboardCard = styled.div`
   background-color: white;
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   padding: 1.75rem;
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
@@ -200,11 +196,11 @@ const DashboardCard = styled.div`
   overflow: hidden;
   animation: ${fadeInUp} 0.5s ease forwards;
   opacity: 0;
-  
+
   &:hover {
     transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    border-color: #c7d2fe; 
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    border-color: #c7d2fe;
   }
 
   h3 {
@@ -230,7 +226,7 @@ const ViewAll = styled(Link)`
   align-items: center;
   gap: 0.25rem;
   font-size: 0.85rem;
-  color: var(--primary); 
+  color: var(--primary);
   font-weight: 600;
   transition: all 0.2s ease;
 
@@ -240,7 +236,7 @@ const ViewAll = styled(Link)`
   }
 
   &:hover {
-    color: #8b5cf6; 
+    color: #8b5cf6;
     text-decoration: none;
     svg {
       transform: translateX(2px);
@@ -289,12 +285,12 @@ const StatItem = styled.div`
   border-radius: 10px;
   transition: all 0.3s ease;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
-    border-color: #c7d2fe; 
+    border-color: #c7d2fe;
   }
 `;
 
@@ -308,11 +304,14 @@ const StatIcon = styled.div`
   font-size: 1.25rem;
   color: white;
   background: ${({ type }) =>
-    type === 'client' ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' :
-      type === 'case' ? 'linear-gradient(135deg, #ec4899, #f43f5e)' :
-        type === 'matter' ? 'linear-gradient(135deg, #10b981, #14b8a6)' :
-          'linear-gradient(135deg, #f59e0b, #ef4444)'}; 
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    type === 'client'
+      ? 'linear-gradient(135deg, #6366f1, #8b5cf6)'
+      : type === 'case'
+        ? 'linear-gradient(135deg, #ec4899, #f43f5e)'
+        : type === 'matter'
+          ? 'linear-gradient(135deg, #10b981, #14b8a6)'
+          : 'linear-gradient(135deg, #f59e0b, #ef4444)'};
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 `;
 
 const StatInfo = styled.div`
@@ -372,15 +371,13 @@ const ActivityItem = styled.div`
     bottom: 0;
     width: 4px;
     background: ${({ type }) =>
-    type === 'case' ? '#6366f1' :
-      type === 'meeting' ? '#ec4899' :
-        '#10b981'}; 
+      type === 'case' ? '#6366f1' : type === 'meeting' ? '#ec4899' : '#10b981'};
   }
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-color: #c7d2fe; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: #c7d2fe;
   }
 `;
 
@@ -392,13 +389,9 @@ const ActivityIcon = styled.div`
   align-items: center;
   justify-content: center;
   background-color: ${({ type }) =>
-    type === 'case' ? '#e0e7ff' :
-      type === 'meeting' ? '#fce7f3' :
-        '#d1fae5'}; 
+    type === 'case' ? '#e0e7ff' : type === 'meeting' ? '#fce7f3' : '#d1fae5'};
   color: ${({ type }) =>
-    type === 'case' ? '#6366f1' :
-      type === 'meeting' ? '#ec4899' :
-        '#10b981'}; 
+    type === 'case' ? '#6366f1' : type === 'meeting' ? '#ec4899' : '#10b981'};
   font-size: 1rem;
 `;
 
@@ -466,13 +459,13 @@ const EventItem = styled.div`
     top: 0;
     bottom: 0;
     width: 4px;
-    background: linear-gradient(to right, var(--primary)); 
+    background: linear-gradient(to right, var(--primary));
   }
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border-color: #c7d2fe; 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-color: #c7d2fe;
   }
 
   @media (max-width: 768px) {
@@ -487,13 +480,13 @@ const EventDate = styled.div`
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  color: var(--primary); 
+  color: var(--primary);
   font-size: 0.9rem;
   min-width: 80px;
 
   svg {
     font-size: 1.1rem;
-    color: #8b5cf6; 
+    color: #8b5cf6;
   }
 
   @media (max-width: 768px) {
@@ -574,7 +567,7 @@ const ProgressBar = styled.div`
 
 const ProgressFill = styled.div`
   height: 100%;
-  background: linear-gradient(to right, var(--primary)); 
+  background: linear-gradient(to right, var(--primary));
   border-radius: 4px;
   transition: width 0.5s ease;
   position: relative;
@@ -627,8 +620,8 @@ const TaskLabel = styled.label`
   border: 1px solid #e2e8f0;
 
   &:hover {
-    border-color: #c7d2fe; 
-    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    border-color: #c7d2fe;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   }
 
   &::before {
@@ -645,8 +638,8 @@ const TaskLabel = styled.label`
   }
 
   ${TaskCheckbox}:checked + &::before {
-    background-color: #10b981; 
-    border-color: #10b981; 
+    background-color: #10b981;
+    border-color: #10b981;
   }
 
   ${TaskCheckbox}:checked + &::after {
@@ -764,7 +757,7 @@ const DocumentCard = styled(DashboardCard)`
 
       &:focus {
         outline: none;
-        border-color: var(--primary); 
+        border-color: var(--primary);
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
       }
     }
@@ -864,7 +857,7 @@ const DocumentCard = styled(DashboardCard)`
         left: 0;
         width: 40px;
         height: 3px;
-        //background: linear-gradient(90deg, #6366f1, #8b5cf6); 
+        //background: linear-gradient(90deg, #6366f1, #8b5cf6);
         background: var(--primary);
         border-radius: 3px;
       }
@@ -895,14 +888,15 @@ const BillingCard = styled(DashboardCard)`
     grid-column: span 1;
   }
 
-  
-
   /* Adjustments to make the BillingInvoicePage's internal elements fit nicely */
-  & h1 { /* Targeting the H1 inside BillingInvoicePage */
+  & h1 {
+    /* Targeting the H1 inside BillingInvoicePage */
     font-size: 1.75rem; /* Slightly smaller than dashboard H1 for hierarchy */
     margin: 1.5rem 0 1rem; /* Adjust margin to fit within the card */
     padding: 0 1.75rem; /* Add horizontal padding matching other cards */
-    color: var(--primary); /* Use primary color from :root for consistency with billing page */
+    color: var(
+      --primary
+    ); /* Use primary color from :root for consistency with billing page */
     text-align: left; /* Align to left within the card */
   }
 
@@ -910,7 +904,9 @@ const BillingCard = styled(DashboardCard)`
   & .billing-page-container {
     padding: 1.5rem 1.75rem; /* Match dashboard card padding for its content sections */
     /* Ensure the background color is explicitly set here if it was defined in billing-page-container but overridden by parent card */
-    background-color: var(--gray-light); /* Or whatever is defined in billinginvoice.css for .billing-page-container */
+    background-color: var(
+      --gray-light
+    ); /* Or whatever is defined in billinginvoice.css for .billing-page-container */
   }
   /* Remove the top margin from the internal billing page's h1 if it's already provided by the card */
   & .billing-page-container > h1 {
@@ -926,14 +922,13 @@ const BillingCard = styled(DashboardCard)`
   }
 `;
 
-
 const Dashboard = React.memo(() => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
 
   const [docs, setDocs] = useState([]);
-  const [selectedDocId, setSelectedDocId] = useState("");
+  const [selectedDocId, setSelectedDocId] = useState('');
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [isClockedIn, setIsClockedIn] = useState(false);
@@ -943,8 +938,8 @@ const Dashboard = React.memo(() => {
     try {
       // Example: if you keep invites + reminders together
       const allNotifIds = [
-        ...inviteNotifications.map(n => n._id),
-        ...reminderNotifications.map(n => n._id),
+        ...inviteNotifications.map((n) => n._id),
+        ...reminderNotifications.map((n) => n._id),
       ];
 
       if (allNotifIds.length === 0) return;
@@ -953,14 +948,13 @@ const Dashboard = React.memo(() => {
       // Example:
       // await axios.post('/api/notifications/markAllRead', { ids: allNotifIds });
 
-      console.log("Marked all notifications as read:", allNotifIds);
+      console.log('Marked all notifications as read:', allNotifIds);
 
       // Optionally update local state so UI refreshes
       // setInviteNotifications(prev => prev.map(n => ({ ...n, status: 'read' })));
       // setReminderNotifications(prev => prev.map(n => ({ ...n, status: 'read' })));
-
     } catch (error) {
-      console.error("Error marking all notifications as read:", error);
+      console.error('Error marking all notifications as read:', error);
     }
   };
 
@@ -981,31 +975,32 @@ const Dashboard = React.memo(() => {
   const [actionLoading, setActionLoading] = useState(false);
   // Remove rcsOpen state, we will use navigation
 
-
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
-  const API_BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5001').replace(/\/+$/, "");
+  const API_BASE = (
+    process.env.REACT_APP_API_URL || 'http://localhost:5001'
+  ).replace(/\/+$/, '');
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser, loading: authLoading } = useAuth(); // Add authLoading from useAuth
   // Initial fetch of attorney requests to power My Requests card and modal
   useEffect(() => {
     if (!currentUser?._id) return;
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    const token =
+      localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch('http://localhost:5001/api/v1/attorney/requests', {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { Authorization: `Bearer ${token}` },
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         const arr = Array.isArray(data) ? data : [];
         setRequests(arr);
-        const pendingCount = arr.filter(r => r.status === 'Pending').length;
-        setUserData(prev => ({ ...prev, pendingRequests: pendingCount }));
+        const pendingCount = arr.filter((r) => r.status === 'Pending').length;
+        setUserData((prev) => ({ ...prev, pendingRequests: pendingCount }));
       })
-      .catch(err => console.error('Failed to fetch attorney requests', err));
+      .catch((err) => console.error('Failed to fetch attorney requests', err));
   }, [currentUser?._id]);
-
 
   // Real-time invite notification updates
   useEffect(() => {
@@ -1017,19 +1012,20 @@ const Dashboard = React.memo(() => {
       // Listen for new invite notifications
       const handleNewInviteNotification = (notification) => {
         console.log('Received newInviteNotification:', notification);
-        setInviteNotifications(prev => {
+        setInviteNotifications((prev) => {
           // Avoid duplicates
-          if (prev.some(n => n._id === notification._id)) return prev;
+          if (prev.some((n) => n._id === notification._id)) return prev;
           return [notification, ...prev];
         });
       };
       // Listen for calendar reminders
       const handleCalendarReminder = (notification) => {
         console.log('Received calendar:reminder:', notification);
-        setReminderNotifications(prev => {
+        setReminderNotifications((prev) => {
           if (!notification) return prev;
           const id = notification._id || notification.id;
-          if (id && prev.some(n => String(n._id || n.id) === String(id))) return prev;
+          if (id && prev.some((n) => String(n._id || n.id) === String(id)))
+            return prev;
           // Keep reminders at the top
           return [notification, ...prev];
         });
@@ -1053,7 +1049,6 @@ const Dashboard = React.memo(() => {
     }
   }, [socket, currentUser?._id]);
 
-
   useEffect(() => {
     const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
     const savedClockInTime = localStorage.getItem('clockInTime');
@@ -1061,10 +1056,12 @@ const Dashboard = React.memo(() => {
     if (savedIsClockedIn && savedClockInTime) {
       setIsClockedIn(true);
       setClockInTime(new Date(savedClockInTime));
-      setAttendanceMsg("Resumed session - Clocked in at " + new Date(savedClockInTime).toLocaleTimeString());
+      setAttendanceMsg(
+        'Resumed session - Clocked in at ' +
+          new Date(savedClockInTime).toLocaleTimeString()
+      );
     }
   }, []);
-
 
   const handleClockToggle = () => {
     const now = new Date();
@@ -1072,7 +1069,7 @@ const Dashboard = React.memo(() => {
     if (!isClockedIn) {
       setClockInTime(now);
       setIsClockedIn(true);
-      setAttendanceMsg("Clocked in at " + now.toLocaleTimeString());
+      setAttendanceMsg('Clocked in at ' + now.toLocaleTimeString());
 
       localStorage.setItem('isClockedIn', 'true');
       localStorage.setItem('clockInTime', now.toISOString());
@@ -1087,13 +1084,15 @@ const Dashboard = React.memo(() => {
       }
     } else {
       const clockOutTime = now;
-      const duration = Math.floor((clockOutTime - new Date(clockInTime)) / 60000);
+      const duration = Math.floor(
+        (clockOutTime - new Date(clockInTime)) / 60000
+      );
 
       const newRecord = {
         date: new Date(clockInTime).toLocaleDateString(),
         clockIn: new Date(clockInTime).toLocaleTimeString(),
         clockOut: clockOutTime.toLocaleTimeString(),
-        totalMinutes: duration
+        totalMinutes: duration,
       };
 
       const updatedRecords = [newRecord, ...timeRecords];
@@ -1102,7 +1101,7 @@ const Dashboard = React.memo(() => {
 
       setClockInTime(null);
       setIsClockedIn(false);
-      setAttendanceMsg("Clocked out at " + clockOutTime.toLocaleTimeString());
+      setAttendanceMsg('Clocked out at ' + clockOutTime.toLocaleTimeString());
 
       localStorage.removeItem('isClockedIn');
       localStorage.removeItem('clockInTime');
@@ -1118,29 +1117,29 @@ const Dashboard = React.memo(() => {
     }
   };
 
-
-
   const handleTaskToggle = (taskId, currentStatus) => {
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    const token =
+      localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch(`http://localhost:5001/api/v1/tasks/${taskId}/toggle`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
     })
-      .then(res => res.json())
+      .then((res) => res.json())
       .then(() => {
         setTasksLoading(true);
         fetch(`http://localhost:5001/api/v1/tasks`, {
-          headers: { 'Authorization': `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${token}` },
         })
-          .then(res => res.json())
-          .then(data => setTasks(Array.isArray(data) ? data : data.data || data.tasks || []))
+          .then((res) => res.json())
+          .then((data) =>
+            setTasks(Array.isArray(data) ? data : data.data || data.tasks || [])
+          )
           .finally(() => setTasksLoading(false));
       });
   };
-
 
   useEffect(() => {
     // This useEffect hook was previously used to set RGB CSS variables.
@@ -1153,7 +1152,10 @@ const Dashboard = React.memo(() => {
   }, []);
 
   useEffect(() => {
-    console.log('Attorney dashboard socket useEffect running. currentUser:', currentUser);
+    console.log(
+      'Attorney dashboard socket useEffect running. currentUser:',
+      currentUser
+    );
     if (!currentUser?._id || !isConnected) return;
 
     try {
@@ -1187,15 +1189,17 @@ const Dashboard = React.memo(() => {
       const handleNewAttorneyRequest = (payload) => {
         try {
           // Only append if not duplicate
-          setRequests(prev => {
-            const exists = prev.some(r => String(r._id) === String(payload._id));
+          setRequests((prev) => {
+            const exists = prev.some(
+              (r) => String(r._id) === String(payload._id)
+            );
             if (exists) return prev;
             return [payload, ...prev];
           });
           // Bump the visible "My Requests" count if present in userData
-          setUserData(prev => ({
+          setUserData((prev) => ({
             ...prev,
-            pendingRequests: (prev?.pendingRequests || 0) + 1
+            pendingRequests: (prev?.pendingRequests || 0) + 1,
           }));
           // Optionally pop open the modal to inform the lawyer
           // setRequestsModalOpen(true);
@@ -1233,7 +1237,6 @@ const Dashboard = React.memo(() => {
     }
   }, [currentUser?._id, isConnected, socket]);
 
-
   async function loadDocuments() {
     setLoadingDocs(true);
     try {
@@ -1243,7 +1246,7 @@ const Dashboard = React.memo(() => {
         setSelectedDocId(arr[0]._id);
       }
     } catch (err) {
-      console.error("Failed to load documents", err);
+      console.error('Failed to load documents', err);
     } finally {
       setLoadingDocs(false);
     }
@@ -1262,19 +1265,20 @@ const Dashboard = React.memo(() => {
       loadDocuments();
 
       // Load user data with fallback to stored data
-      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      const token =
+        localStorage.getItem('authToken') || localStorage.getItem('token');
       fetch('http://localhost:5001/api/auth/me', {
         headers: {
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           const userDataFromAPI = data.user || data;
           setUserData(userDataFromAPI);
           setLoading(false);
         })
-        .catch(err => {
+        .catch((err) => {
           console.error('Failed to fetch user data from API:', err);
           // Fallback to stored user data
           const storedUserData = localStorage.getItem('userData');
@@ -1282,7 +1286,10 @@ const Dashboard = React.memo(() => {
             try {
               const parsedUserData = JSON.parse(storedUserData);
               setUserData(parsedUserData);
-              console.log('Using stored user data as fallback:', parsedUserData);
+              console.log(
+                'Using stored user data as fallback:',
+                parsedUserData
+              );
             } catch (parseError) {
               console.error('Failed to parse stored user data:', parseError);
               // Final fallback to currentUser
@@ -1302,106 +1309,129 @@ const Dashboard = React.memo(() => {
   useEffect(() => {
     if (!currentUser?._id) return;
     setTasksLoading(true);
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    const token =
+      localStorage.getItem('authToken') || localStorage.getItem('token');
     fetch(`http://localhost:5001/api/v1/tasks`, {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        Authorization: `Bearer ${token}`,
       },
     })
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         console.log('Fetched tasks:', data);
         setTasks(Array.isArray(data) ? data : data.data || data.tasks || []);
       })
-      .catch(err => console.error('Failed to load tasks', err))
+      .catch((err) => console.error('Failed to load tasks', err))
       .finally(() => setTasksLoading(false));
   }, [currentUser?._id]);
 
   // Mock data
-  const recentActivity = useMemo(() => [
-    { id: 1, type: 'case', title: 'Wilson v. State', date: '3 hours ago', action: 'Document uploaded' }
-
-  ], []);
+  const recentActivity = useMemo(
+    () => [
+      {
+        id: 1,
+        type: 'case',
+        title: 'Wilson v. State',
+        date: '3 hours ago',
+        action: 'Document uploaded',
+      },
+    ],
+    []
+  );
 
   // Replace docFeatures array with admin version (icons and color styles)
-  const docFeatures = useMemo(() => [
-    {
-      title: "📄 PDF Viewing & Collaboration",
-      icon: <FaFileAlt style={{ color: '#6366f1' }} />,
-      description: "View PDFs in-browser with annotations.",
-      action: "View PDF",
-    },
-    {
-      title: "🔄 PDF Conversion",
-      icon: <FaFilePdf style={{ color: '#3b82f6' }} />,
-      description: "Convert Word/Excel/PowerPoint to PDF.",
-      action: "Convert File",
-    },
-    {
-      title: "🧩 Merge/Split PDFs",
-      icon: <FaPuzzlePiece style={{ color: '#22c55e' }} />,
-      description: "Combine or split PDF documents.",
-      action: "Manage PDFs",
-    },
-    {
-      title: "✍️ E-signatures",
-      icon: <FaPenNib style={{ color: '#f59e42' }} />,
-      description: "Send and track legal signatures.",
-      action: "Start Signing",
-    },
-    {
-      title: "📝 Auto Document Generation",
-      icon: <FaMagic style={{ color: '#f472b6' }} />,
-      description: "Generate documents from templates.",
-      action: "Generate Doc",
-    },
-    {
-      title: "📜 Version Control",
-      icon: <FaHistory style={{ color: '#fbbf24' }} />,
-      description: "Track document versions & history.",
-      action: "View History",
-    },
-    {
-      title: "💬 Real-Time Collaboration",
-      icon: <FaComments style={{ color: '#a21caf' }} />,
-      description: "Edit and comment with others live.",
-      action: "Collaborate",
-    },
-    {
-      title: "📩 Auto-capture from Email/WhatsApp",
-      icon: <FaEnvelopeOpenText style={{ color: '#ef4444' }} />,
-      description: "Auto-route attachments to folders.",
-      action: "Capture File",
-    },
-  ], []);
+  const docFeatures = useMemo(
+    () => [
+      {
+        title: '📄 PDF Viewing & Collaboration',
+        icon: <FaFileAlt style={{ color: '#6366f1' }} />,
+        description: 'View PDFs in-browser with annotations.',
+        action: 'View PDF',
+      },
+      {
+        title: '🔄 PDF Conversion',
+        icon: <FaFilePdf style={{ color: '#3b82f6' }} />,
+        description: 'Convert Word/Excel/PowerPoint to PDF.',
+        action: 'Convert File',
+      },
+      {
+        title: '🧩 Merge/Split PDFs',
+        icon: <FaPuzzlePiece style={{ color: '#22c55e' }} />,
+        description: 'Combine or split PDF documents.',
+        action: 'Manage PDFs',
+      },
+      {
+        title: '✍️ E-signatures',
+        icon: <FaPenNib style={{ color: '#f59e42' }} />,
+        description: 'Send and track legal signatures.',
+        action: 'Start Signing',
+      },
+      {
+        title: '📝 Auto Document Generation',
+        icon: <FaMagic style={{ color: '#f472b6' }} />,
+        description: 'Generate documents from templates.',
+        action: 'Generate Doc',
+      },
+      {
+        title: '📜 Version Control',
+        icon: <FaHistory style={{ color: '#fbbf24' }} />,
+        description: 'Track document versions & history.',
+        action: 'View History',
+      },
+      {
+        title: '💬 Real-Time Collaboration',
+        icon: <FaComments style={{ color: '#a21caf' }} />,
+        description: 'Edit and comment with others live.',
+        action: 'Collaborate',
+      },
+      {
+        title: '📩 Auto-capture from Email/WhatsApp',
+        icon: <FaEnvelopeOpenText style={{ color: '#ef4444' }} />,
+        description: 'Auto-route attachments to folders.',
+        action: 'Capture File',
+      },
+    ],
+    []
+  );
 
   // Fetch invite notifications
   useEffect(() => {
     if (!currentUser?._id) return;
     setNotifLoading(true);
     setNotifError('');
-    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
-      headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
-    })
-      .then(res => res.json())
-      .then(data => setInviteNotifications(Array.isArray(data) ? data : []))
-      .catch(err => setNotifError('Failed to load notifications'))
+    fetch(
+      `http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+        },
+      }
+    )
+      .then((res) => res.json())
+      .then((data) => setInviteNotifications(Array.isArray(data) ? data : []))
+      .catch((err) => setNotifError('Failed to load notifications'))
       .finally(() => setNotifLoading(false));
   }, [currentUser?._id]);
 
   // Fetch existing reminder notifications for this lawyer
   useEffect(() => {
     if (!currentUser?._id) return;
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/notifications`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    })
-      .then(res => res.json())
-      .then(data => {
+    const token =
+      localStorage.getItem('authToken') || localStorage.getItem('token');
+    fetch(
+      `http://localhost:5001/api/v1/lawyers/${currentUser._id}/notifications`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    )
+      .then((res) => res.json())
+      .then((data) => {
         const arr = Array.isArray(data) ? data : [];
-        setReminderNotifications(arr.filter(n => n.type === 'reminder'));
+        setReminderNotifications(arr.filter((n) => n.type === 'reminder'));
       })
-      .catch(err => console.error('Failed to load reminder notifications', err));
+      .catch((err) =>
+        console.error('Failed to load reminder notifications', err)
+      );
   }, [currentUser?._id]);
 
   // Handle Accept/Reject
@@ -1410,22 +1440,32 @@ const Dashboard = React.memo(() => {
     setNotifError('');
     try {
       // Fetch CSRF token
-      const csrfRes = await fetch('http://localhost:5001/api/csrf-token', { credentials: 'include' });
+      const csrfRes = await fetch('http://localhost:5001/api/csrf-token', {
+        credentials: 'include',
+      });
       const { csrfToken } = await csrfRes.json();
-      await fetch(`http://localhost:5001/api/v1/lawyers/notifications/${notificationId}/respond`, {
-        method: 'POST',
-        credentials: 'include', // Ensure cookies are sent
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
-          'X-CSRF-Token': csrfToken
-        },
-        body: JSON.stringify({ response: status })
-      });
+      await fetch(
+        `http://localhost:5001/api/v1/lawyers/notifications/${notificationId}/respond`,
+        {
+          method: 'POST',
+          credentials: 'include', // Ensure cookies are sent
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+            'X-CSRF-Token': csrfToken,
+          },
+          body: JSON.stringify({ response: status }),
+        }
+      );
       // Refresh notifications
-      const res = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
-      });
+      const res = await fetch(
+        `http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+          },
+        }
+      );
       const data = await res.json();
       setInviteNotifications(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -1444,17 +1484,25 @@ const Dashboard = React.memo(() => {
   const handleRequestAction = async (id, action) => {
     setActionLoading(true);
     try {
-      await fetch(`http://localhost:5001/api/v1/attorney/requests/${id}/${action}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`
+      await fetch(
+        `http://localhost:5001/api/v1/attorney/requests/${id}/${action}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+          },
         }
-      });
+      );
       // Refresh requests
-      const res = await fetch('http://localhost:5001/api/v1/attorney/requests', {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
-      });
+      const res = await fetch(
+        'http://localhost:5001/api/v1/attorney/requests',
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+          },
+        }
+      );
       const data = await res.json();
       setRequests(data);
       setRequestsModalOpen(false);
@@ -1472,7 +1520,6 @@ const Dashboard = React.memo(() => {
       setSelectedRequestIndex(selectedRequestIndex - 1);
     }
   };
-
 
   // Show loading state while auth is initializing or data is loading
   if (authLoading) {
@@ -1508,42 +1555,43 @@ const Dashboard = React.memo(() => {
     <DashboardPage>
       <DashboardHeader>
         <WelcomeContainer>
-          <h1>Welcome back, {currentUser?.firstName || currentUser?.name || userData?.firstName} {currentUser?.lastName || userData?.lastName}</h1>
-          <DashboardSubtitle>Here's what's happening with your practice today</DashboardSubtitle>
+          <h1>
+            Welcome back,{' '}
+            {currentUser?.firstName || currentUser?.name || userData?.firstName}{' '}
+            {currentUser?.lastName || userData?.lastName}
+          </h1>
+          <DashboardSubtitle>
+            Here's what's happening with your practice today
+          </DashboardSubtitle>
         </WelcomeContainer>
         <QuickActions>
-          <button className="btn btn-primary" onClick={() => navigate('/attorney/new-case-component')}>
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate('/attorney/new-case-component')}
+          >
             <FaPlus /> New Case
           </button>
-          <button className="btn btn-secondary" onClick={() => navigate('/schedule-meeting')}>
+          <button
+            className="btn btn-secondary"
+            onClick={() => navigate('/schedule-meeting')}
+          >
             <FaCalendarAlt /> Schedule
           </button>
 
-
-
-
-          <button className="btn btn-secondary" onClick={() => navigate('/attorney/rcs')}>
+          <button
+            className="btn btn-secondary"
+            onClick={() => navigate('/attorney/rcs')}
+          >
             <FaComments /> Open RCS Chat
           </button>
-
-
         </QuickActions>
-
-
-
-
       </DashboardHeader>
-
-
-
-
       <DashboardGrid>
-
-
-
         {/* Stats Section */}
         <StatsCard>
-          <h3><FaChartLine /> Practice Overview</h3>
+          <h3>
+            <FaChartLine /> Practice Overview
+          </h3>
           <StatsGrid>
             <StatItem as={Link} to="/attorney/clients">
               <StatIcon type="client">
@@ -1565,7 +1613,10 @@ const Dashboard = React.memo(() => {
               </StatInfo>
             </StatItem>
 
-            <StatItem style={{ cursor: 'pointer' }} onClick={() => handleRequestsCardClick(requests)}>
+            <StatItem
+              style={{ cursor: 'pointer' }}
+              onClick={() => handleRequestsCardClick(requests)}
+            >
               <StatIcon type="request">
                 <FaEnvelopeOpenText />
               </StatIcon>
@@ -1576,8 +1627,12 @@ const Dashboard = React.memo(() => {
             </StatItem>
 
             {(() => {
-              const pendingInviteCount = inviteNotifications.filter(n => n.status === 'pending').length;
-              const pendingReminderCount = reminderNotifications.filter(n => n.status === 'pending').length;
+              const pendingInviteCount = inviteNotifications.filter(
+                (n) => n.status === 'pending'
+              ).length;
+              const pendingReminderCount = reminderNotifications.filter(
+                (n) => n.status === 'pending'
+              ).length;
               const pendingTotal = pendingInviteCount + pendingReminderCount;
               return (
                 <StatItem
@@ -1587,18 +1642,20 @@ const Dashboard = React.memo(() => {
                   <StatIcon type="notification">
                     <FaBell />
                     {pendingTotal > 0 && (
-                      <span style={{
-                        position: 'absolute',
-                        top: 6,
-                        right: 6,
-                        background: '#f59e0b',
-                        color: 'white',
-                        borderRadius: '50%',
-                        padding: '2px 8px',
-                        fontSize: 14,
-                        fontWeight: 700,
-                        zIndex: 2
-                      }}>
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: 6,
+                          right: 6,
+                          background: '#f59e0b',
+                          color: 'white',
+                          borderRadius: '50%',
+                          padding: '2px 8px',
+                          fontSize: 14,
+                          fontWeight: 700,
+                          zIndex: 2,
+                        }}
+                      >
                         {pendingTotal}
                       </span>
                     )}
@@ -1613,16 +1670,17 @@ const Dashboard = React.memo(() => {
           </StatsGrid>
         </StatsCard>
 
-
         <ActivityCard>
           <CardHeader>
-            <h3><FaFileAlt /> Recent Activity</h3>
+            <h3>
+              <FaFileAlt /> Recent Activity
+            </h3>
             <ViewAll to="/activity">
               View All <FaChevronRight />
             </ViewAll>
           </CardHeader>
           <ActivityList>
-            {recentActivity.map(activity => (
+            {recentActivity.map((activity) => (
               <ActivityItem key={activity.id} type={activity.type}>
                 <ActivityIcon type={activity.type}>
                   {activity.type === 'case' && <FaFileAlt />}
@@ -1641,12 +1699,16 @@ const Dashboard = React.memo(() => {
 
         <CalendarCard>
           <CardHeader>
-            <h3><FaCalendarAlt /> Upcoming Events</h3>
-            <Link to="/calendar" className="view-all">View All</Link>
+            <h3>
+              <FaCalendarAlt /> Upcoming Events
+            </h3>
+            <Link to="/calendar" className="view-all">
+              View All
+            </Link>
           </CardHeader>
           <EventsList>
             {upcomingEvents.length > 0 ? (
-              upcomingEvents.map(event => (
+              upcomingEvents.map((event) => (
                 <EventItem key={event.event_id || event._id}>
                   <EventDate>
                     <FaCalendarAlt />
@@ -1655,7 +1717,12 @@ const Dashboard = React.memo(() => {
                   <EventDetails>
                     <h4>{event.title}</h4>
                     <EventMeta>
-                      <span><FaClock /> {event.startTime ? new Date(event.startTime).toLocaleTimeString() : ''}</span>
+                      <span>
+                        <FaClock />{' '}
+                        {event.startTime
+                          ? new Date(event.startTime).toLocaleTimeString()
+                          : ''}
+                      </span>
                       <span>{event.location || ''}</span>
                     </EventMeta>
                   </EventDetails>
@@ -1667,16 +1734,14 @@ const Dashboard = React.memo(() => {
           </EventsList>
         </CalendarCard>
 
-
-
-
         <TasksCard>
           <CardHeader>
-            <h3><FaCheck /> Priority Tasks</h3>
+            <h3>
+              <FaCheck /> Priority Tasks
+            </h3>
             <ViewAll to="/attorney/tasks">
               View All <FaChevronRight />
             </ViewAll>
-
           </CardHeader>
           <TasksContent>
             <TaskProgress>
@@ -1684,7 +1749,7 @@ const Dashboard = React.memo(() => {
                 <span>Priority Tasks Progress</span>
                 <span>
                   {tasks.length
-                    ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                    ? `${Math.round((tasks.filter((t) => t.status === 'completed').length / tasks.length) * 100)}%`
                     : '0%'}
                 </span>
               </ProgressInfo>
@@ -1692,7 +1757,7 @@ const Dashboard = React.memo(() => {
                 <ProgressFill
                   style={{
                     width: tasks.length
-                      ? `${Math.round((tasks.filter(t => t.status === 'completed').length / tasks.length) * 100)}%`
+                      ? `${Math.round((tasks.filter((t) => t.status === 'completed').length / tasks.length) * 100)}%`
                       : '0%',
                   }}
                 />
@@ -1702,50 +1767,79 @@ const Dashboard = React.memo(() => {
               {tasksLoading ? (
                 <div>Loading tasks…</div>
               ) : tasks.length === 0 ? (
-                <div style={{ fontSize: '0.75rem', color: '#64748b', fontStyle: 'italic', textAlign: 'center', padding: '1rem' }}>
+                <div
+                  style={{
+                    fontSize: '0.75rem',
+                    color: '#64748b',
+                    fontStyle: 'italic',
+                    textAlign: 'center',
+                    padding: '1rem',
+                  }}
+                >
                   No tasks found. Click "View All" to create your first task.
                 </div>
               ) : (
                 // Show all real tasks (not just high priority ones)
                 tasks
                   .slice(0, 5) // Show only first 5 tasks to keep card compact
-                  .map(task => (
+                  .map((task) => (
                     <TaskItem key={task._id}>
                       <TaskCheckbox
                         id={`task${task._id}`}
                         checked={task.status === 'completed'}
-                        onChange={() => handleTaskToggle(task._id, task.status === 'completed')}
+                        onChange={() =>
+                          handleTaskToggle(
+                            task._id,
+                            task.status === 'completed'
+                          )
+                        }
                       />
                       <TaskLabel htmlFor={`task${task._id}`}>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.25rem',
+                          }}
+                        >
                           <TaskTitle className="task-title">
                             {task.title}
                             {task.priority === 'high' && (
-                              <span style={{
-                                backgroundColor: '#ef4444',
-                                color: 'white',
-                                fontSize: '0.6rem',
-                                padding: '0.1rem 0.3rem',
-                                borderRadius: '0.2rem',
-                                marginLeft: '0.5rem'
-                              }}>
+                              <span
+                                style={{
+                                  backgroundColor: '#ef4444',
+                                  color: 'white',
+                                  fontSize: '0.6rem',
+                                  padding: '0.1rem 0.3rem',
+                                  borderRadius: '0.2rem',
+                                  marginLeft: '0.5rem',
+                                }}
+                              >
                                 HIGH
                               </span>
                             )}
                           </TaskTitle>
                           {task.description && (
-                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                            <div
+                              style={{ fontSize: '0.75rem', color: '#64748b' }}
+                            >
                               {task.description}
                             </div>
                           )}
                           {task.dueDate && (
-                            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                            <div
+                              style={{ fontSize: '0.75rem', color: '#64748b' }}
+                            >
                               Due: {new Date(task.dueDate).toLocaleDateString()}
                             </div>
                           )}
                         </div>
                         <TaskDue>
-                          {task.status === 'completed' ? 'Completed' : task.dueDate ? `Due ${new Date(task.dueDate).toLocaleDateString()}` : 'No due date'}
+                          {task.status === 'completed'
+                            ? 'Completed'
+                            : task.dueDate
+                              ? `Due ${new Date(task.dueDate).toLocaleDateString()}`
+                              : 'No due date'}
                         </TaskDue>
                       </TaskLabel>
                     </TaskItem>
@@ -1764,12 +1858,14 @@ const Dashboard = React.memo(() => {
         <DocumentCard>
           <div className="document-header">
             <h3>📁 Document Management System</h3>
-            <p>Access and manage legal documents using integrated Adobe features</p>
+            <p>
+              Access and manage legal documents using integrated Adobe features
+            </p>
           </div>
 
           <div className="mb-4">
             <DocumentUploader
-              onUploaded={doc => {
+              onUploaded={(doc) => {
                 loadDocuments();
                 setSelectedDocId(doc._id);
               }}
@@ -1780,11 +1876,11 @@ const Dashboard = React.memo(() => {
             <label>Choose Document:</label>
             <select
               value={selectedDocId}
-              onChange={e => setSelectedDocId(e.target.value)}
+              onChange={(e) => setSelectedDocId(e.target.value)}
             >
-              {docs.map(doc => (
+              {docs.map((doc) => (
                 <option key={doc._id} value={doc._id}>
-                  {doc.metadata?.title || doc.fileUrl.split("/").pop()}
+                  {doc.metadata?.title || doc.fileUrl.split('/').pop()}
                 </option>
               ))}
             </select>
@@ -1801,7 +1897,7 @@ const Dashboard = React.memo(() => {
                 icon={f.icon}
                 docId={selectedDocId}
                 onClick={
-                  f.title === "📜 Version Control"
+                  f.title === '📜 Version Control'
                     ? () => navigate(`/versions/${selectedDocId}`)
                     : undefined
                 }
@@ -1817,17 +1913,19 @@ const Dashboard = React.memo(() => {
           )}
         </DocumentCard>
       </DashboardGrid>
-
       {/* Invite Notification Modal */}
       {/* Notifications Modal */}
-      // Replace the notifications modal section in your Dashboard component with this updated version:
-
+      // Replace the notifications modal section in your Dashboard component
+      with this updated version:
       {/* Notifications Modal */}
       {notifModalOpen && (
         <div
           style={{
             position: 'fixed',
-            top: 0, left: 0, right: 0, bottom: 0,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
             background: 'rgba(30,41,59,0.32)',
             zIndex: 1000,
             display: 'flex',
@@ -1856,29 +1954,39 @@ const Dashboard = React.memo(() => {
               gap: '1.5rem',
               animation: 'fadeIn 0.4s cubic-bezier(0.4,0,0.2,1)',
             }}
-            onClick={e => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderBottom: '1px solid #e2e8f0',
-              paddingBottom: '1rem'
-            }}>
-              <h2 style={{
-                fontSize: '1.5rem',
-                fontWeight: 700,
-                color: '#1e293b',
-                margin: 0,
+            <div
+              style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.5rem'
-              }}>
+                justifyContent: 'space-between',
+                borderBottom: '1px solid #e2e8f0',
+                paddingBottom: '1rem',
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: '1.5rem',
+                  fontWeight: 700,
+                  color: '#1e293b',
+                  margin: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                }}
+              >
                 <FaBell style={{ color: 'var(--primary)' }} />
                 Pending Notifications
               </h2>
-              <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '0.75rem',
+                  alignItems: 'center',
+                }}
+              >
                 <button
                   style={{
                     display: 'flex',
@@ -1895,11 +2003,11 @@ const Dashboard = React.memo(() => {
                     cursor: 'pointer',
                   }}
                   onClick={markAllAsRead}
-                  onMouseOver={e => {
+                  onMouseOver={(e) => {
                     e.currentTarget.style.backgroundColor = '#f3f4f6';
                     e.currentTarget.style.borderColor = '#cbd5e1';
                   }}
-                  onMouseOut={e => {
+                  onMouseOut={(e) => {
                     e.currentTarget.style.backgroundColor = 'white';
                     e.currentTarget.style.borderColor = '#e2e8f0';
                   }}
@@ -1926,11 +2034,11 @@ const Dashboard = React.memo(() => {
                   }}
                   onClick={() => setNotifModalOpen(false)}
                   aria-label="Close"
-                  onMouseOver={e => {
+                  onMouseOver={(e) => {
                     e.currentTarget.style.color = '#1e293b';
                     e.currentTarget.style.backgroundColor = '#f1f5f9';
                   }}
-                  onMouseOut={e => {
+                  onMouseOut={(e) => {
                     e.currentTarget.style.color = '#64748b';
                     e.currentTarget.style.backgroundColor = 'transparent';
                   }}
@@ -1943,212 +2051,316 @@ const Dashboard = React.memo(() => {
             {/* Body */}
             <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
               {notifLoading ? (
-                <div style={{
-                  textAlign: 'center',
-                  padding: '2rem',
-                  color: '#64748b',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.5rem'
-                }}>
-                  <div style={{
-                    width: '1rem',
-                    height: '1rem',
-                    border: '2px solid #e2e8f0',
-                    borderTop: '2px solid var(--primary)',
-                    borderRadius: '50%',
-                    animation: 'spin 1s linear infinite'
-                  }} />
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '2rem',
+                    color: '#64748b',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '1rem',
+                      height: '1rem',
+                      border: '2px solid #e2e8f0',
+                      borderTop: '2px solid var(--primary)',
+                      borderRadius: '50%',
+                      animation: 'spin 1s linear infinite',
+                    }}
+                  />
                   Loading notifications...
                 </div>
               ) : notifError ? (
-                <div style={{
-                  color: '#dc2626',
-                  textAlign: 'center',
-                  padding: '1rem',
-                  backgroundColor: '#fef2f2',
-                  borderRadius: '8px',
-                  border: '1px solid #fecaca'
-                }}>
+                <div
+                  style={{
+                    color: '#dc2626',
+                    textAlign: 'center',
+                    padding: '1rem',
+                    backgroundColor: '#fef2f2',
+                    borderRadius: '8px',
+                    border: '1px solid #fecaca',
+                  }}
+                >
                   {notifError}
                 </div>
-              ) : (() => {
-                const pendingInvites = inviteNotifications.filter(n => n.status === 'pending');
-                const pendingReminders = reminderNotifications.filter(n => n.status === 'pending');
-                if (pendingInvites.length === 0 && pendingReminders.length === 0) {
+              ) : (
+                (() => {
+                  const pendingInvites = inviteNotifications.filter(
+                    (n) => n.status === 'pending'
+                  );
+                  const pendingReminders = reminderNotifications.filter(
+                    (n) => n.status === 'pending'
+                  );
+                  if (
+                    pendingInvites.length === 0 &&
+                    pendingReminders.length === 0
+                  ) {
+                    return (
+                      <div
+                        style={{
+                          color: '#64748b',
+                          textAlign: 'center',
+                          padding: '2rem',
+                          fontSize: '1rem',
+                        }}
+                      >
+                        No pending notifications.
+                      </div>
+                    );
+                  }
                   return (
-                    <div style={{
-                      color: '#64748b',
-                      textAlign: 'center',
-                      padding: '2rem',
-                      fontSize: '1rem'
-                    }}>
-                      No pending notifications.
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1.5rem',
+                      }}
+                    >
+                      {/* Reminders */}
+                      {pendingReminders.length > 0 && (
+                        <div>
+                          <h3
+                            style={{
+                              fontWeight: 700,
+                              color: '#1e293b',
+                              marginBottom: '1rem',
+                              fontSize: '1.1rem',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.5rem',
+                            }}
+                          >
+                            <FaClock style={{ color: '#f59e0b' }} />
+                            Reminders
+                          </h3>
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '0.75rem',
+                            }}
+                          >
+                            {pendingReminders.map((n) => (
+                              <div
+                                key={n._id}
+                                style={{
+                                  border: '1px solid #e2e8f0',
+                                  borderRadius: '8px',
+                                  padding: '1rem',
+                                  background: '#f8fafc',
+                                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                                  transition: 'all 0.2s ease',
+                                }}
+                                onMouseOver={(e) => {
+                                  e.currentTarget.style.borderColor = '#c7d2fe';
+                                  e.currentTarget.style.boxShadow =
+                                    '0 4px 12px rgba(0,0,0,0.05)';
+                                }}
+                                onMouseOut={(e) => {
+                                  e.currentTarget.style.borderColor = '#e2e8f0';
+                                  e.currentTarget.style.boxShadow =
+                                    '0 1px 3px rgba(0,0,0,0.05)';
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    fontWeight: 600,
+                                    color: '#1e293b',
+                                    marginBottom: '0.25rem',
+                                  }}
+                                >
+                                  {n.title || 'Upcoming event'}
+                                </div>
+                                <div
+                                  style={{
+                                    color: '#64748b',
+                                    fontSize: '0.9rem',
+                                    marginBottom: '0.5rem',
+                                  }}
+                                >
+                                  {n.message}
+                                </div>
+                                {n.event?.startTime && (
+                                  <div
+                                    style={{
+                                      color: '#94a3b8',
+                                      fontSize: '0.8rem',
+                                    }}
+                                  >
+                                    Starts:{' '}
+                                    {new Date(
+                                      n.event.startTime
+                                    ).toLocaleString()}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Invites */}
+                      {pendingInvites.length > 0 && (
+                        <div>
+                          <h3
+                            style={{
+                              fontWeight: 700,
+                              color: '#1e293b',
+                              marginBottom: '1rem',
+                              fontSize: '1.1rem',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.5rem',
+                            }}
+                          >
+                            <FaUsers style={{ color: 'var(--primary)' }} />
+                            Invites
+                          </h3>
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '0.75rem',
+                            }}
+                          >
+                            {pendingInvites.map((n) => (
+                              <div
+                                key={n._id}
+                                style={{
+                                  border: '1px solid #e2e8f0',
+                                  borderRadius: '8px',
+                                  padding: '1rem',
+                                  background: 'white',
+                                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                                  transition: 'all 0.2s ease',
+                                }}
+                                onMouseOver={(e) => {
+                                  e.currentTarget.style.borderColor = '#c7d2fe';
+                                  e.currentTarget.style.boxShadow =
+                                    '0 4px 12px rgba(0,0,0,0.05)';
+                                }}
+                                onMouseOut={(e) => {
+                                  e.currentTarget.style.borderColor = '#e2e8f0';
+                                  e.currentTarget.style.boxShadow =
+                                    '0 1px 3px rgba(0,0,0,0.05)';
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    fontWeight: 600,
+                                    color: '#1e293b',
+                                    marginBottom: '0.25rem',
+                                  }}
+                                >
+                                  {n.title}
+                                </div>
+                                <div
+                                  style={{
+                                    color: '#64748b',
+                                    marginBottom: '0.5rem',
+                                    fontSize: '0.9rem',
+                                  }}
+                                >
+                                  {n.message}
+                                </div>
+                                <div
+                                  style={{
+                                    color: '#94a3b8',
+                                    fontSize: '0.8rem',
+                                    marginBottom: '1rem',
+                                  }}
+                                >
+                                  Sent:{' '}
+                                  {n.sentAt
+                                    ? new Date(n.sentAt).toLocaleString()
+                                    : '-'}
+                                </div>
+                                <div
+                                  style={{ display: 'flex', gap: '0.75rem' }}
+                                >
+                                  <button
+                                    style={{
+                                      backgroundColor: '#22c55e',
+                                      color: 'white',
+                                      fontWeight: 600,
+                                      border: 'none',
+                                      borderRadius: '6px',
+                                      padding: '0.5rem 1rem',
+                                      cursor: 'pointer',
+                                      fontSize: '0.9rem',
+                                      transition: 'all 0.2s ease',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '0.25rem',
+                                    }}
+                                    onClick={() =>
+                                      handleInviteResponse(n._id, 'accepted')
+                                    }
+                                    disabled={notifLoading}
+                                    onMouseOver={(e) =>
+                                      (e.currentTarget.style.backgroundColor =
+                                        '#16a34a')
+                                    }
+                                    onMouseOut={(e) =>
+                                      (e.currentTarget.style.backgroundColor =
+                                        '#22c55e')
+                                    }
+                                  >
+                                    <FaCheck style={{ fontSize: '0.7rem' }} />
+                                    Accept
+                                  </button>
+                                  <button
+                                    style={{
+                                      backgroundColor: '#ef4444',
+                                      color: 'white',
+                                      fontWeight: 600,
+                                      border: 'none',
+                                      borderRadius: '6px',
+                                      padding: '0.5rem 1rem',
+                                      cursor: 'pointer',
+                                      fontSize: '0.9rem',
+                                      transition: 'all 0.2s ease',
+                                    }}
+                                    onClick={() =>
+                                      handleInviteResponse(n._id, 'rejected')
+                                    }
+                                    disabled={notifLoading}
+                                    onMouseOver={(e) =>
+                                      (e.currentTarget.style.backgroundColor =
+                                        '#dc2626')
+                                    }
+                                    onMouseOut={(e) =>
+                                      (e.currentTarget.style.backgroundColor =
+                                        '#ef4444')
+                                    }
+                                  >
+                                    Reject
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
-                }
-                return (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                    {/* Reminders */}
-                    {pendingReminders.length > 0 && (
-                      <div>
-                        <h3 style={{
-                          fontWeight: 700,
-                          color: '#1e293b',
-                          marginBottom: '1rem',
-                          fontSize: '1.1rem',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.5rem'
-                        }}>
-                          <FaClock style={{ color: '#f59e0b' }} />
-                          Reminders
-                        </h3>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                          {pendingReminders.map(n => (
-                            <div
-                              key={n._id}
-                              style={{
-                                border: '1px solid #e2e8f0',
-                                borderRadius: '8px',
-                                padding: '1rem',
-                                background: '#f8fafc',
-                                boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                                transition: 'all 0.2s ease',
-                              }}
-                              onMouseOver={e => {
-                                e.currentTarget.style.borderColor = '#c7d2fe';
-                                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.05)';
-                              }}
-                              onMouseOut={e => {
-                                e.currentTarget.style.borderColor = '#e2e8f0';
-                                e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
-                              }}
-                            >
-                              <div style={{ fontWeight: 600, color: '#1e293b', marginBottom: '0.25rem' }}>
-                                {n.title || 'Upcoming event'}
-                              </div>
-                              <div style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-                                {n.message}
-                              </div>
-                              {n.event?.startTime && (
-                                <div style={{ color: '#94a3b8', fontSize: '0.8rem' }}>
-                                  Starts: {new Date(n.event.startTime).toLocaleString()}
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Invites */}
-                    {pendingInvites.length > 0 && (
-                      <div>
-                        <h3 style={{
-                          fontWeight: 700,
-                          color: '#1e293b',
-                          marginBottom: '1rem',
-                          fontSize: '1.1rem',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.5rem'
-                        }}>
-                          <FaUsers style={{ color: 'var(--primary)' }} />
-                          Invites
-                        </h3>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                          {pendingInvites.map(n => (
-                            <div
-                              key={n._id}
-                              style={{
-                                border: '1px solid #e2e8f0',
-                                borderRadius: '8px',
-                                padding: '1rem',
-                                background: 'white',
-                                boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                                transition: 'all 0.2s ease',
-                              }}
-                              onMouseOver={e => {
-                                e.currentTarget.style.borderColor = '#c7d2fe';
-                                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.05)';
-                              }}
-                              onMouseOut={e => {
-                                e.currentTarget.style.borderColor = '#e2e8f0';
-                                e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.05)';
-                              }}
-                            >
-                              <div style={{ fontWeight: 600, color: '#1e293b', marginBottom: '0.25rem' }}>
-                                {n.title}
-                              </div>
-                              <div style={{ color: '#64748b', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
-                                {n.message}
-                              </div>
-                              <div style={{ color: '#94a3b8', fontSize: '0.8rem', marginBottom: '1rem' }}>
-                                Sent: {n.sentAt ? new Date(n.sentAt).toLocaleString() : '-'}
-                              </div>
-                              <div style={{ display: 'flex', gap: '0.75rem' }}>
-                                <button
-                                  style={{
-                                    backgroundColor: '#22c55e',
-                                    color: 'white',
-                                    fontWeight: 600,
-                                    border: 'none',
-                                    borderRadius: '6px',
-                                    padding: '0.5rem 1rem',
-                                    cursor: 'pointer',
-                                    fontSize: '0.9rem',
-                                    transition: 'all 0.2s ease',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '0.25rem'
-                                  }}
-                                  onClick={() => handleInviteResponse(n._id, 'accepted')}
-                                  disabled={notifLoading}
-                                  onMouseOver={e => e.currentTarget.style.backgroundColor = '#16a34a'}
-                                  onMouseOut={e => e.currentTarget.style.backgroundColor = '#22c55e'}
-                                >
-                                  <FaCheck style={{ fontSize: '0.7rem' }} />
-                                  Accept
-                                </button>
-                                <button
-                                  style={{
-                                    backgroundColor: '#ef4444',
-                                    color: 'white',
-                                    fontWeight: 600,
-                                    border: 'none',
-                                    borderRadius: '6px',
-                                    padding: '0.5rem 1rem',
-                                    cursor: 'pointer',
-                                    fontSize: '0.9rem',
-                                    transition: 'all 0.2s ease',
-                                  }}
-                                  onClick={() => handleInviteResponse(n._id, 'rejected')}
-                                  disabled={notifLoading}
-                                  onMouseOver={e => e.currentTarget.style.backgroundColor = '#dc2626'}
-                                  onMouseOut={e => e.currentTarget.style.backgroundColor = '#ef4444'}
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
+                })()
+              )}
             </div>
 
             {/* Modal Footer */}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              borderTop: '1px solid #e2e8f0',
-              paddingTop: '1rem'
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                borderTop: '1px solid #e2e8f0',
+                paddingTop: '1rem',
+              }}
+            >
               <button
                 style={{
                   display: 'flex',
@@ -2165,8 +2377,12 @@ const Dashboard = React.memo(() => {
                   transition: 'all 0.2s ease',
                 }}
                 onClick={() => navigate('/attorney-dashboard/notifications')}
-                onMouseOver={e => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-                onMouseOut={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                onMouseOver={(e) =>
+                  (e.currentTarget.style.backgroundColor = '#f1f5f9')
+                }
+                onMouseOut={(e) =>
+                  (e.currentTarget.style.backgroundColor = 'transparent')
+                }
               >
                 View All Notifications
                 <FaChevronRight style={{ fontSize: '0.7rem' }} />
@@ -2175,7 +2391,6 @@ const Dashboard = React.memo(() => {
           </div>
         </div>
       )}
-
       {/* Requests Modal */}
       {requestsModalOpen && requests.length > 0 && (
         <div>...your requests modal JSX here...</div>

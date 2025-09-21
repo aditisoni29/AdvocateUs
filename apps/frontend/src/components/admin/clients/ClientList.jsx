@@ -35,36 +35,37 @@ const ClientList = ({ clients, loading, error, onView, onEdit, onDelete }) => {
                     {client.status}
                   </span>
                 </td>
-                <td>{client.type?.charAt(0).toUpperCase() + client.type?.slice(1)}</td>
+                <td>
+                  {client.type?.charAt(0).toUpperCase() + client.type?.slice(1)}
+                </td>
                 <td>
                   {Array.isArray(client.tags) && client.tags.length > 0 ? (
                     client.tags.map((tag, idx) => (
-                      <span key={idx} className="tag-chip">{tag}</span>
+                      <span key={idx} className="tag-chip">
+                        {tag}
+                      </span>
                     ))
                   ) : (
                     <em>None</em>
                   )}
                 </td>
                 <td>
-  <div className="action-buttons-wrapper">
-    <button
-      className="action-button view-button"
-      onClick={() => onView(client)}
-    >
-      View
-    </button>
-    <button
-      className="action-button edit-button"
-      onClick={() => onEdit(client)}
-    >
-      Edit
-    </button>
-    <button onClick={() => onDelete(client._id)}>Delete</button> 
-
-  </div>
-</td>
-
-
+                  <div className="action-buttons-wrapper">
+                    <button
+                      className="action-button view-button"
+                      onClick={() => onView(client)}
+                    >
+                      View
+                    </button>
+                    <button
+                      className="action-button edit-button"
+                      onClick={() => onEdit(client)}
+                    >
+                      Edit
+                    </button>
+                    <button onClick={() => onDelete(client._id)}>Delete</button>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>

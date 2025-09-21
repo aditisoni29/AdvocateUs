@@ -7,20 +7,18 @@
 // function ProfileSetup() {
 //   const { user, updateUserProfile } = useAuth();
 //   const navigate = useNavigate();
-  
-  
 
 //   const [step, setStep] = useState(1);
 //   const [isSubmitting, setIsSubmitting] = useState(false);
 //   const [errors, setErrors] = useState({});
-  
+
 //   // Profile data based on user type
 //   const [profileData, setProfileData] = useState({
 //     // Common fields for all user types
 //     profilePicture: '',
 //     phoneNumber: '',
 //     location: '',
-    
+
 //     // Client specific fields
 //     clientFields: {
 //       preferredCommunication: 'email',
@@ -33,7 +31,7 @@
 //       caseDescription: '',
 //       previousLegalHistory: '',
 //     },
-    
+
 //     // Attorney specific fields
 //     attorneyFields: {
 //       education: [],
@@ -48,7 +46,7 @@
 //       consultationFee: '',
 //       paymentMethods: [],
 //     },
-    
+
 //     // Law firm specific fields
 //     firmFields: {
 //       firmName: '',
@@ -88,13 +86,13 @@
 //       }
 //     }
 //   });
-  
+
 //   // Options for dropdowns and checkboxes
 //   const communicationOptions = [
-//     'email', 
-//     'phone', 
-//     'video consultation', 
-//     'in-person consultation', 
+//     'email',
+//     'phone',
+//     'video consultation',
+//     'in-person consultation',
 //     'secure client portal',
 //     'legal document portal'
 //   ];
@@ -180,7 +178,7 @@
 //     'Specialized Practice',
 //     'No Preference'
 //   ];
-  
+
 //   const firmTypeOptions = [
 //     'Solo Practice',
 //     'Small Firm (2-10 attorneys)',
@@ -229,15 +227,15 @@
 //       'Custom Communication Policy'
 //     ]
 //   };
-  
+
 //   // Handle field changes
 //   const handleChange = (e) => {
 //     const { name, value, type, checked } = e.target;
-    
+
 //     // Determine which section of the form is being updated
 //     const field = name.includes('.') ? name.split('.')[0] : null;
 //     const subField = name.includes('.') ? name.split('.')[1] : null;
-    
+
 //     if (field && subField) {
 //       // Handle nested fields (e.g., firmFields.websiteUrl)
 //       setProfileData(prev => ({
@@ -267,7 +265,7 @@
 //         [name]: type === 'checkbox' ? checked : value
 //       }));
 //     }
-    
+
 //     // Clear error for the field
 //     if (errors[name]) {
 //       setErrors(prev => ({ ...prev, [name]: '' }));
@@ -279,12 +277,12 @@
 //     const { value, checked } = e.target;
 //     const field = fieldName.split('.')[0];
 //     const subField = fieldName.split('.')[1];
-    
+
 //     setProfileData(prev => {
-//       const updatedArray = checked 
-//         ? [...prev[field][subField], value] 
+//       const updatedArray = checked
+//         ? [...prev[field][subField], value]
 //         : prev[field][subField].filter(item => item !== value);
-        
+
 //       return {
 //         ...prev,
 //         [field]: {
@@ -293,7 +291,7 @@
 //         }
 //       };
 //     });
-    
+
 //     // Clear error for the field
 //     if (errors[fieldName]) {
 //       setErrors(prev => ({ ...prev, [fieldName]: '' }));
@@ -304,12 +302,12 @@
 //   const [educationFields, setEducationFields] = useState([
 //     { institution: '', degree: '', year: '' }
 //   ]);
-  
+
 //   const handleEducationChange = (index, field, value) => {
 //     const updatedFields = [...educationFields];
 //     updatedFields[index][field] = value;
 //     setEducationFields(updatedFields);
-    
+
 //     // Update the main profile data
 //     setProfileData(prev => ({
 //       ...prev,
@@ -319,19 +317,19 @@
 //       }
 //     }));
 //   };
-  
+
 //   const addEducationField = () => {
 //     setEducationFields([
-//       ...educationFields, 
+//       ...educationFields,
 //       { institution: '', degree: '', year: '' }
 //     ]);
 //   };
-  
+
 //   const removeEducationField = (index) => {
 //     if (educationFields.length > 1) {
 //       const updatedFields = educationFields.filter((_, i) => i !== index);
 //       setEducationFields(updatedFields);
-      
+
 //       // Update the main profile data
 //       setProfileData(prev => ({
 //         ...prev,
@@ -347,12 +345,12 @@
 //   const [certificationFields, setCertificationFields] = useState([
 //     { name: '', issuingBody: '', year: '' }
 //   ]);
-  
+
 //   const handleCertificationChange = (index, field, value) => {
 //     const updatedFields = [...certificationFields];
 //     updatedFields[index][field] = value;
 //     setCertificationFields(updatedFields);
-    
+
 //     // Update the main profile data
 //     setProfileData(prev => ({
 //       ...prev,
@@ -362,19 +360,19 @@
 //       }
 //     }));
 //   };
-  
+
 //   const addCertificationField = () => {
 //     setCertificationFields([
-//       ...certificationFields, 
+//       ...certificationFields,
 //       { name: '', issuingBody: '', year: '' }
 //     ]);
 //   };
-  
+
 //   const removeCertificationField = (index) => {
 //     if (certificationFields.length > 1) {
 //       const updatedFields = certificationFields.filter((_, i) => i !== index);
 //       setCertificationFields(updatedFields);
-      
+
 //       // Update the main profile data
 //       setProfileData(prev => ({
 //         ...prev,
@@ -417,38 +415,38 @@
 //   // Validate form based on current step and user type
 //   const validateForm = () => {
 //     const newErrors = {};
-    
+
 //     // Common validations for Step 1
 //     if (step === 1) {
 //       if (!profileData.phoneNumber) {
 //         newErrors.phoneNumber = 'Phone number is required';
 //       }
-      
+
 //       if (!profileData.location) {
 //         newErrors.location = 'Location is required';
 //       }
 //     }
-    
+
 //     // User type specific validations
 //     if (step === 2) {
 //       if (user.userType === 'client') {
 //         if (profileData.clientFields.legalInterests.length === 0) {
 //           newErrors['clientFields.legalInterests'] = 'Please select at least one area of interest';
 //         }
-        
+
 //         if (!profileData.clientFields.budget) {
 //           newErrors['clientFields.budget'] = 'Please provide your budget range';
 //         }
-//       } 
+//       }
 //       else if (user.userType === 'attorney') {
 //         if (profileData.attorneyFields.languages.length === 0) {
 //           newErrors['attorneyFields.languages'] = 'Please select at least one language';
 //         }
-        
+
 //         if (!profileData.attorneyFields.ratePerHour) {
 //           newErrors['attorneyFields.ratePerHour'] = 'Hourly rate is required';
 //         }
-        
+
 //         // Validate each education entry
 //         const educationInvalid = educationFields.some(field => !field.institution || !field.degree);
 //         if (educationInvalid) {
@@ -461,19 +459,19 @@
 //         }
 //       }
 //     }
-    
+
 //     return newErrors;
 //   };
 
 //   // Handle next step
 //   const handleNextStep = () => {
 //     const validationErrors = validateForm();
-    
+
 //     if (Object.keys(validationErrors).length > 0) {
 //       setErrors(validationErrors);
 //       return;
 //     }
-    
+
 //     setStep(step + 1);
 //     window.scrollTo(0, 0);
 //   };
@@ -482,19 +480,19 @@
 //   const handleSubmit = async (e) => {
 //     e.preventDefault();
 //     setIsSubmitting(true);
-    
+
 //     const validationErrors = validateForm();
-    
+
 //     if (Object.keys(validationErrors).length > 0) {
 //       setErrors(validationErrors);
 //       setIsSubmitting(false);
 //       return;
 //     }
-    
+
 //     try {
 //       // Submit profile data to the server
 //       await updateUserProfile(profileData);
-      
+
 //       // Redirect to dashboard
 //       navigate('/dashboard');
 //     } catch (error) {
@@ -513,7 +511,7 @@
 //   // Render form based on user type and current step
 //   const renderForm = () => {
 //     if (!user) return null;
-    
+
 //     // Step 1: Common profile information
 //     if (step === 1) {
 //       return (
@@ -526,16 +524,16 @@
 //         >
 //           <h2>Basic Profile Information</h2>
 //           <p className="form-subtitle">Let's set up your profile with some basic information</p>
-          
+
 //           <div className="form-group profile-picture-upload">
 //             <label>Profile Picture</label>
 //             <div className="file-upload-container">
 //               {profileData.profilePicture ? (
 //                 <div className="image-preview">
 //                   <img src={profileData.profilePicture} alt="Profile Preview" />
-//                   <button 
-//                     type="button" 
-//                     className="remove-image" 
+//                   <button
+//                     type="button"
+//                     className="remove-image"
 //                     onClick={() => setProfileData(prev => ({ ...prev, profilePicture: '' }))}
 //                   >
 //                     Remove
@@ -548,17 +546,17 @@
 //                     <circle cx="12" cy="7" r="4"></circle>
 //                   </svg>
 //                   <span>Upload Photo</span>
-//                   <input 
-//                     type="file" 
-//                     accept="image/*" 
-//                     onChange={(e) => handleFileUpload(e, 'profilePicture')} 
+//                   <input
+//                     type="file"
+//                     accept="image/*"
+//                     onChange={(e) => handleFileUpload(e, 'profilePicture')}
 //                   />
 //                 </div>
 //               )}
 //             </div>
 //             <p className="input-description">Optional: Upload a professional profile picture</p>
 //           </div>
-          
+
 //           <div className="form-group">
 //             <label htmlFor="phoneNumber">Phone Number*</label>
 //             <input
@@ -572,7 +570,7 @@
 //             />
 //             {errors.phoneNumber && <span className="error-message">{errors.phoneNumber}</span>}
 //           </div>
-          
+
 //           <div className="form-group">
 //             <label htmlFor="location">Location*</label>
 //             <input
@@ -586,7 +584,7 @@
 //             />
 //             {errors.location && <span className="error-message">{errors.location}</span>}
 //           </div>
-          
+
 //           <div className="form-buttons">
 //             <motion.button
 //               type="button"
@@ -615,7 +613,7 @@
 //           >
 //             <h2>Client Preferences</h2>
 //             <p className="form-subtitle">Help us understand your legal needs better</p>
-            
+
 //             <div className="form-group">
 //               <label>Preferred Communication Method</label>
 //               <div className="radio-options">
@@ -633,7 +631,7 @@
 //                 ))}
 //               </div>
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label>Areas of Legal Interest*</label>
 //               <div className="checkbox-grid">
@@ -653,7 +651,7 @@
 //                 <span className="error-message">{errors['clientFields.legalInterests']}</span>
 //               )}
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label htmlFor="urgency">How urgent is your legal need?</label>
 //               <select
@@ -669,7 +667,7 @@
 //                 ))}
 //               </select>
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label htmlFor="budget">Budget Range*</label>
 //               <input
@@ -685,7 +683,7 @@
 //                 <span className="error-message">{errors['clientFields.budget']}</span>
 //               )}
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label htmlFor="howFound">How did you hear about us?</label>
 //               <select
@@ -702,9 +700,9 @@
 //                 ))}
 //               </select>
 //             </div>
-            
+
 //             {errors.submit && <div className="error-message error-banner">{errors.submit}</div>}
-            
+
 //             <div className="form-buttons">
 //               <motion.button
 //                 type="button"
@@ -715,7 +713,7 @@
 //               >
 //                 Back
 //               </motion.button>
-              
+
 //               <motion.button
 //                 type="button"
 //                 className="btn btn-primary"
@@ -731,7 +729,7 @@
 //           </motion.div>
 //         );
 //       }
-      
+
 //       if (user.userType === 'attorney') {
 //         return (
 //           <motion.div
@@ -743,7 +741,7 @@
 //           >
 //             <h2>Attorney Professional Details</h2>
 //             <p className="form-subtitle">Showcase your expertise and qualifications</p>
-            
+
 //             <div className="form-section">
 //               <h3>Education</h3>
 //               {educationFields.map((field, index) => (
@@ -759,7 +757,7 @@
 //                         placeholder="e.g. Harvard Law School"
 //                       />
 //                     </div>
-                    
+
 //                     <div className="form-group">
 //                       <label htmlFor={`education-degree-${index}`}>Degree*</label>
 //                       <input
@@ -770,7 +768,7 @@
 //                         placeholder="e.g. J.D."
 //                       />
 //                     </div>
-                    
+
 //                     <div className="form-group">
 //                       <label htmlFor={`education-year-${index}`}>Year</label>
 //                       <input
@@ -782,10 +780,10 @@
 //                       />
 //                     </div>
 //                   </div>
-                  
+
 //                   {educationFields.length > 1 && (
-//                     <button 
-//                       type="button" 
+//                     <button
+//                       type="button"
 //                       className="remove-field-btn"
 //                       onClick={() => removeEducationField(index)}
 //                     >
@@ -794,20 +792,20 @@
 //                   )}
 //                 </div>
 //               ))}
-              
-//               <button 
-//                 type="button" 
+
+//               <button
+//                 type="button"
 //                 className="add-field-btn"
 //                 onClick={addEducationField}
 //               >
 //                 + Add Education
 //               </button>
-              
+
 //               {errors['attorneyFields.education'] && (
 //                 <span className="error-message">{errors['attorneyFields.education']}</span>
 //               )}
 //             </div>
-            
+
 //             <div className="form-section">
 //               <h3>Certifications & Specializations</h3>
 //               {certificationFields.map((field, index) => (
@@ -823,7 +821,7 @@
 //                         placeholder="e.g. Board Certified in Family Law"
 //                       />
 //                     </div>
-                    
+
 //                     <div className="form-group">
 //                       <label htmlFor={`certification-issuer-${index}`}>Issuing Body</label>
 //                       <input
@@ -834,7 +832,7 @@
 //                         placeholder="e.g. State Bar Association"
 //                       />
 //                     </div>
-                    
+
 //                     <div className="form-group">
 //                       <label htmlFor={`certification-year-${index}`}>Year</label>
 //                       <input
@@ -846,10 +844,10 @@
 //                       />
 //                     </div>
 //                   </div>
-                  
+
 //                   {certificationFields.length > 1 && (
-//                     <button 
-//                       type="button" 
+//                     <button
+//                       type="button"
 //                       className="remove-field-btn"
 //                       onClick={() => removeCertificationField(index)}
 //                     >
@@ -858,16 +856,16 @@
 //                   )}
 //                 </div>
 //               ))}
-              
-//               <button 
-//                 type="button" 
+
+//               <button
+//                 type="button"
 //                 className="add-field-btn"
 //                 onClick={addCertificationField}
 //               >
 //                 + Add Certification
 //               </button>
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label>Languages*</label>
 //               <div className="checkbox-grid">
@@ -887,7 +885,7 @@
 //                 <span className="error-message">{errors['attorneyFields.languages']}</span>
 //               )}
 //             </div>
-            
+
 //             <div className="form-row">
 //               <div className="form-group">
 //                 <label htmlFor="ratePerHour">Hourly Rate ($)*</label>
@@ -904,7 +902,7 @@
 //                   <span className="error-message">{errors['attorneyFields.ratePerHour']}</span>
 //                 )}
 //               </div>
-              
+
 //               <div className="form-group">
 //                 <label htmlFor="consultationFee">Initial Consultation Fee ($)</label>
 //                 <input
@@ -917,7 +915,7 @@
 //                 />
 //               </div>
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label htmlFor="availabilityHours">Typical Availability</label>
 //               <input
@@ -929,7 +927,7 @@
 //                 placeholder="e.g. Mon-Fri, 9am-5pm"
 //               />
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label>Accepted Payment Methods</label>
 //               <div className="checkbox-grid">
@@ -946,9 +944,9 @@
 //                 ))}
 //               </div>
 //             </div>
-            
+
 //             {errors.submit && <div className="error-message error-banner">{errors.submit}</div>}
-            
+
 //             <div className="form-buttons">
 //               <motion.button
 //                 type="button"
@@ -959,7 +957,7 @@
 //               >
 //                 Back
 //               </motion.button>
-              
+
 //               <motion.button
 //                 type="button"
 //                 className="btn btn-primary"
@@ -975,7 +973,7 @@
 //           </motion.div>
 //         );
 //       }
-      
+
 //       if (user.userType === 'firm') {
 //         return (
 //           <motion.div
@@ -987,16 +985,16 @@
 //           >
 //             <h2>Law Firm Profile Details</h2>
 //             <p className="form-subtitle">Enhance your firm's presence on AdvocateUs</p>
-            
+
 //             <div className="form-group profile-picture-upload">
 //               <label>Firm Logo</label>
 //               <div className="file-upload-container">
 //                 {profileData.firmFields.firmLogo ? (
 //                   <div className="image-preview">
 //                     <img src={profileData.firmFields.firmLogo} alt="Firm Logo Preview" />
-//                     <button 
-//                       type="button" 
-//                       className="remove-image" 
+//                     <button
+//                       type="button"
+//                       className="remove-image"
 //                       onClick={() => setProfileData(prev => ({
 //                         ...prev,
 //                         firmFields: {
@@ -1015,17 +1013,17 @@
 //                       <polyline points="9 22 9 12 15 12 15 22"></polyline>
 //                     </svg>
 //                     <span>Upload Logo</span>
-//                     <input 
-//                       type="file" 
-//                       accept="image/*" 
-//                       onChange={(e) => handleFileUpload(e, 'firmLogo')} 
+//                     <input
+//                       type="file"
+//                       accept="image/*"
+//                       onChange={(e) => handleFileUpload(e, 'firmLogo')}
 //                     />
 //                   </div>
 //                 )}
 //               </div>
 //               <p className="input-description">Optional: Upload your firm's logo</p>
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label htmlFor="websiteUrl">Website URL</label>
 //               <input
@@ -1037,7 +1035,7 @@
 //                 placeholder="e.g. https://yourfirm.com"
 //               />
 //             </div>
-            
+
 //             <div className="form-section">
 //             <h3>Social Media Presence</h3>
 //               <div className="form-row">
@@ -1052,7 +1050,7 @@
 //                     placeholder="e.g. https://linkedin.com/company/yourfirm"
 //                   />
 //                 </div>
-                
+
 //                 <div className="form-group">
 //                   <label htmlFor="barAssociation">Bar Association URL</label>
 //                   <input
@@ -1065,7 +1063,7 @@
 //                   />
 //                 </div>
 //               </div>
-              
+
 //               <div className="form-row">
 //                 <div className="form-group">
 //                   <label htmlFor="numberOfAttorneys">Number of Attorneys*</label>
@@ -1083,7 +1081,7 @@
 //                   )}
 //                 </div>
 //               </div>
-            
+
 //             <div className="form-group">
 //               <label htmlFor="acceptingNewClients" className="checkbox-label">
 //                 <input
@@ -1096,7 +1094,7 @@
 //                 <span>Currently accepting new clients</span>
 //               </label>
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label>Legal Practice Areas</label>
 //               <div className="checkbox-grid">
@@ -1113,7 +1111,7 @@
 //                 ))}
 //               </div>
 //             </div>
-            
+
 //             <div className="form-group">
 //               <label>Accepted Payment Methods</label>
 //               <div className="checkbox-grid">
@@ -1130,9 +1128,9 @@
 //                 ))}
 //               </div>
 //             </div>
-            
+
 //             {errors.submit && <div className="error-message error-banner">{errors.submit}</div>}
-            
+
 //             <div className="form-buttons">
 //               <motion.button
 //                 type="button"
@@ -1143,7 +1141,7 @@
 //               >
 //                 Back
 //               </motion.button>
-              
+
 //               <motion.button
 //                 type="button"
 //                 className="btn btn-primary"
@@ -1160,7 +1158,7 @@
 //         );
 //       }
 //     }
-    
+
 //     // Default return if no conditions are met
 //     return null;
 //   };
@@ -1180,7 +1178,7 @@
 //               <span>Professional Details</span>
 //             </div>
 //           </div>
-          
+
 //           <AnimatePresence mode="wait">
 //             {renderForm()}
 //           </AnimatePresence>

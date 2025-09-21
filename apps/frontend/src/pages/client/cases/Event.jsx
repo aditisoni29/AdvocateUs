@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Calendar, MapPin, User, Clock, Filter, Search, ChevronLeft, FileText,
-  Video, Users, AlertCircle
+  Calendar,
+  MapPin,
+  User,
+  Clock,
+  Filter,
+  Search,
+  ChevronLeft,
+  FileText,
+  Video,
+  Users,
+  AlertCircle,
 } from 'lucide-react';
 
 // Inline style definitions
@@ -184,7 +193,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    color
+    color,
   }),
   statsText: {
     marginLeft: '1rem',
@@ -217,10 +226,10 @@ const styles = {
       status === 'Upcoming'
         ? '#3B82F6'
         : status === 'Completed'
-        ? '#22C55E'
-        : status === 'Missed'
-        ? '#EF4444'
-        : '#D1D5DB'
+          ? '#22C55E'
+          : status === 'Missed'
+            ? '#EF4444'
+            : '#D1D5DB'
     }`,
     marginBottom: '1.5rem',
     display: 'flex',
@@ -233,38 +242,53 @@ const styles = {
     display: 'flex',
     justifyContent: 'space-between',
     marginBottom: '1rem',
-    gap: '1rem'
+    gap: '1rem',
   },
   cardTitleRow: {
     display: 'flex',
     alignItems: 'center',
-    gap: '0.75rem'
+    gap: '0.75rem',
   },
   cardIconBox: (type) => ({
     padding: '0.5rem',
     borderRadius: '0.5rem',
-    border: '1.5px solid ' + (
-      type === 'Hearing' ? '#DDD6FE' :
-      type === 'Meeting' ? '#BFDBFE' :
-      type === 'Submission' ? '#FED7AA' : '#E5E7EB'
-    ),
-    background: (
-      type === 'Hearing' ? '#F5F3FF' :
-      type === 'Meeting' ? '#EFF6FF' :
-      type === 'Submission' ? '#FFFBEB' : '#F3F4F6'
-    ),
-    color: (
-      type === 'Hearing' ? '#7C3AED' :
-      type === 'Meeting' ? '#2563EB' :
-      type === 'Submission' ? '#F59E42' : '#6B7280'
-    )
+    border:
+      '1.5px solid ' +
+      (type === 'Hearing'
+        ? '#DDD6FE'
+        : type === 'Meeting'
+          ? '#BFDBFE'
+          : type === 'Submission'
+            ? '#FED7AA'
+            : '#E5E7EB'),
+    background:
+      type === 'Hearing'
+        ? '#F5F3FF'
+        : type === 'Meeting'
+          ? '#EFF6FF'
+          : type === 'Submission'
+            ? '#FFFBEB'
+            : '#F3F4F6',
+    color:
+      type === 'Hearing'
+        ? '#7C3AED'
+        : type === 'Meeting'
+          ? '#2563EB'
+          : type === 'Submission'
+            ? '#F59E42'
+            : '#6B7280',
   }),
   caseRightCol: {
     textAlign: 'right',
     fontSize: '0.98rem',
     minWidth: '130px',
   },
-  caseId: { color: '#6B7280', marginBottom: '0.25rem', fontSize: '0.977rem', ...themeFont },
+  caseId: {
+    color: '#6B7280',
+    marginBottom: '0.25rem',
+    fontSize: '0.977rem',
+    ...themeFont,
+  },
   eventType: { color: '#9CA3AF', fontSize: '0.87rem', ...themeFont },
   cardInfoRow: {
     display: 'flex',
@@ -273,15 +297,30 @@ const styles = {
     marginBottom: '0.8rem',
     ...themeFont,
   },
-  iconInfo: { width: '1rem', height: '1rem', color: '#9CA3AF', marginRight: '0.6rem' },
-  lawyerContact: { color: '#6B7280', marginLeft: '0.5rem', fontSize: '0.97rem', ...themeFont },
+  iconInfo: {
+    width: '1rem',
+    height: '1rem',
+    color: '#9CA3AF',
+    marginRight: '0.6rem',
+  },
+  lawyerContact: {
+    color: '#6B7280',
+    marginLeft: '0.5rem',
+    fontSize: '0.97rem',
+    ...themeFont,
+  },
   cardDescription: {
     background: '#F3F4F6',
     borderRadius: '0.5rem',
     padding: '0.85rem',
     marginTop: '1rem',
   },
-  descCaseTitle: { fontWeight: 600, marginBottom: '0.35rem', color: '#1E293B', ...themeFont },
+  descCaseTitle: {
+    fontWeight: 600,
+    marginBottom: '0.35rem',
+    color: '#1E293B',
+    ...themeFont,
+  },
   descText: { fontSize: '0.97rem', color: '#4B5563', ...themeFont },
   badge: (status) => ({
     padding: '0.25rem 0.75rem',
@@ -290,20 +329,22 @@ const styles = {
     borderRadius: '9999px',
     display: 'inline-block',
     marginLeft: '0.7rem',
-    background: status === 'Upcoming'
-      ? '#DBEAFE'
-      : status === 'Completed'
-      ? '#DCFCE7'
-      : status === 'Missed'
-      ? '#FEE2E2'
-      : '#F3F4F6',
-    color: status === 'Upcoming'
-      ? '#1E40AF'
-      : status === 'Completed'
-      ? '#166534'
-      : status === 'Missed'
-      ? '#B91C1C'
-      : '#374151',
+    background:
+      status === 'Upcoming'
+        ? '#DBEAFE'
+        : status === 'Completed'
+          ? '#DCFCE7'
+          : status === 'Missed'
+            ? '#FEE2E2'
+            : '#F3F4F6',
+    color:
+      status === 'Upcoming'
+        ? '#1E40AF'
+        : status === 'Completed'
+          ? '#166534'
+          : status === 'Missed'
+            ? '#B91C1C'
+            : '#374151',
     ...themeFont,
   }),
   listRow: (status) => ({
@@ -312,10 +353,13 @@ const styles = {
     boxShadow: '0 1px 2px rgba(0,0,0,0.07)',
     padding: '1rem',
     borderLeft: `4px solid ${
-      status === 'Upcoming' ? '#3B82F6'
-      : status === 'Completed' ? '#22C55E'
-      : status === 'Missed' ? '#EF4444'
-      : '#D1D5DB'
+      status === 'Upcoming'
+        ? '#3B82F6'
+        : status === 'Completed'
+          ? '#22C55E'
+          : status === 'Missed'
+            ? '#EF4444'
+            : '#D1D5DB'
     }`,
     display: 'flex',
     alignItems: 'center',
@@ -334,21 +378,31 @@ const styles = {
   listIconBox: (type) => ({
     padding: '0.5rem',
     borderRadius: '0.5rem',
-    border: '1.5px solid ' + (
-      type === 'Hearing' ? '#DDD6FE' :
-      type === 'Meeting' ? '#BFDBFE' :
-      type === 'Submission' ? '#FED7AA' : '#E5E7EB'
-    ),
-    background: (
-      type === 'Hearing' ? '#F5F3FF' :
-      type === 'Meeting' ? '#EFF6FF' :
-      type === 'Submission' ? '#FFFBEB' : '#F3F4F6'
-    ),
-    color: (
-      type === 'Hearing' ? '#7C3AED' :
-      type === 'Meeting' ? '#2563EB' :
-      type === 'Submission' ? '#F59E42' : '#6B7280'
-    )
+    border:
+      '1.5px solid ' +
+      (type === 'Hearing'
+        ? '#DDD6FE'
+        : type === 'Meeting'
+          ? '#BFDBFE'
+          : type === 'Submission'
+            ? '#FED7AA'
+            : '#E5E7EB'),
+    background:
+      type === 'Hearing'
+        ? '#F5F3FF'
+        : type === 'Meeting'
+          ? '#EFF6FF'
+          : type === 'Submission'
+            ? '#FFFBEB'
+            : '#F3F4F6',
+    color:
+      type === 'Hearing'
+        ? '#7C3AED'
+        : type === 'Meeting'
+          ? '#2563EB'
+          : type === 'Submission'
+            ? '#F59E42'
+            : '#6B7280',
   }),
   listTitle: {
     fontSize: '1.1rem',
@@ -374,89 +428,94 @@ const styles = {
     minWidth: '140px',
     ...themeFont,
   },
-  listCaseTitle: { fontWeight: 500, color: '#111827', fontSize: '0.987rem', ...themeFont },
+  listCaseTitle: {
+    fontWeight: 500,
+    color: '#111827',
+    fontSize: '0.987rem',
+    ...themeFont,
+  },
   listCaseId: { color: '#6B7280', fontSize: '0.95rem', ...themeFont },
 };
 
 const getDummyData = () => [
   {
     id: 1,
-    title: "Court Hearing - Civil Case",
-    date: "2025-07-20T10:30:00",
-    location: "District Court, Jaipur",
-    caseId: "CIV-2024-001",
-    caseTitle: "Property Dispute Resolution",
-    lawyer: "Adv. Rohan Mehta",
-    lawyerContact: "+91 98765 43210",
-    type: "Hearing",
-    status: "Upcoming",
-    description: "Initial hearing for property dispute case"
+    title: 'Court Hearing - Civil Case',
+    date: '2025-07-20T10:30:00',
+    location: 'District Court, Jaipur',
+    caseId: 'CIV-2024-001',
+    caseTitle: 'Property Dispute Resolution',
+    lawyer: 'Adv. Rohan Mehta',
+    lawyerContact: '+91 98765 43210',
+    type: 'Hearing',
+    status: 'Upcoming',
+    description: 'Initial hearing for property dispute case',
   },
   {
     id: 2,
-    title: "Document Submission Deadline",
-    date: "2025-07-15T15:00:00",
-    location: "Online Submission Portal",
-    caseId: "FAM-2024-003",
-    caseTitle: "Divorce Petition Filing",
-    lawyer: "Adv. Sneha Verma",
-    lawyerContact: "+91 98765 43211",
-    type: "Submission",
-    status: "Completed",
-    description: "Submit required divorce documentation"
+    title: 'Document Submission Deadline',
+    date: '2025-07-15T15:00:00',
+    location: 'Online Submission Portal',
+    caseId: 'FAM-2024-003',
+    caseTitle: 'Divorce Petition Filing',
+    lawyer: 'Adv. Sneha Verma',
+    lawyerContact: '+91 98765 43211',
+    type: 'Submission',
+    status: 'Completed',
+    description: 'Submit required divorce documentation',
   },
   {
     id: 3,
-    title: "Client Consultation Meeting",
-    date: "2025-07-25T14:00:00",
-    location: "Law Office, C-Scheme",
-    caseId: "CIV-2024-001",
-    caseTitle: "Property Dispute Resolution",
-    lawyer: "Adv. Rohan Mehta",
-    lawyerContact: "+91 98765 43210",
-    type: "Meeting",
-    status: "Upcoming",
-    description: "Discuss case strategy and next steps"
+    title: 'Client Consultation Meeting',
+    date: '2025-07-25T14:00:00',
+    location: 'Law Office, C-Scheme',
+    caseId: 'CIV-2024-001',
+    caseTitle: 'Property Dispute Resolution',
+    lawyer: 'Adv. Rohan Mehta',
+    lawyerContact: '+91 98765 43210',
+    type: 'Meeting',
+    status: 'Upcoming',
+    description: 'Discuss case strategy and next steps',
   },
   {
     id: 4,
-    title: "Virtual Court Hearing",
-    date: "2025-06-30T11:00:00",
-    location: "Rajasthan High Court (Virtual)",
-    caseId: "APP-2024-007",
-    caseTitle: "Business License Appeal",
-    lawyer: "Adv. Amit Sharma",
-    lawyerContact: "+91 98765 43212",
-    type: "Hearing",
-    status: "Completed",
-    description: "Appeal hearing for business license rejection"
+    title: 'Virtual Court Hearing',
+    date: '2025-06-30T11:00:00',
+    location: 'Rajasthan High Court (Virtual)',
+    caseId: 'APP-2024-007',
+    caseTitle: 'Business License Appeal',
+    lawyer: 'Adv. Amit Sharma',
+    lawyerContact: '+91 98765 43212',
+    type: 'Hearing',
+    status: 'Completed',
+    description: 'Appeal hearing for business license rejection',
   },
   {
     id: 5,
-    title: "Evidence Submission",
-    date: "2025-08-05T09:00:00",
-    location: "District Court Registry",
-    caseId: "CRM-2024-012",
-    caseTitle: "Criminal Defense Case",
-    lawyer: "Adv. Priya Gupta",
-    lawyerContact: "+91 98765 43213",
-    type: "Submission",
-    status: "Upcoming",
-    description: "Submit additional evidence documents"
+    title: 'Evidence Submission',
+    date: '2025-08-05T09:00:00',
+    location: 'District Court Registry',
+    caseId: 'CRM-2024-012',
+    caseTitle: 'Criminal Defense Case',
+    lawyer: 'Adv. Priya Gupta',
+    lawyerContact: '+91 98765 43213',
+    type: 'Submission',
+    status: 'Upcoming',
+    description: 'Submit additional evidence documents',
   },
   {
     id: 6,
-    title: "Mediation Session",
-    date: "2025-06-15T16:30:00",
-    location: "Mediation Center, Jaipur",
-    caseId: "FAM-2024-003",
-    caseTitle: "Divorce Petition Filing",
-    lawyer: "Adv. Sneha Verma",
-    lawyerContact: "+91 98765 43211",
-    type: "Meeting",
-    status: "Completed",
-    description: "Court-ordered mediation session"
-  }
+    title: 'Mediation Session',
+    date: '2025-06-15T16:30:00',
+    location: 'Mediation Center, Jaipur',
+    caseId: 'FAM-2024-003',
+    caseTitle: 'Divorce Petition Filing',
+    lawyer: 'Adv. Sneha Verma',
+    lawyerContact: '+91 98765 43211',
+    type: 'Meeting',
+    status: 'Completed',
+    description: 'Court-ordered mediation session',
+  },
 ];
 
 // For future API integration (kept here but not called for now!):
@@ -473,9 +532,11 @@ const ClientEvents = () => {
   const events = getDummyData();
 
   // Filtering and sorting
-  const filteredEvents = events.filter(event => {
-    const matchesStatus = filterStatus === 'All' || event.status === filterStatus;
-    const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  const filteredEvents = events.filter((event) => {
+    const matchesStatus =
+      filterStatus === 'All' || event.status === filterStatus;
+    const matchesSearch =
+      event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       event.caseTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
       event.lawyer.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesStatus && matchesSearch;
@@ -498,24 +559,32 @@ const ClientEvents = () => {
       month: 'long',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     };
 
     const formattedDate = date.toLocaleDateString('en-IN', options);
     const isToday = date.toDateString() === now.toDateString();
-    const isTomorrow = date.toDateString() === new Date(now.getTime() + 24 * 60 * 60 * 1000).toDateString();
+    const isTomorrow =
+      date.toDateString() ===
+      new Date(now.getTime() + 24 * 60 * 60 * 1000).toDateString();
 
-    if (isToday) return `Today, ${date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
-    if (isTomorrow) return `Tomorrow, ${date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
+    if (isToday)
+      return `Today, ${date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
+    if (isTomorrow)
+      return `Tomorrow, ${date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
     return formattedDate;
   };
 
   const getEventIcon = (type) => {
     switch (type) {
-      case 'Hearing': return <Video style={{ width: '1.2em', height: '1.2em' }}/>;
-      case 'Meeting': return <Users style={{ width: '1.2em', height: '1.2em' }}/>;
-      case 'Submission': return <FileText style={{ width: '1.2em', height: '1.2em' }}/>;
-      default: return <Calendar style={{ width: '1.2em', height: '1.2em' }}/>;
+      case 'Hearing':
+        return <Video style={{ width: '1.2em', height: '1.2em' }} />;
+      case 'Meeting':
+        return <Users style={{ width: '1.2em', height: '1.2em' }} />;
+      case 'Submission':
+        return <FileText style={{ width: '1.2em', height: '1.2em' }} />;
+      default:
+        return <Calendar style={{ width: '1.2em', height: '1.2em' }} />;
     }
   };
 
@@ -527,7 +596,16 @@ const ClientEvents = () => {
             {getEventIcon(event.type)}
           </div>
           <div>
-            <h3 style={{fontSize: '1.14rem', fontWeight: 600, color: '#111827', ...themeFont}}>{event.title}</h3>
+            <h3
+              style={{
+                fontSize: '1.14rem',
+                fontWeight: 600,
+                color: '#111827',
+                ...themeFont,
+              }}
+            >
+              {event.title}
+            </h3>
             <span style={styles.badge(event.status)}>{event.status}</span>
           </div>
         </div>
@@ -539,16 +617,16 @@ const ClientEvents = () => {
 
       <div>
         <div style={styles.cardInfoRow}>
-          <Calendar style={styles.iconInfo}/>
-          <span style={{fontWeight: 500}}>{formatDate(event.date)}</span>
+          <Calendar style={styles.iconInfo} />
+          <span style={{ fontWeight: 500 }}>{formatDate(event.date)}</span>
         </div>
         <div style={styles.cardInfoRow}>
-          <MapPin style={styles.iconInfo}/>
+          <MapPin style={styles.iconInfo} />
           <span>{event.location}</span>
         </div>
         <div style={styles.cardInfoRow}>
-          <User style={styles.iconInfo}/>
-          <span style={{fontWeight: 500}}>{event.lawyer}</span>
+          <User style={styles.iconInfo} />
+          <span style={{ fontWeight: 500 }}>{event.lawyer}</span>
           <span style={styles.lawyerContact}>{event.lawyerContact}</span>
         </div>
         <div style={styles.cardDescription}>
@@ -565,22 +643,24 @@ const ClientEvents = () => {
         <div style={styles.listIconBox(event.type)}>
           {getEventIcon(event.type)}
         </div>
-        <div style={{width: '100%', minWidth: 0}}>
-          <div style={{display: 'flex', alignItems: 'center'}}>
+        <div style={{ width: '100%', minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center' }}>
             <div style={styles.listTitle}>{event.title}</div>
             <span style={styles.badge(event.status)}>{event.status}</span>
           </div>
           <div style={styles.listInfoRow}>
-            <span style={{display: 'flex', alignItems: 'center'}}>
-              <Calendar style={{width: '1em', height: '1em', marginRight: 3}}/>
+            <span style={{ display: 'flex', alignItems: 'center' }}>
+              <Calendar
+                style={{ width: '1em', height: '1em', marginRight: 3 }}
+              />
               {formatDate(event.date)}
             </span>
-            <span style={{display: 'flex', alignItems: 'center'}}>
-              <MapPin style={{width: '1em', height: '1em', marginRight: 3}}/>
+            <span style={{ display: 'flex', alignItems: 'center' }}>
+              <MapPin style={{ width: '1em', height: '1em', marginRight: 3 }} />
               {event.location}
             </span>
-            <span style={{display: 'flex', alignItems: 'center'}}>
-              <User style={{width: '1em', height: '1em', marginRight: 3}}/>
+            <span style={{ display: 'flex', alignItems: 'center' }}>
+              <User style={{ width: '1em', height: '1em', marginRight: 3 }} />
               {event.lawyer}
             </span>
           </div>
@@ -598,7 +678,7 @@ const ClientEvents = () => {
       <header style={styles.header}>
         <div style={styles.headerContent}>
           <div style={styles.headerLeft}>
-            <button 
+            <button
               style={styles.headerBtn}
               onClick={() => navigate('/dashboard')}
             >
@@ -630,20 +710,20 @@ const ClientEvents = () => {
       <main style={styles.container}>
         <div style={styles.filterRow}>
           <div style={styles.searchWrapper}>
-            <Search style={styles.searchIcon}/>
+            <Search style={styles.searchIcon} />
             <input
               type="text"
               placeholder="Search by case title, event title, or lawyer name..."
               value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
+              onChange={(e) => setSearchTerm(e.target.value)}
               style={styles.searchInput}
             />
           </div>
           <div style={styles.filterSelectWrapper}>
-            <Filter style={styles.filterIcon}/>
+            <Filter style={styles.filterIcon} />
             <select
               value={filterStatus}
-              onChange={e => setFilterStatus(e.target.value)}
+              onChange={(e) => setFilterStatus(e.target.value)}
               style={styles.filterSelect}
             >
               <option value="All">All Events</option>
@@ -656,7 +736,7 @@ const ClientEvents = () => {
 
         <div style={styles.statsGrid}>
           <div style={styles.statsCard}>
-            <div style={styles.statsIcon('#DBEAFE','#2563EB')}>
+            <div style={styles.statsIcon('#DBEAFE', '#2563EB')}>
               <Calendar style={{ width: 24, height: 24 }} />
             </div>
             <div style={styles.statsText}>
@@ -665,13 +745,13 @@ const ClientEvents = () => {
             </div>
           </div>
           <div style={styles.statsCard}>
-            <div style={styles.statsIcon('#FFEDD5','#F59E42')}>
+            <div style={styles.statsIcon('#FFEDD5', '#F59E42')}>
               <Clock style={{ width: 24, height: 24 }} />
             </div>
             <div style={styles.statsText}>
               <div style={styles.statsLabel}>Upcoming</div>
               <div style={styles.statsNumber}>
-                {events.filter(e => e.status === 'Upcoming').length}
+                {events.filter((e) => e.status === 'Upcoming').length}
               </div>
             </div>
           </div>
@@ -682,18 +762,18 @@ const ClientEvents = () => {
             <div style={styles.statsText}>
               <div style={styles.statsLabel}>Completed</div>
               <div style={styles.statsNumber}>
-                {events.filter(e => e.status === 'Completed').length}
+                {events.filter((e) => e.status === 'Completed').length}
               </div>
             </div>
           </div>
           <div style={styles.statsCard}>
-            <div style={styles.statsIcon('#FEE2E2','#EF4444')}>
+            <div style={styles.statsIcon('#FEE2E2', '#EF4444')}>
               <AlertCircle style={{ width: 24, height: 24 }} />
             </div>
             <div style={styles.statsText}>
               <div style={styles.statsLabel}>Missed</div>
               <div style={styles.statsNumber}>
-                {events.filter(e => e.status === 'Missed').length}
+                {events.filter((e) => e.status === 'Missed').length}
               </div>
             </div>
           </div>
@@ -706,46 +786,64 @@ const ClientEvents = () => {
         </div>
 
         {sortedEvents.length === 0 ? (
-          <div style={{
-            background: '#FFFFFF',
-            borderRadius: '0.5rem',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-            padding: '3rem',
-            textAlign: 'center',
-            color: '#374151',
-            ...themeFont,
-          }}>
-            <Calendar style={{
-              width: '4rem',
-              height: '4rem',
-              color: '#E5E7EB',
-              margin: '0 auto 1.5rem'
-            }}/>
-            <div style={{
-              fontSize: '1.15rem',
-              fontWeight: 500,
-              color: '#111827',
-              marginBottom: '0.5rem',
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: '0.5rem',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+              padding: '3rem',
+              textAlign: 'center',
+              color: '#374151',
               ...themeFont,
-            }}>No events found</div>
-            <div style={{ color: '#4B5563', fontSize: '0.97rem', ...themeFont }}>
+            }}
+          >
+            <Calendar
+              style={{
+                width: '4rem',
+                height: '4rem',
+                color: '#E5E7EB',
+                margin: '0 auto 1.5rem',
+              }}
+            />
+            <div
+              style={{
+                fontSize: '1.15rem',
+                fontWeight: 500,
+                color: '#111827',
+                marginBottom: '0.5rem',
+                ...themeFont,
+              }}
+            >
+              No events found
+            </div>
+            <div
+              style={{ color: '#4B5563', fontSize: '0.97rem', ...themeFont }}
+            >
               {searchTerm || filterStatus !== 'All'
                 ? 'Try adjusting your search or filter criteria.'
                 : 'No events have been scheduled yet.'}
             </div>
           </div>
+        ) : viewMode === 'cards' ? (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '1.5rem',
+              maxWidth: 1200,
+              margin: '0 auto',
+            }}
+          >
+            {sortedEvents.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
         ) : (
-          viewMode === 'cards'
-            ? <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', maxWidth: 1200, margin: '0 auto'}}>
-                {sortedEvents.map(event => (
-                  <EventCard key={event.id} event={event}/>
-                ))}
-              </div>
-            : <div>
-                {sortedEvents.map(event => (
-                  <EventRow key={event.id} event={event}/>
-                ))}
-              </div>
+          <div>
+            {sortedEvents.map((event) => (
+              <EventRow key={event.id} event={event} />
+            ))}
+          </div>
         )}
       </main>
     </div>

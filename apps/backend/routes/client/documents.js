@@ -4,8 +4,16 @@ import express from 'express';
 import mongoose from 'mongoose';
 import multer from 'multer';
 
-import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
-import { AuditLog, Document, Folder, WebhookLog } from '../../models/client/index.js';
+import {
+  requireRoles,
+  verifyJwt,
+} from '../../middlewares/auth/auth.middleware.js';
+import {
+  AuditLog,
+  Document,
+  Folder,
+  WebhookLog,
+} from '../../models/client/index.js';
 import Rule from '../../models/client/Rule.js';
 
 const router = express.Router();
@@ -61,8 +69,8 @@ router.get('/:docId/audit-logs', async (req, res, next) => {
     const doc = await Document.findById(docId);
     if (!doc) return res.status(404).json({ message: 'Document not found.' });
 
-    const isOwner  = doc.ownerId.equals(req.user._id);
-    const isShared = doc.sharedWith.some(s => s.userId.equals(req.user._id));
+    const isOwner = doc.ownerId.equals(req.user._id);
+    const isShared = doc.sharedWith.some((s) => s.userId.equals(req.user._id));
     if (!isOwner && !isShared) {
       return res.status(403).json({ message: 'Forbidden.' });
     }
@@ -75,34 +83,30 @@ router.get('/:docId/audit-logs', async (req, res, next) => {
 });
 
 // POST upload a new document
-router.post(
-  '/upload',
-  upload.single('file'),
-  async (req, res, next) => {
-    try {
-      const { folder = 'Personal Docs', tags = [] } = req.body;
-      const file = req.file;
-      if (!(await scanBuffer(file.buffer))) throw new Error('Virus detected');
+router.post('/upload', upload.single('file'), async (req, res, next) => {
+  try {
+    const { folder = 'Personal Docs', tags = [] } = req.body;
+    const file = req.file;
+    if (!(await scanBuffer(file.buffer))) throw new Error('Virus detected');
 
-      const key = `documents/${req.user._id}/${Date.now()}_${file.originalname}`;
-      const url = await uploadToS3(file.buffer, key, file.mimetype);
+    const key = `documents/${req.user._id}/${Date.now()}_${file.originalname}`;
+    const url = await uploadToS3(file.buffer, key, file.mimetype);
 
-      const doc = await Document.create({
-        ownerId: req.user._id,
-        name: file.originalname,
-        url,
-        folder,
-        tags: Array.isArray(tags) ? tags : [tags],
-        type: file.mimetype,
-      });
+    const doc = await Document.create({
+      ownerId: req.user._id,
+      name: file.originalname,
+      url,
+      folder,
+      tags: Array.isArray(tags) ? tags : [tags],
+      type: file.mimetype,
+    });
 
-      await logAudit(req.user._id, doc._id, 'upload', req.ip);
-      res.redirect(`/documents/folders/${encodeURIComponent(folder)}`);
-    } catch (err) {
-      next(err);
-    }
+    await logAudit(req.user._id, doc._id, 'upload', req.ip);
+    res.redirect(`/documents/folders/${encodeURIComponent(folder)}`);
+  } catch (err) {
+    next(err);
   }
-);
+});
 
 // GET list documents in a folder
 router.get('/folders/:folderName', async (req, res, next) => {
@@ -207,8 +211,8 @@ router.get('/:docId/view-url', async (req, res, next) => {
     const doc = await Document.findById(docId);
     if (!doc) return res.status(404).json({ message: 'Not found' });
 
-    const isOwner  = doc.ownerId.equals(req.user._id);
-    const isShared = doc.sharedWith.some(s => s.userId.equals(req.user._id));
+    const isOwner = doc.ownerId.equals(req.user._id);
+    const isShared = doc.sharedWith.some((s) => s.userId.equals(req.user._id));
     if (!isOwner && !isShared) {
       return res.status(403).json({ message: 'Forbidden' });
     }
@@ -232,7 +236,10 @@ router.post('/webhook/email', async (req, res, next) => {
   try {
     // Only the owner can set up email ingestion rules,
     // but ingestion itself runs under service account—skip auth
-    const emailRules = await Rule.find({ ownerId: req.user._id, sourceType: 'email' });
+    const emailRules = await Rule.find({
+      ownerId: req.user._id,
+      sourceType: 'email',
+    });
     let targetFolder = 'Inbox';
     for (const rule of emailRules) {
       if (from.includes(rule.condition)) {
@@ -267,7 +274,7 @@ router.post('/webhook/email', async (req, res, next) => {
         docId: doc._id.toString(),
         filename,
         folder: targetFolder,
-        ownerId: req.user._id
+        ownerId: req.user._id,
       });
       logs.push({ filename, folder: targetFolder });
     }

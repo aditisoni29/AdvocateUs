@@ -17,11 +17,13 @@
 ## Step 2: Configure Your Facebook App
 
 ### Basic Settings
+
 1. In your Facebook App dashboard, go to "Settings" → "Basic"
 2. Add your domain to "App Domains"
 3. Add your site URL to "Privacy Policy URL" (required)
 
 ### Facebook Login Product
+
 1. Go to "Products" → "Facebook Login" → "Settings"
 2. Add your OAuth redirect URIs:
    - `http://localhost:3000` (for development)
@@ -50,16 +52,19 @@ FACEBOOK_APP_SECRET=your_facebook_app_secret_here
 For local development, run your React app with HTTPS:
 
 ### Windows (PowerShell):
+
 ```powershell
 $env:HTTPS="true"; npm start
 ```
 
 ### Windows (Command Prompt):
+
 ```cmd
 set HTTPS=true&&npm start
 ```
 
 ### macOS/Linux:
+
 ```bash
 HTTPS=true npm start
 ```
@@ -105,4 +110,4 @@ HTTPS=true npm start
 1. Set your Facebook App to "Live" mode
 2. Add your production domain to Facebook App settings
 3. Update environment variables for production
-4. Ensure HTTPS is enabled on your production server 
+4. Ensure HTTPS is enabled on your production server

@@ -1,34 +1,51 @@
 import React from 'react';
 import '../../styles/pages/SignupGlobal.css';
-import { LAWYER_STEP2_VALIDATION_RULES, validateForm } from '../../utils/validation';
+import {
+  LAWYER_STEP2_VALIDATION_RULES,
+  validateForm,
+} from '../../utils/validation';
 import CityStateDropdown from '../../components/common/CityStateDropdown';
 
 const specializations = [
-  'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
+  'Criminal',
+  'Civil',
+  'Corporate',
+  'Family',
+  'Tax',
+  'Intellectual Property',
+  'Other',
 ];
 
-const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitting, onSubmit, onBack }) => {
+const SignupLawyerStep2 = ({
+  formData,
+  setFormData,
+  errors,
+  setErrors,
+  isSubmitting,
+  onSubmit,
+  onBack,
+}) => {
   const handleInputChange = (e) => {
     const { name, value, type, files } = e.target;
-    
+
     if (type === 'file') {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        [name]: files[0]
+        [name]: files[0],
       }));
     } else {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        [name]: value
+        [name]: value,
       }));
     }
 
     // Real-time validation for non-file fields
     if (type !== 'file') {
       if (errors[name]) {
-        setErrors(prev => ({
+        setErrors((prev) => ({
           ...prev,
-          [name]: ''
+          [name]: '',
         }));
       }
     }
@@ -38,27 +55,33 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
     const { name } = e.target;
     if (!LAWYER_STEP2_VALIDATION_RULES[name]) return;
 
-    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: LAWYER_STEP2_VALIDATION_RULES[name] });
+    const fieldErrors = validateForm(
+      { [name]: formData[name] },
+      { [name]: LAWYER_STEP2_VALIDATION_RULES[name] }
+    );
 
     if (fieldErrors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: fieldErrors[name]
+        [name]: fieldErrors[name],
       }));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     try {
       // Validate Step 2 form
-      const validationErrors = validateForm(formData, LAWYER_STEP2_VALIDATION_RULES);
+      const validationErrors = validateForm(
+        formData,
+        LAWYER_STEP2_VALIDATION_RULES
+      );
       if (Object.keys(validationErrors).length) {
         setErrors(validationErrors);
         return;
       }
-      
+
       setErrors({});
       await onSubmit(e);
     } catch (error) {
@@ -69,85 +92,117 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
   return (
     <div className="signup-form-outer-center">
       <div className="signup-form-wrapper">
-        
-        <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#6b7280', fontWeight: 500, fontSize: 16 }}>
+        <p
+          className="signup-desc"
+          style={{
+            textAlign: 'center',
+            marginBottom: 24,
+            color: '#6b7280',
+            fontWeight: 500,
+            fontSize: 16,
+          }}
+        >
           Enter your professional details to complete your registration.
         </p>
-        
+
         <form onSubmit={handleSubmit} className="signup-form-main">
           <div>
-            <label className="signup-label-main">Upload Bar Council ID <span style={{color:'red'}}>*</span></label>
-            <input 
+            <label className="signup-label-main">
+              Upload Bar Council ID <span style={{ color: 'red' }}>*</span>
+            </label>
+            <input
               className="signup-input-main"
-              type="file" 
+              type="file"
               name="barIdFile"
-              accept="image/jpeg,image/png,application/pdf" 
+              accept="image/jpeg,image/png,application/pdf"
               onChange={handleInputChange}
               required
             />
-            {errors.barIdFile && <div className="signup-error-main">{errors.barIdFile}</div>}
+            {errors.barIdFile && (
+              <div className="signup-error-main">{errors.barIdFile}</div>
+            )}
           </div>
-          
+
           <div>
-            <label className="signup-label-main">Years of Experience <span style={{color:'red'}}>*</span></label>
-            <input 
+            <label className="signup-label-main">
+              Years of Experience <span style={{ color: 'red' }}>*</span>
+            </label>
+            <input
               className={`signup-input-main ${errors.years ? 'signup-input-error' : ''}`}
-              type="number" 
+              type="number"
               name="years"
-              min="0" 
+              min="0"
               max="50"
-              value={formData.years} 
+              value={formData.years}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
+              required
               placeholder="Enter years of experience"
             />
-            {errors.years && <div className="signup-error-main">{errors.years}</div>}
+            {errors.years && (
+              <div className="signup-error-main">{errors.years}</div>
+            )}
           </div>
-          
+
           <div>
-            <label className="signup-label-main">Specialization <span style={{color:'red'}}>*</span></label>
-            <select 
+            <label className="signup-label-main">
+              Specialization <span style={{ color: 'red' }}>*</span>
+            </label>
+            <select
               className={`signup-input-main ${errors.specialization ? 'signup-input-error' : ''}`}
               name="specialization"
-              value={formData.specialization} 
+              value={formData.specialization}
               onChange={handleInputChange}
               onBlur={handleBlur}
               required
             >
               <option value="">Select specialization</option>
-              {specializations.map(spec => <option key={spec} value={spec}>{spec}</option>)}
+              {specializations.map((spec) => (
+                <option key={spec} value={spec}>
+                  {spec}
+                </option>
+              ))}
             </select>
-            {errors.specialization && <div className="signup-error-main">{errors.specialization}</div>}
+            {errors.specialization && (
+              <div className="signup-error-main">{errors.specialization}</div>
+            )}
           </div>
-          
+
           <div>
-            <label className="signup-label-main">City / State <span style={{color:'red'}}>*</span></label>
+            <label className="signup-label-main">
+              City / State <span style={{ color: 'red' }}>*</span>
+            </label>
             <CityStateDropdown
               value={formData.cityState}
               onChange={handleInputChange}
               onBlur={handleBlur}
               error={errors.cityState}
             />
-            {errors.cityState && <div className="signup-error-main">{errors.cityState}</div>}
+            {errors.cityState && (
+              <div className="signup-error-main">{errors.cityState}</div>
+            )}
           </div>
-          
+
           <div>
-            <label className="signup-label-main">Upload Profile Picture <span style={{color:'red'}}>*</span></label>
-            <input 
+            <label className="signup-label-main">
+              Upload Profile Picture <span style={{ color: 'red' }}>*</span>
+            </label>
+            <input
               className="signup-input-main"
-              type="file" 
+              type="file"
               name="idProof"
-              accept="image/jpeg,image/png,application/pdf" 
+              accept="image/jpeg,image/png,application/pdf"
               onChange={handleInputChange}
               required
             />
-            {errors.idProof && <div className="signup-error-main">{errors.idProof}</div>}
+            {errors.idProof && (
+              <div className="signup-error-main">{errors.idProof}</div>
+            )}
           </div>
-          
+
           <div style={{ display: 'flex', gap: '12px', marginTop: 16 }}>
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={onBack}
               className="btn btn-secondary"
               style={{ flex: 1 }}
@@ -155,8 +210,8 @@ const SignupLawyerStep2 = ({ formData, setFormData, errors, setErrors, isSubmitt
             >
               Back
             </button>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn btn-primary"
               style={{ flex: 2 }}
               disabled={isSubmitting}

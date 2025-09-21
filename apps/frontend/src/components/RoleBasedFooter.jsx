@@ -23,4 +23,4 @@ const RoleBasedFooter = () => {
   }
 };
 
-export default RoleBasedFooter; 
+export default RoleBasedFooter;

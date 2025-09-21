@@ -5,7 +5,6 @@ import AU_Logo from '../../../../assets/images/AU-Logo.png';
 import { useAuth } from '../../../../context/AuthContext';
 import './signup.css';
 
-
 const SignUp = () => {
   const navigate = useNavigate();
   const { signup, loading, error: authError } = useAuth();
@@ -13,7 +12,7 @@ const SignUp = () => {
     name: '',
     email: '',
     phone: '',
-    password: '', 
+    password: '',
     idProof: null,
     agreeTerms: false,
   });
@@ -39,14 +38,18 @@ const SignUp = () => {
     // Validate email
     if (!formDataToValidate.email.trim()) {
       newErrors.email = 'Email is required';
-    } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(formDataToValidate.email)) {
+    } else if (
+      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(formDataToValidate.email)
+    ) {
       newErrors.email = 'Invalid email address';
     }
 
     // Validate phone
     if (!formDataToValidate.phone.trim()) {
       newErrors.phone = 'Phone number is required';
-    } else if (!/^\d{10}$/i.test(formDataToValidate.phone.replace(/[^0-9]/g, ''))) {
+    } else if (
+      !/^\d{10}$/i.test(formDataToValidate.phone.replace(/[^0-9]/g, ''))
+    ) {
       newErrors.phone = 'Phone number must be 10 digits';
     }
 
@@ -55,7 +58,9 @@ const SignUp = () => {
       newErrors.password = 'Password is required';
     } else if (formDataToValidate.password.length < 8) {
       newErrors.password = 'Password must be at least 8 characters';
-    } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formDataToValidate.password)) {
+    } else if (
+      !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formDataToValidate.password)
+    ) {
       newErrors.password =
         'Password must contain at least one uppercase letter, one lowercase letter, and one number';
     }
@@ -65,7 +70,11 @@ const SignUp = () => {
       newErrors.idProof = 'ID proof is required';
     } else if (formDataToValidate.idProof.size > 5 * 1024 * 1024) {
       newErrors.idProof = 'File size must be less than 5MB';
-    } else if (!['image/jpeg', 'image/png', 'application/pdf'].includes(formDataToValidate.idProof.type)) {
+    } else if (
+      !['image/jpeg', 'image/png', 'application/pdf'].includes(
+        formDataToValidate.idProof.type
+      )
+    ) {
       newErrors.idProof = 'Only JPEG, PNG and PDF files are allowed';
     }
 
@@ -80,9 +89,9 @@ const SignUp = () => {
   }, []);
 
   const handleChange = useCallback(
-    e => {
+    (e) => {
       const { name, value, type, checked, files } = e.target;
-      
+
       let newValue = type === 'checkbox' ? checked : value;
       let newFile = null;
 
@@ -102,7 +111,7 @@ const SignUp = () => {
         }
       }
 
-      setFormData(prev => {
+      setFormData((prev) => {
         const updatedFormData = {
           ...prev,
           [name]: newValue,
@@ -110,29 +119,32 @@ const SignUp = () => {
 
         // Perform inline validation for password field if it changes
         if (name === 'password') {
-           setErrors(prevErrors => {
-              const updatedErrors = { ...prevErrors };
-              const currentPassword = updatedFormData.password;
+          setErrors((prevErrors) => {
+            const updatedErrors = { ...prevErrors };
+            const currentPassword = updatedFormData.password;
 
-               if (!currentPassword) {
-                 updatedErrors.password = 'Password is required';
-               } else if (currentPassword.length < 8) {
-                 updatedErrors.password = 'Password must be at least 8 characters';
-               } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(currentPassword)) {
-                  updatedErrors.password = 'Password must contain at least one uppercase letter, one lowercase letter, and one number';
-               } else {
-                 delete updatedErrors.password;
-               }
-               // Clear error when field is being edited if it now passes
-               if (!updatedErrors[name] && prevErrors[name]) {
-                  delete updatedErrors[name];
-               }
-              return updatedErrors;
-            });
+            if (!currentPassword) {
+              updatedErrors.password = 'Password is required';
+            } else if (currentPassword.length < 8) {
+              updatedErrors.password = 'Password must be at least 8 characters';
+            } else if (
+              !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(currentPassword)
+            ) {
+              updatedErrors.password =
+                'Password must contain at least one uppercase letter, one lowercase letter, and one number';
+            } else {
+              delete updatedErrors.password;
+            }
+            // Clear error when field is being edited if it now passes
+            if (!updatedErrors[name] && prevErrors[name]) {
+              delete updatedErrors[name];
+            }
+            return updatedErrors;
+          });
         }
-         // Clear other errors when field is being edited
+        // Clear other errors when field is being edited
         else if (errors[name]) {
-           setErrors(prev => ({ ...prev, [name]: '' }));
+          setErrors((prev) => ({ ...prev, [name]: '' }));
         }
 
         return updatedFormData;
@@ -141,7 +153,7 @@ const SignUp = () => {
     [errors] // formData is no longer needed here as we use updatedFormData
   );
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError('');
 
@@ -161,7 +173,7 @@ const SignUp = () => {
       data.append('idProof', formData.idProof);
       data.append('agreeTerms', formData.agreeTerms ? 'true' : 'false');
       await signup(data);
-      console.log("Signed up successfully:", user);
+      console.log('Signed up successfully:', user);
       navigate('/dashboard');
     } catch (error) {
       setGeneralError(error.message || 'Registration failed.');
@@ -173,9 +185,18 @@ const SignUp = () => {
       <div className="signup-content">
         <div
           className="signup-brand"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', marginBottom: '1.5rem' }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.7rem',
+            marginBottom: '1.5rem',
+          }}
         >
-          <img src={AU_Logo} alt="AdvocateUs Logo" style={{ width: '48px', height: '48px' }} />
+          <img
+            src={AU_Logo}
+            alt="AdvocateUs Logo"
+            style={{ width: '48px', height: '48px' }}
+          />
           <span
             style={{
               fontFamily: 'Cormorant Garamond, serif',
@@ -196,7 +217,9 @@ const SignUp = () => {
 
         <form onSubmit={handleSubmit} className="signup-form">
           {(submitError || authError) && (
-            <div className="error-message global-error">{submitError || authError}</div>
+            <div className="error-message global-error">
+              {submitError || authError}
+            </div>
           )}
 
           {generalError && (
@@ -315,7 +338,9 @@ const SignUp = () => {
                 <img src={filePreview} alt="ID Proof Preview" />
               </div>
             )}
-            <div className="file-instructions">Upload a clear image (JPG, PNG) or PDF (max 5MB)</div>
+            <div className="file-instructions">
+              Upload a clear image (JPG, PNG) or PDF (max 5MB)
+            </div>
             {errors.idProof && (
               <div className="error-message" id="id-proof-error" role="alert">
                 {errors.idProof}

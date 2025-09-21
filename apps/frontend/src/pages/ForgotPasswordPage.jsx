@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { validateForm, FORGOT_PASSWORD_VALIDATION_RULES } from '../utils/validation';
+import {
+  validateForm,
+  FORGOT_PASSWORD_VALIDATION_RULES,
+} from '../utils/validation';
 import '../styles/pages/auth.css';
 
 const ForgotPasswordPage = () => {
   const [formData, setFormData] = useState({
-    email: ''
+    email: '',
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -12,28 +15,31 @@ const ForgotPasswordPage = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
-    
+
     // Clear error for this field when user starts typing
     if (errors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: ''
+        [name]: '',
       }));
     }
   };
 
   const handleBlur = (e) => {
     const { name } = e.target;
-    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: FORGOT_PASSWORD_VALIDATION_RULES[name] });
-    
+    const fieldErrors = validateForm(
+      { [name]: formData[name] },
+      { [name]: FORGOT_PASSWORD_VALIDATION_RULES[name] }
+    );
+
     if (fieldErrors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: fieldErrors[name]
+        [name]: fieldErrors[name],
       }));
     }
   };
@@ -41,16 +47,19 @@ const ForgotPasswordPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     // Validate all fields
-    const validationErrors = validateForm(formData, FORGOT_PASSWORD_VALIDATION_RULES);
-    
+    const validationErrors = validateForm(
+      formData,
+      FORGOT_PASSWORD_VALIDATION_RULES
+    );
+
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setIsSubmitting(false);
       return;
     }
-    
+
     setErrors({});
     setMessage('OTP sent to your email (mock).');
     // TODO: Implement send OTP logic
@@ -64,25 +73,22 @@ const ForgotPasswordPage = () => {
       <form onSubmit={handleSubmit}>
         <div>
           <label>Email</label>
-          <input 
-            type="email" 
+          <input
+            type="email"
             name="email"
-            value={formData.email} 
+            value={formData.email}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            required 
+            required
             className={errors.email ? 'error' : ''}
             placeholder="Enter your email address"
           />
           {errors.email && <div className="error">{errors.email}</div>}
         </div>
-        
+
         {message && <div className="message">{message}</div>}
-        
-        <button 
-          type="submit"
-          disabled={isSubmitting}
-        >
+
+        <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Sending OTP...' : 'Send OTP'}
         </button>
       </form>
@@ -90,4 +96,4 @@ const ForgotPasswordPage = () => {
   );
 };
 
-export default ForgotPasswordPage; 
+export default ForgotPasswordPage;

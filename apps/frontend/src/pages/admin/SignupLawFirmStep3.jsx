@@ -2,16 +2,33 @@
 
 import React, { useState } from 'react';
 import '../../styles/pages/SignupGlobal.css';
-import { LAW_FIRM_STEP3_VALIDATION_RULES, validateForm } from '../../utils/validation';
+import {
+  LAW_FIRM_STEP3_VALIDATION_RULES,
+  validateForm,
+} from '../../utils/validation';
 
 const specializations = [
-  'Criminal', 'Civil', 'Corporate', 'Family', 'Tax', 'Intellectual Property', 'Other'
+  'Criminal',
+  'Civil',
+  'Corporate',
+  'Family',
+  'Tax',
+  'Intellectual Property',
+  'Other',
 ];
 
-function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors, isSubmitting, onSubmit, onBack }) {
+function SignupLawFirmStep3({
+  formData = {},
+  setFormData,
+  errors = {},
+  setErrors,
+  isSubmitting,
+  onSubmit,
+  onBack,
+}) {
   const [fileNames, setFileNames] = useState({
     barIdFile: '',
-    idProof: ''
+    idProof: '',
   });
 
   const handleInputChange = (e) => {
@@ -23,54 +40,54 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
         // Validate file type
         const validTypes = ['image/jpeg', 'image/png', 'application/pdf'];
         if (!validTypes.includes(file.type)) {
-          setErrors(prev => ({
+          setErrors((prev) => ({
             ...prev,
-            [name]: 'Invalid file type. Please upload a JPG, PNG or PDF file.'
+            [name]: 'Invalid file type. Please upload a JPG, PNG or PDF file.',
           }));
           return;
         }
 
         // Validate file size (5MB)
         if (file.size > 5 * 1024 * 1024) {
-          setErrors(prev => ({
+          setErrors((prev) => ({
             ...prev,
-            [name]: 'File is too large. Maximum size is 5MB.'
+            [name]: 'File is too large. Maximum size is 5MB.',
           }));
           return;
         }
 
-        setFormData(prev => ({
+        setFormData((prev) => ({
           ...prev,
-          [name]: file
+          [name]: file,
         }));
-        setFileNames(prev => ({
+        setFileNames((prev) => ({
           ...prev,
-          [name]: file.name
+          [name]: file.name,
         }));
 
         // Clear any previous errors
         if (errors[name]) {
-          setErrors(prev => ({
+          setErrors((prev) => ({
             ...prev,
-            [name]: ''
+            [name]: '',
           }));
         }
       }
     } else {
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
-        [name]: value
+        [name]: value,
       }));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Validate required fields
     const requiredFields = ['years', 'specialization'];
-    const missingFields = requiredFields.filter(field => !formData[field]);
-    
+    const missingFields = requiredFields.filter((field) => !formData[field]);
+
     // Validate files
     if (!formData.barIdFile) {
       missingFields.push('barIdFile');
@@ -80,19 +97,22 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
     }
 
     if (missingFields.length > 0) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        ...missingFields.reduce((acc, field) => ({
-          ...acc,
-          [field]: 'This field is required'
-        }), {})
+        ...missingFields.reduce(
+          (acc, field) => ({
+            ...acc,
+            [field]: 'This field is required',
+          }),
+          {}
+        ),
       }));
       return;
     }
 
     // Create FormData object
     const formDataToSend = new FormData();
-    Object.keys(formData).forEach(key => {
+    Object.keys(formData).forEach((key) => {
       if (key === 'barIdFile' || key === 'idProof') {
         if (formData[key] instanceof File) {
           formDataToSend.append(key, formData[key]);
@@ -106,9 +126,9 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
       await onSubmit(formDataToSend);
     } catch (error) {
       console.error('Form submission error:', error);
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        submit: error.message || 'An error occurred during submission'
+        submit: error.message || 'An error occurred during submission',
       }));
     }
   };
@@ -116,8 +136,16 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
   return (
     <div className="signup-form-outer-center">
       <div className="signup-form-wrapper">
-        
-        <p className="signup-desc" style={{ textAlign: 'center', marginBottom: 24, color: '#6b7280', fontWeight: 500, fontSize: 16 }}>
+        <p
+          className="signup-desc"
+          style={{
+            textAlign: 'center',
+            marginBottom: 24,
+            color: '#6b7280',
+            fontWeight: 500,
+            fontSize: 16,
+          }}
+        >
           Enter professional details to complete your law firm registration.
         </p>
 
@@ -138,8 +166,19 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
               />
               <label htmlFor="barIdFile" className="file-upload-button">
                 <div className="file-upload-content">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="upload-icon"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                    />
                   </svg>
                   <span className="file-name">
                     {fileNames.barIdFile || 'Choose Bar ID File'}
@@ -148,11 +187,14 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
               </label>
               {fileNames.barIdFile && (
                 <div className="file-preview">
-                  <span className="file-selected">✓ File selected:</span> {fileNames.barIdFile}
+                  <span className="file-selected">✓ File selected:</span>{' '}
+                  {fileNames.barIdFile}
                 </div>
               )}
             </div>
-            {errors.barIdFile && <div className="signup-error-main">{errors.barIdFile}</div>}
+            {errors.barIdFile && (
+              <div className="signup-error-main">{errors.barIdFile}</div>
+            )}
             <div className="file-format-hint">
               Accepted formats: JPG, PNG, PDF (max 5MB)
             </div>
@@ -173,7 +215,9 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
               onChange={handleInputChange}
               required
             />
-            {errors.years && <div className="signup-error-main">{errors.years}</div>}
+            {errors.years && (
+              <div className="signup-error-main">{errors.years}</div>
+            )}
           </div>
 
           {/* Specialization */}
@@ -189,11 +233,15 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
               required
             >
               <option value="">Select specialization</option>
-              {specializations.map(spec => (
-                <option key={spec} value={spec}>{spec}</option>
+              {specializations.map((spec) => (
+                <option key={spec} value={spec}>
+                  {spec}
+                </option>
               ))}
             </select>
-            {errors.specialization && <div className="signup-error-main">{errors.specialization}</div>}
+            {errors.specialization && (
+              <div className="signup-error-main">{errors.specialization}</div>
+            )}
           </div>
 
           {/* ID Proof Upload - Updated UI */}
@@ -212,8 +260,19 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
               />
               <label htmlFor="idProof" className="file-upload-button">
                 <div className="file-upload-content">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="upload-icon"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                    />
                   </svg>
                   <span className="file-name">
                     {fileNames.idProof || 'Choose ID Proof File'}
@@ -222,18 +281,27 @@ function SignupLawFirmStep3({ formData = {}, setFormData, errors = {}, setErrors
               </label>
               {fileNames.idProof && (
                 <div className="file-preview">
-                  <span className="file-selected">✓ File selected:</span> {fileNames.idProof}
+                  <span className="file-selected">✓ File selected:</span>{' '}
+                  {fileNames.idProof}
                 </div>
               )}
             </div>
-            {errors.idProof && <div className="signup-error-main">{errors.idProof}</div>}
+            {errors.idProof && (
+              <div className="signup-error-main">{errors.idProof}</div>
+            )}
             <div className="file-format-hint">
               Accepted formats: JPG, PNG, PDF (max 5MB)
             </div>
           </div>
 
           {/* Submit buttons remain the same */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginTop: 16,
+            }}
+          >
             <button
               type="button"
               className="btn btn-secondary btn-large"

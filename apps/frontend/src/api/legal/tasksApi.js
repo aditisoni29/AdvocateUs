@@ -11,8 +11,8 @@ const tasksApi = {
     try {
       const response = await axios.get(`${BASE_URL}/tasks`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`
-        }
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
+        },
       });
       return response.data;
     } catch (error) {
@@ -26,8 +26,8 @@ const tasksApi = {
     try {
       const response = await axios.get(`${BASE_URL}/tasks/${taskId}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`
-        }
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
+        },
       });
       return response.data;
     } catch (error) {
@@ -42,8 +42,8 @@ const tasksApi = {
       const response = await axios.post(`${BASE_URL}/tasks`, taskData, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-          'Content-Type': 'application/json'
-        }
+          'Content-Type': 'application/json',
+        },
       });
       return response.data;
     } catch (error) {
@@ -55,12 +55,16 @@ const tasksApi = {
   // Update an existing task
   updateTask: async (taskId, taskData) => {
     try {
-      const response = await axios.put(`${BASE_URL}/tasks/${taskId}`, taskData, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-          'Content-Type': 'application/json'
+      const response = await axios.put(
+        `${BASE_URL}/tasks/${taskId}`,
+        taskData,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('authToken')}`,
+            'Content-Type': 'application/json',
+          },
         }
-      });
+      );
       return response.data;
     } catch (error) {
       console.error(`Error updating task with ID ${taskId}:`, error);
@@ -71,15 +75,22 @@ const tasksApi = {
   // Toggle task completion status
   toggleTaskCompletion: async (taskId, isCompleted) => {
     try {
-      const response = await axios.patch(`${BASE_URL}/tasks/${taskId}/toggle`, { completed: isCompleted }, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-          'Content-Type': 'application/json'
+      const response = await axios.patch(
+        `${BASE_URL}/tasks/${taskId}/toggle`,
+        { completed: isCompleted },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('authToken')}`,
+            'Content-Type': 'application/json',
+          },
         }
-      });
+      );
       return response.data;
     } catch (error) {
-      console.error(`Error toggling completion for task with ID ${taskId}:`, error);
+      console.error(
+        `Error toggling completion for task with ID ${taskId}:`,
+        error
+      );
       throw error;
     }
   },
@@ -89,8 +100,8 @@ const tasksApi = {
     try {
       const response = await axios.delete(`${BASE_URL}/tasks/${taskId}`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`
-        }
+          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
+        },
       });
       return response.data;
     } catch (error) {
@@ -102,17 +113,20 @@ const tasksApi = {
   // Get priority tasks (for dashboard)
   getPriorityTasks: async (limit = 5) => {
     try {
-      const response = await axios.get(`${BASE_URL}/tasks/priority?limit=${limit}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`
+      const response = await axios.get(
+        `${BASE_URL}/tasks/priority?limit=${limit}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('authToken')}`,
+          },
         }
-      });
+      );
       return response.data;
     } catch (error) {
       console.error('Error fetching priority tasks:', error);
       throw error;
     }
-  }
+  },
 };
 
 export default tasksApi;

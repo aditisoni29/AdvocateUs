@@ -12,13 +12,15 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 // Facebook token verification function
 const verifyFacebookToken = async (accessToken) => {
   try {
-    const response = await fetch(`https://graph.facebook.com/me?access_token=${accessToken}&fields=id,name,email,picture`);
+    const response = await fetch(
+      `https://graph.facebook.com/me?access_token=${accessToken}&fields=id,name,email,picture`
+    );
     const data = await response.json();
-    
+
     if (data.error) {
       throw new Error('Invalid Facebook token');
     }
-    
+
     return data;
   } catch (error) {
     console.error('Facebook token verification failed:', error);
@@ -29,8 +31,15 @@ const verifyFacebookToken = async (accessToken) => {
 // Input validation helper
 const validateInput = (data, requiredFields) => {
   for (const field of requiredFields) {
-    if (!data[field] || typeof data[field] !== 'string' || data[field].trim() === '') {
-      return { isValid: false, error: `${field} is required and must be a non-empty string` };
+    if (
+      !data[field] ||
+      typeof data[field] !== 'string' ||
+      data[field].trim() === ''
+    ) {
+      return {
+        isValid: false,
+        error: `${field} is required and must be a non-empty string`,
+      };
     }
   }
   return { isValid: true };
@@ -41,59 +50,80 @@ const validateBarCouncilId = (barId) => {
   if (!barId || typeof barId !== 'string' || barId.trim() === '') {
     return { isValid: false, error: 'Bar Council ID is required' };
   }
-  
+
   const trimmedBarId = barId.trim();
-  
+
   // Basic length validation
   if (trimmedBarId.length < 3) {
-    return { isValid: false, error: 'Bar Council ID must be at least 3 characters' };
+    return {
+      isValid: false,
+      error: 'Bar Council ID must be at least 3 characters',
+    };
   }
   if (trimmedBarId.length > 25) {
-    return { isValid: false, error: 'Bar Council ID cannot exceed 25 characters' };
+    return {
+      isValid: false,
+      error: 'Bar Council ID cannot exceed 25 characters',
+    };
   }
-  
+
   // Check for valid characters (letters, numbers, hyphens, underscores, periods, forward slashes)
   if (!/^[A-Za-z0-9\-_\.\/]+$/.test(trimmedBarId)) {
-    return { isValid: false, error: 'Bar Council ID can only contain letters, numbers, hyphens, underscores, periods, and forward slashes' };
+    return {
+      isValid: false,
+      error:
+        'Bar Council ID can only contain letters, numbers, hyphens, underscores, periods, and forward slashes',
+    };
   }
-  
+
   // Check for consecutive special characters
   if (/[\-_\.\/]{2,}/.test(trimmedBarId)) {
-    return { isValid: false, error: 'Bar Council ID cannot contain consecutive special characters' };
+    return {
+      isValid: false,
+      error: 'Bar Council ID cannot contain consecutive special characters',
+    };
   }
-  
+
   // Check for special characters at the beginning or end
   if (/^[\-_\.\/]/.test(trimmedBarId) || /[\-_\.\/]$/.test(trimmedBarId)) {
-    return { isValid: false, error: 'Bar Council ID cannot start or end with special characters' };
+    return {
+      isValid: false,
+      error: 'Bar Council ID cannot start or end with special characters',
+    };
   }
-  
+
   // More flexible validation - allow common patterns
   // Pattern 1: State/Region prefix (2-3 letters) + numbers (e.g., NY12345, CA2023-001)
   const statePattern = /^[A-Z]{2,3}[0-9]{3,8}(?:[\-_]?[0-9]{1,4})?$/;
-  
+
   // Pattern 2: Year prefix + numbers (e.g., 2023-001, 2024/12345)
   const yearPattern = /^[0-9]{4}[\-_\/]?[0-9]{1,6}$/;
-  
+
   // Pattern 3: Letters + numbers + optional suffix (e.g., BAR2023-001, LAW2024/123)
   const mixedPattern = /^[A-Za-z]{2,6}[0-9]{2,6}(?:[\-_\/]?[0-9]{1,4})?$/;
-  
+
   // Pattern 4: Simple alphanumeric with length 6-15 (e.g., ABC123, LAW2024)
   const simplePattern = /^[A-Za-z0-9]{6,15}$/;
-  
+
   // Pattern 5: More flexible pattern for various jurisdictions
   const flexiblePattern = /^[A-Za-z0-9][A-Za-z0-9\-_\.\/]*[A-Za-z0-9]$/;
-  
+
   // If none of the common patterns match, use flexible pattern
-  const isValidFormat = statePattern.test(trimmedBarId) || 
-                       yearPattern.test(trimmedBarId) || 
-                       mixedPattern.test(trimmedBarId) || 
-                       simplePattern.test(trimmedBarId) ||
-                       flexiblePattern.test(trimmedBarId);
-  
+  const isValidFormat =
+    statePattern.test(trimmedBarId) ||
+    yearPattern.test(trimmedBarId) ||
+    mixedPattern.test(trimmedBarId) ||
+    simplePattern.test(trimmedBarId) ||
+    flexiblePattern.test(trimmedBarId);
+
   if (!isValidFormat) {
-    return { isValid: false, error: 'Bar Council ID format appears invalid. Please check your Bar Council ID format.' };
+    return {
+      isValid: false,
+      error:
+        'Bar Council ID format appears invalid. Please check your Bar Council ID format.',
+    };
   }
-  
+
   return { isValid: true };
 };
 
@@ -102,7 +132,7 @@ const verifyGoogleToken = async (credential) => {
   try {
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
-      audience: process.env.GOOGLE_CLIENT_ID
+      audience: process.env.GOOGLE_CLIENT_ID,
     });
     return ticket.getPayload();
   } catch (error) {
@@ -117,18 +147,22 @@ export const googleSignup = async (req, res) => {
     const { credential, role } = req.body;
 
     if (!credential || !role) {
-      return res.status(400).json({ message: 'Credential and role are required' });
+      return res
+        .status(400)
+        .json({ message: 'Credential and role are required' });
     }
 
     // Verify Google token
     const payload = await verifyGoogleToken(credential);
-    
+
     const { email, name, picture, given_name, family_name } = payload;
 
     // Check if user already exists
     let existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res.status(400).json({ message: 'User with this email already exists' });
+      return res
+        .status(400)
+        .json({ message: 'User with this email already exists' });
     }
 
     let user;
@@ -144,7 +178,7 @@ export const googleSignup = async (req, res) => {
         profileImage: picture,
         phone: null, // Will be set when they complete their profile
         // No password for Google OAuth users
-        googleId: payload.sub // Store Google ID for future reference
+        googleId: payload.sub, // Store Google ID for future reference
       });
     } else if (role === 'lawyer') {
       // For lawyers, we need to create a temporary user and redirect to Step 2
@@ -161,7 +195,7 @@ export const googleSignup = async (req, res) => {
         contact_phone: null,
         barNumber: null,
         yearsOfExperience: null,
-        specialties: []
+        specialties: [],
       });
     } else if (role === 'lawfirm') {
       // For firms, we need to create a temporary user and redirect to Step 2
@@ -183,10 +217,15 @@ export const googleSignup = async (req, res) => {
         barNumber: null,
         yearsOfExperience: null,
         specialties: [],
-        idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined,
-    barIdFile: req.files && req.files.barIdFile ? req.files.barIdFile[0].filename : undefined
-  });
-      
+        idProof:
+          req.files && req.files.idProof
+            ? req.files.idProof[0].filename
+            : undefined,
+        barIdFile:
+          req.files && req.files.barIdFile
+            ? req.files.barIdFile[0].filename
+            : undefined,
+      });
     } else {
       return res.status(400).json({ message: 'Invalid role' });
     }
@@ -208,7 +247,7 @@ export const googleSignup = async (req, res) => {
       role: user.role,
       name: user.name || `${user.firstName} ${user.lastName}`.trim(),
       profileImage: user.profileImage,
-      createdAt: user.createdAt
+      createdAt: user.createdAt,
     };
 
     // Set cookies
@@ -216,14 +255,14 @@ export const googleSignup = async (req, res) => {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 15 * 60 * 1000 // 15 minutes
+      maxAge: 15 * 60 * 1000, // 15 minutes
     });
 
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
 
     if (role === 'client') {
@@ -232,7 +271,7 @@ export const googleSignup = async (req, res) => {
         message: 'Client registered successfully with Google',
         user: userResponse,
         accessToken,
-        refreshToken
+        refreshToken,
       });
     } else {
       // Lawyer/Firm: Return data for Step 2 completion
@@ -240,13 +279,14 @@ export const googleSignup = async (req, res) => {
         message: 'Google signup successful. Complete your profile.',
         userId: user._id,
         googleData,
-        profileComplete: false
+        profileComplete: false,
       });
     }
-
   } catch (error) {
     console.error('Google signup error:', error);
-    res.status(500).json({ message: 'Internal server error during Google signup' });
+    res
+      .status(500)
+      .json({ message: 'Internal server error during Google signup' });
   }
 };
 
@@ -264,15 +304,14 @@ export const googleLogin = async (req, res) => {
     const { email, sub: googleId } = payload;
 
     // Find user by email or Google ID
-    let user = await User.findOne({ 
-      $or: [
-        { email: email },
-        { googleId: googleId }
-      ]
+    let user = await User.findOne({
+      $or: [{ email: email }, { googleId: googleId }],
     });
 
     if (!user) {
-      return res.status(404).json({ message: 'User not found. Please sign up first.' });
+      return res
+        .status(404)
+        .json({ message: 'User not found. Please sign up first.' });
     }
 
     // Generate tokens
@@ -290,7 +329,7 @@ export const googleLogin = async (req, res) => {
       role: user.role,
       name: user.name || `${user.firstName} ${user.lastName}`.trim(),
       profileImage: user.profileImage,
-      createdAt: user.createdAt
+      createdAt: user.createdAt,
     };
 
     // Set cookies
@@ -298,33 +337,33 @@ export const googleLogin = async (req, res) => {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 15 * 60 * 1000 // 15 minutes
+      maxAge: 15 * 60 * 1000, // 15 minutes
     });
 
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
     });
 
     res.status(200).json({
       message: 'Login successful',
       user: userResponse,
       accessToken,
-      refreshToken
+      refreshToken,
     });
-
   } catch (error) {
     console.error('Google login error:', error);
-    res.status(500).json({ message: 'Internal server error during Google login' });
+    res
+      .status(500)
+      .json({ message: 'Internal server error during Google login' });
   }
 };
 
 // Register new user
 export const register = async (req, res) => {
-
-    console.log('=== REGISTER DEBUG ===');
+  console.log('=== REGISTER DEBUG ===');
   console.log('req.body:', Object.keys(req.body));
   console.log('req.file:', req.file);
   console.log('req.files:', req.files);
@@ -335,36 +374,58 @@ export const register = async (req, res) => {
     let user;
 
     if (userType === 'client') {
-      if (!(req.body.fullName || req.body.name) || !req.body.email || !req.body.phone || !req.body.password) {
-        return res.status(400).json({ message: 'All required fields are missing for client.' });
+      if (
+        !(req.body.fullName || req.body.name) ||
+        !req.body.email ||
+        !req.body.phone ||
+        !req.body.password
+      ) {
+        return res
+          .status(400)
+          .json({ message: 'All required fields are missing for client.' });
       }
-      
+
       // Split name into firstName and lastName
       const fullName = req.body.fullName || req.body.name;
       const nameParts = fullName.trim().split(/\s+/);
       const firstName = nameParts[0];
-      const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
-      
+      const lastName =
+        nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
+
       user = new Client({
         email: req.body.email,
         password: req.body.password,
         role: 'client',
         firstName: firstName,
         lastName: lastName,
-        phone: req.body.phone,idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
-
+        phone: req.body.phone,
+        idProof:
+          req.files && req.files.idProof
+            ? req.files.idProof[0].filename
+            : undefined,
       });
     } else if (userType === 'attorney' || userType === 'lawyer') {
-      if (!req.body.firstName || !req.body.lastName || !req.body.phone || !req.body.email || !req.body.password || !req.body.barId || !req.body.years || !req.body.specialization) {
-        return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
+      if (
+        !req.body.firstName ||
+        !req.body.lastName ||
+        !req.body.phone ||
+        !req.body.email ||
+        !req.body.password ||
+        !req.body.barId ||
+        !req.body.years ||
+        !req.body.specialization
+      ) {
+        return res
+          .status(400)
+          .json({ message: 'All required fields are missing for lawyer.' });
       }
-      
+
       // Validate Bar Council ID
       const barIdValidation = validateBarCouncilId(req.body.barId);
       if (!barIdValidation.isValid) {
         return res.status(400).json({ message: barIdValidation.error });
       }
-      
+
       user = new Lawyer({
         email: req.body.email,
         password: req.body.password,
@@ -374,19 +435,37 @@ export const register = async (req, res) => {
         contact_phone: req.body.phone,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
+        specialties: [req.body.specialization],
+        idProof:
+          req.files && req.files.idProof
+            ? req.files.idProof[0].filename
+            : undefined,
       });
     } else if (userType === 'firm') {
-      if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
-        return res.status(400).json({ message: 'All required fields are missing for law firm.' });
+      if (
+        !req.body.fullName ||
+        !req.body.email ||
+        !req.body.phone ||
+        !req.body.password ||
+        !req.body.firmName ||
+        !req.body.firmAddress ||
+        !req.body.regNumber ||
+        !req.body.cityState ||
+        !req.body.barId ||
+        !req.body.years ||
+        !req.body.specialization
+      ) {
+        return res
+          .status(400)
+          .json({ message: 'All required fields are missing for law firm.' });
       }
-      
+
       // Validate Bar Council ID
       const barIdValidation = validateBarCouncilId(req.body.barId);
       if (!barIdValidation.isValid) {
         return res.status(400).json({ message: barIdValidation.error });
       }
-      
+
       // Split fullName into firstName and lastName for contact person
       const nameParts = (req.body.fullName || '').trim().split(' ');
       const firstName = nameParts[0] || '';
@@ -405,7 +484,11 @@ export const register = async (req, res) => {
         website: req.body.website,
         barNumber: req.body.barId,
         yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined
+        specialties: [req.body.specialization],
+        idProof:
+          req.files && req.files.idProof
+            ? req.files.idProof[0].filename
+            : undefined,
       });
     } else {
       return res.status(400).json({ message: 'Invalid user type.' });
@@ -414,7 +497,7 @@ export const register = async (req, res) => {
     await user.save();
 
     // Generate tokens
-    const accessToken  = user.generateAccessToken();
+    const accessToken = user.generateAccessToken();
     const refreshToken = user.generateRefreshToken();
 
     // Save refresh token to user
@@ -423,23 +506,25 @@ export const register = async (req, res) => {
 
     // Build response object
     const userResponse = {
-      _id:           user._id,
-      email:         user.email,
-      role:          user.role,
+      _id: user._id,
+      email: user.email,
+      role: user.role,
       contact_phone: user.contact_phone,
-      createdAt:     user.createdAt,
+      createdAt: user.createdAt,
       // Add more fields as needed
     };
 
     res.status(201).json({
-      message:      'User registered successfully',
-      user:         userResponse,
+      message: 'User registered successfully',
+      user: userResponse,
       accessToken,
-      refreshToken
+      refreshToken,
     });
   } catch (err) {
     console.error('Registration error:', err);
-    res.status(500).json({ error: 'Registration failed', details: err.message });
+    res
+      .status(500)
+      .json({ error: 'Registration failed', details: err.message });
   }
 };
 
@@ -449,28 +534,35 @@ export const login = async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required.' });
+      return res
+        .status(400)
+        .json({ message: 'Email and password are required.' });
     }
 
     // Find user by email
-    const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    }).select('+password');
 
     if (!user) {
-      return res.status(401).json({ message: 'User not registered. Please sign up!' });
+      return res
+        .status(401)
+        .json({ message: 'User not registered. Please sign up!' });
     }
-
-
 
     // Check if user is active and not deleted
     if (!user.isActive || user.isDeleted) {
-      return res.status(401).json({ message: 'Account is deactivated or deleted' });
+      return res
+        .status(401)
+        .json({ message: 'Account is deactivated or deleted' });
     }
 
     // Check if user is a Google OAuth user (has googleId but no password)
     if (user.googleId && !user.password) {
-      return res.status(400).json({ 
-        message: 'This account was created with Google OAuth. Please use "Sign in with Google" instead of email/password.',
-        isGoogleUser: true
+      return res.status(400).json({
+        message:
+          'This account was created with Google OAuth. Please use "Sign in with Google" instead of email/password.',
+        isGoogleUser: true,
       });
     }
 
@@ -495,10 +587,11 @@ export const login = async (req, res) => {
       _id: user._id,
       email: user.email,
       role: user.role,
-      name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+      name:
+        user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
       profileImage: user.profileImage,
       contact_phone: user.contact_phone,
-      createdAt: user.createdAt
+      createdAt: user.createdAt,
     };
 
     // Add type-specific fields to response
@@ -516,9 +609,8 @@ export const login = async (req, res) => {
       message: 'Login successful',
       user: userResponse,
       accessToken,
-      refreshToken
+      refreshToken,
     });
-
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ message: 'Internal server error during login' });
@@ -552,6 +644,7 @@ export const getProfile = async (req, res) => {
 
     // Build response including employeeId
     const userResponse = {
+
       _id:              user._id,
       employeeId:       user.employeeId,
       firstName:        user.firstName,
@@ -584,32 +677,35 @@ export const getProfile = async (req, res) => {
       userResponse.availability      = user.availability;
       userResponse.language          = user.language;
       userResponse.testimonials      = user.testimonials;
+
     } else if (user.userType === 'firm') {
-      userResponse.firmName           = user.firmName;
-      userResponse.firmSize           = user.firmSize;
-      userResponse.firmStructure      = user.firmStructure;
-      userResponse.foundedYear        = user.foundedYear;
-      userResponse.jurisdictions      = user.jurisdictions;
+      userResponse.firmName = user.firmName;
+      userResponse.firmSize = user.firmSize;
+      userResponse.firmStructure = user.firmStructure;
+      userResponse.foundedYear = user.foundedYear;
+      userResponse.jurisdictions = user.jurisdictions;
       userResponse.mainOfficeLocation = user.mainOfficeLocation;
-      userResponse.firmDescription    = user.firmDescription;
-      userResponse.billingInfo        = user.billingInfo;
-      userResponse.specialties        = user.specialties;
+      userResponse.firmDescription = user.firmDescription;
+      userResponse.billingInfo = user.billingInfo;
+      userResponse.specialties = user.specialties;
     } else if (user.userType === 'admin') {
       userResponse.adminBarNumber = user.adminBarNumber;
-      userResponse.adminPosition  = user.adminPosition;
-      userResponse.adminEmail     = user.adminEmail;
-      userResponse.firmName       = user.firmName;
-      userResponse.firmSize       = user.firmSize;
-      userResponse.specialties    = user.specialties;
+      userResponse.adminPosition = user.adminPosition;
+      userResponse.adminEmail = user.adminEmail;
+      userResponse.firmName = user.firmName;
+      userResponse.firmSize = user.firmSize;
+      userResponse.specialties = user.specialties;
     }
 
     res.status(200).json({
       message: 'Profile retrieved successfully',
-      user:    userResponse
+      user: userResponse,
     });
   } catch (err) {
     console.error('Get profile error:', err);
-    res.status(500).json({ error: 'Failed to fetch profile', details: err.message });
+    res
+      .status(500)
+      .json({ error: 'Failed to fetch profile', details: err.message });
   }
 };
 
@@ -617,32 +713,34 @@ export const getProfile = async (req, res) => {
 export const listAllUsers = async (req, res) => {
   try {
     const users = await User.find().select('-password -refreshToken');
-    
-    const usersResponse = users.map(user => ({
-      _id:           user._id,
-      employeeId:    user.employeeId,
-      firstName:     user.firstName,
-      lastName:      user.lastName,
-      fullName:      user.fullName,
-      displayName:   user.displayName,
-      email:         user.email,
-      userType:      user.userType,
-      role:          user.role,
+
+    const usersResponse = users.map((user) => ({
+      _id: user._id,
+      employeeId: user.employeeId,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      fullName: user.fullName,
+      displayName: user.displayName,
+      email: user.email,
+      userType: user.userType,
+      role: user.role,
       contact_phone: user.contact_phone,
-      avatar:        user.avatar,
-      isActive:      user.isActive,
-      isDeleted:     user.isDeleted,
-      createdAt:     user.createdAt
+      avatar: user.avatar,
+      isActive: user.isActive,
+      isDeleted: user.isDeleted,
+      createdAt: user.createdAt,
     }));
 
     res.status(200).json({
       message: 'Users retrieved successfully',
-      users:   usersResponse,
-      count:   usersResponse.length
+      users: usersResponse,
+      count: usersResponse.length,
     });
   } catch (err) {
     console.error('List users error:', err);
-    res.status(500).json({ error: 'Failed to fetch users', details: err.message });
+    res
+      .status(500)
+      .json({ error: 'Failed to fetch users', details: err.message });
   }
 };
 
@@ -650,14 +748,16 @@ export const listAllUsers = async (req, res) => {
 export const facebookSignup = async (req, res) => {
   try {
     const { accessToken, role } = req.body;
-    
+
     if (!accessToken) {
-      return res.status(400).json({ error: 'Facebook access token is required' });
+      return res
+        .status(400)
+        .json({ error: 'Facebook access token is required' });
     }
 
     // Verify Facebook token
     const facebookUser = await verifyFacebookToken(accessToken);
-    
+
     if (!facebookUser.email) {
       return res.status(400).json({ error: 'Email is required from Facebook' });
     }
@@ -665,7 +765,9 @@ export const facebookSignup = async (req, res) => {
     // Check if user already exists
     const existingUser = await User.findOne({ email: facebookUser.email });
     if (existingUser) {
-      return res.status(400).json({ error: 'User with this email already exists' });
+      return res
+        .status(400)
+        .json({ error: 'User with this email already exists' });
     }
 
     // Determine the user type and role
@@ -685,7 +787,7 @@ export const facebookSignup = async (req, res) => {
       isEmailVerified: true,
       isActive: true,
       facebookId: facebookUser.id,
-      authProvider: 'facebook'
+      authProvider: 'facebook',
     };
 
     // Import role-specific models
@@ -729,12 +831,14 @@ export const facebookSignup = async (req, res) => {
         avatar: newUser.avatar,
         isEmailVerified: newUser.isEmailVerified,
         isActive: newUser.isActive,
-        profileComplete: newUser.profileComplete
-      }
+        profileComplete: newUser.profileComplete,
+      },
     });
   } catch (error) {
     console.error('Facebook signup error:', error);
-    res.status(500).json({ error: 'Facebook signup failed', details: error.message });
+    res
+      .status(500)
+      .json({ error: 'Facebook signup failed', details: error.message });
   }
 };
 
@@ -742,26 +846,31 @@ export const facebookSignup = async (req, res) => {
 export const facebookLogin = async (req, res) => {
   try {
     const { accessToken } = req.body;
-    
+
     if (!accessToken) {
-      return res.status(400).json({ error: 'Facebook access token is required' });
+      return res
+        .status(400)
+        .json({ error: 'Facebook access token is required' });
     }
 
     // Verify Facebook token
     const facebookUser = await verifyFacebookToken(accessToken);
-    
+
     if (!facebookUser.email) {
       return res.status(400).json({ error: 'Email is required from Facebook' });
     }
 
     // Find user by email
     // Find user by email
-const user = await User.findOne({ email: email.trim().toLowerCase() }).select('+password');
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    }).select('+password');
 
-if (!user) {
-  return res.status(404).json({ message: 'User not found. Please sign up first.' });
-}
-
+    if (!user) {
+      return res
+        .status(404)
+        .json({ message: 'User not found. Please sign up first.' });
+    }
 
     // Update Facebook ID and avatar if not set
     let updated = false;
@@ -770,9 +879,12 @@ if (!user) {
       user.authProvider = 'facebook';
       updated = true;
     }
-    
+
     // Update avatar if available and different
-    if (facebookUser.picture?.data?.url && user.avatar !== facebookUser.picture.data.url) {
+    if (
+      facebookUser.picture?.data?.url &&
+      user.avatar !== facebookUser.picture.data.url
+    ) {
       user.avatar = facebookUser.picture.data.url;
       updated = true;
     }
@@ -800,12 +912,14 @@ if (!user) {
         avatar: user.avatar,
         isEmailVerified: user.isEmailVerified,
         isActive: user.isActive,
-        profileComplete: user.profileComplete
-      }
+        profileComplete: user.profileComplete,
+      },
     });
   } catch (error) {
     console.error('Facebook login error:', error);
-    res.status(500).json({ error: 'Facebook login failed', details: error.message });
+    res
+      .status(500)
+      .json({ error: 'Facebook login failed', details: error.message });
   }
 };
 

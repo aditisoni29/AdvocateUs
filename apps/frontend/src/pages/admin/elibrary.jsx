@@ -1,12 +1,35 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  FaSearch, FaBookOpen, FaChartBar, FaStar, FaHistory, 
-  FaBookmark, FaFilter, FaDownload, FaShare, FaPrint, 
-  FaRegBell, FaUserTie, FaBalanceScale, FaGavel, FaChevronRight,
-  FaAngleLeft, FaAngleRight
+import {
+  FaSearch,
+  FaBookOpen,
+  FaChartBar,
+  FaStar,
+  FaHistory,
+  FaBookmark,
+  FaFilter,
+  FaDownload,
+  FaShare,
+  FaPrint,
+  FaRegBell,
+  FaUserTie,
+  FaBalanceScale,
+  FaGavel,
+  FaChevronRight,
+  FaAngleLeft,
+  FaAngleRight,
 } from 'react-icons/fa';
-import { Container, Row, Col, Form, Button, Card, Badge, ListGroup, Spinner } from 'react-bootstrap';
+import {
+  Container,
+  Row,
+  Col,
+  Form,
+  Button,
+  Card,
+  Badge,
+  ListGroup,
+  Spinner,
+} from 'react-bootstrap';
 import styled, { keyframes } from 'styled-components';
 import photo from '../assets/images/library-background.jpg';
 
@@ -48,7 +71,9 @@ const ElibraryPage = styled.div`
 `;
 
 const ElibraryHero = styled.section`
-  background: linear-gradient(135deg, rgba(26, 54, 93, 0.8), rgba(26, 54, 93, 0.85)), url(${photo});
+  background:
+    linear-gradient(135deg, rgba(26, 54, 93, 0.8), rgba(26, 54, 93, 0.85)),
+    url(${photo});
   background-size: cover;
   height: 500px;
   background-position: center;
@@ -58,7 +83,7 @@ const ElibraryHero = styled.section`
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 -10px 20px rgba(0,0,0,0.1);
+  box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.1);
 
   @media (min-width: 768px) {
     height: 65vh;
@@ -149,12 +174,12 @@ const SearchBar = styled.form`
   @media (max-width: 575px) {
     flex-direction: column;
     border-radius: 10px;
-    
+
     input {
       border-radius: 10px 10px 0 0;
       padding: 1.25rem;
     }
-    
+
     button {
       border-radius: 0 0 10px 10px;
       width: 100%;
@@ -240,7 +265,7 @@ const GridItem = styled.div`
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  
+
   &:hover {
     transform: translateY(-5px);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
@@ -305,7 +330,7 @@ const RecentGridItem = styled.div`
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
   cursor: pointer;
-  
+
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
@@ -353,7 +378,7 @@ const ResourceGridItem = styled.div`
   overflow: hidden;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
-  
+
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
@@ -450,22 +475,22 @@ const PaginationLink = styled.a`
   align-items: center;
   justify-content: center;
   padding: 0.75rem 1.25rem;
-  background-color: ${props => props.active ? '#1a6ed8' : 'white'};
-  color: ${props => props.active ? 'white' : '#486581'};
+  background-color: ${(props) => (props.active ? '#1a6ed8' : 'white')};
+  color: ${(props) => (props.active ? 'white' : '#486581')};
   border: 1px solid #e0e0e0;
   border-right: none;
   text-decoration: none;
   transition: all 0.2s ease;
   min-width: 45px;
-  
+
   &:hover {
-    background-color: ${props => props.active ? '#1a6ed8' : '#f8fafc'};
+    background-color: ${(props) => (props.active ? '#1a6ed8' : '#f8fafc')};
   }
-  
+
   &:first-child {
     border-radius: 8px 0 0 8px;
   }
-  
+
   &:last-child {
     border-radius: 0 8px 8px 0;
     border-right: 1px solid #e0e0e0;
@@ -487,7 +512,7 @@ const DashboardGridItem = styled.div`
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
   height: 100%;
-  
+
   &:hover {
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
   }
@@ -511,11 +536,11 @@ const DashboardGridListItem = styled(ListGroup.Item)`
   border-bottom: 1px solid #f0f0f0;
   padding: 1.25rem;
   transition: all 0.2s ease;
-  
+
   &:hover {
     background-color: #f8fafc;
   }
-  
+
   &:last-child {
     border-bottom: none;
   }
@@ -542,7 +567,7 @@ const DashboardListItemIcon = styled.div`
 
 const DashboardListItemText = styled.div`
   flex: 1;
-  
+
   small {
     color: #6b7280;
     font-size: 0.9rem;
@@ -552,7 +577,7 @@ const DashboardListItemText = styled.div`
 const RecentUpdateItem = styled.div`
   padding: 1.25rem;
   border-bottom: 1px solid #f0f0f0;
-  
+
   &:last-child {
     border-bottom: none;
   }
@@ -574,7 +599,7 @@ const UpdateIcon = styled.div`
 
 const UpdateContent = styled.div`
   flex: 1;
-  
+
   small {
     color: #6b7280;
     font-size: 0.9rem;
@@ -594,12 +619,12 @@ const CategoryButton = styled(Button)`
   padding: 0.6rem 1.5rem;
   font-size: 0.9rem;
   border: 1px solid #e0e0e0;
-  color: ${props => props.active ? '#fff' : '#486581'};
-  background-color: ${props => props.active ? '#1a6ed8' : '#fff'};
+  color: ${(props) => (props.active ? '#fff' : '#486581')};
+  background-color: ${(props) => (props.active ? '#1a6ed8' : '#fff')};
   transition: all 0.2s ease;
-  
+
   &:hover {
-    background-color: ${props => props.active ? '#1a6ed8' : '#f8fafc'};
+    background-color: ${(props) => (props.active ? '#1a6ed8' : '#f8fafc')};
     border-color: #d0d0d0;
   }
 `;
@@ -612,7 +637,7 @@ const CtaSection = styled.section`
   text-align: center;
   position: relative;
   overflow: hidden;
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -631,7 +656,7 @@ const QuickAccessToolbar = styled.div`
   left: 0;
   right: 0;
   background: white;
-  box-shadow: 0 -2px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: space-around;
   padding: 0.9rem 0;
@@ -652,7 +677,7 @@ const ToolbarButton = styled(Button)`
   align-items: center;
   gap: 0.4rem;
   padding: 0.5rem 1rem;
-  
+
   &:hover {
     color: #1a6ed8;
   }
@@ -679,7 +704,7 @@ const ELibrary = () => {
     { id: 'articles', name: 'Articles', icon: <FaBookOpen /> },
     { id: 'journals', name: 'Journals', icon: <FaBookmark /> },
     { id: 'forms', name: 'Forms', icon: <FaUserTie /> },
-    { id: 'research', name: 'Research', icon: <FaChartBar /> }
+    { id: 'research', name: 'Research', icon: <FaChartBar /> },
   ];
 
   const sortOptions = [
@@ -687,7 +712,7 @@ const ELibrary = () => {
     { id: 'date-newest', name: 'Date (Newest)' },
     { id: 'date-oldest', name: 'Date (Oldest)' },
     { id: 'title-az', name: 'Title (A-Z)' },
-    { id: 'title-za', name: 'Title (Z-A)' }
+    { id: 'title-za', name: 'Title (Z-A)' },
   ];
 
   // Mock data - in a real application, this would come from an API
@@ -699,7 +724,8 @@ const ELibrary = () => {
           id: 1,
           title: 'Brown v. Board of Education',
           category: 'cases',
-          description: 'Landmark Supreme Court case declaring segregation in public schools unconstitutional.',
+          description:
+            'Landmark Supreme Court case declaring segregation in public schools unconstitutional.',
           date: '1954',
           type: 'Case Law',
           starred: true,
@@ -707,13 +733,14 @@ const ELibrary = () => {
           tags: ['Civil Rights', 'Education', 'Constitutional Law'],
           views: 1245,
           downloads: 892,
-          rating: 4.8
+          rating: 4.8,
         },
         {
           id: 2,
           title: 'Administrative Procedure Act',
           category: 'statutes',
-          description: 'Federal legislation governing administrative agencies and their rule-making process.',
+          description:
+            'Federal legislation governing administrative agencies and their rule-making process.',
           date: '1946',
           type: 'Statute',
           starred: true,
@@ -721,13 +748,14 @@ const ELibrary = () => {
           tags: ['Administrative Law', 'Federal Law'],
           views: 987,
           downloads: 654,
-          rating: 4.5
+          rating: 4.5,
         },
         {
           id: 3,
           title: 'The Evolution of Privacy Law in Digital Environments',
           category: 'articles',
-          description: 'Comprehensive analysis of privacy law development in response to technological advances.',
+          description:
+            'Comprehensive analysis of privacy law development in response to technological advances.',
           date: '2023',
           type: 'Article',
           starred: false,
@@ -735,13 +763,14 @@ const ELibrary = () => {
           tags: ['Privacy Law', 'Digital Law', 'Technology'],
           views: 765,
           downloads: 432,
-          rating: 4.7
+          rating: 4.7,
         },
         {
           id: 4,
           title: 'Harvard Law Review: Volume 136',
           category: 'journals',
-          description: 'Latest edition covering contemporary legal issues and scholarship.',
+          description:
+            'Latest edition covering contemporary legal issues and scholarship.',
           date: '2023',
           type: 'Journal',
           starred: false,
@@ -749,26 +778,28 @@ const ELibrary = () => {
           tags: ['Legal Scholarship', 'Law Review'],
           views: 543,
           downloads: 321,
-          rating: 4.9
+          rating: 4.9,
         },
         {
           id: 5,
           title: 'Standard Power of Attorney Template',
           category: 'forms',
-          description: 'Customizable power of attorney form with comprehensive legal provisions.',
+          description:
+            'Customizable power of attorney form with comprehensive legal provisions.',
           date: '2022',
           type: 'Legal Form',
           starred: false,
           tags: ['Estate Planning', 'Forms', 'Power of Attorney'],
           views: 876,
           downloads: 765,
-          rating: 4.3
+          rating: 4.3,
         },
         {
           id: 6,
           title: 'Legal Research Methodology Guide',
           category: 'research',
-          description: 'Comprehensive guide to conducting effective legal research using modern tools and methods.',
+          description:
+            'Comprehensive guide to conducting effective legal research using modern tools and methods.',
           date: '2023',
           type: 'Research Guide',
           starred: true,
@@ -776,7 +807,7 @@ const ELibrary = () => {
           tags: ['Research', 'Methodology', 'Legal Writing'],
           views: 654,
           downloads: 543,
-          rating: 4.6
+          rating: 4.6,
         },
         {
           id: 7,
@@ -790,13 +821,14 @@ const ELibrary = () => {
           tags: ['Constitutional Law', 'Privacy Rights', 'Healthcare Law'],
           views: 1432,
           downloads: 987,
-          rating: 4.7
+          rating: 4.7,
         },
         {
           id: 8,
           title: 'Americans with Disabilities Act',
           category: 'statutes',
-          description: 'Civil rights law prohibiting discrimination against individuals with disabilities.',
+          description:
+            'Civil rights law prohibiting discrimination against individuals with disabilities.',
           date: '1990',
           type: 'Statute',
           starred: false,
@@ -804,13 +836,14 @@ const ELibrary = () => {
           tags: ['Civil Rights', 'Disability Law', 'Employment Law'],
           views: 765,
           downloads: 543,
-          rating: 4.4
+          rating: 4.4,
         },
         {
           id: 9,
           title: 'Miranda v. Arizona',
           category: 'cases',
-          description: 'Established Miranda rights for criminal suspects in police custody.',
+          description:
+            'Established Miranda rights for criminal suspects in police custody.',
           date: '1966',
           type: 'Case Law',
           starred: true,
@@ -818,13 +851,14 @@ const ELibrary = () => {
           tags: ['Criminal Law', 'Constitutional Law', 'Rights'],
           views: 987,
           downloads: 654,
-          rating: 4.8
+          rating: 4.8,
         },
         {
           id: 10,
           title: 'Federal Rules of Civil Procedure',
           category: 'statutes',
-          description: 'Rules governing civil procedure in United States district courts.',
+          description:
+            'Rules governing civil procedure in United States district courts.',
           date: '1938',
           type: 'Rules',
           starred: false,
@@ -832,27 +866,34 @@ const ELibrary = () => {
           tags: ['Civil Procedure', 'Federal Rules'],
           views: 876,
           downloads: 765,
-          rating: 4.5
-        }
+          rating: 4.5,
+        },
       ];
 
       setResources(mockResources);
-      setFeaturedResources(mockResources.filter(resource => resource.starred));
+      setFeaturedResources(
+        mockResources.filter((resource) => resource.starred)
+      );
       setRecentlyViewed(mockResources.slice(0, 4));
       setIsLoading(false);
     }, 800);
   }, []);
 
-  const filteredResources = resources.filter(resource => {
-    const matchesCategory = activeCategory === 'all' || resource.category === activeCategory;
-    const matchesSearch = resource.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          resource.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (resource.tags && resource.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase())));
+  const filteredResources = resources.filter((resource) => {
+    const matchesCategory =
+      activeCategory === 'all' || resource.category === activeCategory;
+    const matchesSearch =
+      resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      resource.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (resource.tags &&
+        resource.tags.some((tag) =>
+          tag.toLowerCase().includes(searchTerm.toLowerCase())
+        ));
     return matchesCategory && matchesSearch;
   });
 
   const sortedResources = [...filteredResources].sort((a, b) => {
-    switch(activeSort) {
+    switch (activeSort) {
       case 'date-newest':
         return new Date(b.date) - new Date(a.date);
       case 'date-oldest':
@@ -870,7 +911,10 @@ const ELibrary = () => {
   // Pagination logic
   const indexOfLastResource = currentPage * resourcesPerPage;
   const indexOfFirstResource = indexOfLastResource - resourcesPerPage;
-  const currentResources = sortedResources.slice(indexOfFirstResource, indexOfLastResource);
+  const currentResources = sortedResources.slice(
+    indexOfFirstResource,
+    indexOfLastResource
+  );
   const totalPages = Math.ceil(sortedResources.length / resourcesPerPage);
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
@@ -881,10 +925,14 @@ const ELibrary = () => {
   };
 
   const toggleBookmark = (id) => {
-    setResources(resources.map(resource => 
-      resource.id === id ? { ...resource, starred: !resource.starred } : resource
-    ));
-    setFeaturedResources(resources.filter(resource => resource.starred));
+    setResources(
+      resources.map((resource) =>
+        resource.id === id
+          ? { ...resource, starred: !resource.starred }
+          : resource
+      )
+    );
+    setFeaturedResources(resources.filter((resource) => resource.starred));
   };
 
   const handleResourceClick = (resource) => {
@@ -892,7 +940,7 @@ const ELibrary = () => {
   };
 
   const getCategoryIcon = (categoryId) => {
-    const category = categories.find(cat => cat.id === categoryId);
+    const category = categories.find((cat) => cat.id === categoryId);
     return category ? category.icon : <FaBookOpen />;
   };
 
@@ -905,13 +953,14 @@ const ELibrary = () => {
             <Col lg={10}>
               <HeroTitle>Legal E-Library</HeroTitle>
               <HeroSubtitle>
-                Access comprehensive legal resources, case law, statutes, and scholarly articles to support your legal research and practice.
+                Access comprehensive legal resources, case law, statutes, and
+                scholarly articles to support your legal research and practice.
               </HeroSubtitle>
-              
+
               <SearchBar onSubmit={handleSearch}>
-                <input 
-                  type="text" 
-                  placeholder="Search by case number, title, or party name..." 
+                <input
+                  type="text"
+                  placeholder="Search by case number, title, or party name..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -945,8 +994,11 @@ const ELibrary = () => {
           <section className="featured-section mb-5">
             <SectionTitle>Featured Resources</SectionTitle>
             <GridContainer>
-              {featuredResources.map(resource => (
-                <GridItem key={resource.id} onClick={() => handleResourceClick(resource)}>
+              {featuredResources.map((resource) => (
+                <GridItem
+                  key={resource.id}
+                  onClick={() => handleResourceClick(resource)}
+                >
                   <GridItemHeader>
                     {getCategoryIcon(resource.category)}
                   </GridItemHeader>
@@ -960,16 +1012,22 @@ const ELibrary = () => {
                     </ResourceGridTags>
                   </GridItemBody>
                   <GridItemFooter>
-                    <span>{resource.type} • {resource.date}</span>
-                    <Button 
-                      variant="link" 
+                    <span>
+                      {resource.type} • {resource.date}
+                    </span>
+                    <Button
+                      variant="link"
                       className="p-0"
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleBookmark(resource.id);
                       }}
                     >
-                      <FaStar className={resource.starred ? "text-warning" : "text-muted"} />
+                      <FaStar
+                        className={
+                          resource.starred ? 'text-warning' : 'text-muted'
+                        }
+                      />
                     </Button>
                   </GridItemFooter>
                 </GridItem>
@@ -988,8 +1046,11 @@ const ELibrary = () => {
               </Button>
             </div>
             <RecentGridContainer>
-              {recentlyViewed.map(resource => (
-                <RecentGridItem key={resource.id} onClick={() => handleResourceClick(resource)}>
+              {recentlyViewed.map((resource) => (
+                <RecentGridItem
+                  key={resource.id}
+                  onClick={() => handleResourceClick(resource)}
+                >
                   <RecentGridHeader>
                     {getCategoryIcon(resource.category)}
                   </RecentGridHeader>
@@ -1003,15 +1064,17 @@ const ELibrary = () => {
                         <FaStar className="text-warning me-1" />
                         <small>{resource.rating}</small>
                       </div>
-                      <Button 
-                        variant="link" 
+                      <Button
+                        variant="link"
                         className="p-0 text-muted"
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleBookmark(resource.id);
                         }}
                       >
-                        <FaBookmark className={resource.starred ? "text-primary" : ""} />
+                        <FaBookmark
+                          className={resource.starred ? 'text-primary' : ''}
+                        />
                       </Button>
                     </div>
                   </RecentGridBody>
@@ -1026,19 +1089,21 @@ const ELibrary = () => {
           <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
             <SectionTitle>Library Resources</SectionTitle>
             <div className="d-flex align-items-center mt-3 mt-md-0">
-              <Form.Select 
-                size="sm" 
+              <Form.Select
+                size="sm"
                 className="me-2"
                 value={activeSort}
                 onChange={(e) => setActiveSort(e.target.value)}
                 style={{ minWidth: '160px' }}
               >
-                {sortOptions.map(option => (
-                  <option key={option.id} value={option.id}>{option.name}</option>
+                {sortOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
                 ))}
               </Form.Select>
-              <Button 
-                variant="outline-secondary" 
+              <Button
+                variant="outline-secondary"
                 size="sm"
                 onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
               >
@@ -1088,7 +1153,11 @@ const ELibrary = () => {
                   </Col>
                 </Row>
                 <div className="d-flex justify-content-end">
-                  <Button variant="outline-secondary" size="sm" className="me-2">
+                  <Button
+                    variant="outline-secondary"
+                    size="sm"
+                    className="me-2"
+                  >
                     Reset
                   </Button>
                   <Button variant="primary" size="sm">
@@ -1101,7 +1170,7 @@ const ELibrary = () => {
 
           {/* Category Navigation */}
           <CategoryContainer>
-            {categories.map(category => (
+            {categories.map((category) => (
               <CategoryButton
                 key={category.id}
                 onClick={() => {
@@ -1114,7 +1183,7 @@ const ELibrary = () => {
               </CategoryButton>
             ))}
           </CategoryContainer>
-                    {/* Resources Grid */}
+          {/* Resources Grid */}
           {isLoading ? (
             <div className="text-center py-5">
               <Spinner animation="border" variant="primary" />
@@ -1123,8 +1192,11 @@ const ELibrary = () => {
           ) : currentResources.length > 0 ? (
             <>
               <ResourceGridContainer>
-                {currentResources.map(resource => (
-                  <ResourceGridItem key={resource.id} onClick={() => handleResourceClick(resource)}>
+                {currentResources.map((resource) => (
+                  <ResourceGridItem
+                    key={resource.id}
+                    onClick={() => handleResourceClick(resource)}
+                  >
                     <ResourceGridHeader>
                       <ResourceIcon>
                         {getCategoryIcon(resource.category)}
@@ -1135,7 +1207,9 @@ const ELibrary = () => {
                       </div>
                     </ResourceGridHeader>
                     <ResourceGridBody>
-                      <ResourceGridDescription>{resource.description}</ResourceGridDescription>
+                      <ResourceGridDescription>
+                        {resource.description}
+                      </ResourceGridDescription>
                       <ResourceGridTags>
                         {resource.tags.map((tag, index) => (
                           <ResourceGridTag key={index}>{tag}</ResourceGridTag>
@@ -1148,19 +1222,22 @@ const ELibrary = () => {
                           <FaChartBar className="me-1" /> {resource.views} views
                         </small>
                         <small>
-                          <FaDownload className="me-1" /> {resource.downloads} downloads
+                          <FaDownload className="me-1" /> {resource.downloads}{' '}
+                          downloads
                         </small>
                       </div>
                       <div className="d-flex align-items-center">
-                        <Button 
-                          variant="link" 
+                        <Button
+                          variant="link"
                           className="p-0 me-2 text-muted"
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleBookmark(resource.id);
                           }}
                         >
-                          <FaStar className={resource.starred ? "text-warning" : ""} />
+                          <FaStar
+                            className={resource.starred ? 'text-warning' : ''}
+                          />
                         </Button>
                         <Button variant="link" className="p-0 text-muted">
                           <FaShare />
@@ -1176,14 +1253,14 @@ const ELibrary = () => {
                 <PaginationContainer>
                   <PaginationList>
                     <PaginationItem>
-                      <PaginationLink 
+                      <PaginationLink
                         onClick={() => paginate(Math.max(1, currentPage - 1))}
                         disabled={currentPage === 1}
                       >
                         <FaAngleLeft />
                       </PaginationLink>
                     </PaginationItem>
-                    
+
                     {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                       let pageNumber;
                       if (totalPages <= 5) {
@@ -1195,10 +1272,10 @@ const ELibrary = () => {
                       } else {
                         pageNumber = currentPage - 2 + i;
                       }
-                      
+
                       return (
                         <PaginationItem key={pageNumber}>
-                          <PaginationLink 
+                          <PaginationLink
                             onClick={() => paginate(pageNumber)}
                             active={pageNumber === currentPage}
                           >
@@ -1207,10 +1284,12 @@ const ELibrary = () => {
                         </PaginationItem>
                       );
                     })}
-                    
+
                     <PaginationItem>
-                      <PaginationLink 
-                        onClick={() => paginate(Math.min(totalPages, currentPage + 1))}
+                      <PaginationLink
+                        onClick={() =>
+                          paginate(Math.min(totalPages, currentPage + 1))
+                        }
                         disabled={currentPage === totalPages}
                       >
                         <FaAngleRight />
@@ -1226,13 +1305,13 @@ const ELibrary = () => {
                 <FaBookOpen size={48} className="text-muted mb-3" />
                 <h4>No resources found</h4>
                 <p className="text-muted">
-                  {searchTerm ? 
-                    "Try adjusting your search or filters" : 
-                    "There are currently no resources in this category"}
+                  {searchTerm
+                    ? 'Try adjusting your search or filters'
+                    : 'There are currently no resources in this category'}
                 </p>
                 {searchTerm && (
-                  <Button 
-                    variant="primary" 
+                  <Button
+                    variant="primary"
                     onClick={() => {
                       setSearchTerm('');
                       setActiveCategory('all');
@@ -1380,9 +1459,12 @@ const ELibrary = () => {
           <Container>
             <Row className="justify-content-center">
               <Col lg={8} className="text-center">
-                <h2 className="text-white mb-4">Need Help With Your Legal Research?</h2>
+                <h2 className="text-white mb-4">
+                  Need Help With Your Legal Research?
+                </h2>
                 <p className="lead text-white mb-5">
-                  Our team of legal experts is available to assist you with complex research queries and resource recommendations.
+                  Our team of legal experts is available to assist you with
+                  complex research queries and resource recommendations.
                 </p>
                 <div className="d-flex justify-content-center gap-3">
                   <Button variant="light" size="lg" className="px-4">

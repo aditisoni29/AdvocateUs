@@ -33,15 +33,15 @@ const sendVerificationCode = async (req, res) => {
     await twilioClient.messages.create({
       body: `Your verification code is: ${code}`,
       from: twilioPhoneNumber,
-      to: phoneNumber
+      to: phoneNumber,
     });
 
     res.status(200).json({ success: true });
   } catch (error) {
     console.error('Error sending verification code:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to send verification code',
-      details: error.message 
+      details: error.message,
     });
   }
 };
@@ -53,8 +53,8 @@ const verifyCode = async (req, res) => {
     const verificationCode = await VerificationCode.findOne({ phoneNumber });
 
     if (!verificationCode) {
-      return res.status(400).json({ 
-        error: 'No verification code found for this phone number' 
+      return res.status(400).json({
+        error: 'No verification code found for this phone number',
       });
     }
 
@@ -65,20 +65,20 @@ const verifyCode = async (req, res) => {
     // Delete the used code
     await VerificationCode.deleteOne({ phoneNumber });
 
-    res.status(200).json({ 
-      success: true, 
-      verified: true 
+    res.status(200).json({
+      success: true,
+      verified: true,
     });
   } catch (error) {
     console.error('Error verifying code:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to verify code',
-      details: error.message
+      details: error.message,
     });
   }
 };
 
 export default {
   sendVerificationCode,
-  verifyCode  
+  verifyCode,
 };

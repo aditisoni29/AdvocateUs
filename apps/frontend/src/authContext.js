@@ -1,25 +1,25 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import authService from './services/authService';
 
-
 // Create the authentication context
 export const AuthContext = createContext();
 
 // Create a custom hook for using the auth context
-export const useAuth = () => useContext(AuthContext);zz
+export const useAuth = () => useContext(AuthContext);
+zz;
 
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-const token = localStorage.getItem('token');
+  const token = localStorage.getItem('token');
 
   // Initialize authentication state
   useEffect(() => {
     const initializeAuth = async () => {
       try {
         setLoading(true);
-        
+
         // Check if user is authenticated
         if (authService.isAuthenticated()) {
           // Try to get user profile from API
@@ -61,11 +61,11 @@ const token = localStorage.getItem('token');
     try {
       setError(null);
       const response = await authService.register(userData);
-      
+
       // Set current user and store in localStorage
       setCurrentUser(response.user);
       authService.storeUser(response.user);
-      
+
       return response.user;
     } catch (err) {
       setError(err.message);
@@ -78,11 +78,11 @@ const token = localStorage.getItem('token');
     try {
       setError(null);
       const response = await authService.login(email, password);
-      
+
       // Set current user and store in localStorage
       setCurrentUser(response.user);
       authService.storeUser(response.user);
-      
+
       return response.user;
     } catch (err) {
       setError(err.message);
@@ -98,7 +98,7 @@ const token = localStorage.getItem('token');
     setError(null);
 
     // Optionally, make the logout API call (but don't wait for it)
-    authService.logout().catch(err => {
+    authService.logout().catch((err) => {
       console.error('Logout error:', err);
     });
 
@@ -154,10 +154,14 @@ const token = localStorage.getItem('token');
     refreshProfile,
     isAuthenticated,
     hasRole,
-    hasUserType
+    hasUserType,
   };
 
-  return <AuthContext.Provider value={{ currentUser, isAuthenticated, login, logout, token }}>
-    {children}
-  </AuthContext.Provider>;
+  return (
+    <AuthContext.Provider
+      value={{ currentUser, isAuthenticated, login, logout, token }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };

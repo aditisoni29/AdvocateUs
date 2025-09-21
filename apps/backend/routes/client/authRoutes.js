@@ -16,8 +16,6 @@ import * as emailService from '../../services/emailService.js';
 import { sendEmail } from '../../services/emailService.js';
 import { generateOTP, generateToken } from '../../utils/otpUtils.js';
 
-
-
 const router = express.Router(); // Ensure router is initialized before usage
 
 // Email verification via OTP
@@ -39,7 +37,7 @@ router.post('/send-email-otp', async (req, res) => {
       otp,
       otpExpires: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
       attempts: 0,
-      verified: false
+      verified: false,
     });
     await otpRecord.save();
 
@@ -64,9 +62,16 @@ router.post('/send-email-otp', async (req, res) => {
         </div>
       </div>
     `;
-  await sendEmail(normalizedEmail, 'Your AdvocateUs email verification code', emailHtml);
+    await sendEmail(
+      normalizedEmail,
+      'Your AdvocateUs email verification code',
+      emailHtml
+    );
 
-    res.status(200).json({ success: true, message: 'Verification code sent to your email.' });
+    res.status(200).json({
+      success: true,
+      message: 'Verification code sent to your email.',
+    });
   } catch (err) {
     console.error('Send email OTP error:', err);
     res.status(500).json({ message: 'Failed to send verification code.' });
@@ -84,23 +89,30 @@ router.post('/verify-email-otp', async (req, res) => {
     // Find the OTP record
     const otpRecord = await OTP.findOne({
       email: email.toLowerCase(),
-      verified: false
+      verified: false,
     }).sort({ createdAt: -1 });
 
     if (!otpRecord) {
-      return res.status(400).json({ message: 'Invalid or expired OTP. Please request a new one.' });
+      return res
+        .status(400)
+        .json({ message: 'Invalid or expired OTP. Please request a new one.' });
     }
 
     // Check if OTP has expired
     if (otpRecord.otpExpires < new Date()) {
       await OTP.deleteOne({ _id: otpRecord._id });
-      return res.status(400).json({ message: 'OTP has expired. Please request a new one.' });
+      return res
+        .status(400)
+        .json({ message: 'OTP has expired. Please request a new one.' });
     }
 
     // Check if maximum attempts exceeded
     if (otpRecord.attempts >= 3) {
       await OTP.deleteOne({ _id: otpRecord._id });
-      return res.status(400).json({ message: 'Maximum verification attempts exceeded. Please request a new OTP.' });
+      return res.status(400).json({
+        message:
+          'Maximum verification attempts exceeded. Please request a new OTP.',
+      });
     }
 
     // Verify OTP
@@ -109,7 +121,9 @@ router.post('/verify-email-otp', async (req, res) => {
       otpRecord.attempts += 1;
       await otpRecord.save();
       const remainingAttempts = 3 - otpRecord.attempts;
-      return res.status(400).json({ message: `Invalid OTP. ${remainingAttempts} attempts remaining.` });
+      return res.status(400).json({
+        message: `Invalid OTP. ${remainingAttempts} attempts remaining.`,
+      });
     }
 
     // OTP is valid - mark as verified
@@ -118,20 +132,32 @@ router.post('/verify-email-otp', async (req, res) => {
 
     // Try to set isEmailVerified: true on the user if they already exist
     const user = await User.findOneAndUpdate(
-      { email: new RegExp('^' + email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') }, // case-insensitive exact match
+      {
+        email: new RegExp(
+          '^' + email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$',
+          'i'
+        ),
+      }, // case-insensitive exact match
       { isEmailVerified: true },
       { new: true }
     );
 
     // If user doesn't exist yet (pre-signup verification), still return success
     if (!user) {
-      return res.status(200).json({ success: true, message: 'Email verified successfully for signup.' });
+      return res.status(200).json({
+        success: true,
+        message: 'Email verified successfully for signup.',
+      });
     }
 
-    res.status(200).json({ success: true, message: 'Email verified successfully.', user });
+    res
+      .status(200)
+      .json({ success: true, message: 'Email verified successfully.', user });
   } catch (err) {
     console.error('Email OTP verification error:', err);
-    res.status(500).json({ message: 'Server error during email verification.' });
+    res
+      .status(500)
+      .json({ message: 'Server error during email verification.' });
   }
 });
 
@@ -139,7 +165,7 @@ router.post('/verify-email-otp', async (req, res) => {
 router.post('/check-email', async (req, res) => {
   try {
     const { email } = req.body;
-    
+
     if (!email) {
       return res.status(400).json({ message: 'Email is required.' });
     }
@@ -147,36 +173,44 @@ router.post('/check-email', async (req, res) => {
     console.log('[CHECK-EMAIL] Checking if email exists:', email);
 
     // Check if user exists in database (case-insensitive)
-    const user = await User.findOne({ 
-      email: new RegExp('^' + email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') 
+    const user = await User.findOne({
+      email: new RegExp(
+        '^' + email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$',
+        'i'
+      ),
     });
-    
+
     const exists = !!user;
     console.log('[CHECK-EMAIL] Email exists:', exists);
-    
-    res.json({ 
+
+    res.json({
       exists: exists,
-      email: email.toLowerCase()
+      email: email.toLowerCase(),
     });
   } catch (err) {
     console.error('Check email error:', err);
     // On error, default to saying email exists to prevent enumeration attacks
-    res.status(200).json({ 
+    res.status(200).json({
       exists: true,
-      email: email ? email.toLowerCase() : ''
+      email: email ? email.toLowerCase() : '',
     });
   }
 });
 
-const googleClient = new OAuth2Client('993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com');
+const googleClient = new OAuth2Client(
+  '993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com'
+);
 
 // Middleware to verify JWT token
 const verifyToken = (req, res, next) => {
   console.log('=== VERIFY TOKEN MIDDLEWARE ===');
-  console.log('Authorization header:', req.headers.authorization ? 'exists' : 'missing');
+  console.log(
+    'Authorization header:',
+    req.headers.authorization ? 'exists' : 'missing'
+  );
   const token = req.headers.authorization?.split(' ')[1];
   console.log('Extracted token:', token ? 'exists' : 'missing');
-  
+
   if (!token) {
     console.log('No token provided');
     return res.status(401).json({ message: 'No token provided.' });
@@ -203,7 +237,7 @@ router.get('/verify', verifyToken, async (req, res) => {
     console.log('Looking for user with ID:', req.user._id);
     const user = await User.findById(req.user._id).select('-password'); // Exclude password
     console.log('Found user:', user ? 'yes' : 'no');
-    
+
     if (!user) {
       console.log('User not found in database');
       return res.status(404).json({ message: 'User not found.' });
@@ -213,7 +247,9 @@ router.get('/verify', verifyToken, async (req, res) => {
     res.json({ user });
   } catch (err) {
     console.error('Token verification error:', err);
-    res.status(500).json({ message: 'Server error during token verification.' });
+    res
+      .status(500)
+      .json({ message: 'Server error during token verification.' });
   }
 });
 
@@ -223,171 +259,240 @@ router.get('/health', (req, res) => {
 });
 
 // CSRF Token endpoint - no CSRF protection needed for this endpoint
-const csrfProtection = csrf({ cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 } });
+const csrfProtection = csrf({
+  cookie: { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 3600 },
+});
 router.get('/csrf-token', csrfProtection, (req, res) => {
   res.json({ token: req.csrfToken() });
 });
 
 // Signup route (using MongoDB)
-router.post('/signup', upload.fields([
-  { name: 'idProof', maxCount: 1 },
-  { name: 'barIdFile', maxCount: 1 }
-]), async (req, res) => {
-  console.log('=== SIGNUP ROUTE HIT ===');
-  console.log('Request body:', req.body);
-  console.log('Request file:', req.file);
-  
-  try {
-    // Default to client if userType is not provided (for Signup.jsx component)
-    const userType = req.body.userType || 'client';
-    console.log('=== USER TYPE DEBUG ===');
-    console.log('userType:', userType);
-    console.log('userType === "client":', userType === 'client');
-    console.log('userType === "lawyer":', userType === 'lawyer');
-    console.log('userType === "attorney":', userType === 'attorney');
-    console.log('userType === "firm":', userType === 'firm');
-    console.log('=======================');
-    
-    let user;
+router.post(
+  '/signup',
+  upload.fields([
+    { name: 'idProof', maxCount: 1 },
+    { name: 'barIdFile', maxCount: 1 },
+  ]),
+  async (req, res) => {
+    console.log('=== SIGNUP ROUTE HIT ===');
+    console.log('Request body:', req.body);
+    console.log('Request file:', req.file);
 
-    if (userType === 'client') {
-      // If email was verified via OTP pre-signup, honor it
-      const wasEmailVerified = await OTP.exists({ email: req.body.email.toLowerCase(), verified: true });
-      // Debug: Log what we're receiving
-      console.log('Client signup request body:', {
-        name: req.body.name,
-        email: req.body.email,
-        phone: req.body.phone,
-        password: req.body.password ? '[HIDDEN]' : 'MISSING',
-        userType: req.body.userType
-      });
-      
-      // Validate required fields
-      if (!req.body.name || !req.body.email || !req.body.phone || !req.body.password) {
-        console.log('Validation failed - missing fields:', {
-          name: !req.body.name,
-          email: !req.body.email,
-          phone: !req.body.phone,
-          password: !req.body.password
+    try {
+      // Default to client if userType is not provided (for Signup.jsx component)
+      const userType = req.body.userType || 'client';
+      console.log('=== USER TYPE DEBUG ===');
+      console.log('userType:', userType);
+      console.log('userType === "client":', userType === 'client');
+      console.log('userType === "lawyer":', userType === 'lawyer');
+      console.log('userType === "attorney":', userType === 'attorney');
+      console.log('userType === "firm":', userType === 'firm');
+      console.log('=======================');
+
+      let user;
+
+      if (userType === 'client') {
+        // If email was verified via OTP pre-signup, honor it
+        const wasEmailVerified = await OTP.exists({
+          email: req.body.email.toLowerCase(),
+          verified: true,
         });
-        return res.status(400).json({ message: 'All required fields are missing for client.' });
-      }
-      
-      // Clean phone number - remove any non-digit characters
-      const cleanPhone = req.body.phone.replace(/\D/g, '');
-      
-      // Validate phone number format
-      if (cleanPhone.length !== 10) {
-        return res.status(400).json({ message: 'Phone number must be exactly 10 digits.' });
-      }
-      
-      // Split name into firstName and lastName
-      const nameParts = req.body.name.trim().split(/\s+/);
-      const firstName = nameParts[0];
-      const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
-      
-      user = new Client({
-        email: req.body.email,
-        password: req.body.password,
-        role: 'client',
-        firstName: firstName,
-        lastName: lastName,
-        fullName: req.body.name.trim(), // Add fullName field
-        phone: cleanPhone,idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined,
-        isEmailVerified: !!wasEmailVerified
-      });
-    } else if (userType === 'lawyer' || userType === 'attorney') {
-      console.log('Lawyer signup validation - checking fields:', {
-        firstName: !!req.body.firstName,
-        lastName: !!req.body.lastName,
-        contact_phone: !!req.body.contact_phone,
-        email: !!req.body.email,
-        password: !!req.body.password,
-        barNumber: !!req.body.barNumber,
-        yearsOfExperience: !!req.body.yearsOfExperience,
-        specialties: !!req.body.specialties
-      });
-      
-      if (!req.body.firstName || !req.body.lastName || !req.body.contact_phone || !req.body.email || !req.body.password || !req.body.barNumber || !req.body.yearsOfExperience || !req.body.specialties) {
-        console.log('Lawyer validation failed - missing fields');
-        return res.status(400).json({ message: 'All required fields are missing for lawyer.' });
-      }
-      // If email was verified via OTP pre-signup, honor it
-      const wasEmailVerified = await OTP.exists({ email: req.body.email.toLowerCase(), verified: true });
-      user = new Lawyer({
-        email: req.body.email,
-        password: req.body.password,
-        role: 'lawyer',
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
-        fullName: `${req.body.firstName} ${req.body.lastName}`.trim(), // Add fullName field
-        contact_phone: req.body.contact_phone,
-        barNumber: req.body.barNumber,
-        yearsOfExperience: req.body.yearsOfExperience,
-        specialties: JSON.parse(req.body.specialties),idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined,
-        isEmailVerified: !!wasEmailVerified
-      });
-      console.log('Lawyer user object created successfully');
-    } else if (userType === 'firm') {
-      if (!req.body.fullName || !req.body.email || !req.body.phone || !req.body.password || !req.body.firmName || !req.body.firmAddress || !req.body.regNumber || !req.body.cityState || !req.body.barId || !req.body.years || !req.body.specialization) {
-        return res.status(400).json({ message: 'All required fields are missing for law firm.' });
-      }
-      // Split fullName into firstName and lastName for contact person
-      const nameParts = (req.body.fullName || '').trim().split(' ');
-      const firstName = nameParts[0] || '';
-      const lastName = nameParts.slice(1).join(' ') || '';
-      // If email was verified via OTP pre-signup, honor it
-      const wasEmailVerified = await OTP.exists({ email: req.body.email.toLowerCase(), verified: true });
-      user = new Firm({
-        email: req.body.email,
-        password: req.body.password,
-        role: 'firm',
-        firstName,
-        lastName,
-        fullName: req.body.fullName.trim(), // Add fullName field
-        contact_phone: req.body.phone,
-        firmName: req.body.firmName,
-        firmAddress: req.body.firmAddress,
-        regNumber: req.body.regNumber,
-        cityState: req.body.cityState,
-        website: req.body.website,
-        barNumber: req.body.barId,
-        yearsOfExperience: req.body.years,
-        specialties: [req.body.specialization],idProof: req.files && req.files.idProof ? req.files.idProof[0].filename : undefined,
-        isEmailVerified: !!wasEmailVerified
-      });
-    } else {
-      return res.status(400).json({ message: 'Invalid user type.' });
-    }
+        // Debug: Log what we're receiving
+        console.log('Client signup request body:', {
+          name: req.body.name,
+          email: req.body.email,
+          phone: req.body.phone,
+          password: req.body.password ? '[HIDDEN]' : 'MISSING',
+          userType: req.body.userType,
+        });
 
-    await user.save();
+        // Validate required fields
+        if (
+          !req.body.name ||
+          !req.body.email ||
+          !req.body.phone ||
+          !req.body.password
+        ) {
+          console.log('Validation failed - missing fields:', {
+            name: !req.body.name,
+            email: !req.body.email,
+            phone: !req.body.phone,
+            password: !req.body.password,
+          });
+          return res
+            .status(400)
+            .json({ message: 'All required fields are missing for client.' });
+        }
 
-    const token = jwt.sign(
-      { _id: user._id, email: user.email, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
+        // Clean phone number - remove any non-digit characters
+        const cleanPhone = req.body.phone.replace(/\D/g, '');
 
-    res.status(201).json({
-      token,
-      user: { ...user.toJSON(), password: undefined }
-    });
-  } catch (err) {
-    console.error('Signup error:', err);
-    if (err.name === 'ValidationError') {
-      const messages = Object.values(err.errors).map(val => val.message);
-      return res.status(400).json({ message: messages.join(', ') });
+        // Validate phone number format
+        if (cleanPhone.length !== 10) {
+          return res
+            .status(400)
+            .json({ message: 'Phone number must be exactly 10 digits.' });
+        }
+
+        // Split name into firstName and lastName
+        const nameParts = req.body.name.trim().split(/\s+/);
+        const firstName = nameParts[0];
+        const lastName =
+          nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
+
+        user = new Client({
+          email: req.body.email,
+          password: req.body.password,
+          role: 'client',
+          firstName: firstName,
+          lastName: lastName,
+          fullName: req.body.name.trim(), // Add fullName field
+          phone: cleanPhone,
+          idProof:
+            req.files && req.files.idProof
+              ? req.files.idProof[0].filename
+              : undefined,
+          isEmailVerified: !!wasEmailVerified,
+        });
+      } else if (userType === 'lawyer' || userType === 'attorney') {
+        console.log('Lawyer signup validation - checking fields:', {
+          firstName: !!req.body.firstName,
+          lastName: !!req.body.lastName,
+          contact_phone: !!req.body.contact_phone,
+          email: !!req.body.email,
+          password: !!req.body.password,
+          barNumber: !!req.body.barNumber,
+          yearsOfExperience: !!req.body.yearsOfExperience,
+          specialties: !!req.body.specialties,
+        });
+
+        if (
+          !req.body.firstName ||
+          !req.body.lastName ||
+          !req.body.contact_phone ||
+          !req.body.email ||
+          !req.body.password ||
+          !req.body.barNumber ||
+          !req.body.yearsOfExperience ||
+          !req.body.specialties
+        ) {
+          console.log('Lawyer validation failed - missing fields');
+          return res
+            .status(400)
+            .json({ message: 'All required fields are missing for lawyer.' });
+        }
+        // If email was verified via OTP pre-signup, honor it
+        const wasEmailVerified = await OTP.exists({
+          email: req.body.email.toLowerCase(),
+          verified: true,
+        });
+        user = new Lawyer({
+          email: req.body.email,
+          password: req.body.password,
+          role: 'lawyer',
+          firstName: req.body.firstName,
+          lastName: req.body.lastName,
+          fullName: `${req.body.firstName} ${req.body.lastName}`.trim(), // Add fullName field
+          contact_phone: req.body.contact_phone,
+          barNumber: req.body.barNumber,
+          yearsOfExperience: req.body.yearsOfExperience,
+          specialties: JSON.parse(req.body.specialties),
+          idProof:
+            req.files && req.files.idProof
+              ? req.files.idProof[0].filename
+              : undefined,
+          isEmailVerified: !!wasEmailVerified,
+        });
+        console.log('Lawyer user object created successfully');
+      } else if (userType === 'firm') {
+        if (
+          !req.body.fullName ||
+          !req.body.email ||
+          !req.body.phone ||
+          !req.body.password ||
+          !req.body.firmName ||
+          !req.body.firmAddress ||
+          !req.body.regNumber ||
+          !req.body.cityState ||
+          !req.body.barId ||
+          !req.body.years ||
+          !req.body.specialization
+        ) {
+          return res
+            .status(400)
+            .json({ message: 'All required fields are missing for law firm.' });
+        }
+        // Split fullName into firstName and lastName for contact person
+        const nameParts = (req.body.fullName || '').trim().split(' ');
+        const firstName = nameParts[0] || '';
+        const lastName = nameParts.slice(1).join(' ') || '';
+        // If email was verified via OTP pre-signup, honor it
+        const wasEmailVerified = await OTP.exists({
+          email: req.body.email.toLowerCase(),
+          verified: true,
+        });
+        user = new Firm({
+          email: req.body.email,
+          password: req.body.password,
+          role: 'firm',
+          firstName,
+          lastName,
+          fullName: req.body.fullName.trim(), // Add fullName field
+          contact_phone: req.body.phone,
+          firmName: req.body.firmName,
+          firmAddress: req.body.firmAddress,
+          regNumber: req.body.regNumber,
+          cityState: req.body.cityState,
+          website: req.body.website,
+          barNumber: req.body.barId,
+          yearsOfExperience: req.body.years,
+          specialties: [req.body.specialization],
+          idProof:
+            req.files && req.files.idProof
+              ? req.files.idProof[0].filename
+              : undefined,
+          isEmailVerified: !!wasEmailVerified,
+        });
+      } else {
+        return res.status(400).json({ message: 'Invalid user type.' });
+      }
+
+      await user.save();
+
+      const token = jwt.sign(
+        { _id: user._id, email: user.email, role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: '7d' }
+      );
+
+      res.status(201).json({
+        token,
+        user: { ...user.toJSON(), password: undefined },
+      });
+    } catch (err) {
+      console.error('Signup error:', err);
+      if (err.name === 'ValidationError') {
+        const messages = Object.values(err.errors).map((val) => val.message);
+        return res.status(400).json({ message: messages.join(', ') });
+      }
+      if (err.code === 11000) {
+        // Duplicate key error (email already exists)
+        return res.status(409).json({
+          message:
+            'Email already registered. Please use a different email or try logging in.',
+        });
+      }
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res
+          .status(400)
+          .json({ message: 'File size too large. Maximum size is 5MB.' });
+      }
+      res
+        .status(500)
+        .json({ message: 'Server error during signup. Please try again.' });
     }
-    if (err.code === 11000) {
-      // Duplicate key error (email already exists)
-      return res.status(409).json({ message: 'Email already registered. Please use a different email or try logging in.' });
-    }
-    if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ message: 'File size too large. Maximum size is 5MB.' });
-    }
-    res.status(500).json({ message: 'Server error during signup. Please try again.' });
   }
-});
+);
 
 // Login route (using MongoDB)
 router.post('/login', async (req, res) => {
@@ -397,7 +502,9 @@ router.post('/login', async (req, res) => {
     console.log('[LOGIN DEBUG] Attempting login for email:', email);
 
     if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required.' });
+      return res
+        .status(400)
+        .json({ message: 'Email and password are required.' });
     }
 
     // Find user by email
@@ -407,27 +514,38 @@ router.post('/login', async (req, res) => {
       console.log('[LOGIN DEBUG] User role:', user.role);
       console.log('[LOGIN DEBUG] User email:', user.email);
       console.log('[LOGIN DEBUG] Password hash exists:', !!user.password);
-      console.log('[LOGIN DEBUG] Password hash starts with $2b$:', user.password ? user.password.startsWith('$2b$') : 'No password');
+      console.log(
+        '[LOGIN DEBUG] Password hash starts with $2b$:',
+        user.password ? user.password.startsWith('$2b$') : 'No password'
+      );
     }
 
     if (!user) {
       console.log('[LOGIN DEBUG] User not found in database');
-      return res.status(401).json({ message: 'User not registered. Please sign up!' });
+      return res
+        .status(401)
+        .json({ message: 'User not registered. Please sign up!' });
     }
 
     // Compare password using the method defined in the User model
     console.log('[LOGIN DEBUG] Attempting password comparison...');
-    console.log('[LOGIN DEBUG] User stored password hash:', user.password ? user.password.substring(0, 20) + '...' : 'NULL');
-    console.log('[LOGIN DEBUG] Login attempt password length:', password.length);
+    console.log(
+      '[LOGIN DEBUG] User stored password hash:',
+      user.password ? user.password.substring(0, 20) + '...' : 'NULL'
+    );
+    console.log(
+      '[LOGIN DEBUG] Login attempt password length:',
+      password.length
+    );
     console.log('[LOGIN DEBUG] Login attempt password:', password); // Remove this in production
     const isMatch = await user.comparePassword(password);
     console.log('[LOGIN DEBUG] Password match result:', isMatch);
-    
+
     if (!isMatch) {
       console.log('[LOGIN DEBUG] Password does not match');
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
-    
+
     const token = jwt.sign(
       { _id: user._id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
@@ -436,11 +554,15 @@ router.post('/login', async (req, res) => {
 
     res.json({
       token,
-      user: { ...user.toJSON(), password: undefined } // Return user object without password
+      user: { ...user.toJSON(), password: undefined }, // Return user object without password
     });
   } catch (err) {
     console.error('Login error:', err);
-    res.status(500).json({ message: 'Server error during login.', error: err.message, stack: err.stack });
+    res.status(500).json({
+      message: 'Server error during login.',
+      error: err.message,
+      stack: err.stack,
+    });
   }
 });
 
@@ -449,9 +571,9 @@ router.post('/login', async (req, res) => {
 router.post('/google', async (req, res) => {
   console.log('=== GOOGLE OAUTH REQUEST ===');
   console.log('Request body:', req.body);
-  
+
   const { token, accountType } = req.body;
-  
+
   try {
     if (!token) {
       return res.status(400).json({ message: 'Google token is required' });
@@ -459,23 +581,29 @@ router.post('/google', async (req, res) => {
 
     const ticket = await googleClient.verifyIdToken({
       idToken: token,
-      audience: '993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com',
+      audience:
+        '993870144333-2po21j6mpn0vqnp84vmfgiujvekbkhon.apps.googleusercontent.com',
     });
-    
+
     const payload = ticket.getPayload();
     console.log('Google payload received for:', payload.email);
-    
+
     // Find user by googleId or email
-    let user = await User.findOne({ $or: [{ googleId: payload.sub }, { email: payload.email }] });
-    
+    let user = await User.findOne({
+      $or: [{ googleId: payload.sub }, { email: payload.email }],
+    });
+
     if (!user) {
       console.log('Creating new user from Google OAuth...');
-      
+
       // FIXED: Create specific user type based on accountType
-      const userRole = accountType === 'lawyer' || accountType === 'attorney' ? 'lawyer' 
-                     : accountType === 'lawfirm' || accountType === 'firm' ? 'firm' 
-                     : 'client';
-      
+      const userRole =
+        accountType === 'lawyer' || accountType === 'attorney'
+          ? 'lawyer'
+          : accountType === 'lawfirm' || accountType === 'firm'
+            ? 'firm'
+            : 'client';
+
       if (userRole === 'client') {
         user = new Client({
           name: payload.name,
@@ -485,7 +613,7 @@ router.post('/google', async (req, res) => {
           googleId: payload.sub,
           phone: '', // Required field - will need to be updated later
           isEmailVerified: true, // Google users are pre-verified
-          createdAt: new Date()
+          createdAt: new Date(),
         });
       } else if (userRole === 'lawyer') {
         const nameParts = (payload.name || '').split(' ');
@@ -501,7 +629,7 @@ router.post('/google', async (req, res) => {
           yearsOfExperience: 0,
           specialties: [],
           isEmailVerified: true, // Google users are pre-verified
-          createdAt: new Date()
+          createdAt: new Date(),
         });
       } else if (userRole === 'firm') {
         const nameParts = (payload.name || '').split(' ');
@@ -521,13 +649,12 @@ router.post('/google', async (req, res) => {
           yearsOfExperience: 0,
           specialties: [],
           isEmailVerified: true, // Google users are pre-verified
-          createdAt: new Date()
+          createdAt: new Date(),
         });
       }
-      
+
       await user.save();
       console.log('New user created with role:', userRole);
-      
     } else {
       // Update existing user with Google ID if they signed up via email previously
       if (!user.googleId) {
@@ -548,28 +675,39 @@ router.post('/google', async (req, res) => {
       { expiresIn: '7d' }
     );
 
-    console.log('Google OAuth successful for user:', user.email, 'Role:', user.role);
+    console.log(
+      'Google OAuth successful for user:',
+      user.email,
+      'Role:',
+      user.role
+    );
 
     res.json({
       token: authToken,
-      user: { ...user.toJSON(), password: undefined }
+      user: { ...user.toJSON(), password: undefined },
     });
-    
   } catch (error) {
     console.error('Google auth error:', error);
-    
+
     if (error.message?.includes('Token used too late')) {
-      return res.status(401).json({ message: 'Google token expired. Please try again.' });
+      return res
+        .status(401)
+        .json({ message: 'Google token expired. Please try again.' });
     }
-    
-    res.status(500).json({ message: 'Google authentication failed. Please try again.' });
+
+    res
+      .status(500)
+      .json({ message: 'Google authentication failed. Please try again.' });
   }
 });
 // Rate limiting middleware - More lenient settings
 const passwordResetLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 15 minutes
   max: 10, // 10 attempts per window (increased from 3)
-  message: { message: 'Too many password reset attempts. Please try again after 15 minutes.' },
+  message: {
+    message:
+      'Too many password reset attempts. Please try again after 15 minutes.',
+  },
   standardHeaders: true,
   legacyHeaders: false,
 });
@@ -579,8 +717,8 @@ const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
     user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD
-  }
+    pass: process.env.GMAIL_APP_PASSWORD,
+  },
 });
 
 // Password reset token storage (in production, use Redis or a database)
@@ -590,7 +728,7 @@ const passwordResetTokens = new Map();
 router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
   try {
     const { email } = req.body;
-    
+
     if (!email) {
       return res.status(400).json({ message: 'Email is required.' });
     }
@@ -599,15 +737,15 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
 
     if (!user) {
       // Send a success response even if user not found to prevent email enumeration
-      return res.status(200).json({ 
+      return res.status(200).json({
         success: true,
-        message: 'If a user with that email exists, an OTP has been sent.' 
+        message: 'If a user with that email exists, an OTP has been sent.',
       });
     }
 
     // Generate 6-digit OTP
     const otp = generateOTP();
-    
+
     // Remove any existing OTP for this email
     await OTP.deleteMany({ email });
 
@@ -617,7 +755,7 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
       otp,
       otpExpires: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
       attempts: 0,
-      verified: false
+      verified: false,
     });
 
     await otpRecord.save();
@@ -665,28 +803,29 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
           </div>
         </div>
       `;
-      
+
       await emailService.sendEmail(
         user.email,
         'Your AdvocateUs verification code',
         emailHtml
       );
-      
+
       console.log(`✅ Password reset OTP sent successfully to: ${email}`);
     } catch (emailError) {
       console.error('❌ Failed to send password reset OTP:', emailError);
       // Continue execution - don't expose email errors to user for security
     }
 
-    res.status(200).json({ 
+    res.status(200).json({
       success: true,
       message: 'If a user with that email exists, an OTP has been sent.',
-      next_step: 'verify_otp'
+      next_step: 'verify_otp',
     });
-
   } catch (err) {
     console.error('Forgot password error:', err);
-    res.status(500).json({ message: 'Server error during password reset request.' });
+    res
+      .status(500)
+      .json({ message: 'Server error during password reset request.' });
   }
 });
 
@@ -700,30 +839,31 @@ router.post('/verify-otp', passwordResetLimiter, async (req, res) => {
     }
 
     // Find the OTP record
-    const otpRecord = await OTP.findOne({ 
+    const otpRecord = await OTP.findOne({
       email: email.toLowerCase(),
-      verified: false 
+      verified: false,
     }).sort({ createdAt: -1 }); // Get the most recent OTP
 
     if (!otpRecord) {
-      return res.status(400).json({ 
-        message: 'Invalid or expired OTP. Please request a new one.' 
+      return res.status(400).json({
+        message: 'Invalid or expired OTP. Please request a new one.',
       });
     }
 
     // Check if OTP has expired
     if (otpRecord.otpExpires < new Date()) {
       await OTP.deleteOne({ _id: otpRecord._id });
-      return res.status(400).json({ 
-        message: 'OTP has expired. Please request a new one.' 
+      return res.status(400).json({
+        message: 'OTP has expired. Please request a new one.',
       });
     }
 
     // Check if maximum attempts exceeded
     if (otpRecord.attempts >= 3) {
       await OTP.deleteOne({ _id: otpRecord._id });
-      return res.status(400).json({ 
-        message: 'Maximum verification attempts exceeded. Please request a new OTP.' 
+      return res.status(400).json({
+        message:
+          'Maximum verification attempts exceeded. Please request a new OTP.',
       });
     }
 
@@ -732,10 +872,10 @@ router.post('/verify-otp', passwordResetLimiter, async (req, res) => {
       // Increment attempts
       otpRecord.attempts += 1;
       await otpRecord.save();
-      
+
       const remainingAttempts = 3 - otpRecord.attempts;
-      return res.status(400).json({ 
-        message: `Invalid OTP. ${remainingAttempts} attempts remaining.` 
+      return res.status(400).json({
+        message: `Invalid OTP. ${remainingAttempts} attempts remaining.`,
       });
     }
 
@@ -745,59 +885,65 @@ router.post('/verify-otp', passwordResetLimiter, async (req, res) => {
 
     // Generate a temporary token for the password reset session
     const resetToken = generateToken();
-    
+
     // Store the reset token in the user record temporarily
     const user = await User.findOne({ email: email.toLowerCase() });
     if (user) {
-      console.log(`💾 Saving reset token for user: ${user.email} (ID: ${user._id})`);
+      console.log(
+        `💾 Saving reset token for user: ${user.email} (ID: ${user._id})`
+      );
       console.log(`🔑 Reset token: ${resetToken.substring(0, 10)}...`);
-      
+
       // CRITICAL FIX: Clear any existing reset tokens for this user first
       console.log(`🧹 Clearing existing reset tokens for user: ${user.email}`);
       await User.updateOne(
-        { _id: user._id }, 
-        { 
-          $unset: { 
-            passwordResetToken: 1, 
-            passwordResetExpires: 1 
-          } 
+        { _id: user._id },
+        {
+          $unset: {
+            passwordResetToken: 1,
+            passwordResetExpires: 1,
+          },
         }
       );
-      
+
       // Also clear any expired reset tokens from ALL users to prevent collisions
       console.log(`🧹 Clearing expired reset tokens from all users`);
       await User.updateMany(
         { passwordResetExpires: { $lt: new Date() } },
-        { 
-          $unset: { 
-            passwordResetToken: 1, 
-            passwordResetExpires: 1 
-          } 
+        {
+          $unset: {
+            passwordResetToken: 1,
+            passwordResetExpires: 1,
+          },
         }
       );
-      
-  // Now set the new reset token
-  user.passwordResetToken = resetToken;
-  user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
-  // Save without running validators to avoid required field errors on legacy records
-  await user.save({ validateBeforeSave: false });
-      console.log(`✅ Reset token saved for: ${user.email}, expires: ${user.passwordResetExpires}`);
-      
+
+      // Now set the new reset token
+      user.passwordResetToken = resetToken;
+      user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+      // Save without running validators to avoid required field errors on legacy records
+      await user.save({ validateBeforeSave: false });
+      console.log(
+        `✅ Reset token saved for: ${user.email}, expires: ${user.passwordResetExpires}`
+      );
+
       // VERIFICATION: Double-check what was actually saved
       const verifyUser = await User.findById(user._id);
       console.log(`🔍 VERIFICATION - User after save:`);
       console.log(`   Email: ${verifyUser.email}`);
-      console.log(`   Token: ${verifyUser.passwordResetToken ? verifyUser.passwordResetToken.substring(0, 10) + '...' : 'NULL'}`);
+      console.log(
+        `   Token: ${verifyUser.passwordResetToken ? verifyUser.passwordResetToken.substring(0, 10) + '...' : 'NULL'}`
+      );
       console.log(`   Expires: ${verifyUser.passwordResetExpires}`);
-      
+
       // Also check if any OTHER users have this same token
-      const duplicateUsers = await User.find({ 
+      const duplicateUsers = await User.find({
         passwordResetToken: resetToken,
-        _id: { $ne: user._id } 
+        _id: { $ne: user._id },
       });
       if (duplicateUsers.length > 0) {
         console.log(`🚨 DUPLICATE TOKEN FOUND! Other users with same token:`);
-        duplicateUsers.forEach(dupUser => {
+        duplicateUsers.forEach((dupUser) => {
           console.log(`   - ${dupUser.email} (ID: ${dupUser._id})`);
         });
       }
@@ -811,9 +957,8 @@ router.post('/verify-otp', passwordResetLimiter, async (req, res) => {
       success: true,
       message: 'OTP verified successfully.',
       resetToken: resetToken,
-      next_step: 'reset_password'
+      next_step: 'reset_password',
     });
-
   } catch (err) {
     console.error('Verify OTP error:', err);
     res.status(500).json({ message: 'Server error during OTP verification.' });
@@ -826,92 +971,120 @@ router.post('/reset-password', passwordResetLimiter, async (req, res) => {
     const { token, password, email } = req.body;
 
     if (!token || !password) {
-      return res.status(400).json({ message: 'Token and new password are required.' });
+      return res
+        .status(400)
+        .json({ message: 'Token and new password are required.' });
     }
 
     // Password strength validation
     if (password.length < 8) {
-      return res.status(400).json({ message: 'Password must be at least 8 characters long.' });
+      return res
+        .status(400)
+        .json({ message: 'Password must be at least 8 characters long.' });
     }
 
     // Find user with matching reset token
-    console.log(`🔍 Looking for user with reset token: ${token.substring(0, 10)}...`);
-    
+    console.log(
+      `🔍 Looking for user with reset token: ${token.substring(0, 10)}...`
+    );
+
     // First, let's see if ANY user has this token (regardless of expiration)
     const anyUserWithToken = await User.findOne({ passwordResetToken: token });
-    console.log(`🔍 Any user with this token: ${anyUserWithToken ? `${anyUserWithToken.email} (expires: ${anyUserWithToken.passwordResetExpires})` : 'None'}`);
-    
+    console.log(
+      `🔍 Any user with this token: ${anyUserWithToken ? `${anyUserWithToken.email} (expires: ${anyUserWithToken.passwordResetExpires})` : 'None'}`
+    );
+
     // Let's also see ALL users that have ANY reset token set
-    const allUsersWithTokens = await User.find({ 
-      passwordResetToken: { $exists: true, $ne: null } 
+    const allUsersWithTokens = await User.find({
+      passwordResetToken: { $exists: true, $ne: null },
     }).select('email passwordResetToken passwordResetExpires');
     console.log(`🔍 All users with reset tokens in database:`);
-    allUsersWithTokens.forEach(u => {
-      console.log(`   - ${u.email}: ${u.passwordResetToken ? u.passwordResetToken.substring(0, 10) + '...' : 'NULL'} (expires: ${u.passwordResetExpires})`);
+    allUsersWithTokens.forEach((u) => {
+      console.log(
+        `   - ${u.email}: ${u.passwordResetToken ? u.passwordResetToken.substring(0, 10) + '...' : 'NULL'} (expires: ${u.passwordResetExpires})`
+      );
     });
-    
+
     const user = await User.findOne({
       passwordResetToken: token,
-      passwordResetExpires: { $gt: new Date() } // Token hasn't expired
+      passwordResetExpires: { $gt: new Date() }, // Token hasn't expired
     });
 
     if (!user) {
-      console.log(`❌ No user found with reset token: ${token.substring(0, 10)}...`);
+      console.log(
+        `❌ No user found with reset token: ${token.substring(0, 10)}...`
+      );
       console.log(`🕐 Current time: ${new Date()}`);
       if (anyUserWithToken) {
-        console.log(`⚠️ Token exists but expired. User: ${anyUserWithToken.email}, Expires: ${anyUserWithToken.passwordResetExpires}`);
+        console.log(
+          `⚠️ Token exists but expired. User: ${anyUserWithToken.email}, Expires: ${anyUserWithToken.passwordResetExpires}`
+        );
       }
-      return res.status(400).json({ 
-        message: 'Invalid or expired reset token. Please restart the password reset process.' 
+      return res.status(400).json({
+        message:
+          'Invalid or expired reset token. Please restart the password reset process.',
       });
     }
 
-    console.log(`🎯 Found user for reset token: ${user.email} (ID: ${user._id})`);
-    console.log(`🔗 Token match - User: ${user.email}, Token expires: ${user.passwordResetExpires}`);
+    console.log(
+      `🎯 Found user for reset token: ${user.email} (ID: ${user._id})`
+    );
+    console.log(
+      `🔗 Token match - User: ${user.email}, Token expires: ${user.passwordResetExpires}`
+    );
 
     // ADDITIONAL SAFEGUARD: Verify token expiration is properly set
     if (!user.passwordResetExpires) {
-      console.log(`❌ Reset token found but no expiration set - clearing stale token`);
+      console.log(
+        `❌ Reset token found but no expiration set - clearing stale token`
+      );
       await User.updateOne(
-        { _id: user._id }, 
-        { 
-          $unset: { 
-            passwordResetToken: 1, 
-            passwordResetExpires: 1 
-          } 
+        { _id: user._id },
+        {
+          $unset: {
+            passwordResetToken: 1,
+            passwordResetExpires: 1,
+          },
         }
       );
-      return res.status(400).json({ 
-        message: 'Invalid or expired reset token. Please restart the password reset process.' 
+      return res.status(400).json({
+        message:
+          'Invalid or expired reset token. Please restart the password reset process.',
       });
     }
 
     // Update password - Use save() with validation disabled to trigger pre-save middleware
     console.log(`🔧 Before password update for user: ${user.email}`);
-    console.log(`🔧 Old password hash starts with: ${user.password ? user.password.substring(0, 10) : 'NULL'}...`);
+    console.log(
+      `🔧 Old password hash starts with: ${user.password ? user.password.substring(0, 10) : 'NULL'}...`
+    );
     console.log(`🔧 New password length: ${password.length}`);
-    
+
     user.password = password;
     user.passwordResetToken = undefined;
     user.passwordResetExpires = undefined;
-    
+
     // Save without running validators to avoid required field errors
     await user.save({ validateBeforeSave: false });
-    
+
     console.log(`🔧 After password update for user: ${user.email}`);
-    console.log(`🔧 New password hash starts with: ${user.password ? user.password.substring(0, 10) : 'NULL'}...`);
-    console.log(`🔧 Password hash length: ${user.password ? user.password.length : 0}`);
+    console.log(
+      `🔧 New password hash starts with: ${user.password ? user.password.substring(0, 10) : 'NULL'}...`
+    );
+    console.log(
+      `🔧 Password hash length: ${user.password ? user.password.length : 0}`
+    );
 
     // Clean up: Remove all OTPs for this email (if any remain)
     await OTP.deleteMany({ email: user.email });
 
     console.log(`✅ Password reset successfully for: ${user.email}`);
 
-    res.json({ 
+    res.json({
       success: true,
-      message: 'Password has been reset successfully. You can now login with your new password.' 
+      message:
+        'Password has been reset successfully. You can now login with your new password.',
     });
-
   } catch (err) {
     console.error('Password reset error:', err);
     res.status(500).json({ message: 'Error resetting password.' });
@@ -922,16 +1095,16 @@ router.post('/reset-password', passwordResetLimiter, async (req, res) => {
 router.post('/resend-otp', passwordResetLimiter, async (req, res) => {
   try {
     const { email } = req.body;
-    
+
     if (!email) {
       return res.status(400).json({ message: 'Email is required.' });
     }
 
     const user = await User.findOne({ email });
     if (!user) {
-      return res.status(200).json({ 
+      return res.status(200).json({
         success: true,
-        message: 'If a user with that email exists, a new OTP has been sent.' 
+        message: 'If a user with that email exists, a new OTP has been sent.',
       });
     }
 
@@ -940,13 +1113,13 @@ router.post('/resend-otp', passwordResetLimiter, async (req, res) => {
 
     // Generate new OTP
     const otp = generateOTP();
-    
+
     const otpRecord = new OTP({
       email,
       otp,
       otpExpires: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
       attempts: 0,
-      verified: false
+      verified: false,
     });
 
     await otpRecord.save();
@@ -992,24 +1165,23 @@ router.post('/resend-otp', passwordResetLimiter, async (req, res) => {
           </div>
         </div>
       `;
-      
+
       await emailService.sendEmail(
         user.email,
         'Your new AdvocateUs verification code',
         emailHtml
       );
-      
+
       console.log(`✅ New OTP sent successfully to: ${email}`);
     } catch (emailError) {
       console.error('❌ Failed to send new OTP:', emailError);
     }
 
-    res.status(200).json({ 
+    res.status(200).json({
       success: true,
       message: 'A new OTP has been sent to your email.',
-      next_step: 'verify_otp'
+      next_step: 'verify_otp',
     });
-
   } catch (err) {
     console.error('Resend OTP error:', err);
     res.status(500).json({ message: 'Server error while resending OTP.' });
@@ -1024,7 +1196,7 @@ router.get('/me', async (req, res) => {
   try {
     console.log('=== /me ENDPOINT DEBUG ===');
     console.log('User ID from token:', req.user._id);
-    
+
     // User is available on req.user from verifyToken middleware
     // Fetch fresh user data from DB if needed, excluding password
     let user = await User.findById(req.user._id).select('-password');
@@ -1039,34 +1211,44 @@ router.get('/me', async (req, res) => {
       role: user.role,
       firmId: user.firmId,
       firstName: user.firstName,
-      lastName: user.lastName
+      lastName: user.lastName,
     });
 
     // If user is an employee and has a firmId, populate the firm information
     if (user.role === 'employee' && user.firmId) {
-      console.log('🔄 User is employee with firmId, fetching firm data for:', user.firmId);
-      const firm = await Firm.findById(user.firmId).select('firmName firstName lastName');
-      
+      console.log(
+        '🔄 User is employee with firmId, fetching firm data for:',
+        user.firmId
+      );
+      const firm = await Firm.findById(user.firmId).select(
+        'firmName firstName lastName'
+      );
+
       if (firm) {
         console.log('✅ Firm found:', {
           _id: firm._id,
           firmName: firm.firmName,
           firstName: firm.firstName,
-          lastName: firm.lastName
+          lastName: firm.lastName,
         });
         user = user.toObject(); // Convert Mongoose document to plain JavaScript object
         user.firmId = {
           _id: firm._id,
           firmName: firm.firmName,
           firstName: firm.firstName,
-          lastName: firm.lastName
+          lastName: firm.lastName,
         };
         console.log('✅ Updated user.firmId with firm data:', user.firmId);
       } else {
         console.log('❌ Firm not found for ID:', user.firmId);
       }
     } else {
-      console.log('ℹ️ User is not employee or has no firmId. Role:', user.role, 'firmId:', user.firmId);
+      console.log(
+        'ℹ️ User is not employee or has no firmId. Role:',
+        user.role,
+        'firmId:',
+        user.firmId
+      );
     }
 
     console.log('📤 Sending user data:', {
@@ -1074,10 +1256,10 @@ router.get('/me', async (req, res) => {
       role: user.role,
       firmId: user.firmId,
       firstName: user.firstName,
-      lastName: user.lastName
+      lastName: user.lastName,
     });
     console.log('=== END /me DEBUG ===');
-    
+
     res.json({ user });
   } catch (err) {
     console.error('❌ Get user profile error:', err);
@@ -1119,14 +1301,26 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
     // Use the appropriate model based on role for updates
     let user;
     if (existingUser.role === 'client') {
-      user = await Client.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+      user = await Client.findByIdAndUpdate(userId, updates, {
+        new: true,
+        runValidators: true,
+      }).select('-password');
     } else if (existingUser.role === 'lawyer') {
-      user = await Lawyer.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+      user = await Lawyer.findByIdAndUpdate(userId, updates, {
+        new: true,
+        runValidators: true,
+      }).select('-password');
     } else if (existingUser.role === 'firm') {
-      user = await Firm.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+      user = await Firm.findByIdAndUpdate(userId, updates, {
+        new: true,
+        runValidators: true,
+      }).select('-password');
     } else {
       // For other roles, use the base User model
-      user = await User.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
+      user = await User.findByIdAndUpdate(userId, updates, {
+        new: true,
+        runValidators: true,
+      }).select('-password');
     }
 
     console.log('Updated user:', user ? 'Success' : 'Failed');
@@ -1143,22 +1337,26 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
     }
 
     res.json({ message: 'Profile updated successfully.', user });
-
   } catch (err) {
     console.error('Update user profile error:', err);
     // Handle Mongoose validation errors
     if (err.name === 'ValidationError') {
-      const messages = Object.values(err.errors).map(val => val.message);
+      const messages = Object.values(err.errors).map((val) => val.message);
       return res.status(400).json({ message: messages.join(', ') });
     }
     if (err.code === 'LIMIT_FILE_SIZE') {
-      return res.status(400).json({ message: 'File size too large. Maximum size is 5MB.' });
+      return res
+        .status(400)
+        .json({ message: 'File size too large. Maximum size is 5MB.' });
     }
-    res.status(500).json({ message: 'Server error updating user profile.', error: err.message, stack: err.stack });
+    res.status(500).json({
+      message: 'Server error updating user profile.',
+      error: err.message,
+      stack: err.stack,
+    });
   }
 });
 
 router.get('/verify-email/:token', verifyEmailToken); // NEW route
 
-
-export default router; 
+export default router;

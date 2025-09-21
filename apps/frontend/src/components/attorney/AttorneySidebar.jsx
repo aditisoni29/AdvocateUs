@@ -15,7 +15,7 @@ import {
   FaQuestionCircle,
   FaSignOutAlt,
   FaUser,
-  FaUsers
+  FaUsers,
 } from 'react-icons/fa';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logo from '../../assets/client assets/images/AU-Logo.png';
@@ -36,7 +36,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
     calendarscheduling: false,
     legaltools: false,
     billingfinance: false,
-    communication: false
+    communication: false,
   });
   const [mobile, setMobile] = useState(isMobile());
 
@@ -58,19 +58,23 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
   }, [mobile, isOpen, onToggle]);
 
   // Close on backdrop click (mobile)
-  const handleBackdrop = useCallback((e) => {
-    if (e.target.classList.contains('sidebar-backdrop')) onToggle();
-  }, [onToggle]);
+  const handleBackdrop = useCallback(
+    (e) => {
+      if (e.target.classList.contains('sidebar-backdrop')) onToggle();
+    },
+    [onToggle]
+  );
 
   const toggleSection = (section) => {
-    setExpandedSections(prev => ({
+    setExpandedSections((prev) => ({
       ...prev,
-      [section]: !prev[section]
+      [section]: !prev[section],
     }));
   };
 
   const isActive = (path) => location.pathname === path;
-  const isActiveSection = (paths) => paths.some(path => location.pathname.startsWith(path));
+  const isActiveSection = (paths) =>
+    paths.some((path) => location.pathname.startsWith(path));
 
   const handleLogout = () => {
     logout();
@@ -81,55 +85,83 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
     {
       title: 'Main',
       items: [
-        { label: 'Dashboard', icon: <FaHome />, path: '/attorney-dashboard', badge: null }
-      ]
+        {
+          label: 'Dashboard',
+          icon: <FaHome />,
+          path: '/attorney-dashboard',
+          badge: null,
+        },
+      ],
     },
     {
       title: 'Case Management',
       items: [
         { label: 'My Cases', icon: <FaFileAlt />, path: '/attorney/cases' },
-        { label: 'New Case', icon: <FaPlus />, path: '/attorney/new-case-component' }
-      ]
+        {
+          label: 'New Case',
+          icon: <FaPlus />,
+          path: '/attorney/new-case-component',
+        },
+      ],
     },
     {
       title: 'Client Management',
       items: [
-        { label: 'My Clients', icon: <FaUsers />, path: '/attorney/clients' }
-      ]
+        { label: 'My Clients', icon: <FaUsers />, path: '/attorney/clients' },
+      ],
     },
     {
       title: 'Calendar & Scheduling',
       items: [
         { label: 'Calendar', icon: <FaCalendarAlt />, path: '/calendar' },
-        { label: 'Schedule Meeting', icon: <FaCalendarAlt />, path: '/schedule-meeting' },
-        { label: 'Appointments', icon: <FaClock />, path: '/attorney/appointments' }
-      ]
+        {
+          label: 'Schedule Meeting',
+          icon: <FaCalendarAlt />,
+          path: '/schedule-meeting',
+        },
+        {
+          label: 'Appointments',
+          icon: <FaClock />,
+          path: '/attorney/appointments',
+        },
+      ],
     },
     {
       title: 'Legal Tools',
       items: [
         { label: 'E-Library', icon: <FaBook />, path: '/attorney/elibrary' },
-        { label: 'Cause List', icon: <FaGavel />, path: '/attorney/causelist' }
-      ]
+        { label: 'Cause List', icon: <FaGavel />, path: '/attorney/causelist' },
+      ],
     },
     {
       title: 'Billing & Finance',
       items: [
-        { label: 'Invoice Billing', icon: <FaCreditCard />, path: '/attorney/billing' }
-      ]
+        {
+          label: 'Invoice Billing',
+          icon: <FaCreditCard />,
+          path: '/attorney/billing',
+        },
+      ],
     },
     {
       title: 'Communication',
       items: [
-        { label: 'RCS Chat', icon: <FaComments />, path: '/attorney/rcs' }
-      ]
-    }
+        { label: 'RCS Chat', icon: <FaComments />, path: '/attorney/rcs' },
+      ],
+    },
   ];
 
   // Avatar fallback: initials
   const getInitials = () => {
-    if (currentUser?.firstName && currentUser?.lastName) return `${currentUser.firstName[0]}${currentUser.lastName[0]}`.toUpperCase();
-    if (currentUser?.fullName) return currentUser.fullName.split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
+    if (currentUser?.firstName && currentUser?.lastName)
+      return `${currentUser.firstName[0]}${currentUser.lastName[0]}`.toUpperCase();
+    if (currentUser?.fullName)
+      return currentUser.fullName
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
     return 'A';
   };
 
@@ -137,11 +169,12 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
   const sidebarClass = [
     'attorney-sidebar',
     mobile ? 'mobile-overlay' : '',
-    isOpen ? 'open' : 'closed'
+    isOpen ? 'open' : 'closed',
   ].join(' ');
 
   return (
     <>
+
       {mobile && isOpen && <div className="sidebar-backdrop" onClick={handleBackdrop} aria-label="Close sidebar" tabIndex={-1} />}
       <nav className={sidebarClass} aria-label="Attorney sidebar navigation" role="navigation">
       <div className="sidebar-header">
@@ -174,6 +207,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
 </div>
 
 
+
         {/* User Profile Section */}
         <div className="sidebar-user-profile">
           <div className="user-avatar">
@@ -184,7 +218,9 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
             )}
           </div>
           <div className="user-info">
-            <h4>{currentUser?.firstName} {currentUser?.lastName}</h4>
+            <h4>
+              {currentUser?.firstName} {currentUser?.lastName}
+            </h4>
             <p>{currentUser?.role === 'employee' ? 'Employee' : 'Attorney'}</p>
             <div className="user-status">
               <span className="status-dot online"></span>
@@ -195,7 +231,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
 
         {/* Quick Actions */}
         <div className="sidebar-quick-actions">
-          <button 
+          <button
             className="quick-action-btn primary"
             onClick={() => navigate('/attorney/new-case-component')}
             aria-label="Create new case"
@@ -203,7 +239,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
             <FaPlus />
             <span>New Case</span>
           </button>
-          <button 
+          <button
             className="quick-action-btn secondary"
             onClick={() => navigate('/schedule-meeting')}
             aria-label="Schedule meeting"
@@ -219,14 +255,17 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
             const sectionKey = section.title.toLowerCase().replace(/\s+/g, '');
             return (
               <div key={sectionIndex} className="nav-section">
-                <div 
-                  className={`section-header ${isActiveSection(section.items.map(item => item.path)) ? 'active' : ''}`}
+                <div
+                  className={`section-header ${isActiveSection(section.items.map((item) => item.path)) ? 'active' : ''}`}
                   onClick={() => toggleSection(sectionKey)}
                   tabIndex={0}
                   aria-expanded={!!expandedSections[sectionKey]}
                   aria-controls={`section-items-${sectionKey}`}
                   role="button"
-                  onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && toggleSection(sectionKey)}
+                  onKeyDown={(e) =>
+                    (e.key === 'Enter' || e.key === ' ') &&
+                    toggleSection(sectionKey)
+                  }
                 >
                   <span className="section-title">{section.title}</span>
                   {expandedSections[sectionKey] ? (
@@ -243,7 +282,9 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
                           to={item.path}
                           className={`nav-item ${isActive(item.path) ? 'active' : ''}`}
                           tabIndex={0}
-                          aria-current={isActive(item.path) ? 'page' : undefined}
+                          aria-current={
+                            isActive(item.path) ? 'page' : undefined
+                          }
                         >
                           <span className="nav-icon">{item.icon}</span>
                           <span className="nav-label">{item.label}</span>
@@ -262,24 +303,41 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
 
         {/* Sidebar Footer */}
         <div className="sidebar-footer">
-          <Link to="/attorney/settings" className="footer-item" tabIndex={0} aria-label="Settings">
+          <Link
+            to="/attorney/settings"
+            className="footer-item"
+            tabIndex={0}
+            aria-label="Settings"
+          >
             <FaCog />
             <span>Settings</span>
           </Link>
-          <Link to="/attorney/profile" className="footer-item" tabIndex={0} aria-label="Profile">
+          <Link
+            to="/attorney/profile"
+            className="footer-item"
+            tabIndex={0}
+            aria-label="Profile"
+          >
             <FaUser />
             <span>Profile</span>
           </Link>
           {/* MODIFIED THIS LINE: Pointing to the correct Help & Support page */}
-          <Link to="/help-support" className="footer-item" tabIndex={0} aria-label="Help">
+          <Link
+            to="/help-support"
+            className="footer-item"
+            tabIndex={0}
+            aria-label="Help"
+          >
             <FaQuestionCircle />
             <span>Help</span>
           </Link>
+
           <Link to="/Feedback" className="footer-item" tabIndex={0} aria-label="Feedback">
               <FaComments />
               <span>Feedback</span>
             </Link>
           <button onClick={handleLogout} className="footer-item logout" tabIndex={0} aria-label="Logout">
+
             <FaSignOutAlt />
             <span>Logout</span>
           </button>

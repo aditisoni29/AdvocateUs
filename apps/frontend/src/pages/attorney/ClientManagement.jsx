@@ -15,16 +15,22 @@ const ClientManagement = () => {
   const [selectedClient, setSelectedClient] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState({
-    name: '', email: '', phone: '', company: '',
-    status: 'active', type: 'individual',
-    address: '', pan_or_aadhar: '', notes: ''
+    name: '',
+    email: '',
+    phone: '',
+    company: '',
+    status: 'active',
+    type: 'individual',
+    address: '',
+    pan_or_aadhar: '',
+    notes: '',
   });
   const [tags, setTags] = useState([]);
-  const [availableTags] = useState(["VIP", "Corporate", "Litigation", "New"]);
+  const [availableTags] = useState(['VIP', 'Corporate', 'Litigation', 'New']);
   const [documents, setDocuments] = useState([]);
   const [highlightedClientId, setHighlightedClientId] = useState(null);
   const [showSearch, setShowSearch] = useState(false);
-  const [userSearchTerm, setUserSearchTerm] = useState("");
+  const [userSearchTerm, setUserSearchTerm] = useState('');
   const [userSearchResults, setUserSearchResults] = useState([]);
   const [userSearchLoading, setUserSearchLoading] = useState(false);
   const [userSearchError, setUserSearchError] = useState(null);
@@ -60,10 +66,11 @@ const ClientManagement = () => {
     }
     const lower = searchTerm.toLowerCase();
     setFilteredClients(
-      clients.filter(c =>
-        c.name?.toLowerCase().includes(lower) ||
-        c.email?.toLowerCase().includes(lower) ||
-        c.company?.toLowerCase().includes(lower)
+      clients.filter(
+        (c) =>
+          c.name?.toLowerCase().includes(lower) ||
+          c.email?.toLowerCase().includes(lower) ||
+          c.company?.toLowerCase().includes(lower)
       )
     );
   }, [searchTerm, clients]);
@@ -76,23 +83,29 @@ const ClientManagement = () => {
     }
     setUserSearchLoading(true);
     setUserSearchError(null);
-    fetch(`http://localhost:5001/api/clients?search=${encodeURIComponent(userSearchTerm)}`, {
-      headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`
+    fetch(
+      `http://localhost:5001/api/clients?search=${encodeURIComponent(userSearchTerm)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
       }
-    })
-      .then(res => res.json())
-      .then(data => {
+    )
+      .then((res) => res.json())
+      .then((data) => {
         setUserSearchResults(Array.isArray(data) ? data : []);
       })
-      .catch(() => setUserSearchError("Failed to search clients."))
+      .catch(() => setUserSearchError('Failed to search clients.'))
       .finally(() => setUserSearchLoading(false));
   }, [userSearchTerm, showSearch]);
 
   // When a user is selected from search, prefill form and go to create view
   const handleUserSelect = (user) => {
     setFormData({
-      name: user.name || [user.firstName, user.lastName].filter(Boolean).join(' ') || '',
+      name:
+        user.name ||
+        [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+        '',
       email: user.email || '',
       phone: user.phone || '',
       company: user.company || '',
@@ -100,7 +113,7 @@ const ClientManagement = () => {
       type: 'individual',
       address: user.address || '',
       pan_or_aadhar: '',
-      notes: ''
+      notes: '',
     });
     setTags([]);
     setDocuments([]);
@@ -110,9 +123,15 @@ const ClientManagement = () => {
 
   const resetForm = () => {
     setFormData({
-      name: '', email: '', phone: '', company: '',
-      status: 'active', type: 'individual',
-      address: '', pan_or_aadhar: '', notes: ''
+      name: '',
+      email: '',
+      phone: '',
+      company: '',
+      status: 'active',
+      type: 'individual',
+      address: '',
+      pan_or_aadhar: '',
+      notes: '',
     });
     setTags([]);
     setDocuments([]);
@@ -128,7 +147,7 @@ const ClientManagement = () => {
       type: client.type || 'individual',
       address: client.address || '',
       pan_or_aadhar: client.pan_or_aadhar || '',
-      notes: client.notes || ''
+      notes: client.notes || '',
     });
     setTags(client.tags || []);
     setDocuments(client.documents || []);
@@ -138,7 +157,7 @@ const ClientManagement = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -147,7 +166,9 @@ const ClientManagement = () => {
     setError(null);
     const rawPayload = { ...formData, tags, documents };
     const payload = Object.fromEntries(
-      Object.entries(rawPayload).filter(([_, v]) => v !== undefined && v !== null && v !== '')
+      Object.entries(rawPayload).filter(
+        ([_, v]) => v !== undefined && v !== null && v !== ''
+      )
     );
     try {
       if (currentView === 'create') {
@@ -205,7 +226,6 @@ const ClientManagement = () => {
     setFilteredClients(list);
   };
 
-
   const handleViewClient = (client) => {
     setSelectedClient(client);
     setTags(client.tags || []);
@@ -218,7 +238,7 @@ const ClientManagement = () => {
     <div className="main-content-area">
       <div className="list-header">
         <h1 className="page-title">Client Management</h1>
-        <div style={{ display: "flex", gap: "10px" }}>
+        <div style={{ display: 'flex', gap: '10px' }}>
           <button
             onClick={() => {
               resetForm();
@@ -237,9 +257,10 @@ const ClientManagement = () => {
         </div>
       </div>
 
-
       {/* Debug log for each client in the list */}
-      {filteredClients.map(c => console.log('ATTORNEY CLIENT LIST:', c._id, c.name, c.email))}
+      {filteredClients.map((c) =>
+        console.log('ATTORNEY CLIENT LIST:', c._id, c.name, c.email)
+      )}
 
       {showSearch && (
         <div className="search-client-modal">
@@ -247,28 +268,43 @@ const ClientManagement = () => {
             type="text"
             placeholder="Type client name or email..."
             value={userSearchTerm}
-            onChange={e => setUserSearchTerm(e.target.value)}
+            onChange={(e) => setUserSearchTerm(e.target.value)}
             className="search-input"
             autoFocus
           />
           {userSearchLoading && <div>Searching...</div>}
-          {userSearchError && <div style={{ color: 'red' }}>{userSearchError}</div>}
+          {userSearchError && (
+            <div style={{ color: 'red' }}>{userSearchError}</div>
+          )}
           <ul className="search-results-list">
-            {userSearchResults.map(user => (
+            {userSearchResults.map((user) => (
               <li
                 key={user._id}
                 className="search-result-item"
                 onClick={() => handleUserSelect(user)}
                 style={{ cursor: 'pointer', padding: '6px 12px' }}
               >
-                {(user.name || [user.firstName, user.lastName].filter(Boolean).join(' '))} <span style={{ color: '#888' }}>{user.email}</span>
+                {user.name ||
+                  [user.firstName, user.lastName]
+                    .filter(Boolean)
+                    .join(' ')}{' '}
+                <span style={{ color: '#888' }}>{user.email}</span>
               </li>
             ))}
-            {userSearchResults.length === 0 && userSearchTerm && !userSearchLoading && (
-              <li style={{ color: '#888', padding: '6px 12px' }}>No clients found.</li>
-            )}
+            {userSearchResults.length === 0 &&
+              userSearchTerm &&
+              !userSearchLoading && (
+                <li style={{ color: '#888', padding: '6px 12px' }}>
+                  No clients found.
+                </li>
+              )}
           </ul>
-          <button onClick={() => setShowSearch(false)} style={{ marginTop: '8px' }}>Cancel</button>
+          <button
+            onClick={() => setShowSearch(false)}
+            style={{ marginTop: '8px' }}
+          >
+            Cancel
+          </button>
         </div>
       )}
 
@@ -310,7 +346,7 @@ const ClientManagement = () => {
             textAlign: 'center',
             maxWidth: '600px',
             alignSelf: 'center',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
+            boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
           }}
         >
           {error}
@@ -345,11 +381,9 @@ const ClientManagement = () => {
           documents={documents}
           setDocuments={setDocuments}
           availableTags={availableTags}
-          refreshClients={refreshClients} // 
+          refreshClients={refreshClients} //
         />
       )}
-
-
     </div>
   );
 };

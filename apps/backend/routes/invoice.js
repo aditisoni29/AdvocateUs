@@ -8,10 +8,13 @@ import {
   getInvoices,
   getInvoiceSummary,
   sendInvoiceEmail,
-  updateInvoice
+  updateInvoice,
 } from '../controllers/invoiceController.js';
 
-import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
+import {
+  requireRoles,
+  verifyJwt,
+} from '../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
@@ -32,13 +35,8 @@ router.get(
   getInvoices
 );
 
-
 // ✅ Invoice summary — internal only (no firm/client)
-router.get(
-  '/summary',
-  requireRoles('lawyer', 'admin'),
-  getInvoiceSummary
-);
+router.get('/summary', requireRoles('lawyer', 'admin'), getInvoiceSummary);
 
 // ✅ Get single invoice — allow all internal + client + firm
 router.get(
@@ -55,11 +53,7 @@ router.put(
 );
 
 // ✅ Delete invoice — admin only
-router.delete(
-  '/:id',
-  requireRoles('admin'),
-  deleteInvoice
-);
+router.delete('/:id', requireRoles('admin'), deleteInvoice);
 
 // ✅ Download PDF — allow all internal + firm + client
 router.get(

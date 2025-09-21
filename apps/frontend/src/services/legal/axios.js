@@ -20,7 +20,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-
 // Handle 401 globally
 api.interceptors.response.use(
   (res) => res,

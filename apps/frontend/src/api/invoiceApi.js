@@ -5,10 +5,15 @@ import axios from 'axios';
 const getBaseURL = () => {
   if (typeof window !== 'undefined') {
     // Running in browser (frontend)
-    return process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/api/v1/invoices';
+    return (
+      process.env.REACT_APP_API_BASE_URL ||
+      'http://localhost:5001/api/v1/invoices'
+    );
   } else {
     // Running in Node.js (backend)
-    return process.env.BACKEND_API_BASE_URL || 'http://localhost:5001/api/invoices';
+    return (
+      process.env.BACKEND_API_BASE_URL || 'http://localhost:5001/api/invoices'
+    );
   }
 };
 
@@ -23,7 +28,8 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+    const token =
+      localStorage.getItem('accessToken') || localStorage.getItem('token');
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
@@ -46,8 +52,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-
-
 let isLoggingOut = false;
 // Handle 401 for frontend (browser only)
 api.interceptors.response.use(
@@ -69,7 +73,11 @@ api.interceptors.response.use(
       ) {
         try {
           // Use the correct refresh endpoint for legal users
-          const refreshRes = await axios.post('http://localhost:5001/api/v1/auth/refresh-token', {}, { withCredentials: true });
+          const refreshRes = await axios.post(
+            'http://localhost:5001/api/v1/auth/refresh-token',
+            {},
+            { withCredentials: true }
+          );
           const newToken = refreshRes.data.accessToken;
           localStorage.setItem('accessToken', newToken);
           config.headers.Authorization = `Bearer ${newToken}`;

@@ -12,17 +12,17 @@ router.get('/firm-stats/:firmId', verifyJwt, async (req, res) => {
     const { firmId } = req.params;
     // Find all employees in the firm
     const employees = await Employee.find({ firmId }).select('_id');
-    const employeeIds = employees.map(e => e._id);
+    const employeeIds = employees.map((e) => e._id);
 
     // Count all clients associated with any employee in this firm
     const activeClients = await Client.countDocuments({
       associated_lawyers: { $in: employeeIds },
-      status: 'active'
+      status: 'active',
     });
 
     // Count all cases created by any employee in this firm
     const totalCases = await Case.countDocuments({
-      created_by: { $in: employeeIds }
+      created_by: { $in: employeeIds },
     });
 
     res.json({ activeClients, totalCases });

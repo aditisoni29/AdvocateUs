@@ -17,11 +17,21 @@ const socketRcsHandler = (io, socket) => {
       if (!thread.participants.map(String).includes(String(socket.user._id))) {
         return socket.emit('error', 'Access denied');
       }
-      console.log('User joined thread:', threadId, 'user:', socket.user._id, 'role:', socket.user.role);
+      console.log(
+        'User joined thread:',
+        threadId,
+        'user:',
+        socket.user._id,
+        'role:',
+        socket.user.role
+      );
       socket.join(`thread_${threadId}`);
 
       // Optionally: send last 50 messages
-      const messages = await ChatMessage.find({ thread_id: threadId }).sort({ sent_at: -1 }).limit(50).lean();
+      const messages = await ChatMessage.find({ thread_id: threadId })
+        .sort({ sent_at: -1 })
+        .limit(50)
+        .lean();
       socket.emit('thread:history', messages.reverse());
     } catch (err) {
       console.error('Join thread error:', err);
@@ -50,7 +60,14 @@ const socketRcsHandler = (io, socket) => {
       if (!thread.participants.map(String).includes(String(socket.user._id))) {
         return socket.emit('error', 'Access denied');
       }
-      console.log('Message sent to thread:', threadId, 'by user:', socket.user._id, 'role:', socket.user.role);
+      console.log(
+        'Message sent to thread:',
+        threadId,
+        'by user:',
+        socket.user._id,
+        'role:',
+        socket.user.role
+      );
 
       const message = await ChatMessage.create({
         thread_id: threadId,
@@ -60,12 +77,12 @@ const socketRcsHandler = (io, socket) => {
         file_url: fileUrl,
         mentions: mentions || [],
         seen_by: [socket.user._id],
-        sent_at: new Date()
+        sent_at: new Date(),
       });
 
       io.to(`thread_${threadId}`).emit('message:receive', {
         ...message.toObject(),
-        sender: { _id: socket.user._id, role: socket.user.role }
+        sender: { _id: socket.user._id, role: socket.user.role },
       });
     } catch (err) {
       console.error('Send message error:', err);
@@ -79,7 +96,9 @@ const socketRcsHandler = (io, socket) => {
     if (!socket.user || !socket.user._id) {
       return socket.emit('error', 'Authentication required');
     }
-    socket.to(`thread_${threadId}`).emit('user:typing', { userId: socket.user._id });
+    socket
+      .to(`thread_${threadId}`)
+      .emit('user:typing', { userId: socket.user._id });
   });
 
   // --- RCS: Message Seen ---
@@ -89,8 +108,13 @@ const socketRcsHandler = (io, socket) => {
       if (!socket.user || !socket.user._id) {
         return socket.emit('error', 'Authentication required');
       }
-      await ChatMessage.findByIdAndUpdate(messageId, { $addToSet: { seen_by: socket.user._id } });
-      io.to(`thread_${threadId}`).emit('message:seen', { messageId, userId: socket.user._id });
+      await ChatMessage.findByIdAndUpdate(messageId, {
+        $addToSet: { seen_by: socket.user._id },
+      });
+      io.to(`thread_${threadId}`).emit('message:seen', {
+        messageId,
+        userId: socket.user._id,
+      });
     } catch (err) {
       console.error('Message seen error:', err);
       socket.emit('error', 'Failed to update seen status');
@@ -105,8 +129,12 @@ const socketRcsHandler = (io, socket) => {
     }
     // You may want to add a reactions array to ChatMessage schema for this
     // For now, just broadcast the reaction
-    io.to(`thread_${threadId}`).emit('message:reaction', { messageId, userId: socket.user._id, reaction });
+    io.to(`thread_${threadId}`).emit('message:reaction', {
+      messageId,
+      userId: socket.user._id,
+      reaction,
+    });
   });
 };
 
-export default socketRcsHandler; 
+export default socketRcsHandler;

@@ -1,14 +1,13 @@
-import Video from "../../models/legal/Video.models.js";
+import Video from '../../models/legal/Video.models.js';
 // import {User} from "../models/user.model.js"
 
 //import ApiError from "../utils/ApiError.js"
-import { ApiError } from "../../utils/legal/ApiError.js";
-import { ApiResponse } from "../../utils/legal/ApiRsponse.js";
+import { ApiError } from '../../utils/legal/ApiError.js';
+import { ApiResponse } from '../../utils/legal/ApiRsponse.js';
 
 //import asyncHandler from "../utils/asyncHandler.js"
-import { asyncHandler } from "../../utils/legal/asyncHandler.js";
+import { asyncHandler } from '../../utils/legal/asyncHandler.js';
 // import {uploadOnCloudinary} from "../utils/cloudinary.js"
-
 
 // video.controller.js
 
@@ -16,28 +15,26 @@ const getVideoByTitle = asyncHandler(async (req, res) => {
   const { title, page = 1, limit = 6 } = req.query; // Get title, page, and limit from query params
 
   if (!title) {
-    throw new ApiError(400, "Title is required");
+    throw new ApiError(400, 'Title is required');
   }
 
   const pageNumber = parseInt(page, 10);
   const limitNumber = parseInt(limit, 10);
 
   // Fetch videos matching the title (case-insensitive partial match)
-  const videos = await Video.find({ title: { $regex: title, $options: "i" } })
+  const videos = await Video.find({ title: { $regex: title, $options: 'i' } })
     .sort({ createdAt: -1 }) // Sort by createdAt in descending order
     .skip((pageNumber - 1) * limitNumber) // Skip for pagination
     .limit(limitNumber); // Limit the number of results
 
   if (!videos || videos.length === 0) {
-    throw new ApiError(404, "No videos found with this title");
+    throw new ApiError(404, 'No videos found with this title');
   }
 
   res
     .status(200)
-    .json(new ApiResponse(200, "Videos fetched successfully", videos));
+    .json(new ApiResponse(200, 'Videos fetched successfully', videos));
 });
-
-
 
 // Upload Video Function
 // const uploadVideo = asyncHandler(async (req, res) => {
@@ -94,7 +91,6 @@ const getVideoByTitle = asyncHandler(async (req, res) => {
 //     res.status(200).json(new ApiResponse(200, video, "Video fetched successfully"));
 // });
 
-
 // const updateVideo = asyncHandler(async (req, res) => {
 //     const { videoId } = req.params;
 
@@ -116,7 +112,6 @@ const getVideoByTitle = asyncHandler(async (req, res) => {
 //     res.status(200).json(new ApiResponse(200, video, "Video updated successfully"));
 // });
 
-
 // const deleteVideo = asyncHandler(async (req, res) => {
 //     const { videoId } = req.params;
 
@@ -132,11 +127,8 @@ const getVideoByTitle = asyncHandler(async (req, res) => {
 //     res.status(200).json(new ApiResponse(200, null, "Video deleted successfully"));
 // });
 
-
 // const togglePublishStatus = asyncHandler(async (req, res) => {
 //     const { videoId } = req.params
 // })
 
-export {
-  getVideoByTitle
-};
+export { getVideoByTitle };

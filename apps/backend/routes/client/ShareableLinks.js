@@ -2,7 +2,10 @@
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import express from 'express';
-import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import {
+  requireRoles,
+  verifyJwt,
+} from '../../middlewares/auth/auth.middleware.js';
 import { Document } from '../../models/client/index.js';
 import ShareLink from '../../models/client/ShareLink.js';
 
@@ -45,7 +48,7 @@ router.post(
         docId,
         token,
         passwordHash,
-        expiresAt
+        expiresAt,
       });
       const shareUrl = `${process.env.FRONTEND_URL || ''}/shared/${token}`;
       return res.status(201).json({ shareUrl, expiresAt });

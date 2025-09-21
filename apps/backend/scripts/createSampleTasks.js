@@ -1,11 +1,12 @@
-import dotenv from 'dotenv';
+// import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import Lawyer from '../models/legal/Lawyer.js';
 import LawyerTask from '../models/legal/Task.js';
 
-dotenv.config();
+// dotenv.config();
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/advocateus';
+const MONGODB_URI =
+  process.env.MONGODB_URI || 'mongodb://localhost:27017/advocateus';
 
 const createSampleTasks = async () => {
   try {
@@ -27,18 +28,20 @@ const createSampleTasks = async () => {
       {
         lawyerId: lawyer._id,
         title: 'Client consultation follow-up',
-        description: 'Send follow-up email with consultation summary and next steps',
+        description:
+          'Send follow-up email with consultation summary and next steps',
         status: 'completed',
         dueDate: new Date('2025-08-02'),
-        createdAt: new Date('2025-08-01')
+        createdAt: new Date('2025-08-01'),
       },
       {
         lawyerId: lawyer._id,
         title: 'Review Wilson v. State case files',
-        description: 'Complete review of all evidence and prepare preliminary analysis',
+        description:
+          'Complete review of all evidence and prepare preliminary analysis',
         status: 'pending',
         dueDate: new Date('2025-08-05'),
-        createdAt: new Date('2025-08-01')
+        createdAt: new Date('2025-08-01'),
       },
       {
         lawyerId: lawyer._id,
@@ -46,24 +49,26 @@ const createSampleTasks = async () => {
         description: 'Prepare estate planning documents and review with client',
         status: 'in_progress',
         dueDate: new Date('2025-08-07'),
-        createdAt: new Date('2025-08-01')
+        createdAt: new Date('2025-08-01'),
       },
       {
         lawyerId: lawyer._id,
         title: 'Court filing deadline - Smith case',
-        description: 'Submit motion for summary judgment in Smith v. Corporation',
+        description:
+          'Submit motion for summary judgment in Smith v. Corporation',
         status: 'pending',
         dueDate: new Date('2025-08-10'),
-        createdAt: new Date('2025-08-01')
+        createdAt: new Date('2025-08-01'),
       },
       {
         lawyerId: lawyer._id,
         title: 'Client meeting preparation',
-        description: 'Prepare presentation and gather documents for Johnson case meeting',
+        description:
+          'Prepare presentation and gather documents for Johnson case meeting',
         status: 'pending',
         dueDate: new Date('2025-08-12'),
-        createdAt: new Date('2025-08-01')
-      }
+        createdAt: new Date('2025-08-01'),
+      },
     ];
 
     // Clear existing tasks for this lawyer
@@ -75,12 +80,15 @@ const createSampleTasks = async () => {
     console.log(`✅ Created ${createdTasks.length} sample tasks:`);
 
     createdTasks.forEach((task, index) => {
-      console.log(`${index + 1}. ${task.title} - ${task.status} - Due: ${task.dueDate.toLocaleDateString()}`);
+      console.log(
+        `${index + 1}. ${task.title} - ${task.status} - Due: ${task.dueDate.toLocaleDateString()}`
+      );
     });
 
     console.log('\n🎉 Sample tasks created successfully!');
-    console.log('You can now view these tasks in the Priority Tasks dashboard.');
-
+    console.log(
+      'You can now view these tasks in the Priority Tasks dashboard.'
+    );
   } catch (error) {
     console.error('❌ Error creating sample tasks:', error);
   } finally {
@@ -90,4 +98,4 @@ const createSampleTasks = async () => {
 };
 
 // Run the script
-createSampleTasks(); 
+createSampleTasks();

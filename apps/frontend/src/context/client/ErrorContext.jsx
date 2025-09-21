@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { handleApiError, getUserFriendlyMessage, logError } from '../../utils/client/errorHandler';
+import {
+  handleApiError,
+  getUserFriendlyMessage,
+  logError,
+} from '../../utils/client/errorHandler';
 
 const ErrorContext = createContext();
 
@@ -18,23 +22,23 @@ export const ErrorProvider = ({ children }) => {
   const handleError = useCallback((error, context = '') => {
     const appError = handleApiError(error);
     const userMessage = getUserFriendlyMessage(appError);
-    
+
     // Log the error
     logError(appError, context);
-    
+
     // Set the error state
     setError({ ...appError, userMessage });
-    
+
     // Show toast notification
     setToast({
       message: userMessage,
       type: appError.status >= 500 ? 'error' : 'warning',
-      visible: true
+      visible: true,
     });
-    
+
     // Auto-clear toast after 5 seconds
     setTimeout(() => {
-      setToast(prev => prev ? { ...prev, visible: false } : null);
+      setToast((prev) => (prev ? { ...prev, visible: false } : null));
     }, 5000);
   }, []);
 
@@ -50,9 +54,11 @@ export const ErrorProvider = ({ children }) => {
         <div className={`error-toast ${toast.type}`}>
           <div className="toast-content">
             <span className="toast-message">{toast.message}</span>
-            <button 
+            <button
               className="toast-close"
-              onClick={() => setToast(prev => prev ? { ...prev, visible: false } : null)}
+              onClick={() =>
+                setToast((prev) => (prev ? { ...prev, visible: false } : null))
+              }
             >
               ×
             </button>
@@ -61,4 +67,4 @@ export const ErrorProvider = ({ children }) => {
       )}
     </ErrorContext.Provider>
   );
-}; 
+};

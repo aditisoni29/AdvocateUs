@@ -9,9 +9,10 @@ const VerifyEmail = () => {
   const [message, setMessage] = useState('Verifying...');
 
   useEffect(() => {
-    axios.get(`/api/v1/auth/verify-email/${token}`)
-      .then(res => setMessage(res.data.message))
-      .catch(err => {
+    axios
+      .get(`/api/v1/auth/verify-email/${token}`)
+      .then((res) => setMessage(res.data.message))
+      .catch((err) => {
         const msg = err.response?.data?.message || 'Verification failed.';
         setMessage(msg);
       });
@@ -19,9 +20,7 @@ const VerifyEmail = () => {
 
   return (
     <div className="min-h-screen flex justify-center items-center">
-      <div className="text-xl font-semibold">
-        {message}
-      </div>
+      <div className="text-xl font-semibold">{message}</div>
     </div>
   );
 };

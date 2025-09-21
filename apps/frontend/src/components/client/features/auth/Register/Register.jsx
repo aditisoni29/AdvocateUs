@@ -1,8 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import useForm from '../../../../../hooks/client/useForm';
 
-
-
 import { useAuth } from '../../../../../context/client/AuthContext';
 
 import { FaEnvelope, FaLock, FaUser } from 'react-icons/fa';
@@ -19,25 +17,53 @@ const Register = () => {
   // Define Yup validation schema
   const validationSchema = yup.object().shape({
     name: yup.string().required('Full Name is required'),
-    email: yup.string().email('Invalid email address').required('Email is required'),
-    phone: yup.string()
+    email: yup
+      .string()
+      .email('Invalid email address')
+      .required('Email is required'),
+    phone: yup
+      .string()
       .matches(/^\d{10}$/, 'Phone number must be 10 digits')
       .required('Phone Number is required'),
-    password: yup.string()
+    password: yup
+      .string()
       .min(8, 'Password must be at least 8 characters')
-      .matches(/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, 'Password must contain at least one uppercase letter, one lowercase letter, and one number')
+      .matches(
+        /(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
+        'Password must contain at least one uppercase letter, one lowercase letter, and one number'
+      )
       .required('Password is required'),
-    idProof: yup.mixed()
+    idProof: yup
+      .mixed()
       .required('ID proof is required')
-      .test('fileSize', 'File size must be less than 5MB', value => value && value.size <= 5 * 1024 * 1024)
-      .test('fileType', 'Only JPEG, PNG and PDF files are allowed', value => value && ['image/jpeg', 'image/png', 'application/pdf'].includes(value.type)),
-    agreeTerms: yup.boolean()
+      .test(
+        'fileSize',
+        'File size must be less than 5MB',
+        (value) => value && value.size <= 5 * 1024 * 1024
+      )
+      .test(
+        'fileType',
+        'Only JPEG, PNG and PDF files are allowed',
+        (value) =>
+          value &&
+          ['image/jpeg', 'image/png', 'application/pdf'].includes(value.type)
+      ),
+    agreeTerms: yup
+      .boolean()
       .oneOf([true], 'You must agree to the terms and conditions')
       .required('You must agree to the terms and conditions'),
   });
 
   // Use the useForm hook
-  const { values, errors, touched, handleChange, handleBlur, handleSubmit, setValues } = useForm(
+  const {
+    values,
+    errors,
+    touched,
+    handleChange,
+    handleBlur,
+    handleSubmit,
+    setValues,
+  } = useForm(
     {
       name: '',
       email: '',
@@ -54,27 +80,29 @@ const Register = () => {
   const [filePreview, setFilePreview] = useState(null);
 
   // Show preview for image files
-  const handleFilePreview = useCallback(e => {
-    const file = e.target.files && e.target.files[0];
-    if (file && file.type.startsWith('image/')) {
-      const reader = new FileReader();
-      reader.onloadend = () => setFilePreview(reader.result);
-      reader.readAsDataURL(file);
-    } else {
-      setFilePreview(null);
-    }
-  }, [setFilePreview]);
+  const handleFilePreview = useCallback(
+    (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onloadend = () => setFilePreview(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        setFilePreview(null);
+      }
+    },
+    [setFilePreview]
+  );
 
   // This onSubmit will be passed to useForm's handleSubmit
-  const onSubmit = async formData => {
+  const onSubmit = async (formData) => {
     setIsLoading(true);
     setGeneralError('');
     try {
       console.log('Starting form submission with data:', {
         ...formData,
-        idProof: formData.idProof ? formData.idProof.name : null
+        idProof: formData.idProof ? formData.idProof.name : null,
       });
-
 
       if (!formData.idProof) {
         setGeneralError('Please upload your ID proof.');
@@ -103,7 +131,9 @@ const Register = () => {
       }
     } catch (error) {
       console.error('Signup failed:', error);
-      setGeneralError(error.message || 'Registration failed. Please try again.');
+      setGeneralError(
+        error.message || 'Registration failed. Please try again.'
+      );
       // Scroll to the error message
       const errorElement = document.querySelector('.error-message.general');
       if (errorElement) {
@@ -128,10 +158,17 @@ const Register = () => {
                 marginBottom: '1.5rem',
               }}
             >
-              <img src={AU_Logo} alt="AdvocateUs Logo" style={{ width: '48px', height: '48px' }} />
+              <img
+                src={AU_Logo}
+                alt="AdvocateUs Logo"
+                style={{ width: '48px', height: '48px' }}
+              />
               <h2>Join AdvocateUs</h2>
             </div>
-            <p>Create your account to access legal services and manage your cases efficiently.</p>
+            <p>
+              Create your account to access legal services and manage your cases
+              efficiently.
+            </p>
             <div className="auth-features">
               <div className="feature">
                 <div className="feature-icon">
@@ -158,8 +195,8 @@ const Register = () => {
           <div className="auth-form-container">
             <h3>Create Account</h3>
             {generalError && (
-              <div 
-                className="error-message general" 
+              <div
+                className="error-message general"
                 role="alert"
                 style={{
                   backgroundColor: '#fee2e2',
@@ -171,18 +208,18 @@ const Register = () => {
                   fontWeight: '500',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '8px'
+                  gap: '8px',
                 }}
               >
-                <svg 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  width="20" 
-                  height="20" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  strokeWidth="2" 
-                  strokeLinecap="round" 
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
                   strokeLinejoin="round"
                 >
                   <circle cx="12" cy="12" r="10"></circle>
@@ -210,7 +247,9 @@ const Register = () => {
                     required
                   />
                 </div>
-                {touched.name && errors.name && <div className="error-message">{errors.name}</div>}
+                {touched.name && errors.name && (
+                  <div className="error-message">{errors.name}</div>
+                )}
               </div>
               <div className="form-group">
                 <label htmlFor="email">Email</label>
@@ -250,7 +289,9 @@ const Register = () => {
                     required
                   />
                 </div>
-                {touched.phone && errors.phone && <div className="error-message">{errors.phone}</div>}
+                {touched.phone && errors.phone && (
+                  <div className="error-message">{errors.phone}</div>
+                )}
               </div>
               <div className="form-group">
                 <label htmlFor="password">Password</label>
@@ -265,7 +306,9 @@ const Register = () => {
                     value={values.password}
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    className={touched.password && errors.password ? 'error' : ''}
+                    className={
+                      touched.password && errors.password ? 'error' : ''
+                    }
                     required
                   />
                 </div>
@@ -280,11 +323,13 @@ const Register = () => {
                   id="idProof"
                   name="idProof"
                   accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={e => {
+                  onChange={(e) => {
                     const file = e.target.files[0];
                     if (file) {
                       // Update state and trigger validation via handleChange from useForm
-                      handleChange({ target: { name: 'idProof', value: file, type: 'file' } });
+                      handleChange({
+                        target: { name: 'idProof', value: file, type: 'file' },
+                      });
                       handleFilePreview(e);
                     }
                   }}
@@ -296,7 +341,9 @@ const Register = () => {
                     <img src={filePreview} alt="ID Proof Preview" />
                   </div>
                 )}
-                <div className="file-instructions">Upload a clear image (JPG, PNG) or PDF (max 5MB)</div>
+                <div className="file-instructions">
+                  Upload a clear image (JPG, PNG) or PDF (max 5MB)
+                </div>
                 {touched.idProof && errors.idProof && (
                   <div className="error-message">{errors.idProof}</div>
                 )}
@@ -308,7 +355,9 @@ const Register = () => {
                   name="agreeTerms"
                   checked={values.agreeTerms}
                   onChange={handleChange}
-                  className={touched.agreeTerms && errors.agreeTerms ? 'error' : ''}
+                  className={
+                    touched.agreeTerms && errors.agreeTerms ? 'error' : ''
+                  }
                   required
                 />
                 <label htmlFor="agreeTerms">
@@ -323,7 +372,16 @@ const Register = () => {
                 type="submit"
                 className="btn btn-primary btn-full"
                 // Disable button if loading, has errors, or required fields are empty (basic check)
-                disabled={isLoading || Object.keys(errors).some(key => errors[key]) || !values.name || !values.email || !values.phone || !values.password || !values.idProof || !values.agreeTerms}
+                disabled={
+                  isLoading ||
+                  Object.keys(errors).some((key) => errors[key]) ||
+                  !values.name ||
+                  !values.email ||
+                  !values.phone ||
+                  !values.password ||
+                  !values.idProof ||
+                  !values.agreeTerms
+                }
                 aria-busy={isLoading}
               >
                 {isLoading ? 'Registering...' : 'Register'}

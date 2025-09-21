@@ -33,7 +33,7 @@ const DocumentUploadForm = () => {
       //  uploadedBy: a placeholder user ID (“devUser123”) for now.
       const extra = {
         title: file.name,
-        uploadedBy: 'devUser123'
+        uploadedBy: 'devUser123',
       };
 
       try {

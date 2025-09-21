@@ -11,10 +11,14 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
     if (!file) return;
 
     const validTypes = [
-      'application/pdf', 'application/msword',
+      'application/pdf',
+      'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'image/jpeg', 'image/png', 'text/plain'
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'image/jpeg',
+      'image/png',
+      'text/plain',
     ];
 
     if (!validTypes.includes(file.type)) {
@@ -31,19 +35,22 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
     formData.append('document', file);
 
     try {
-      const res = await fetch(`${API_BASE}/api/v1/client-docs/${selectedClient._id}/upload`, {
-        method: 'POST',
-        body: formData
-      });
+      const res = await fetch(
+        `${API_BASE}/api/v1/client-docs/${selectedClient._id}/upload`,
+        {
+          method: 'POST',
+          body: formData,
+        }
+      );
 
       const result = await res.json();
       if (res.ok) {
-        setDocuments(prev => [...prev, result.path]);
+        setDocuments((prev) => [...prev, result.path]);
       } else {
         alert(`Upload failed: ${result.error || 'Unknown error'}`);
       }
     } catch (err) {
-      console.error("Upload error:", err);
+      console.error('Upload error:', err);
       alert('Upload failed');
     }
   };
@@ -61,20 +68,23 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
     if (!window.confirm('Delete this document?')) return;
 
     try {
-      const res = await fetch(`${API_BASE}/api/v1/client-docs/${selectedClient._id}/delete`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: docPath })
-      });
+      const res = await fetch(
+        `${API_BASE}/api/v1/client-docs/${selectedClient._id}/delete`,
+        {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: docPath }),
+        }
+      );
 
       if (res.ok) {
-        setDocuments(prev => prev.filter(p => p !== docPath));
+        setDocuments((prev) => prev.filter((p) => p !== docPath));
       } else {
         const err = await res.json();
         alert('Delete failed: ' + (err.message || 'Unknown error'));
       }
     } catch (err) {
-      console.error("Delete error:", err);
+      console.error('Delete error:', err);
       alert('Delete failed');
     }
   };
@@ -102,7 +112,8 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
       padding: '20px',
       backgroundColor: 'white',
       borderRadius: '8px',
-      boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
+      boxShadow:
+        '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
     },
     title: {
       fontSize: '20px',
@@ -110,23 +121,23 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
       marginBottom: '16px',
       display: 'flex',
       alignItems: 'center',
-      gap: '8px'
+      gap: '8px',
     },
     uploadSection: {
-      marginBottom: '24px'
+      marginBottom: '24px',
     },
     label: {
       display: 'block',
       marginBottom: '4px',
       fontSize: '14px',
       fontWeight: '500',
-      color: '#374151'
+      color: '#374151',
     },
     fileInput: {
       display: 'block',
       width: '100%',
       fontSize: '14px',
-      color: '#6B7280'
+      color: '#6B7280',
     },
     fileInputStyles: `
       input[type="file"]::file-selector-button {
@@ -148,19 +159,19 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
     helpText: {
       marginTop: '4px',
       fontSize: '12px',
-      color: '#6B7280'
+      color: '#6B7280',
     },
     documentsList: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '16px'
+      gap: '16px',
     },
     documentCard: {
       border: '1px solid #000000',
       borderRadius: '8px',
       padding: '12px',
       backgroundColor: '#F9FAFB',
-      boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)'
+      boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
     },
     documentHeader: {
       display: 'flex',
@@ -168,23 +179,23 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
       gap: '12px',
       fontSize: '14px',
       color: '#374151',
-      marginBottom: '4px'
+      marginBottom: '4px',
     },
     fileIcon: {
-      fontSize: '20px'
+      fontSize: '20px',
     },
     fileName: {
       fontWeight: '500',
-      wordBreak: 'break-words'
+      wordBreak: 'break-words',
     },
     fileSize: {
       fontSize: '12px',
       color: '#6B7280',
-      marginBottom: '8px'
+      marginBottom: '8px',
     },
     buttonGroup: {
       display: 'flex',
-      gap: '12px'
+      gap: '12px',
     },
     openButton: {
       backgroundColor: '#DBEAFE',
@@ -194,7 +205,7 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
       borderRadius: '6px',
       border: 'none',
       cursor: 'pointer',
-      transition: 'background-color 0.2s'
+      transition: 'background-color 0.2s',
     },
     deleteButton: {
       backgroundColor: '#FEE2E2',
@@ -204,7 +215,7 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
       borderRadius: '6px',
       border: 'none',
       cursor: 'pointer',
-      transition: 'background-color 0.2s'
+      transition: 'background-color 0.2s',
     },
     emptyState: {
       fontSize: '14px',
@@ -212,16 +223,14 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
       backgroundColor: '#F9FAFB',
       padding: '12px',
       borderRadius: '6px',
-      textAlign: 'center'
-    }
+      textAlign: 'center',
+    },
   };
 
   return (
     <div style={styles.container}>
-      <style>
-        {styles.fileInputStyles}
-      </style>
-      
+      <style>{styles.fileInputStyles}</style>
+
       <h3 style={styles.title}>📁 Document Vault</h3>
 
       {/* Upload */}
@@ -257,16 +266,24 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
                   <button
                     onClick={() => handleOpenDocument(docPath)}
                     style={styles.openButton}
-                    onMouseEnter={(e) => e.target.style.backgroundColor = '#BFDBFE'}
-                    onMouseLeave={(e) => e.target.style.backgroundColor = '#DBEAFE'}
+                    onMouseEnter={(e) =>
+                      (e.target.style.backgroundColor = '#BFDBFE')
+                    }
+                    onMouseLeave={(e) =>
+                      (e.target.style.backgroundColor = '#DBEAFE')
+                    }
                   >
                     Open
                   </button>
                   <button
                     onClick={() => handleDeleteDocument(docPath)}
                     style={styles.deleteButton}
-                    onMouseEnter={(e) => e.target.style.backgroundColor = '#FECACA'}
-                    onMouseLeave={(e) => e.target.style.backgroundColor = '#FEE2E2'}
+                    onMouseEnter={(e) =>
+                      (e.target.style.backgroundColor = '#FECACA')
+                    }
+                    onMouseLeave={(e) =>
+                      (e.target.style.backgroundColor = '#FEE2E2')
+                    }
                   >
                     Delete
                   </button>
@@ -276,9 +293,7 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
           })}
         </div>
       ) : (
-        <p style={styles.emptyState}>
-          No documents uploaded yet.
-        </p>
+        <p style={styles.emptyState}>No documents uploaded yet.</p>
       )}
     </div>
   );
@@ -287,7 +302,7 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
 DocumentVault.propTypes = {
   documents: PropTypes.array.isRequired,
   setDocuments: PropTypes.func.isRequired,
-  selectedClient: PropTypes.object.isRequired
+  selectedClient: PropTypes.object.isRequired,
 };
 
 export default DocumentVault;

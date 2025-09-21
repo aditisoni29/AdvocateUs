@@ -4,32 +4,35 @@ import User from '../user.js';
 const lawyerSchema = new mongoose.Schema({
   firstName: { type: String, required: true, trim: true },
   lastName: { type: String, required: true, trim: true },
-  contact_phone: { 
-    type: String, 
-    required: function() {
+  contact_phone: {
+    type: String,
+    required: function () {
       return this.profileComplete !== false;
-    }
+    },
   },
-  barNumber: { 
-    type: String, 
-    required: function() {
+  barNumber: {
+    type: String,
+    required: function () {
       return this.profileComplete !== false;
-    }
+    },
   },
-  yearsOfExperience: { 
-    type: Number, 
-    min: 0, 
-    required: function() {
+  yearsOfExperience: {
+    type: Number,
+    min: 0,
+    required: function () {
       return this.profileComplete !== false;
-    }
+    },
   },
-  specialties: [{ 
-    type: String, 
-    required: function() {
-      return this.profileComplete !== false;
-    }
-  }],
+  specialties: [
+    {
+      type: String,
+      required: function () {
+        return this.profileComplete !== false;
+      },
+    },
+  ],
   address: { type: String, trim: true },
+ 
   // Professional Details fields
   consultationFee: { type: String, trim: true },
   location: { type: String, trim: true },
@@ -40,7 +43,8 @@ const lawyerSchema = new mongoose.Schema({
   testimonials: { type: String, trim: true },
   profileComplete: { type: Boolean, default: true },
   profileImage: String
+
 });
 
 const Lawyer = User.discriminator('lawyer', lawyerSchema);
-export default Lawyer; 
+export default Lawyer;

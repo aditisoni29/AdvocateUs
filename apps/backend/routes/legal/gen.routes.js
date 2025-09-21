@@ -4,7 +4,7 @@ import express from 'express';
 import multer from 'multer';
 import path from 'path';
 import { generateDocumentHandler } from '../../controllers/legal/gen.controller.js';
-import { verifyJwt } from "../../middlewares/auth/auth.Middleware.js";
+import { verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
@@ -18,7 +18,7 @@ const upload = multer({
     const ext = path.extname(file.originalname).toLowerCase();
     if (ext === '.docx') cb(null, true);
     else cb(new Error('Only .docx templates are allowed'));
-  }
+  },
 });
 
 // Expect a single file under field name "template"

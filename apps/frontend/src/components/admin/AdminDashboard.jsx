@@ -28,7 +28,8 @@ const AdminDashboard = () => {
           <ul>
             {records.workTimes.map((w, i) => (
               <li key={i}>
-                In: {new Date(w.clockIn).toLocaleString()} — Out: {w.clockOut ? new Date(w.clockOut).toLocaleString() : 'N/A'}
+                In: {new Date(w.clockIn).toLocaleString()} — Out:{' '}
+                {w.clockOut ? new Date(w.clockOut).toLocaleString() : 'N/A'}
               </li>
             ))}
           </ul>
@@ -36,7 +37,8 @@ const AdminDashboard = () => {
           <ul>
             {records.leaveRequests.map((l, i) => (
               <li key={i}>
-                {l.startDate.slice(0,10)} to {l.endDate.slice(0,10)}: {l.reason} ({l.status})
+                {l.startDate.slice(0, 10)} to {l.endDate.slice(0, 10)}:{' '}
+                {l.reason} ({l.status})
               </li>
             ))}
           </ul>

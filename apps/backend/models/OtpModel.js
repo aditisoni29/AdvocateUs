@@ -5,31 +5,31 @@ const otpSchema = new mongoose.Schema({
     type: String,
     required: true,
     lowercase: true,
-    trim: true
+    trim: true,
   },
   otp: {
     type: String,
-    required: true
+    required: true,
   },
   otpExpires: {
     type: Date,
     required: true,
-    default: () => new Date(Date.now() + 10 * 60 * 1000) // 10 minutes from now
+    default: () => new Date(Date.now() + 10 * 60 * 1000), // 10 minutes from now
   },
   attempts: {
     type: Number,
     default: 0,
-    max: 3 // Maximum 3 attempts
+    max: 3, // Maximum 3 attempts
   },
   verified: {
     type: Boolean,
-    default: false
+    default: false,
   },
   createdAt: {
     type: Date,
     default: Date.now,
-    expires: 3600 // Document will be automatically deleted after 1 hour
-  }
+    expires: 3600, // Document will be automatically deleted after 1 hour
+  },
 });
 
 // Index for automatic cleanup and faster queries

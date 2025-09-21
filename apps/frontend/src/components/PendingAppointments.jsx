@@ -9,13 +9,14 @@ const PendingAppointments = () => {
   useEffect(() => {
     setLoading(true);
     setError(null);
-    
-    api.get('/v1/attorney/requests')
-      .then(res => {
+
+    api
+      .get('/v1/attorney/requests')
+      .then((res) => {
         console.log('Appointments response:', res.data);
         setAppointments(res.data);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('Error fetching appointments:', err);
         setError(err.response?.data?.error || 'Failed to fetch requests');
       })
@@ -54,19 +55,31 @@ const PendingAppointments = () => {
       ) : (
         appointments.map((appt, idx) => (
           <div key={idx} className="border p-3 mb-2 rounded shadow">
-            <p><strong>Client:</strong> {appt.clientName}</p>
-            <p><strong>Time:</strong> {new Date(appt.time).toLocaleString()}</p>
-            <p><strong>Type:</strong> {appt.type}</p>
-            <p><strong>Status:</strong> {appt.status}</p>
+            <p>
+              <strong>Client:</strong> {appt.clientName}
+            </p>
+            <p>
+              <strong>Time:</strong> {new Date(appt.time).toLocaleString()}
+            </p>
+            <p>
+              <strong>Type:</strong> {appt.type}
+            </p>
+            <p>
+              <strong>Status:</strong> {appt.status}
+            </p>
             <div className="flex gap-2 mt-2">
               <button
                 onClick={() => handleAccept(appt._id)}
                 className="bg-green-500 text-white px-3 py-1 rounded"
-              >Accept</button>
+              >
+                Accept
+              </button>
               <button
                 onClick={() => handleDecline(appt._id)}
                 className="bg-red-500 text-white px-3 py-1 rounded"
-              >Decline</button>
+              >
+                Decline
+              </button>
             </div>
           </div>
         ))
@@ -75,13 +88,15 @@ const PendingAppointments = () => {
   );
 
   function handleAccept(id) {
-    api.post(`/v1/attorney/requests/${id}/accept`)
+    api
+      .post(`/v1/attorney/requests/${id}/accept`)
       .then(() => window.location.reload())
       .catch(console.error);
   }
 
   function handleDecline(id) {
-    api.post(`/v1/attorney/requests/${id}/reject`)
+    api
+      .post(`/v1/attorney/requests/${id}/reject`)
       .then(() => window.location.reload())
       .catch(console.error);
   }

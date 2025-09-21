@@ -4,7 +4,9 @@ export const syncChatToCRM = async (req, res) => {
   const { clientId, chatMessages } = req.body;
 
   if (!clientId || !Array.isArray(chatMessages)) {
-    return res.status(400).json({ message: 'clientId and chatMessages are required.' });
+    return res
+      .status(400)
+      .json({ message: 'clientId and chatMessages are required.' });
   }
 
   const client = await CRMClient.findOneAndUpdate(

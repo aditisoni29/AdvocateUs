@@ -25,7 +25,7 @@ const DocumentUploadForm = () => {
     const uploadPromises = selectedFiles.map(async (file) => {
       // Build the "extra" object that MUST contain title & uploadedBy
       const extra = {
-        title: file.name,         // you can change this to a user entered title
+        title: file.name, // you can change this to a user entered title
         uploadedBy: 'devUser123', // replace with actual user ID when you have auth
         // If you want to send sharedWith, do:
         // sharedWith: JSON.stringify(['userA', 'userB']),
@@ -40,7 +40,7 @@ const DocumentUploadForm = () => {
             705 Uploaded <strong>{file.name}</strong>
             <br />
             <a
-              href={`/view/${document._id}`} 
+              href={`/view/${document._id}`}
               className="underline text-blue-500"
               target="_blank"
               rel="noopener noreferrer"
@@ -162,16 +162,17 @@ const DocumentUploadForm = () => {
       <div className="docuploader-bg">
         <div className="docuploader-card">
           <h2 className="docuploader-title">
-            <FiUploadCloud style={{ color: '#2563eb', fontSize: 34 }} /> Upload Documents
-      </h2>
+            <FiUploadCloud style={{ color: '#2563eb', fontSize: 34 }} /> Upload
+            Documents
+          </h2>
 
           <div className="docuploader-label">
             <div className="docuploader-file-row">
-        <input
+              <input
                 id="file-upload"
-          type="file"
-          multiple
-          onChange={handleFileChange}
+                type="file"
+                multiple
+                onChange={handleFileChange}
                 className="docuploader-file-input"
               />
               <label htmlFor="file-upload" className="docuploader-file-btn">
@@ -180,23 +181,23 @@ const DocumentUploadForm = () => {
             </div>
           </div>
 
-        <button
-          onClick={handleUpload}
-          disabled={isUploading}
+          <button
+            onClick={handleUpload}
+            disabled={isUploading}
             className="docuploader-upload-btn"
-        >
+          >
             <FiUploadCloud style={{ marginRight: 8 }} />
-          {isUploading ? 'Uploading...' : 'Upload Selected Files'}
-        </button>
+            {isUploading ? 'Uploading...' : 'Upload Selected Files'}
+          </button>
 
-      {selectedFiles.length > 0 && (
+          {selectedFiles.length > 0 && (
             <ul className="docuploader-files-list">
-          {selectedFiles.map((file, idx) => (
-            <li key={idx}>{file.name}</li>
-          ))}
-        </ul>
-      )}
-    </div>
+              {selectedFiles.map((file, idx) => (
+                <li key={idx}>{file.name}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </>
   );

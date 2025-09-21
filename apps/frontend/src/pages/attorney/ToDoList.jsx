@@ -18,7 +18,7 @@ import {
   FaTasks,
   FaTimes,
   FaTrash,
-  FaUser
+  FaUser,
 } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { taskApi } from '../../api/legal/taskApi';
@@ -44,7 +44,7 @@ const ToDoList = () => {
     description: '',
     priority: 'medium',
     dueDate: '',
-    tags: []
+    tags: [],
   });
 
   useEffect(() => {
@@ -77,7 +77,7 @@ const ToDoList = () => {
   // Handle adding a new task
   const handleAddTask = async (e) => {
     e.preventDefault();
-    
+
     // Validate required fields
     if (!newTask.title.trim()) {
       toast.error('Task title is required');
@@ -90,24 +90,25 @@ const ToDoList = () => {
         ...newTask,
         title: newTask.title.trim(),
         description: newTask.description.trim(),
-        tags: newTask.tags.filter(tag => tag.trim())
+        tags: newTask.tags.filter((tag) => tag.trim()),
       };
 
       const response = await taskApi.createTask(taskData);
       const createdTask = response.data || response;
-      setTasks(prev => [createdTask, ...prev]);
+      setTasks((prev) => [createdTask, ...prev]);
       setNewTask({
         title: '',
         description: '',
         priority: 'medium',
         dueDate: '',
-        tags: []
+        tags: [],
       });
       setShowAddForm(false);
       toast.success('Task created successfully');
     } catch (err) {
       console.error('Error creating task:', err);
-      const errorMessage = err.response?.data?.message || 'Failed to create task';
+      const errorMessage =
+        err.response?.data?.message || 'Failed to create task';
       toast.error(errorMessage);
     }
   };
@@ -117,9 +118,9 @@ const ToDoList = () => {
     try {
       const response = await taskApi.updateTask(id, updatedData);
       const updatedTask = response.data || response;
-      setTasks(prev => prev.map(task => 
-        task._id === id ? updatedTask : task
-      ));
+      setTasks((prev) =>
+        prev.map((task) => (task._id === id ? updatedTask : task))
+      );
       setEditingTask(null);
       toast.success('Task updated successfully');
     } catch (err) {
@@ -132,21 +133,21 @@ const ToDoList = () => {
   const handleTaskToggle = async (id) => {
     // Prevent multiple clicks
     if (processingTasks.has(id)) return;
-    
-    setProcessingTasks(prev => new Set(prev).add(id));
-    
+
+    setProcessingTasks((prev) => new Set(prev).add(id));
+
     try {
       const response = await taskApi.toggleTaskStatus(id);
       const updatedTask = response.data || response;
-      setTasks(prev => prev.map(task => 
-        task._id === id ? updatedTask : task
-      ));
+      setTasks((prev) =>
+        prev.map((task) => (task._id === id ? updatedTask : task))
+      );
       toast.success(`Task ${updatedTask.status}`);
     } catch (err) {
       console.error('Error toggling task:', err);
       toast.error('Failed to update task status');
     } finally {
-      setProcessingTasks(prev => {
+      setProcessingTasks((prev) => {
         const newSet = new Set(prev);
         newSet.delete(id);
         return newSet;
@@ -159,21 +160,21 @@ const ToDoList = () => {
     if (!window.confirm('Are you sure you want to delete this task?')) {
       return;
     }
-    
+
     // Prevent multiple clicks
     if (processingTasks.has(id)) return;
-    
-    setProcessingTasks(prev => new Set(prev).add(id));
-    
+
+    setProcessingTasks((prev) => new Set(prev).add(id));
+
     try {
       await taskApi.deleteTask(id);
-      setTasks(prev => prev.filter(task => task._id !== id));
+      setTasks((prev) => prev.filter((task) => task._id !== id));
       toast.success('Task deleted successfully');
     } catch (err) {
       console.error('Error deleting task:', err);
       toast.error('Failed to delete task');
     } finally {
-      setProcessingTasks(prev => {
+      setProcessingTasks((prev) => {
         const newSet = new Set(prev);
         newSet.delete(id);
         return newSet;
@@ -189,7 +190,7 @@ const ToDoList = () => {
   // Handle saving edited task
   const handleSaveEdit = async () => {
     if (!editingTask) return;
-    
+
     try {
       await handleUpdateTask(editingTask._id, editingTask);
       setEditingTask(null);
@@ -201,10 +202,15 @@ const ToDoList = () => {
 
   // Filter and sort tasks
   const filteredTasks = tasks
-    .filter(task => {
+    .filter((task) => {
       if (filterStatus !== 'all' && task.status !== filterStatus) return false;
-      if (filterPriority !== 'all' && task.priority !== filterPriority) return false;
-      if (searchTerm && !task.title.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+      if (filterPriority !== 'all' && task.priority !== filterPriority)
+        return false;
+      if (
+        searchTerm &&
+        !task.title.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+        return false;
       return true;
     })
     .sort((a, b) => {
@@ -223,21 +229,31 @@ const ToDoList = () => {
 
   const getPriorityColor = (priority) => {
     switch (priority) {
-      case 'high': return '#ef4444';
-      case 'medium': return '#f59e0b';
-      case 'low': return '#22c55e';
-      default: return '#6b7280';
+      case 'high':
+        return '#ef4444';
+      case 'medium':
+        return '#f59e0b';
+      case 'low':
+        return '#22c55e';
+      default:
+        return '#6b7280';
     }
   };
 
   const getCategoryIcon = (category) => {
     switch (category) {
-      case 'case-review': return '⚖️';
-      case 'document-prep': return '📄';
-      case 'client-communication': return '💬';
-      case 'research': return '🔍';
-      case 'court-appearance': return '🏛️';
-      default: return '📋';
+      case 'case-review':
+        return '⚖️';
+      case 'document-prep':
+        return '📄';
+      case 'client-communication':
+        return '💬';
+      case 'research':
+        return '🔍';
+      case 'court-appearance':
+        return '🏛️';
+      default:
+        return '📋';
     }
   };
 
@@ -249,7 +265,7 @@ const ToDoList = () => {
     if (isOverdue(task.dueDate, task.status)) return '#dc2626'; // red
     if (task.status === 'completed') return '#22c55e'; // green
     return '#2563eb'; // blue for pending, in-progress
-  }
+  };
 
   // Calendar functions
   const getDaysInMonth = (date) => {
@@ -262,11 +278,11 @@ const ToDoList = () => {
 
   const getTasksForDate = (date) => {
     const dateStr = date.toISOString().split('T')[0];
-    return filteredTasks.filter(task => task.dueDate === dateStr);
+    return filteredTasks.filter((task) => task.dueDate === dateStr);
   };
 
   const navigateMonth = (direction) => {
-    setCurrentDate(prev => {
+    setCurrentDate((prev) => {
       const newDate = new Date(prev);
       newDate.setMonth(prev.getMonth() + direction);
       return newDate;
@@ -277,8 +293,20 @@ const ToDoList = () => {
     const daysInMonth = getDaysInMonth(currentDate);
     const firstDay = getFirstDayOfMonth(currentDate);
     const days = [];
-    const monthNames = ["January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"];
+    const monthNames = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
 
     // Empty cells for days before the first day of the month
     for (let i = 0; i < firstDay; i++) {
@@ -287,30 +315,41 @@ const ToDoList = () => {
 
     // Days of the month
     for (let day = 1; day <= daysInMonth; day++) {
-      const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+      const date = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth(),
+        day
+      );
       const tasksForDay = getTasksForDate(date);
       const isToday = date.toDateString() === new Date().toDateString();
 
       days.push(
-        <div key={day} style={{
-          ...styles.calendarDay,
-          backgroundColor: isToday ? '#dbeafe' : 'white',
-          border: isToday ? '2px solid #2563eb' : '1px solid #e5e7eb'
-        }}>
+        <div
+          key={day}
+          style={{
+            ...styles.calendarDay,
+            backgroundColor: isToday ? '#dbeafe' : 'white',
+            border: isToday ? '2px solid #2563eb' : '1px solid #e5e7eb',
+          }}
+        >
           <div style={styles.calendarDayNumber}>{day}</div>
           <div style={styles.calendarTasks}>
-            {tasksForDay.slice(0, 3).map(task => (
+            {tasksForDay.slice(0, 3).map((task) => (
               <div
                 key={task._id}
                 style={{
                   ...styles.calendarTask,
                   backgroundColor: getPriorityColor(task.priority),
-                  opacity: task.status === 'completed' ? 0.5 : 1
+                  opacity: task.status === 'completed' ? 0.5 : 1,
                 }}
                 title={task.title}
               >
-                <span style={styles.calendarTaskIcon}>{getCategoryIcon(task.category)}</span>
-                <span style={styles.calendarTaskTitle}>{task.title.substring(0, 15)}...</span>
+                <span style={styles.calendarTaskIcon}>
+                  {getCategoryIcon(task.category)}
+                </span>
+                <span style={styles.calendarTaskTitle}>
+                  {task.title.substring(0, 15)}...
+                </span>
               </div>
             ))}
             {tasksForDay.length > 3 && (
@@ -326,26 +365,32 @@ const ToDoList = () => {
     return (
       <div style={styles.calendarContainer}>
         <div style={styles.calendarHeader}>
-          <button onClick={() => navigateMonth(-1)} style={styles.calendarNavButton}>
+          <button
+            onClick={() => navigateMonth(-1)}
+            style={styles.calendarNavButton}
+          >
             <FaChevronLeft />
           </button>
           <h3 style={styles.calendarTitle}>
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </h3>
-          <button onClick={() => navigateMonth(1)} style={styles.calendarNavButton}>
+          <button
+            onClick={() => navigateMonth(1)}
+            style={styles.calendarNavButton}
+          >
             <FaChevronRight />
           </button>
         </div>
-        
+
         <div style={styles.calendarWeekDays}>
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-            <div key={day} style={styles.calendarWeekDay}>{day}</div>
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+            <div key={day} style={styles.calendarWeekDay}>
+              {day}
+            </div>
           ))}
         </div>
-        
-        <div style={styles.calendarGrid}>
-          {days}
-        </div>
+
+        <div style={styles.calendarGrid}>{days}</div>
       </div>
     );
   };
@@ -358,7 +403,7 @@ const ToDoList = () => {
       padding: 24,
       backgroundColor: '#f9fafb',
       minHeight: '100vh',
-      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"
+      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
     },
     headerCard: {
       backgroundColor: 'white',
@@ -679,16 +724,16 @@ const ToDoList = () => {
         fontSize: 10,
         fontWeight: '600',
         textTransform: 'capitalize',
-        marginLeft: 8
+        marginLeft: 8,
       };
       if (status === 'completed') {
-        return {...base, backgroundColor: '#dcfce7', color: '#15803d' };
+        return { ...base, backgroundColor: '#dcfce7', color: '#15803d' };
       }
       if (status === 'in-progress') {
-        return {...base, backgroundColor: '#dbeafe', color: '#1e40af' };
+        return { ...base, backgroundColor: '#dbeafe', color: '#1e40af' };
       }
       // pending (yellow)
-      return {...base, backgroundColor: '#fef3c7', color: '#92400e' };
+      return { ...base, backgroundColor: '#fef3c7', color: '#92400e' };
     },
     actionButtonsGroup: {
       display: 'flex',
@@ -819,23 +864,32 @@ const ToDoList = () => {
       color: '#6b7280',
       textAlign: 'center',
       padding: '1px 2px',
-    }
+    },
   };
 
   // Loading spinner
   if (loading) {
     return (
-      <div style={{ display:'flex', justifyContent:'center', alignItems:'center', minHeight: '24rem' }}>
-        <div style={{
-          borderTopColor: 'transparent',
-          borderWidth: 2,
-          borderStyle: 'solid',
-          borderRadius: '50%',
-          width: 48,
-          height: 48,
-          borderColor: '#2563eb',
-          animation: 'spin 1s linear infinite',
-        }} />
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '24rem',
+        }}
+      >
+        <div
+          style={{
+            borderTopColor: 'transparent',
+            borderWidth: 2,
+            borderStyle: 'solid',
+            borderRadius: '50%',
+            width: 48,
+            height: 48,
+            borderColor: '#2563eb',
+            animation: 'spin 1s linear infinite',
+          }}
+        />
         <style>{`@keyframes spin {100% {transform: rotate(360deg);}}`}</style>
       </div>
     );
@@ -868,8 +922,12 @@ const ToDoList = () => {
             <button
               onClick={() => setShowAddForm(true)}
               style={styles.addButton}
-              onMouseOver={e => e.currentTarget.style.backgroundColor = '#1d4ed8'}
-              onMouseOut={e => e.currentTarget.style.backgroundColor = '#2563eb'}
+              onMouseOver={(e) =>
+                (e.currentTarget.style.backgroundColor = '#1d4ed8')
+              }
+              onMouseOut={(e) =>
+                (e.currentTarget.style.backgroundColor = '#2563eb')
+              }
             >
               <FaPlus /> Add Task
             </button>
@@ -938,25 +996,25 @@ const ToDoList = () => {
           </div>
           <div>
             <div style={styles.summaryNumber('#f59e0b')}>
-              {tasks.filter(t => t.status === 'pending').length}
+              {tasks.filter((t) => t.status === 'pending').length}
             </div>
             <div style={styles.summaryLabel}>Pending</div>
           </div>
           <div>
             <div style={styles.summaryNumber('#3b82f6')}>
-              {tasks.filter(t => t.status === 'in-progress').length}
+              {tasks.filter((t) => t.status === 'in-progress').length}
             </div>
             <div style={styles.summaryLabel}>In Progress</div>
           </div>
           <div>
             <div style={styles.summaryNumber('#22c55e')}>
-              {tasks.filter(t => t.status === 'completed').length}
+              {tasks.filter((t) => t.status === 'completed').length}
             </div>
             <div style={styles.summaryLabel}>Completed</div>
           </div>
           <div>
             <div style={styles.summaryNumber('#dc2626')}>
-              {tasks.filter(t => isOverdue(t.dueDate, t.status)).length}
+              {tasks.filter((t) => isOverdue(t.dueDate, t.status)).length}
             </div>
             <div style={styles.summaryLabel}>Overdue</div>
           </div>
@@ -964,11 +1022,7 @@ const ToDoList = () => {
       </div>
 
       {/* Error Message */}
-      {error && (
-        <div style={styles.errorBox}>
-          {error}
-        </div>
-      )}
+      {error && <div style={styles.errorBox}>{error}</div>}
 
       {/* Add Task Form */}
       {showAddForm && (
@@ -982,7 +1036,9 @@ const ToDoList = () => {
                   <input
                     type="text"
                     value={newTask.title}
-                    onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
+                    onChange={(e) =>
+                      setNewTask((prev) => ({ ...prev, title: e.target.value }))
+                    }
                     style={styles.input}
                     required
                   />
@@ -992,7 +1048,12 @@ const ToDoList = () => {
                   <label style={styles.label}>Description</label>
                   <textarea
                     value={newTask.description}
-                    onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
+                    onChange={(e) =>
+                      setNewTask((prev) => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                    }
                     rows={3}
                     style={styles.textarea}
                   />
@@ -1003,7 +1064,12 @@ const ToDoList = () => {
                     <label style={styles.label}>Priority</label>
                     <select
                       value={newTask.priority}
-                      onChange={(e) => setNewTask(prev => ({ ...prev, priority: e.target.value }))}
+                      onChange={(e) =>
+                        setNewTask((prev) => ({
+                          ...prev,
+                          priority: e.target.value,
+                        }))
+                      }
                       style={styles.selectInput}
                     >
                       <option value="low">Low</option>
@@ -1017,7 +1083,12 @@ const ToDoList = () => {
                     <input
                       type="date"
                       value={newTask.dueDate}
-                      onChange={(e) => setNewTask(prev => ({ ...prev, dueDate: e.target.value }))}
+                      onChange={(e) =>
+                        setNewTask((prev) => ({
+                          ...prev,
+                          dueDate: e.target.value,
+                        }))
+                      }
                       style={styles.input}
                     />
                   </div>
@@ -1028,16 +1099,24 @@ const ToDoList = () => {
                     type="button"
                     onClick={() => setShowAddForm(false)}
                     style={styles.buttonCancel}
-                    onMouseOver={e => e.currentTarget.style.backgroundColor = '#e5e7eb'}
-                    onMouseOut={e => e.currentTarget.style.backgroundColor = '#f3f4f6'}
+                    onMouseOver={(e) =>
+                      (e.currentTarget.style.backgroundColor = '#e5e7eb')
+                    }
+                    onMouseOut={(e) =>
+                      (e.currentTarget.style.backgroundColor = '#f3f4f6')
+                    }
                   >
                     <FaTimes /> Cancel
                   </button>
                   <button
                     type="submit"
                     style={styles.buttonSave}
-                    onMouseOver={e => e.currentTarget.style.backgroundColor = '#1d4ed8'}
-                    onMouseOut={e => e.currentTarget.style.backgroundColor = '#2563eb'}
+                    onMouseOver={(e) =>
+                      (e.currentTarget.style.backgroundColor = '#1d4ed8')
+                    }
+                    onMouseOut={(e) =>
+                      (e.currentTarget.style.backgroundColor = '#2563eb')
+                    }
                   >
                     <FaSave /> Save Task
                   </button>
@@ -1054,17 +1133,23 @@ const ToDoList = () => {
       ) : (
         <div>
           {filteredTasks.length === 0 ? (
-            <div style={{
-              textAlign: 'center', 
-              padding: 48,
-              backgroundColor: 'white',
-              borderRadius: 8,
-              boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-              color: '#9ca3af',
-              fontSize: 20,
-            }}>
-              <FaTasks style={{marginBottom: 16, fontSize: 64}} />
-              <h3 style={{fontWeight: '600', marginBottom: 8, color: '#111827'}}>No tasks found</h3>
+            <div
+              style={{
+                textAlign: 'center',
+                padding: 48,
+                backgroundColor: 'white',
+                borderRadius: 8,
+                boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                color: '#9ca3af',
+                fontSize: 20,
+              }}
+            >
+              <FaTasks style={{ marginBottom: 16, fontSize: 64 }} />
+              <h3
+                style={{ fontWeight: '600', marginBottom: 8, color: '#111827' }}
+              >
+                No tasks found
+              </h3>
               <p>Create your first task to get started</p>
             </div>
           ) : (
@@ -1072,27 +1157,60 @@ const ToDoList = () => {
               <div
                 key={task._id}
                 style={styles.taskCard(getStatusBorderColor(task))}
-                onMouseEnter={e => e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.15)'}
-                onMouseLeave={e => e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)'}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.boxShadow =
+                    '0 4px 6px rgba(0,0,0,0.15)')
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.boxShadow =
+                    '0 1px 3px rgba(0,0,0,0.1)')
+                }
               >
                 {editingTask && editingTask._id === task._id ? (
                   <div>
                     <input
                       type="text"
                       value={editingTask.title}
-                      onChange={(e) => setEditingTask(prev => ({ ...prev, title: e.target.value }))}
-                      style={{ ...styles.input, fontSize: 18, fontWeight: '600', marginBottom: 8 }}
+                      onChange={(e) =>
+                        setEditingTask((prev) => ({
+                          ...prev,
+                          title: e.target.value,
+                        }))
+                      }
+                      style={{
+                        ...styles.input,
+                        fontSize: 18,
+                        fontWeight: '600',
+                        marginBottom: 8,
+                      }}
                     />
                     <textarea
                       value={editingTask.description}
-                      onChange={(e) => setEditingTask(prev => ({ ...prev, description: e.target.value }))}
+                      onChange={(e) =>
+                        setEditingTask((prev) => ({
+                          ...prev,
+                          description: e.target.value,
+                        }))
+                      }
                       rows={2}
                       style={styles.textarea}
                     />
-                    <div style={{ display: 'flex', gap: 16, marginTop: 8, marginBottom: 16 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: 16,
+                        marginTop: 8,
+                        marginBottom: 16,
+                      }}
+                    >
                       <select
                         value={editingTask.priority}
-                        onChange={(e) => setEditingTask(prev => ({ ...prev, priority: e.target.value }))}
+                        onChange={(e) =>
+                          setEditingTask((prev) => ({
+                            ...prev,
+                            priority: e.target.value,
+                          }))
+                        }
                         style={styles.selectInput}
                       >
                         <option value="low">Low</option>
@@ -1102,7 +1220,12 @@ const ToDoList = () => {
                       <input
                         type="date"
                         value={editingTask.dueDate}
-                        onChange={(e) => setEditingTask(prev => ({ ...prev, dueDate: e.target.value }))}
+                        onChange={(e) =>
+                          setEditingTask((prev) => ({
+                            ...prev,
+                            dueDate: e.target.value,
+                          }))
+                        }
                         style={styles.input}
                       />
                     </div>
@@ -1110,16 +1233,24 @@ const ToDoList = () => {
                       <button
                         onClick={() => setEditingTask(null)}
                         style={styles.buttonCancel}
-                        onMouseOver={e => e.currentTarget.style.backgroundColor = '#e5e7eb'}
-                        onMouseOut={e => e.currentTarget.style.backgroundColor = '#f3f4f6'}
+                        onMouseOver={(e) =>
+                          (e.currentTarget.style.backgroundColor = '#e5e7eb')
+                        }
+                        onMouseOut={(e) =>
+                          (e.currentTarget.style.backgroundColor = '#f3f4f6')
+                        }
                       >
                         <FaTimes /> Cancel
                       </button>
                       <button
                         onClick={handleSaveEdit}
                         style={styles.buttonSave}
-                        onMouseOver={e => e.currentTarget.style.backgroundColor = '#1d4ed8'}
-                        onMouseOut={e => e.currentTarget.style.backgroundColor = '#2563eb'}
+                        onMouseOver={(e) =>
+                          (e.currentTarget.style.backgroundColor = '#1d4ed8')
+                        }
+                        onMouseOut={(e) =>
+                          (e.currentTarget.style.backgroundColor = '#2563eb')
+                        }
                       >
                         <FaSave /> Save
                       </button>
@@ -1132,32 +1263,77 @@ const ToDoList = () => {
                         <button
                           onClick={() => handleTaskToggle(task._id)}
                           disabled={processingTasks.has(task._id)}
-                          style={styles.checkButton(task.status === 'completed')}
-                          aria-label={task.status === 'completed' ? 'Mark as pending' : 'Mark as completed'}
-                          title={task.status === 'completed' ? 'Mark as pending' : 'Mark as completed'}
+                          style={styles.checkButton(
+                            task.status === 'completed'
+                          )}
+                          aria-label={
+                            task.status === 'completed'
+                              ? 'Mark as pending'
+                              : 'Mark as completed'
+                          }
+                          title={
+                            task.status === 'completed'
+                              ? 'Mark as pending'
+                              : 'Mark as completed'
+                          }
                         >
-                          {task.status === 'completed' && <FaCheck style={{ fontSize: 12 }} />}
+                          {task.status === 'completed' && (
+                            <FaCheck style={{ fontSize: 12 }} />
+                          )}
                         </button>
 
-                        <div style={{flex: 1}}>
-                          <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4}}>
-                            <span style={{ fontSize: 20 }}>{getCategoryIcon(task.category || 'general')}</span>
-                            <h3 style={styles.taskTitle(task.status === 'completed')}>{task.title}</h3>
-                            <FaFlag style={styles.priorityFlag(getPriorityColor(task.priority))} />
+                        <div style={{ flex: 1 }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              marginBottom: 4,
+                            }}
+                          >
+                            <span style={{ fontSize: 20 }}>
+                              {getCategoryIcon(task.category || 'general')}
+                            </span>
+                            <h3
+                              style={styles.taskTitle(
+                                task.status === 'completed'
+                              )}
+                            >
+                              {task.title}
+                            </h3>
+                            <FaFlag
+                              style={styles.priorityFlag(
+                                getPriorityColor(task.priority)
+                              )}
+                            />
                             {isOverdue(task.dueDate, task.status) && (
-                              <FaExclamationTriangle style={styles.overdueIcon} title="Task is overdue" />
+                              <FaExclamationTriangle
+                                style={styles.overdueIcon}
+                                title="Task is overdue"
+                              />
                             )}
                           </div>
-                          
+
                           {task.description && (
-                            <p style={styles.descriptionText}>{task.description}</p>
+                            <p style={styles.descriptionText}>
+                              {task.description}
+                            </p>
                           )}
 
                           <div style={styles.taskInfoRow}>
                             <div style={styles.taskInfoItem}>
                               <FaCalendarAlt />
-                              <span style={isOverdue(task.dueDate, task.status) ? {color:'#dc2626', fontWeight: '600'} : {}}>
-                                Due: {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'No due date'}
+                              <span
+                                style={
+                                  isOverdue(task.dueDate, task.status)
+                                    ? { color: '#dc2626', fontWeight: '600' }
+                                    : {}
+                                }
+                              >
+                                Due:{' '}
+                                {task.dueDate
+                                  ? new Date(task.dueDate).toLocaleDateString()
+                                  : 'No due date'}
                               </span>
                             </div>
                             {task.estimatedHours && (
@@ -1169,7 +1345,10 @@ const ToDoList = () => {
                             {task.assignedTo && (
                               <div style={styles.taskInfoItem}>
                                 <FaUser />
-                                <span>Assigned to: {task.assignedTo.email} ({task.assignedTo.role})</span>
+                                <span>
+                                  Assigned to: {task.assignedTo.email} (
+                                  {task.assignedTo.role})
+                                </span>
                               </div>
                             )}
                             <div style={styles.taskInfoItem}>
@@ -1183,16 +1362,31 @@ const ToDoList = () => {
 
                       <div style={styles.actionButtonsGroup}>
                         <button
-                          onClick={() => setExpandedTask(expandedTask === task._id ? null : task._id)}
+                          onClick={() =>
+                            setExpandedTask(
+                              expandedTask === task._id ? null : task._id
+                            )
+                          }
                           style={styles.actionButton}
-                          title={expandedTask === task._id ? 'Collapse details' : 'Expand details'}
+                          title={
+                            expandedTask === task._id
+                              ? 'Collapse details'
+                              : 'Expand details'
+                          }
                         >
-                          {expandedTask === task._id ? <FaChevronUp /> : <FaChevronDown />}
+                          {expandedTask === task._id ? (
+                            <FaChevronUp />
+                          ) : (
+                            <FaChevronDown />
+                          )}
                         </button>
                         <button
                           onClick={() => handleEditTask(task)}
                           disabled={processingTasks.has(task._id)}
-                          style={{...styles.actionButton, ...styles.actionButtonEdit}}
+                          style={{
+                            ...styles.actionButton,
+                            ...styles.actionButtonEdit,
+                          }}
                           title="Edit task"
                         >
                           <FaEdit />
@@ -1200,7 +1394,10 @@ const ToDoList = () => {
                         <button
                           onClick={() => handleDeleteTask(task._id)}
                           disabled={processingTasks.has(task._id)}
-                          style={{...styles.actionButton, ...styles.actionButtonDelete}}
+                          style={{
+                            ...styles.actionButton,
+                            ...styles.actionButtonDelete,
+                          }}
                           title="Delete task"
                         >
                           <FaTrash />
@@ -1211,22 +1408,33 @@ const ToDoList = () => {
                     {expandedTask === task._id && (
                       <div style={styles.expandedDetails}>
                         <div>
-                          <strong>Created:</strong> {new Date(task.createdAt).toLocaleDateString()}
+                          <strong>Created:</strong>{' '}
+                          {new Date(task.createdAt).toLocaleDateString()}
                         </div>
                         {task.category && (
                           <div>
-                            <strong>Category:</strong> {task.category.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                            <strong>Category:</strong>{' '}
+                            {task.category
+                              .replace('-', ' ')
+                              .replace(/\b\w/g, (l) => l.toUpperCase())}
                           </div>
                         )}
                         <div>
-                          <strong>Priority:</strong> 
-                          <span style={{ color: getPriorityColor(task.priority), marginLeft: 4, textTransform: 'capitalize' }}>
+                          <strong>Priority:</strong>
+                          <span
+                            style={{
+                              color: getPriorityColor(task.priority),
+                              marginLeft: 4,
+                              textTransform: 'capitalize',
+                            }}
+                          >
                             {task.priority}
                           </span>
                         </div>
                         {task.completedAt && (
                           <div>
-                            <strong>Completed:</strong> {new Date(task.completedAt).toLocaleDateString()}
+                            <strong>Completed:</strong>{' '}
+                            {new Date(task.completedAt).toLocaleDateString()}
                           </div>
                         )}
                         {task.tags && task.tags.length > 0 && (

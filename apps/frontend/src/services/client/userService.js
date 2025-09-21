@@ -26,9 +26,14 @@ class UserService {
   async updateProfile(userId, userData) {
     try {
       // Encrypt sensitive data before sending
-      const sensitiveFields = ['aadharNumber', 'panNumber', 'address', 'phoneNumber'];
+      const sensitiveFields = [
+        'aadharNumber',
+        'panNumber',
+        'address',
+        'phoneNumber',
+      ];
       const encryptedData = { ...userData };
-      
+
       for (const field of sensitiveFields) {
         if (userData[field]) {
           encryptedData[field] = EncryptionService.encrypt(userData[field]);
@@ -81,7 +86,9 @@ class UserService {
    */
   async markNotificationRead(notificationId) {
     try {
-      const response = await api.put(`/users/notifications/${notificationId}/read`);
+      const response = await api.put(
+        `/users/notifications/${notificationId}/read`
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -108,7 +115,9 @@ class UserService {
    */
   async deleteNotification(notificationId) {
     try {
-      const response = await api.delete(`/users/notifications/${notificationId}`);
+      const response = await api.delete(
+        `/users/notifications/${notificationId}`
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -119,14 +128,14 @@ class UserService {
     try {
       // Encrypt file before upload
       const encryptedFile = await EncryptionService.encryptFile(file);
-      
+
       const formData = new FormData();
       formData.append('idProof', encryptedFile, file.name);
-      
+
       const response = await api.post(`/users/${userId}/id-proof`, formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+          'Content-Type': 'multipart/form-data',
+        },
       });
       return response.data;
     } catch (error) {
@@ -137,9 +146,9 @@ class UserService {
   async getIdProof(userId) {
     try {
       const response = await api.get(`/users/${userId}/id-proof`, {
-        responseType: 'blob'
+        responseType: 'blob',
       });
-      
+
       // Decrypt the file before returning
       const decryptedFile = await EncryptionService.decryptFile(response.data);
       return decryptedFile;
@@ -154,7 +163,12 @@ class UserService {
       const userData = response.data;
 
       // Decrypt sensitive data
-      const sensitiveFields = ['aadharNumber', 'panNumber', 'address', 'phoneNumber'];
+      const sensitiveFields = [
+        'aadharNumber',
+        'panNumber',
+        'address',
+        'phoneNumber',
+      ];
       for (const field of sensitiveFields) {
         if (userData[field]) {
           userData[field] = EncryptionService.decrypt(userData[field]);
@@ -174,9 +188,10 @@ class UserService {
    */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
+    const errorMessage =
+      error.response?.data?.message || 'An unexpected error occurred';
     return new Error(errorMessage);
   }
 }
 
-export default new UserService(); 
+export default new UserService();

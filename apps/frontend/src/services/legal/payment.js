@@ -6,7 +6,7 @@ export const fetchAppointment = async (appointmentId) => {
 };
 
 export const createOrder = async (lawyerId, amount, paymentMonth, clientId) => {
-  const response = await api.post("/v1/payment/create-order", {
+  const response = await api.post('/v1/payment/create-order', {
     lawyerId,
     amount,
     paymentMonth,
@@ -16,6 +16,6 @@ export const createOrder = async (lawyerId, amount, paymentMonth, clientId) => {
 };
 
 export const verifyPayment = async (verificationData) => {
-  const response = await api.post("/v1/payment/verify", verificationData);
+  const response = await api.post('/v1/payment/verify', verificationData);
   return response.data;
 };

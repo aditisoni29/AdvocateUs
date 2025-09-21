@@ -16,10 +16,12 @@ const chatThreadSchema = new mongoose.Schema({
     ref: 'Firm',
     required: true,
   },
-  participants: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-  }],
+  participants: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+  ],
   created_by: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

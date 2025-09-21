@@ -4,33 +4,50 @@ import { useDropzone } from 'react-dropzone';
 import { FaCompress, FaCut, FaFilePdf, FaLink } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
-const BACKEND_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
+const BACKEND_URL =
+  process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1';
 const ManagePDFs = () => {
   const [mergeFiles, setMergeFiles] = useState([]);
   const [splitFile, setSplitFile] = useState(null);
   const [compressFile, setCompressFile] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  const onDropMerge = useCallback((acceptedFiles) => setMergeFiles(acceptedFiles), []);
-  const onDropSplit = useCallback((acceptedFiles) => acceptedFiles.length > 0 && setSplitFile(acceptedFiles[0]), []);
-  const onDropCompress = useCallback((acceptedFiles) => acceptedFiles.length > 0 && setCompressFile(acceptedFiles[0]), []);
+  const onDropMerge = useCallback(
+    (acceptedFiles) => setMergeFiles(acceptedFiles),
+    []
+  );
+  const onDropSplit = useCallback(
+    (acceptedFiles) =>
+      acceptedFiles.length > 0 && setSplitFile(acceptedFiles[0]),
+    []
+  );
+  const onDropCompress = useCallback(
+    (acceptedFiles) =>
+      acceptedFiles.length > 0 && setCompressFile(acceptedFiles[0]),
+    []
+  );
 
-  const { getRootProps: getMergeRootProps, getInputProps: getMergeInputProps } = useDropzone({
-    onDrop: onDropMerge,
-    accept: { 'application/pdf': [] },
-    multiple: true
-  });
+  const { getRootProps: getMergeRootProps, getInputProps: getMergeInputProps } =
+    useDropzone({
+      onDrop: onDropMerge,
+      accept: { 'application/pdf': [] },
+      multiple: true,
+    });
 
-  const { getRootProps: getSplitRootProps, getInputProps: getSplitInputProps } = useDropzone({
-    onDrop: onDropSplit,
-    accept: { 'application/pdf': [] },
-    multiple: false
-  });
+  const { getRootProps: getSplitRootProps, getInputProps: getSplitInputProps } =
+    useDropzone({
+      onDrop: onDropSplit,
+      accept: { 'application/pdf': [] },
+      multiple: false,
+    });
 
-  const { getRootProps: getCompressRootProps, getInputProps: getCompressInputProps } = useDropzone({
+  const {
+    getRootProps: getCompressRootProps,
+    getInputProps: getCompressInputProps,
+  } = useDropzone({
     onDrop: onDropCompress,
     accept: { 'application/pdf': [] },
-    multiple: false
+    multiple: false,
   });
 
   const handleUpload = async (endpoint, formData, outputName) => {
@@ -44,9 +61,11 @@ const ManagePDFs = () => {
         },
         responseType: 'blob',
         onUploadProgress: (progressEvent) => {
-          const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+          const percent = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
           setUploadProgress(percent);
-        }
+        },
       });
 
       const url = window.URL.createObjectURL(new Blob([res.data]));
@@ -54,9 +73,9 @@ const ManagePDFs = () => {
       a.href = url;
       a.download = outputName;
       a.click();
-      toast.success("Operation completed successfully!");
+      toast.success('Operation completed successfully!');
     } catch (err) {
-      toast.error("Operation failed");
+      toast.error('Operation failed');
       console.error(err);
     } finally {
       setTimeout(() => setUploadProgress(0), 1000);
@@ -64,21 +83,22 @@ const ManagePDFs = () => {
   };
 
   const handleMergeUpload = () => {
-    if (mergeFiles.length < 2) return toast.error("Select at least 2 files to merge");
+    if (mergeFiles.length < 2)
+      return toast.error('Select at least 2 files to merge');
     const formData = new FormData();
-    mergeFiles.forEach(file => formData.append('files', file));
+    mergeFiles.forEach((file) => formData.append('files', file));
     handleUpload('/merge', formData, 'merged.pdf');
   };
 
   const handleSplitUpload = () => {
-    if (!splitFile) return toast.error("Select a file to split");
+    if (!splitFile) return toast.error('Select a file to split');
     const formData = new FormData();
     formData.append('file', splitFile);
     handleUpload('/split', formData, 'split.pdf');
   };
 
   const handleCompressUpload = () => {
-    if (!compressFile) return toast.error("Select a file to compress");
+    if (!compressFile) return toast.error('Select a file to compress');
     const formData = new FormData();
     formData.append('file', compressFile);
     handleUpload('/compress', formData, 'compressed.pdf');
@@ -197,15 +217,21 @@ const ManagePDFs = () => {
       `}</style>
       <div className="managepdf-bg">
         <div className="managepdf-title">
-          <FaFilePdf style={{ color: '#2563eb', fontSize: 38 }} /> Manage Your PDFs
+          <FaFilePdf style={{ color: '#2563eb', fontSize: 38 }} /> Manage Your
+          PDFs
         </div>
 
         {/* Merge PDFs Card */}
         <div className="managepdf-card-section">
-          <div className="managepdf-section-title"><FaLink style={{ color: '#6366f1' }} /> Merge PDFs</div>
+          <div className="managepdf-section-title">
+            <FaLink style={{ color: '#6366f1' }} /> Merge PDFs
+          </div>
           {uploadProgress > 0 && mergeFiles.length > 1 && (
             <div className="managepdf-progress">
-              <div className="managepdf-progress-bar" style={{ width: `${uploadProgress}%` }}></div>
+              <div
+                className="managepdf-progress-bar"
+                style={{ width: `${uploadProgress}%` }}
+              ></div>
             </div>
           )}
           <div {...getMergeRootProps()} className="managepdf-dropzone">
@@ -226,10 +252,15 @@ const ManagePDFs = () => {
 
         {/* Split PDF Card */}
         <div className="managepdf-card-section">
-          <div className="managepdf-section-title"><FaCut style={{ color: '#a21caf' }} /> Split PDF</div>
+          <div className="managepdf-section-title">
+            <FaCut style={{ color: '#a21caf' }} /> Split PDF
+          </div>
           {uploadProgress > 0 && splitFile && (
             <div className="managepdf-progress">
-              <div className="managepdf-progress-bar" style={{ width: `${uploadProgress}%` }}></div>
+              <div
+                className="managepdf-progress-bar"
+                style={{ width: `${uploadProgress}%` }}
+              ></div>
             </div>
           )}
           <div {...getSplitRootProps()} className="managepdf-dropzone">
@@ -241,17 +272,28 @@ const ManagePDFs = () => {
               <li>{splitFile.name}</li>
             </ul>
           )}
-          <button onClick={handleSplitUpload} className="managepdf-btn" style={{ background: 'linear-gradient(90deg, #a21caf 0%, #f472b6 100%)' }}>
+          <button
+            onClick={handleSplitUpload}
+            className="managepdf-btn"
+            style={{
+              background: 'linear-gradient(90deg, #a21caf 0%, #f472b6 100%)',
+            }}
+          >
             <FaCut style={{ marginRight: 8 }} /> Split File
           </button>
         </div>
 
         {/* Compress PDF Card */}
         <div className="managepdf-card-section">
-          <div className="managepdf-section-title"><FaCompress style={{ color: '#22c55e' }} /> Compress PDF</div>
+          <div className="managepdf-section-title">
+            <FaCompress style={{ color: '#22c55e' }} /> Compress PDF
+          </div>
           {uploadProgress > 0 && compressFile && (
             <div className="managepdf-progress">
-              <div className="managepdf-progress-bar" style={{ width: `${uploadProgress}%` }}></div>
+              <div
+                className="managepdf-progress-bar"
+                style={{ width: `${uploadProgress}%` }}
+              ></div>
             </div>
           )}
           <div {...getCompressRootProps()} className="managepdf-dropzone">
@@ -263,7 +305,13 @@ const ManagePDFs = () => {
               <li>{compressFile.name}</li>
             </ul>
           )}
-          <button onClick={handleCompressUpload} className="managepdf-btn" style={{ background: 'linear-gradient(90deg, #22c55e 0%, #16a34a 100%)' }}>
+          <button
+            onClick={handleCompressUpload}
+            className="managepdf-btn"
+            style={{
+              background: 'linear-gradient(90deg, #22c55e 0%, #16a34a 100%)',
+            }}
+          >
             <FaCompress style={{ marginRight: 8 }} /> Compress File
           </button>
         </div>

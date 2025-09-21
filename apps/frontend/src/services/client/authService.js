@@ -15,7 +15,9 @@ class AuthService {
     if (!this.csrfToken) {
       try {
         // Fetch from the correct endpoint and with credentials
-        const response = await api.get('/csrf-token', { withCredentials: true });
+        const response = await api.get('/csrf-token', {
+          withCredentials: true,
+        });
         // Use the correct key from the backend response
         this.csrfToken = response.data.csrfToken;
         console.log('[CSRF] Received token:', this.csrfToken);
@@ -39,8 +41,8 @@ class AuthService {
       const csrf = await this.getCsrfToken();
       const response = await api.post('/auth/register', userData, {
         headers: {
-          'X-CSRF-Token': csrf
-        }
+          'X-CSRF-Token': csrf,
+        },
       });
       if (response.data.token) {
         localStorage.setItem('authToken', response.data.token);
@@ -65,7 +67,9 @@ class AuthService {
       const response = await api.post('/auth/signup', formData, {
         headers: {
           'X-CSRF-Token': csrf,
-          ...((formData instanceof FormData) ? { 'Content-Type': 'multipart/form-data' } : {})
+          ...(formData instanceof FormData
+            ? { 'Content-Type': 'multipart/form-data' }
+            : {}),
         },
         withCredentials: true,
       });
@@ -87,23 +91,29 @@ class AuthService {
   async checkLoginAttempts(email) {
     const key = `login_attempts:${email}`;
     const lockoutKey = `login_lockout:${email}`;
-    
+
     // Check if user is locked out
     const lockoutUntil = localStorage.getItem(lockoutKey);
     if (lockoutUntil && new Date(lockoutUntil) > new Date()) {
-      const minutesLeft = Math.ceil((new Date(lockoutUntil) - new Date()) / 60000);
-      throw new Error(`Account is locked. Please try again in ${minutesLeft} minutes.`);
+      const minutesLeft = Math.ceil(
+        (new Date(lockoutUntil) - new Date()) / 60000
+      );
+      throw new Error(
+        `Account is locked. Please try again in ${minutesLeft} minutes.`
+      );
     }
 
     // Get current attempts
     const attempts = parseInt(localStorage.getItem(key) || '0');
-    
+
     if (attempts >= 5) {
       // Set 15-minute lockout
       const lockoutTime = new Date(Date.now() + 15 * 60000);
       localStorage.setItem(lockoutKey, lockoutTime.toISOString());
       localStorage.removeItem(key); // Reset attempts
-      throw new Error('Too many login attempts. Account locked for 15 minutes.');
+      throw new Error(
+        'Too many login attempts. Account locked for 15 minutes.'
+      );
     }
 
     return { attempts, remainingAttempts: 5 - attempts };
@@ -134,47 +144,50 @@ class AuthService {
    * @param {string} password - User password
    * @returns {Promise} - API response with user data and token
    */
- async login(email, password) {
-  try {
-    console.log('Attempting login for:', email);
-    const csrf = await this.getCsrfToken();
-    console.log('Fetched CSRF token:', csrf);
-    
-    await this.checkLoginAttempts(email);
-    console.log('Login attempts check passed.');
+  async login(email, password) {
+    try {
+      console.log('Attempting login for:', email);
+      const csrf = await this.getCsrfToken();
+      console.log('Fetched CSRF token:', csrf);
 
-    const response = await api.post('/auth/login', { email, password }, {
-      withCredentials: true,
-      headers: {
-        'X-CSRF-Token': csrf
+      await this.checkLoginAttempts(email);
+      console.log('Login attempts check passed.');
+
+      const response = await api.post(
+        '/auth/login',
+        { email, password },
+        {
+          withCredentials: true,
+          headers: {
+            'X-CSRF-Token': csrf,
+          },
+        }
+      );
+
+      console.log('Login API response received:', response);
+
+      if (response.data.token) {
+        localStorage.setItem('authToken', response.data.token);
+        if (response.data.user) {
+          localStorage.setItem('user', JSON.stringify(response.data.user));
+        }
+        this.resetLoginAttempts(email);
+        console.log('Login successful.');
+        return response.data;
       }
-    });
-    
-    console.log('Login API response received:', response);
 
-    if (response.data.token) {
-      localStorage.setItem('authToken', response.data.token);
-      if (response.data.user) {
-        localStorage.setItem('user', JSON.stringify(response.data.user));
+      console.error('Login failed: No token in response data.', response.data);
+      throw new Error('User not registered. Please sign up!');
+    } catch (error) {
+      console.error('Login process error:', error);
+      if (error.message && error.message.includes('locked')) {
+        throw error;
+      } else {
+        this.incrementLoginAttempts(email);
+        throw this.handleError(error);
       }
-      this.resetLoginAttempts(email);
-      console.log('Login successful.');
-      return response.data;
-    }
-
-    console.error('Login failed: No token in response data.', response.data);
-    throw new Error('User not registered. Please sign up!');
-  } catch (error) {
-    console.error('Login process error:', error);
-    if (error.message && error.message.includes('locked')) {
-      throw error;
-    } else {
-      this.incrementLoginAttempts(email);
-      throw this.handleError(error);
     }
   }
-}
-
 
   /**
    * Logout a user
@@ -183,11 +196,15 @@ class AuthService {
   async logout() {
     try {
       const csrf = await this.getCsrfToken();
-      await api.post('/auth/logout', {}, {
-        headers: {
-          'X-CSRF-Token': csrf
+      await api.post(
+        '/auth/logout',
+        {},
+        {
+          headers: {
+            'X-CSRF-Token': csrf,
+          },
         }
-      });
+      );
       localStorage.removeItem('authToken');
       this.csrfToken = null;
     } catch (error) {
@@ -223,13 +240,15 @@ class AuthService {
     console.error('API Error:', error);
     console.error('API Error Response:', error.response);
     console.error('API Error Data:', error.response?.data);
-    
+
     // Preserve the original error structure
-    const enhancedError = new Error(error.response?.data?.message || 'An unexpected error occurred');
+    const enhancedError = new Error(
+      error.response?.data?.message || 'An unexpected error occurred'
+    );
     enhancedError.response = error.response;
     enhancedError.status = error.response?.status;
     enhancedError.data = error.response?.data;
-    
+
     return enhancedError;
   }
 
@@ -245,7 +264,10 @@ class AuthService {
 
   async resetPassword(token, password) {
     try {
-      const response = await api.post('/auth/reset-password', { token, password });
+      const response = await api.post('/auth/reset-password', {
+        token,
+        password,
+      });
       return response.data;
     } catch (error) {
       throw this.handleError(error);

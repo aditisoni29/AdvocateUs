@@ -1,31 +1,104 @@
 import { useEffect, useState } from 'react';
-import { FaBriefcase, FaFilter, FaGavel, FaMapMarkerAlt, FaSearch, FaStar } from 'react-icons/fa';
+import {
+  FaBriefcase,
+  FaFilter,
+  FaGavel,
+  FaMapMarkerAlt,
+  FaSearch,
+  FaStar,
+} from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import lawyerService from '../../../api/client/lawyerService';
 import api from '../../../config/api.js';
 import '../../../styles/pages/findlawyer.css';
 
-
 const indianCities = [
-  "Delhi", "Mumbai", "Bengaluru", "Hyderabad", "Chennai",
-  "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Lucknow",
-  "Kanpur", "Nagpur", "Indore", "Bhopal", "Patna",
-  "Vadodara", "Surat", "Noida", "Gurgaon", "Chandigarh",
-  "Coimbatore", "Visakhapatnam", "Thiruvananthapuram", "Kochi", "Mysuru",
-  "Varanasi", "Prayagraj", "Ranchi", "Raipur", "Jodhpur",
-  "Udaipur", "Amritsar", "Ludhiana", "Faridabad", "Ghaziabad",
-  "Meerut", "Agra", "Mathura", "Aligarh", "Dehradun",
-  "Shimla", "Manali", "Srinagar", "Jammu", "Guwahati",
-  "Shillong", "Bhubaneswar", "Cuttack", "Jabalpur", "Gwalior",
-  "Panaji", "Mangalore", "Madurai", "Trichy", "Tirunelveli",
-  "Nashik", "Aurangabad", "Solapur", "Kolhapur", "Thane",
-  "Rajkot", "Jamnagar", "Bhavnagar", "Junagadh", "Anand",
-  "Durgapur", "Asansol", "Siliguri", "Howrah", "Dhanbad",
-  "Haldwani", "Bareilly", "Moradabad", "Roorkee", "Haridwar",
-  "Bilaspur", "Korba", "Satna", "Rewa", "Kota",
-  "Ajmer", "Bikaner", "Alwar", "Tonk", "Barmer"
+  'Delhi',
+  'Mumbai',
+  'Bengaluru',
+  'Hyderabad',
+  'Chennai',
+  'Kolkata',
+  'Pune',
+  'Ahmedabad',
+  'Jaipur',
+  'Lucknow',
+  'Kanpur',
+  'Nagpur',
+  'Indore',
+  'Bhopal',
+  'Patna',
+  'Vadodara',
+  'Surat',
+  'Noida',
+  'Gurgaon',
+  'Chandigarh',
+  'Coimbatore',
+  'Visakhapatnam',
+  'Thiruvananthapuram',
+  'Kochi',
+  'Mysuru',
+  'Varanasi',
+  'Prayagraj',
+  'Ranchi',
+  'Raipur',
+  'Jodhpur',
+  'Udaipur',
+  'Amritsar',
+  'Ludhiana',
+  'Faridabad',
+  'Ghaziabad',
+  'Meerut',
+  'Agra',
+  'Mathura',
+  'Aligarh',
+  'Dehradun',
+  'Shimla',
+  'Manali',
+  'Srinagar',
+  'Jammu',
+  'Guwahati',
+  'Shillong',
+  'Bhubaneswar',
+  'Cuttack',
+  'Jabalpur',
+  'Gwalior',
+  'Panaji',
+  'Mangalore',
+  'Madurai',
+  'Trichy',
+  'Tirunelveli',
+  'Nashik',
+  'Aurangabad',
+  'Solapur',
+  'Kolhapur',
+  'Thane',
+  'Rajkot',
+  'Jamnagar',
+  'Bhavnagar',
+  'Junagadh',
+  'Anand',
+  'Durgapur',
+  'Asansol',
+  'Siliguri',
+  'Howrah',
+  'Dhanbad',
+  'Haldwani',
+  'Bareilly',
+  'Moradabad',
+  'Roorkee',
+  'Haridwar',
+  'Bilaspur',
+  'Korba',
+  'Satna',
+  'Rewa',
+  'Kota',
+  'Ajmer',
+  'Bikaner',
+  'Alwar',
+  'Tonk',
+  'Barmer',
 ];
-
 
 const FindLawyers = () => {
   const navigate = useNavigate();
@@ -38,7 +111,7 @@ const FindLawyers = () => {
     location: '',
     experience: '',
     rating: '',
-    sort: ''
+    sort: '',
   });
 
   const [showFilters, setShowFilters] = useState(false);
@@ -60,7 +133,6 @@ const FindLawyers = () => {
     return `${cleanBaseUrl}/uploads/${idProof}`;
   };
 
-
   // Fetch all lawyers on mount
   useEffect(() => {
     const fetchInitialLawyers = async () => {
@@ -69,7 +141,9 @@ const FindLawyers = () => {
       try {
         const data = await lawyerService.getLawyers({}, '', 1, limit);
         const lawyerList = Array.isArray(data) ? data : data.lawyers || [];
-        const total = Array.isArray(data) ? data.length : data.total || lawyerList.length;
+        const total = Array.isArray(data)
+          ? data.length
+          : data.total || lawyerList.length;
         setLawyers(lawyerList);
         setTotalPages(Math.ceil(total / limit));
       } catch (err) {
@@ -83,22 +157,32 @@ const FindLawyers = () => {
   }, []);
 
   // Dynamically extract all unique specialties from the fetched lawyers/firms
-  const allSpecialties = Array.from(new Set(
-    lawyers.flatMap(lawyer =>
-      Array.isArray(lawyer.specialties)
-        ? lawyer.specialties.map(s => s.trim())
-        : (lawyer.specialties ? [lawyer.specialties.trim()] : [])
+  const allSpecialties = Array.from(
+    new Set(
+      lawyers.flatMap((lawyer) =>
+        Array.isArray(lawyer.specialties)
+          ? lawyer.specialties.map((s) => s.trim())
+          : lawyer.specialties
+            ? [lawyer.specialties.trim()]
+            : []
+      )
     )
-  ));
+  );
 
   // Filter lawyers client-side
   const getFilteredLawyers = () => {
     let filtered = [...lawyers];
     if (searchTerm.trim()) {
       const term = searchTerm.trim().toLowerCase();
-      filtered = filtered.filter(lawyer => {
+      filtered = filtered.filter((lawyer) => {
         // Build full name for lawyers
-        const fullName = ((lawyer.firstName || '') + ' ' + (lawyer.lastName || '')).trim().toLowerCase();
+        const fullName = (
+          (lawyer.firstName || '') +
+          ' ' +
+          (lawyer.lastName || '')
+        )
+          .trim()
+          .toLowerCase();
         // Use firmName for law firms
         const firmName = (lawyer.firmName || '').toLowerCase();
         // Specialties (array or string)
@@ -106,11 +190,10 @@ const FindLawyers = () => {
           ? lawyer.specialties.join(' ').toLowerCase()
           : (lawyer.specialties || '').toLowerCase();
         // Location fields (combine all possible)
-        const location = [
-          lawyer.firmAddress,
-          lawyer.cityState,
-          lawyer.location
-        ].filter(Boolean).join(' ').toLowerCase();
+        const location = [lawyer.firmAddress, lawyer.cityState, lawyer.location]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
 
         return (
           (fullName && fullName.includes(term)) ||
@@ -123,9 +206,11 @@ const FindLawyers = () => {
     // Specialization filter (case-insensitive, exact match)
     if (filters.specialization) {
       const specTerm = filters.specialization.trim().toLowerCase();
-      filtered = filtered.filter(lawyer => {
+      filtered = filtered.filter((lawyer) => {
         if (Array.isArray(lawyer.specialties)) {
-          return lawyer.specialties.some(s => s.trim().toLowerCase() === specTerm);
+          return lawyer.specialties.some(
+            (s) => s.trim().toLowerCase() === specTerm
+          );
         }
         return (lawyer.specialization || '').trim().toLowerCase() === specTerm;
       });
@@ -133,7 +218,7 @@ const FindLawyers = () => {
     // Location filter (case-insensitive, partial match)
     if (filters.location) {
       const locTerm = filters.location.toLowerCase();
-      filtered = filtered.filter(lawyer => {
+      filtered = filtered.filter((lawyer) => {
         const loc = [lawyer.firmAddress, lawyer.cityState, lawyer.location]
           .filter(Boolean)
           .join(' ')
@@ -143,13 +228,17 @@ const FindLawyers = () => {
     }
     // Experience filter
     if (filters.experience) {
-      filtered = filtered.filter(lawyer =>
-        Number(lawyer.yearsOfExperience || lawyer.experience || 0) >= Number(filters.experience)
+      filtered = filtered.filter(
+        (lawyer) =>
+          Number(lawyer.yearsOfExperience || lawyer.experience || 0) >=
+          Number(filters.experience)
       );
     }
     // Rating filter
     if (filters.rating) {
-      filtered = filtered.filter(lawyer => Number(lawyer.rating || 0) >= Number(filters.rating));
+      filtered = filtered.filter(
+        (lawyer) => Number(lawyer.rating || 0) >= Number(filters.rating)
+      );
     }
     return filtered;
   };
@@ -158,24 +247,36 @@ const FindLawyers = () => {
 
   // Apply sorting to filtered lawyers
   let sortedLawyers = [...filteredLawyers];
-  if (filters.sort === "rating-desc") {
+  if (filters.sort === 'rating-desc') {
     sortedLawyers.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-  } else if (filters.sort === "rating-asc") {
+  } else if (filters.sort === 'rating-asc') {
     sortedLawyers.sort((a, b) => (a.rating || 0) - (b.rating || 0));
-  } else if (filters.sort === "experience-desc") {
-    sortedLawyers.sort((a, b) => (b.yearsOfExperience || b.experience || 0) - (a.yearsOfExperience || a.experience || 0));
-  } else if (filters.sort === "experience-asc") {
-    sortedLawyers.sort((a, b) => (a.yearsOfExperience || a.experience || 0) - (b.yearsOfExperience || b.experience || 0));
-  } else if (filters.sort === "name-asc") {
+  } else if (filters.sort === 'experience-desc') {
+    sortedLawyers.sort(
+      (a, b) =>
+        (b.yearsOfExperience || b.experience || 0) -
+        (a.yearsOfExperience || a.experience || 0)
+    );
+  } else if (filters.sort === 'experience-asc') {
+    sortedLawyers.sort(
+      (a, b) =>
+        (a.yearsOfExperience || a.experience || 0) -
+        (b.yearsOfExperience || b.experience || 0)
+    );
+  } else if (filters.sort === 'name-asc') {
     sortedLawyers.sort((a, b) => {
-      const nameA = a.firmName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || '';
-      const nameB = b.firmName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || '';
+      const nameA =
+        a.firmName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || '';
+      const nameB =
+        b.firmName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || '';
       return nameA.localeCompare(nameB);
     });
-  } else if (filters.sort === "name-desc") {
+  } else if (filters.sort === 'name-desc') {
     sortedLawyers.sort((a, b) => {
-      const nameA = a.firmName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || '';
-      const nameB = b.firmName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || '';
+      const nameA =
+        a.firmName || `${a.firstName || ''} ${a.lastName || ''}`.trim() || '';
+      const nameB =
+        b.firmName || `${b.firstName || ''} ${b.lastName || ''}`.trim() || '';
       return nameB.localeCompare(nameA);
     });
   }
@@ -198,6 +299,7 @@ const FindLawyers = () => {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
+
     if (name === 'searchTerm') {
       setSearchTerm(value);
       return;
@@ -205,8 +307,9 @@ const FindLawyers = () => {
 
     setFilters(prev => ({ ...prev, [name]: value }));
 
-    if (name === "location") {
-      const matches = indianCities.filter(city =>
+
+    if (name === 'location') {
+      const matches = indianCities.filter((city) =>
         city.toLowerCase().startsWith(value.toLowerCase())
       );
       setSuggestions(matches.slice(0, 5)); // show top 5 matches
@@ -214,7 +317,7 @@ const FindLawyers = () => {
   };
 
   const selectCity = (city) => {
-    setFilters(prev => ({ ...prev, location: city }));
+    setFilters((prev) => ({ ...prev, location: city }));
     setSuggestions([]); // hide dropdown
   };
   const resetFilters = () => {
@@ -224,7 +327,7 @@ const FindLawyers = () => {
       location: '',
       experience: '',
       rating: '',
-      sort: ''
+      sort: '',
     });
     setCurrentPage(1);
   };
@@ -237,7 +340,7 @@ const FindLawyers = () => {
 
       // The api instance from config/api.js automatically handles CSRF tokens and authentication
       await api.post('/v1/attorney/requests', { lawyer: lawyerId });
-      setAppliedLawyers(prev => [...prev, lawyerId]);
+      setAppliedLawyers((prev) => [...prev, lawyerId]);
       setModalOpen(false);
       setSelectedLawyer(null);
       alert('Appointment request sent successfully!');
@@ -247,10 +350,15 @@ const FindLawyers = () => {
         if (err.response.data?.message?.includes('csrf')) {
           alert('Security token error. Please refresh the page and try again.');
         } else {
-          alert('Access denied. Please make sure you are logged in as a client.');
+          alert(
+            'Access denied. Please make sure you are logged in as a client.'
+          );
         }
       } else if (err.response?.status === 400) {
-        alert(err.response.data.error || 'Failed to apply for appointment. Please try again.');
+        alert(
+          err.response.data.error ||
+            'Failed to apply for appointment. Please try again.'
+        );
       } else {
         alert('Failed to apply for appointment. Please try again.');
       }
@@ -277,7 +385,9 @@ const FindLawyers = () => {
   const renderStars = (rating) => {
     const stars = [];
     for (let i = 1; i <= 5; i++) {
-      stars.push(<FaStar key={i} className={i <= rating ? 'star filled' : 'star'} />);
+      stars.push(
+        <FaStar key={i} className={i <= rating ? 'star filled' : 'star'} />
+      );
     }
     return stars;
   };
@@ -287,13 +397,18 @@ const FindLawyers = () => {
       <section className="find-lawyers-hero">
         <div className="find-lawyers-hero-content">
           <h1>Find the Right Lawyer for Your Case</h1>
-          <p>Browse our network of experienced lawyers across various specializations</p>
+          <p>
+            Browse our network of experienced lawyers across various
+            specializations
+          </p>
         </div>
       </section>
 
       <div className="find-lawyers-header">
         <h1>Expert Legal Help</h1>
-        <p>Connect with qualified legal professionals for your specific needs.</p>
+        <p>
+          Connect with qualified legal professionals for your specific needs.
+        </p>
       </div>
       <div className="search-filter-container">
         <div className="search-bar flex items-center gap-3 md:gap-4">
@@ -315,14 +430,20 @@ const FindLawyers = () => {
               <FaFilter className="inline mr-1" /> {showFilters ? 'Hide' : 'Filters'}
             </button>
 
+
             <div className="sort-by flex items-center gap-1">
               <label className="text-sm font-medium text-gray-700 whitespace-nowrap">Sort:</label>
               <select name="sort" value={filters.sort} onChange={handleInputChange} className="text-sm px-2 py-1 border rounded">
+
                 <option value="">Default</option>
                 <option value="rating-desc">Rating: High to Low</option>
                 <option value="rating-asc">Rating: Low to High</option>
-                <option value="experience-desc">Experience: Most to Least</option>
-                <option value="experience-asc">Experience: Least to Most</option>
+                <option value="experience-desc">
+                  Experience: Most to Least
+                </option>
+                <option value="experience-asc">
+                  Experience: Least to Most
+                </option>
                 <option value="name-asc">Name: A to Z</option>
                 <option value="name-desc">Name: Z to A</option>
               </select>
@@ -408,7 +529,6 @@ const FindLawyers = () => {
         )}
       </div>
 
-
       {loading ? (
         <div className="loading-spinner-container">
           <div className="loading-spinner"></div>
@@ -425,11 +545,10 @@ const FindLawyers = () => {
           <p>Try adjusting your filters or search term</p>
         </div>
       ) : (
-
         <>
           <div className="lawyers-grid">
             {paginatedLawyers.map((lawyer) => {
-              console.log("LAWYER DATA:", lawyer);
+              console.log('LAWYER DATA:', lawyer);
 
               return (
                 <div className="lawyer-card" key={lawyer._id || lawyer.id}>
@@ -439,28 +558,27 @@ const FindLawyers = () => {
                       style={{
                         backgroundImage: lawyer.idProof
                           ? `url(${process.env.REACT_APP_API_BASE_URL}/uploads/${lawyer.idProof})`
-                          : "none",
+                          : 'none',
                       }}
                     ></div>
                   </div>
-
-
 
                   <div className="lawyer-info">
                     <h3 className="lawyer-name">
                       {lawyer.firmName
                         ? lawyer.firmName
-                        : (lawyer.firstName || lawyer.lastName
-                          ? `${lawyer.firstName || ""} ${lawyer.lastName || ""}`.trim()
-                          : "N/A")}
+                        : lawyer.firstName || lawyer.lastName
+                          ? `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim()
+                          : 'N/A'}
                     </h3>
 
                     <div className="lawyer-specialization">
                       <FaGavel className="info-icon" />
                       <span>
-                        {Array.isArray(lawyer.specialties) && lawyer.specialties.length > 0
-                          ? lawyer.specialties.join(", ")
-                          : lawyer.specialization || "N/A"}
+                        {Array.isArray(lawyer.specialties) &&
+                        lawyer.specialties.length > 0
+                          ? lawyer.specialties.join(', ')
+                          : lawyer.specialization || 'N/A'}
                       </span>
                     </div>
 
@@ -470,16 +588,18 @@ const FindLawyers = () => {
                         {lawyer.location ||
                           lawyer.firmAddress ||
                           lawyer.cityState ||
+
                           lawyer.address ||
                           "N/A"}
+
                       </span>
                     </div>
 
                     <div className="lawyer-experience">
                       <FaBriefcase className="info-icon" />
                       <span>
-                        {lawyer.yearsOfExperience || lawyer.experience || "N/A"} years
-                        experience
+                        {lawyer.yearsOfExperience || lawyer.experience || 'N/A'}{' '}
+                        years experience
                       </span>
                     </div>
 
@@ -498,7 +618,7 @@ const FindLawyers = () => {
                     {lawyer.website && (
                       <div className="lawyer-website">
                         <span>
-                          Website:{" "}
+                          Website:{' '}
                           <a
                             href={lawyer.website}
                             target="_blank"
@@ -511,40 +631,45 @@ const FindLawyers = () => {
                     )}
 
                     <div className="lawyer-rating">
-                      <div className="stars">{renderStars(lawyer.rating || 0)}</div>
+                      <div className="stars">
+                        {renderStars(lawyer.rating || 0)}
+                      </div>
                       <span className="rating-number">
-                        {lawyer.rating || "N/A"} (
+                        {lawyer.rating || 'N/A'} (
                         {lawyer.reviewsCount || lawyer.reviews || 0} reviews)
                       </span>
                     </div>
 
                     <div className="lawyer-rate">
                       <span className="rate">
+
                         {lawyer.consultationFee ? `$${lawyer.consultationFee}` : (lawyer.hourlyRate ? `$${lawyer.hourlyRate}/hour` : "N/A")}
+
                       </span>
                     </div>
 
                     <div className="lawyer-availability">
                       <span className="availability">
-                        {lawyer.availability || "N/A"}
+                        {lawyer.availability || 'N/A'}
                       </span>
                     </div>
 
                     <button
                       className="btn btn-primary book-btn"
                       onClick={() => openLawyerModal(lawyer)}
-                      disabled={appliedLawyers.includes(lawyer._id || lawyer.id)}
+                      disabled={appliedLawyers.includes(
+                        lawyer._id || lawyer.id
+                      )}
                     >
                       {appliedLawyers.includes(lawyer._id || lawyer.id)
-                        ? "Applied"
-                        : "Book Appointment"}
+                        ? 'Applied'
+                        : 'Book Appointment'}
                     </button>
                   </div>
                 </div>
               );
             })}
           </div>
-
 
           <div className="lawyer-pagination">
             <button
@@ -587,7 +712,7 @@ const FindLawyers = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px'
+            padding: '20px',
           }}
           onClick={closeLawyerModal}
         >
@@ -601,7 +726,7 @@ const FindLawyers = () => {
               maxHeight: '95vh',
               overflowY: 'auto',
               position: 'relative',
-              boxShadow: '0 15px 40px rgba(0, 0, 0, 0.3)'
+              boxShadow: '0 15px 40px rgba(0, 0, 0, 0.3)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -616,7 +741,7 @@ const FindLawyers = () => {
                 fontSize: '24px',
                 cursor: 'pointer',
                 color: '#666',
-                fontWeight: 'bold'
+                fontWeight: 'bold',
               }}
               onClick={closeLawyerModal}
             >
@@ -634,37 +759,42 @@ const FindLawyers = () => {
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                   margin: '0 auto',
-                  border: '4px solid #f0f0f0'
+                  border: '4px solid #f0f0f0',
                 }}
               />
             </div>
 
             {/* Lawyer Name */}
-            <h2 style={{
-              textAlign: 'center',
-              marginBottom: '8px',
-              fontSize: '28px',
-              fontWeight: 'bold',
-              color: '#333'
-            }}>
+            <h2
+              style={{
+                textAlign: 'center',
+                marginBottom: '8px',
+                fontSize: '28px',
+                fontWeight: 'bold',
+                color: '#333',
+              }}
+            >
               {selectedLawyer.firmName
                 ? selectedLawyer.firmName
-                : (selectedLawyer.firstName || selectedLawyer.lastName
+                : selectedLawyer.firstName || selectedLawyer.lastName
                   ? `${selectedLawyer.firstName || ''} ${selectedLawyer.lastName || ''}`.trim()
-                  : 'N/A')}
+                  : 'N/A'}
             </h2>
 
             {/* Specialization */}
             <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-              <span style={{
-                background: '#e3f2fd',
-                color: '#1976d2',
-                padding: '6px 16px',
-                borderRadius: '20px',
-                fontSize: '14px',
-                fontWeight: '500'
-              }}>
-                {Array.isArray(selectedLawyer.specialties) && selectedLawyer.specialties.length > 0
+              <span
+                style={{
+                  background: '#e3f2fd',
+                  color: '#1976d2',
+                  padding: '6px 16px',
+                  borderRadius: '20px',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                }}
+              >
+                {Array.isArray(selectedLawyer.specialties) &&
+                selectedLawyer.specialties.length > 0
                   ? selectedLawyer.specialties.join(', ')
                   : selectedLawyer.specialization || 'N/A'}
               </span>
@@ -676,62 +806,181 @@ const FindLawyers = () => {
                 {renderStars(selectedLawyer.rating || 0)}
               </div>
               <span style={{ color: '#666', fontSize: '14px' }}>
-                {selectedLawyer.rating || 'N/A'} ({selectedLawyer.reviewsCount || selectedLawyer.reviews || 0} reviews)
+                {selectedLawyer.rating || 'N/A'} (
+                {selectedLawyer.reviewsCount || selectedLawyer.reviews || 0}{' '}
+                reviews)
               </span>
             </div>
 
             {/* Details Grid */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '20px',
-              marginBottom: '32px'
-            }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '20px',
+                marginBottom: '32px',
+              }}
+            >
               {/* Experience */}
-              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
-                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Experience</div>
-                <div style={{ color: '#666' }}>{selectedLawyer.yearsOfExperience || selectedLawyer.experience || 'N/A'} years</div>
+              <div
+                style={{
+                  padding: '16px',
+                  background: '#f8f9fa',
+                  borderRadius: '8px',
+                }}
+              >
+                <div
+                  style={{
+                    fontWeight: 'bold',
+                    color: '#333',
+                    marginBottom: '4px',
+                  }}
+                >
+                  Experience
+                </div>
+                <div style={{ color: '#666' }}>
+                  {selectedLawyer.yearsOfExperience ||
+                    selectedLawyer.experience ||
+                    'N/A'}{' '}
+                  years
+                </div>
               </div>
 
               {/* Rate */}
-              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
-                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Consultation Fee</div>
-                <div style={{ color: '#666' }}>${selectedLawyer.consultationFee || selectedLawyer.hourlyRate || 'N/A'}/hour</div>
+              <div
+                style={{
+                  padding: '16px',
+                  background: '#f8f9fa',
+                  borderRadius: '8px',
+                }}
+              >
+                <div
+                  style={{
+                    fontWeight: 'bold',
+                    color: '#333',
+                    marginBottom: '4px',
+                  }}
+                >
+                  Consultation Fee
+                </div>
+                <div style={{ color: '#666' }}>
+                  $
+                  {selectedLawyer.consultationFee ||
+                    selectedLawyer.hourlyRate ||
+                    'N/A'}
+                  /hour
+                </div>
               </div>
 
               {/* Location */}
-              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
-                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Location</div>
-                <div style={{ color: '#666' }}>{selectedLawyer.firmAddress || selectedLawyer.cityState || selectedLawyer.location || 'N/A'}</div>
+              <div
+                style={{
+                  padding: '16px',
+                  background: '#f8f9fa',
+                  borderRadius: '8px',
+                }}
+              >
+                <div
+                  style={{
+                    fontWeight: 'bold',
+                    color: '#333',
+                    marginBottom: '4px',
+                  }}
+                >
+                  Location
+                </div>
+                <div style={{ color: '#666' }}>
+                  {selectedLawyer.firmAddress ||
+                    selectedLawyer.cityState ||
+                    selectedLawyer.location ||
+                    'N/A'}
+                </div>
               </div>
 
               {/* Availability */}
-              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
-                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Availability</div>
-                <div style={{ color: '#666' }}>{selectedLawyer.availability || 'N/A'}</div>
+              <div
+                style={{
+                  padding: '16px',
+                  background: '#f8f9fa',
+                  borderRadius: '8px',
+                }}
+              >
+                <div
+                  style={{
+                    fontWeight: 'bold',
+                    color: '#333',
+                    marginBottom: '4px',
+                  }}
+                >
+                  Availability
+                </div>
+                <div style={{ color: '#666' }}>
+                  {selectedLawyer.availability || 'N/A'}
+                </div>
               </div>
             </div>
 
             {/* Additional Details */}
-            {(selectedLawyer.barNumber || selectedLawyer.contact_phone || selectedLawyer.website) && (
+            {(selectedLawyer.barNumber ||
+              selectedLawyer.contact_phone ||
+              selectedLawyer.website) && (
               <div style={{ marginBottom: '32px' }}>
-                <h3 style={{ marginBottom: '16px', color: '#333', fontSize: '18px' }}>Additional Information</h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <h3
+                  style={{
+                    marginBottom: '16px',
+                    color: '#333',
+                    fontSize: '18px',
+                  }}
+                >
+                  Additional Information
+                </h3>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                  }}
+                >
                   {selectedLawyer.barNumber && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: '500', color: '#333' }}>Bar Number:</span>
-                      <span style={{ color: '#666' }}>{selectedLawyer.barNumber}</span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span style={{ fontWeight: '500', color: '#333' }}>
+                        Bar Number:
+                      </span>
+                      <span style={{ color: '#666' }}>
+                        {selectedLawyer.barNumber}
+                      </span>
                     </div>
                   )}
                   {selectedLawyer.contact_phone && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: '500', color: '#333' }}>Contact:</span>
-                      <span style={{ color: '#666' }}>{selectedLawyer.contact_phone}</span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span style={{ fontWeight: '500', color: '#333' }}>
+                        Contact:
+                      </span>
+                      <span style={{ color: '#666' }}>
+                        {selectedLawyer.contact_phone}
+                      </span>
                     </div>
                   )}
                   {selectedLawyer.website && (
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: '500', color: '#333' }}>Website:</span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span style={{ fontWeight: '500', color: '#333' }}>
+                        Website:
+                      </span>
                       <a
                         href={selectedLawyer.website}
                         target="_blank"
@@ -759,11 +1008,17 @@ const FindLawyers = () => {
                   fontWeight: 'bold',
                   cursor: bookingLoading ? 'not-allowed' : 'pointer',
                   opacity: bookingLoading ? 0.7 : 1,
-                  transition: 'background 0.2s'
+                  transition: 'background 0.2s',
                 }}
-                onMouseOver={(e) => !bookingLoading && (e.target.style.background = '#1565c0')}
-                onMouseOut={(e) => !bookingLoading && (e.target.style.background = '#1976d2')}
-                onClick={() => handleBookAppointment(selectedLawyer._id || selectedLawyer.id)}
+                onMouseOver={(e) =>
+                  !bookingLoading && (e.target.style.background = '#1565c0')
+                }
+                onMouseOut={(e) =>
+                  !bookingLoading && (e.target.style.background = '#1976d2')
+                }
+                onClick={() =>
+                  handleBookAppointment(selectedLawyer._id || selectedLawyer.id)
+                }
                 disabled={bookingLoading}
               >
                 {bookingLoading ? 'Booking...' : 'Book Appointment'}

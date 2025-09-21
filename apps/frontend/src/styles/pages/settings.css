@@ -42,7 +42,7 @@
   background: white;
   border-radius: 12px;
   padding: clamp(16px, 4vw, 24px);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   border: 1px solid #e9ecef;
 }
 
@@ -99,7 +99,7 @@
   top: 2px;
   left: 2px;
   transition: transform 0.2s;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .toggle-thumb-active {
@@ -107,7 +107,7 @@
 }
 
 input:checked + .toggle-switch {
-  background-color: #007AFF;
+  background-color: #007aff;
 }
 
 .toggle-label {
@@ -153,12 +153,12 @@ input:checked + .toggle-switch {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #007AFF;
+  background-color: #007aff;
   display: none;
 }
 
 input:checked + .radio-button {
-  border-color: #007AFF;
+  border-color: #007aff;
 }
 
 input:checked + .radio-button .radio-dot {
@@ -190,14 +190,24 @@ input:checked + .radio-button .radio-dot {
   position: relative;
 }
 
-.skin-tone.light { background-color: #FFDBAC; }
-.skin-tone.medium-light { background-color: #E5BC8A; }
-.skin-tone.medium { background-color: #C68642; }
-.skin-tone.medium-dark { background-color: #8D5524; }
-.skin-tone.dark { background-color: #3D2216; }
+.skin-tone.light {
+  background-color: #ffdbac;
+}
+.skin-tone.medium-light {
+  background-color: #e5bc8a;
+}
+.skin-tone.medium {
+  background-color: #c68642;
+}
+.skin-tone.medium-dark {
+  background-color: #8d5524;
+}
+.skin-tone.dark {
+  background-color: #3d2216;
+}
 
 .skin-tone.selected {
-  border-color: #007AFF;
+  border-color: #007aff;
 }
 
 .check-icon {
@@ -206,7 +216,7 @@ input:checked + .radio-button .radio-dot {
   right: -4px;
   background: white;
   border-radius: 50%;
-  color: #007AFF;
+  color: #007aff;
 }
 
 /* Security Section */
@@ -222,7 +232,7 @@ input:checked + .radio-button .radio-dot {
 }
 
 .status-icon {
-  color: #007AFF;
+  color: #007aff;
 }
 
 .recovery-option {
@@ -305,7 +315,7 @@ input:checked + .radio-button .radio-dot {
 
 .current-session-badge {
   background: #e6f4ff;
-  color: #007AFF;
+  color: #007aff;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 12px;
@@ -350,7 +360,7 @@ input:checked + .radio-button .radio-dot {
 
 .default-badge {
   background: #e6f4ff;
-  color: #007AFF;
+  color: #007aff;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: clamp(10px, 2vw, 12px);
@@ -383,7 +393,7 @@ input:checked + .radio-button .radio-dot {
 }
 
 .btn-primary {
-  background: #007AFF;
+  background: #007aff;
   color: white;
 }
 
@@ -402,7 +412,7 @@ input:checked + .radio-button .radio-dot {
 
 .btn-text {
   background: transparent;
-  color: #007AFF;
+  color: #007aff;
   padding: 8px 12px;
 }
 
@@ -461,7 +471,7 @@ input:checked + .radio-button .radio-dot {
 .form-select:focus,
 .toggle-option input:focus + .toggle-switch,
 .radio-option input:focus + .radio-button {
-  outline: 2px solid #007AFF;
+  outline: 2px solid #007aff;
   outline-offset: 2px;
 }
 
@@ -470,15 +480,15 @@ input:checked + .radio-button .radio-dot {
   .settings-card {
     border: 2px solid #000;
   }
-  
+
   .btn {
     border: 2px solid currentColor;
   }
-  
+
   .toggle-switch {
     border: 2px solid #000;
   }
-  
+
   .radio-button {
     border-width: 3px;
   }
@@ -499,17 +509,17 @@ input:checked + .radio-button .radio-dot {
     background: white;
     padding: 0;
   }
-  
+
   .settings-card {
     box-shadow: none;
     border: 1px solid #000;
     break-inside: avoid;
   }
-  
+
   .btn {
     display: none;
   }
-  
+
   .modal-overlay {
     display: none;
   }
@@ -523,11 +533,11 @@ input:checked + .radio-button .radio-dot {
     max-width: 900px;
     padding: 40px;
   }
-  
+
   .settings-sections {
     gap: 32px;
   }
-  
+
   .settings-card {
     padding: 32px;
   }
@@ -538,7 +548,7 @@ input:checked + .radio-button .radio-dot {
   .settings-page {
     padding: 24px;
   }
-  
+
   .settings-sections {
     gap: 28px;
   }
@@ -550,22 +560,22 @@ input:checked + .radio-button .radio-dot {
     padding: 16px;
     background: white;
   }
-  
+
   .settings-header {
     text-align: left;
     margin-bottom: 24px;
   }
-  
+
   .settings-sections {
     gap: 20px;
   }
-  
+
   .settings-card {
     padding: 16px;
     border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   }
-  
+
   .recovery-option,
   .login-history-item,
   .payment-method-item {
@@ -573,24 +583,24 @@ input:checked + .radio-button .radio-dot {
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .payment-actions {
     align-self: flex-end;
     width: 100%;
     justify-content: flex-end;
   }
-  
+
   .btn-large {
     width: 100%;
     justify-content: center;
   }
-  
+
   .section-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .section-header button {
     align-self: flex-start;
   }
@@ -601,46 +611,46 @@ input:checked + .radio-button .radio-dot {
   .settings-page {
     padding: 12px;
   }
-  
+
   .settings-card {
     padding: 12px;
     border-radius: 6px;
   }
-  
+
   .settings-sections {
     gap: 16px;
   }
-  
+
   .toggle-option label,
   .radio-option label {
     min-height: 48px;
     padding: 12px 0;
   }
-  
+
   .btn {
     min-height: 48px;
     font-size: 14px;
   }
-  
+
   .btn-icon {
     min-width: 48px;
   }
-  
+
   .payment-actions {
     flex-direction: column;
     gap: 8px;
     width: 100%;
   }
-  
+
   .payment-actions .btn {
     width: 100%;
   }
-  
+
   .recovery-option,
   .login-history-item {
     padding: 16px 0;
   }
-  
+
   .recovery-info,
   .login-info {
     flex-direction: column;
@@ -704,7 +714,8 @@ input:checked + .radio-button .radio-dot {
 }
 
 /* Form Styles */
-.form-select, .form-input {
+.form-select,
+.form-input {
   width: 100%;
   padding: clamp(10px, 2.5vw, 12px);
   border: 1px solid #ddd;
@@ -715,9 +726,10 @@ input:checked + .radio-button .radio-dot {
   box-sizing: border-box;
 }
 
-.form-select:focus, .form-input:focus {
+.form-select:focus,
+.form-input:focus {
   outline: none;
-  border-color: #007AFF;
+  border-color: #007aff;
   box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
 }
 
@@ -735,22 +747,22 @@ input:checked + .radio-button .radio-dot {
   .modal-overlay {
     padding: 12px;
   }
-  
+
   .modal {
     width: 100%;
     max-height: 95vh;
   }
-  
+
   .form-row {
     flex-direction: column;
     gap: 0;
   }
-  
+
   .modal-footer {
     flex-direction: column;
     gap: 8px;
   }
-  
+
   .modal-footer .btn {
     width: 100%;
   }
@@ -761,11 +773,11 @@ input:checked + .radio-button .radio-dot {
   .modal-overlay {
     padding: 8px;
   }
-  
+
   .modal {
     border-radius: 8px;
   }
-  
+
   .modal-header,
   .modal-body,
   .modal-footer {

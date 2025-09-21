@@ -1,16 +1,17 @@
 // src/routes/meeting.routes.js
 import express from 'express';
-import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
 import {
-  generateGoogleMeetLink,
-} from '../../services/legal/googleMeetService.js';
+  requireRoles,
+  verifyJwt,
+} from '../../middlewares/auth/auth.middleware.js';
+import { generateGoogleMeetLink } from '../../services/legal/googleMeetService.js';
 
 import { generateZoomLink } from '../../Services/legal/zoomService.js';
 
 const router = express.Router();
 
 // Protect all meeting routes: only lawyers, employees, and admins
-router.use(verifyJwt, requireRoles('lawyer','employee','admin'));
+router.use(verifyJwt, requireRoles('lawyer', 'employee', 'admin'));
 
 // POST /api/v1/meeting/zoom
 router.post('/zoom', async (req, res) => {

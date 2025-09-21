@@ -5,7 +5,10 @@ import AttorneySidebar from '../../components/attorney/AttorneySidebar';
 import ClientSidebar from '../../components/client/ClientSidebar';
 import LoadingSpinner from '../../components/client/LoadingSpinner';
 import ErrorBoundary from '../../components/client/shared/ErrorBoundary/ErrorBoundary';
-import { default as AdminNavbar, default as FirmNavbar } from '../../components/navbars/AdminNavbar';
+import {
+  default as AdminNavbar,
+  default as FirmNavbar,
+} from '../../components/navbars/AdminNavbar';
 import AttorneyNavbar from '../../components/navbars/AttorneyNavbar';
 import ClientNavbar from '../../components/navbars/ClientNavbar';
 import EmployeeNavbar from '../../components/navbars/EmployeeNavbar';
@@ -46,7 +49,7 @@ const DashboardLayout = ({ children }) => {
         setSidebarOpen(false);
       }
     };
-    
+
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [sidebarOpen]);
@@ -56,7 +59,7 @@ const DashboardLayout = ({ children }) => {
     const timer = setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
     }, 100);
-    
+
     return () => clearTimeout(timer);
   }, []);
 
@@ -85,9 +88,7 @@ const DashboardLayout = ({ children }) => {
       <NavbarComponent />
       <main className="dashboard-attorney-content">
         <ErrorBoundary>
-          <Suspense fallback={<LoadingSpinner />}>
-            {children}
-          </Suspense>
+          <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
         </ErrorBoundary>
       </main>
     </>
@@ -97,32 +98,37 @@ const DashboardLayout = ({ children }) => {
   if (currentUser.role === 'admin') {
     return (
       <>
-        <div style={{ 
-          position: 'sticky', 
-          top: 0, 
-          zIndex: 1000, 
-          background: 'white',
-          borderBottom: '1px solid #e5e7eb',
-          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-          width: '100%',
-          minHeight: '64px'
-        }}>
+        <div
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 1000,
+            background: 'white',
+            borderBottom: '1px solid #e5e7eb',
+            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+            width: '100%',
+            minHeight: '64px',
+          }}
+        >
           <AdminNavbar
             onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
             sidebarOpen={adminSidebarOpen}
           />
         </div>
-        <div className="dashboard-layout admin-layout" style={{ paddingTop: 0 }}>
+        <div
+          className="dashboard-layout admin-layout"
+          style={{ paddingTop: 0 }}
+        >
           <AdminSidebar
             isOpen={adminSidebarOpen}
             onToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
           />
-          <div className={`dashboard-main ${adminSidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+          <div
+            className={`dashboard-main ${adminSidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}
+          >
             <main className="dashboard-content">
               <ErrorBoundary>
-                <Suspense fallback={<LoadingSpinner />}>
-                  {children}
-                </Suspense>
+                <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
               </ErrorBoundary>
             </main>
           </div>
@@ -134,32 +140,37 @@ const DashboardLayout = ({ children }) => {
   if (currentUser.role === 'firm') {
     return (
       <>
-        <div style={{ 
-          position: 'sticky', 
-          top: 0, 
-          zIndex: 1000, 
-          background: 'white',
-          borderBottom: '1px solid #e5e7eb',
-          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-          width: '100%',
-          minHeight: '64px'
-        }}>
+        <div
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 1000,
+            background: 'white',
+            borderBottom: '1px solid #e5e7eb',
+            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+            width: '100%',
+            minHeight: '64px',
+          }}
+        >
           <FirmNavbar
             onSidebarToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
             sidebarOpen={adminSidebarOpen}
           />
         </div>
-        <div className="dashboard-layout admin-layout" style={{ paddingTop: 0 }}>
+        <div
+          className="dashboard-layout admin-layout"
+          style={{ paddingTop: 0 }}
+        >
           <AdminSidebar
             isOpen={adminSidebarOpen}
             onToggle={() => setAdminSidebarOpen(!adminSidebarOpen)}
           />
-          <div className={`dashboard-main ${adminSidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+          <div
+            className={`dashboard-main ${adminSidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}
+          >
             <main className="dashboard-content">
               <ErrorBoundary>
-                <Suspense fallback={<LoadingSpinner />}>
-                  {children}
-                </Suspense>
+                <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
               </ErrorBoundary>
             </main>
           </div>
@@ -172,32 +183,37 @@ const DashboardLayout = ({ children }) => {
   if (currentUser.role === 'attorney' || currentUser.role === 'lawyer') {
     return (
       <>
-        <div style={{ 
-          position: 'sticky', 
-          top: 0, 
-          zIndex: 1000, 
-          background: 'white',
-          borderBottom: '1px solid #e5e7eb',
-          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-          width: '100%',
-          minHeight: '64px'
-        }}>
+        <div
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 1000,
+            background: 'white',
+            borderBottom: '1px solid #e5e7eb',
+            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+            width: '100%',
+            minHeight: '64px',
+          }}
+        >
           <AttorneyNavbar
             onSidebarToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
             sidebarOpen={attorneySidebarOpen}
           />
         </div>
-        <div className="dashboard-layout attorney-layout" style={{ paddingTop: 0 }}>
+        <div
+          className="dashboard-layout attorney-layout"
+          style={{ paddingTop: 0 }}
+        >
           <AttorneySidebar
             isOpen={attorneySidebarOpen}
             onToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
           />
-          <div className={`dashboard-main ${attorneySidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+          <div
+            className={`dashboard-main ${attorneySidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}
+          >
             <main className="dashboard-content">
               <ErrorBoundary>
-                <Suspense fallback={<LoadingSpinner />}>
-                  {children}
-                </Suspense>
+                <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
               </ErrorBoundary>
             </main>
           </div>
@@ -205,36 +221,41 @@ const DashboardLayout = ({ children }) => {
       </>
     );
   }
-  
+
   if (currentUser.role === 'employee') {
     return (
       <>
-        <div style={{ 
-          position: 'sticky', 
-          top: 0, 
-          zIndex: 1000, 
-          background: 'white',
-          borderBottom: '1px solid #e5e7eb',
-          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-          width: '100%',
-          minHeight: '64px'
-        }}>
+        <div
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 1000,
+            background: 'white',
+            borderBottom: '1px solid #e5e7eb',
+            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+            width: '100%',
+            minHeight: '64px',
+          }}
+        >
           <EmployeeNavbar
             onSidebarToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
             sidebarOpen={attorneySidebarOpen}
           />
         </div>
-        <div className="dashboard-layout attorney-layout" style={{ paddingTop: 0 }}>
+        <div
+          className="dashboard-layout attorney-layout"
+          style={{ paddingTop: 0 }}
+        >
           <AttorneySidebar
             isOpen={attorneySidebarOpen}
             onToggle={() => setAttorneySidebarOpen(!attorneySidebarOpen)}
           />
-          <div className={`dashboard-main ${attorneySidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+          <div
+            className={`dashboard-main ${attorneySidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}
+          >
             <main className="dashboard-content">
               <ErrorBoundary>
-                <Suspense fallback={<LoadingSpinner />}>
-                  {children}
-                </Suspense>
+                <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
               </ErrorBoundary>
             </main>
           </div>
@@ -244,38 +265,40 @@ const DashboardLayout = ({ children }) => {
   }
 
   // ✅ Default layout for client
-  const toggleSidebar = () => setSidebarOpen(open => !open);
+  const toggleSidebar = () => setSidebarOpen((open) => !open);
 
   return (
     <ErrorBoundary>
       <Suspense fallback={<LoadingSpinner />}>
         <>
-          <div style={{ 
-            position: 'sticky', 
-            top: 0, 
-            zIndex: 1000, 
-            background: 'white',
-            borderBottom: '1px solid #e5e7eb',
-            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-            width: '100%',
-            minHeight: '64px'
-          }}>
-            <ClientNavbar 
+          <div
+            style={{
+              position: 'sticky',
+              top: 0,
+              zIndex: 1000,
+              background: 'white',
+              borderBottom: '1px solid #e5e7eb',
+              boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+              width: '100%',
+              minHeight: '64px',
+            }}
+          >
+            <ClientNavbar
               onSidebarToggle={toggleSidebar}
               sidebarOpen={sidebarOpen}
             />
           </div>
-          <div className="dashboard-layout client-layout" style={{ paddingTop: 0 }}>
-            <ClientSidebar
-              isOpen={sidebarOpen}
-              onToggle={toggleSidebar}
-            />
-            <div className={`dashboard-main ${sidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}>
+          <div
+            className="dashboard-layout client-layout"
+            style={{ paddingTop: 0 }}
+          >
+            <ClientSidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
+            <div
+              className={`dashboard-main ${sidebarOpen ? 'with-sidebar' : 'without-sidebar'}`}
+            >
               <main className="dashboard-content">
                 <ErrorBoundary>
-                  <Suspense fallback={<LoadingSpinner />}>
-                    {children}
-                  </Suspense>
+                  <Suspense fallback={<LoadingSpinner />}>{children}</Suspense>
                 </ErrorBoundary>
               </main>
             </div>

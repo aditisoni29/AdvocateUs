@@ -5,7 +5,7 @@ import { FaPlus, FaPen, FaTrash, FaCheck } from 'react-icons/fa';
 import tasksApi from '../api/tasksApi';
 import TaskModal from '../components/task-modal';
 
-fetch("/api/task-section")
+fetch('/api/task-section');
 
 const TasksSection = () => {
   const [tasks, setTasks] = useState([]);
@@ -23,8 +23,10 @@ const TasksSection = () => {
   // Calculate progress when tasks change
   useEffect(() => {
     if (tasks.length > 0) {
-      const completedTasks = tasks.filter(task => task.completed).length;
-      const calculatedProgress = Math.round((completedTasks / tasks.length) * 100);
+      const completedTasks = tasks.filter((task) => task.completed).length;
+      const calculatedProgress = Math.round(
+        (completedTasks / tasks.length) * 100
+      );
       setProgress(calculatedProgress);
     } else {
       setProgress(0);
@@ -50,9 +52,11 @@ const TasksSection = () => {
   const toggleTaskCompletion = async (taskId, isCompleted) => {
     try {
       await tasksApi.toggleTaskCompletion(taskId, !isCompleted);
-      setTasks(tasks.map(task => 
-        task._id === taskId ? { ...task, completed: !isCompleted } : task
-      ));
+      setTasks(
+        tasks.map((task) =>
+          task._id === taskId ? { ...task, completed: !isCompleted } : task
+        )
+      );
     } catch (err) {
       setError('Failed to update task. Please try again.');
       console.error('Error toggling task completion:', err);
@@ -64,7 +68,7 @@ const TasksSection = () => {
     if (window.confirm('Are you sure you want to delete this task?')) {
       try {
         await tasksApi.deleteTask(taskId);
-        setTasks(tasks.filter(task => task._id !== taskId));
+        setTasks(tasks.filter((task) => task._id !== taskId));
       } catch (err) {
         setError('Failed to delete task. Please try again.');
         console.error('Error deleting task:', err);
@@ -83,10 +87,15 @@ const TasksSection = () => {
     try {
       if (currentTask) {
         // Update existing task
-        const updatedTask = await tasksApi.updateTask(currentTask._id, taskData);
-        setTasks(tasks.map(task => 
-          task._id === currentTask._id ? updatedTask : task
-        ));
+        const updatedTask = await tasksApi.updateTask(
+          currentTask._id,
+          taskData
+        );
+        setTasks(
+          tasks.map((task) =>
+            task._id === currentTask._id ? updatedTask : task
+          )
+        );
       } else {
         // Create new task
         const newTask = await tasksApi.createTask(taskData);
@@ -105,7 +114,7 @@ const TasksSection = () => {
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    
+
     if (date.toDateString() === today.toDateString()) {
       return 'Due today';
     } else if (date.toDateString() === tomorrow.toDateString()) {
@@ -120,14 +129,16 @@ const TasksSection = () => {
       <div className="card-header">
         <h3>Priority Tasks</h3>
         <div className="task-header-actions">
-          <button 
-            className="btn-icon" 
-            onClick={() => openTaskModal()} 
+          <button
+            className="btn-icon"
+            onClick={() => openTaskModal()}
             title="Add new task"
           >
             <FaPlus />
           </button>
-          <a href="/tasks" className="view-all">All Tasks</a>
+          <a href="/tasks" className="view-all">
+            All Tasks
+          </a>
         </div>
       </div>
       <div className="tasks-content">
@@ -146,45 +157,55 @@ const TasksSection = () => {
                 <span>{progress}%</span>
               </div>
               <div className="progress-bar">
-                <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+                <div
+                  className="progress-fill"
+                  style={{ width: `${progress}%` }}
+                ></div>
               </div>
             </div>
-            
+
             <div className="task-list">
               {tasks.length === 0 ? (
                 <div className="no-tasks">
                   <p>No priority tasks at the moment.</p>
-                  <button className="btn btn-primary" onClick={() => openTaskModal()}>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => openTaskModal()}
+                  >
                     <FaPlus /> Add Task
                   </button>
                 </div>
               ) : (
-                tasks.map(task => (
+                tasks.map((task) => (
                   <div className="task-item" key={task._id}>
-                    <input 
-                      type="checkbox" 
-                      id={`task-${task._id}`} 
-                      checked={task.completed} 
-                      onChange={() => toggleTaskCompletion(task._id, task.completed)}
+                    <input
+                      type="checkbox"
+                      id={`task-${task._id}`}
+                      checked={task.completed}
+                      onChange={() =>
+                        toggleTaskCompletion(task._id, task.completed)
+                      }
                     />
                     <label htmlFor={`task-${task._id}`}>
                       <span className="task-title">{task.title}</span>
                       <span className="task-due">
-                        {task.completed ? 'Completed' : formatDueDate(task.dueDate)}
+                        {task.completed
+                          ? 'Completed'
+                          : formatDueDate(task.dueDate)}
                       </span>
                     </label>
-                    
+
                     <div className="task-actions">
-                      <button 
-                        className="task-action-btn" 
-                        onClick={() => openTaskModal(task)} 
+                      <button
+                        className="task-action-btn"
+                        onClick={() => openTaskModal(task)}
                         title="Edit task"
                       >
                         <FaPen />
                       </button>
-                      <button 
-                        className="task-action-btn" 
-                        onClick={() => deleteTask(task._id)} 
+                      <button
+                        className="task-action-btn"
+                        onClick={() => deleteTask(task._id)}
                         title="Delete task"
                       >
                         <FaTrash />
@@ -197,7 +218,7 @@ const TasksSection = () => {
           </>
         )}
       </div>
-      
+
       {showModal && (
         <TaskModal
           task={currentTask}

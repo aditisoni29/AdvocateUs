@@ -29,7 +29,10 @@ class ErrorBoundary extends React.Component {
             <br />
             {this.state.errorInfo && this.state.errorInfo.componentStack}
           </details>
-          <button onClick={() => window.location.reload()} className="btn btn-primary">
+          <button
+            onClick={() => window.location.reload()}
+            className="btn btn-primary"
+          >
             Refresh Page
           </button>
         </div>

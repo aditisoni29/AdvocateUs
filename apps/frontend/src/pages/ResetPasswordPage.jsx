@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { validateForm, RESET_PASSWORD_VALIDATION_RULES } from '../utils/validation';
+import {
+  validateForm,
+  RESET_PASSWORD_VALIDATION_RULES,
+} from '../utils/validation';
 import '../styles/pages/auth.css';
 
 const ResetPasswordPage = () => {
   const [formData, setFormData] = useState({
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -15,28 +18,31 @@ const ResetPasswordPage = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
-    
+
     // Clear error for this field when user starts typing
     if (errors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: ''
+        [name]: '',
       }));
     }
   };
 
   const handleBlur = (e) => {
     const { name } = e.target;
-    const fieldErrors = validateForm({ [name]: formData[name] }, { [name]: RESET_PASSWORD_VALIDATION_RULES[name] });
-    
+    const fieldErrors = validateForm(
+      { [name]: formData[name] },
+      { [name]: RESET_PASSWORD_VALIDATION_RULES[name] }
+    );
+
     if (fieldErrors[name]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [name]: fieldErrors[name]
+        [name]: fieldErrors[name],
       }));
     }
   };
@@ -44,16 +50,19 @@ const ResetPasswordPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     // Validate all fields
-    const validationErrors = validateForm(formData, RESET_PASSWORD_VALIDATION_RULES);
-    
+    const validationErrors = validateForm(
+      formData,
+      RESET_PASSWORD_VALIDATION_RULES
+    );
+
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setIsSubmitting(false);
       return;
     }
-    
+
     setErrors({});
     setMessage('Password reset successful (mock).');
     // TODO: Implement reset password logic
@@ -68,13 +77,13 @@ const ResetPasswordPage = () => {
         <div>
           <label>New Password</label>
           <div style={{ position: 'relative' }}>
-            <input 
-              type={showPassword ? 'text' : 'password'} 
+            <input
+              type={showPassword ? 'text' : 'password'}
               name="password"
-              value={formData.password} 
+              value={formData.password}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
+              required
               className={errors.password ? 'error' : ''}
               placeholder="Enter new password"
               style={{ paddingRight: 80 }}
@@ -92,7 +101,7 @@ const ResetPasswordPage = () => {
                 color: '#2563eb',
                 fontWeight: 600,
                 cursor: 'pointer',
-                fontSize: 14
+                fontSize: 14,
               }}
             >
               {showPassword ? 'Hide' : 'Show'}
@@ -100,17 +109,17 @@ const ResetPasswordPage = () => {
           </div>
           {errors.password && <div className="error">{errors.password}</div>}
         </div>
-        
+
         <div>
           <label>Confirm Password</label>
           <div style={{ position: 'relative' }}>
-            <input 
-              type={showConfirmPassword ? 'text' : 'password'} 
+            <input
+              type={showConfirmPassword ? 'text' : 'password'}
               name="confirmPassword"
-              value={formData.confirmPassword} 
+              value={formData.confirmPassword}
               onChange={handleInputChange}
               onBlur={handleBlur}
-              required 
+              required
               className={errors.confirmPassword ? 'error' : ''}
               placeholder="Confirm new password"
               style={{ paddingRight: 80 }}
@@ -128,21 +137,20 @@ const ResetPasswordPage = () => {
                 color: '#2563eb',
                 fontWeight: 600,
                 cursor: 'pointer',
-                fontSize: 14
+                fontSize: 14,
               }}
             >
               {showConfirmPassword ? 'Hide' : 'Show'}
             </button>
           </div>
-          {errors.confirmPassword && <div className="error">{errors.confirmPassword}</div>}
+          {errors.confirmPassword && (
+            <div className="error">{errors.confirmPassword}</div>
+          )}
         </div>
-        
+
         {message && <div className="message">{message}</div>}
-        
-        <button 
-          type="submit"
-          disabled={isSubmitting}
-        >
+
+        <button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Resetting Password...' : 'Reset Password'}
         </button>
       </form>
@@ -150,4 +158,4 @@ const ResetPasswordPage = () => {
   );
 };
 
-export default ResetPasswordPage; 
+export default ResetPasswordPage;

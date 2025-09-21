@@ -3,9 +3,12 @@ import express from 'express';
 import {
   createOrUpdateCase,
   getCaseByNumber,
-  listCases
+  listCases,
 } from '../../controllers/legal/caseController.js';
-import { requireRoles, verifyJwt } from '../../middlewares/auth/auth.middleware.js';
+import {
+  requireRoles,
+  verifyJwt,
+} from '../../middlewares/auth/auth.middleware.js';
 
 const router = express.Router();
 
@@ -16,7 +19,7 @@ router.use(verifyJwt);
 // GET /api/v1/cases
 router.get(
   '/',
-  requireRoles('lawyer', 'admin', 'firm', 'client','employee'),
+  requireRoles('lawyer', 'admin', 'firm', 'client', 'employee'),
   listCases
 );
 
@@ -24,7 +27,7 @@ router.get(
 // POST /api/v1/cases
 router.post(
   '/',
-  requireRoles('lawyer', 'admin', 'firm', 'client','employee'),
+  requireRoles('lawyer', 'admin', 'firm', 'client', 'employee'),
   createOrUpdateCase
 );
 
@@ -32,7 +35,7 @@ router.post(
 // GET /api/v1/cases/:caseNumber
 router.get(
   '/:caseNumber',
-  requireRoles('lawyer', 'admin', 'firm', 'client','employee'),
+  requireRoles('lawyer', 'admin', 'firm', 'client', 'employee'),
   getCaseByNumber
 );
 

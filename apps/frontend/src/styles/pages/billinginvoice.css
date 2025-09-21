@@ -66,17 +66,16 @@
 }
 
 .billing-notification-error {
-  background-color: #FEE2E2; /* bg-red-100 */
-  color: #B91C1C; /* text-red-800 */
-  border: 1px solid #FECACA; /* border-red-200 */
+  background-color: #fee2e2; /* bg-red-100 */
+  color: #b91c1c; /* text-red-800 */
+  border: 1px solid #fecaca; /* border-red-200 */
 }
 
 .billing-notification-success {
-  background-color: #D1FAE5; /* bg-green-100 */
-  color: #065F46; /* text-green-800 */
-  border: 1px solid #A7F3D0; /* border-green-200 */
+  background-color: #d1fae5; /* bg-green-100 */
+  color: #065f46; /* text-green-800 */
+  border: 1px solid #a7f3d0; /* border-green-200 */
 }
-
 
 /* Account Summary Section */
 .billing-summary-section {
@@ -100,7 +99,8 @@
   gap: 1rem;
 }
 
-@media (min-width: 768px) { /* Medium screens and up */
+@media (min-width: 768px) {
+  /* Medium screens and up */
   .summary-grid {
     grid-template-columns: repeat(3, 1fr); /* 3 columns for desktop */
   }
@@ -159,7 +159,8 @@
   margin-bottom: 1.5rem;
 }
 
-@media (min-width: 640px) { /* Small screens and up */
+@media (min-width: 640px) {
+  /* Small screens and up */
   .history-filter-bar {
     flex-direction: row;
     justify-content: space-between;
@@ -281,18 +282,18 @@
 }
 
 .status-badge-paid {
-  background-color: #D1FAE5; /* green-100 */
-  color: #065F46; /* green-800 */
+  background-color: #d1fae5; /* green-100 */
+  color: #065f46; /* green-800 */
 }
 
 .status-badge-unpaid {
-  background-color: #FEF3C7; /* yellow-100 */
-  color: #92400E; /* yellow-800 */
+  background-color: #fef3c7; /* yellow-100 */
+  color: #92400e; /* yellow-800 */
 }
 
 .status-badge-overdue {
-  background-color: #FEE2E2; /* red-100 */
-  color: #B91C1C; /* red-800 */
+  background-color: #fee2e2; /* red-100 */
+  color: #b91c1c; /* red-800 */
 }
 
 .status-badge-default {
@@ -312,7 +313,9 @@
   padding: 0.5rem;
   cursor: pointer;
   border-radius: 0.25rem;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
   display: inline-flex; /* To align icon */
   align-items: center;
   justify-content: center;
@@ -492,7 +495,6 @@
   text-align: right;
 }
 
-
 .billing-detail-actions {
   display: flex;
   justify-content: flex-end;
@@ -531,4 +533,3 @@
 .billing-action-button-primary:hover {
   background-color: var(--primary-dark);
 }
-

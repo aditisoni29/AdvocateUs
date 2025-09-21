@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 
 const ClientList = ({
   clients,
@@ -174,26 +174,28 @@ const ClientList = ({
           </thead>
           <tbody>
             {safeClients.map((client) => {
-              const rowStyle = highlightedClientId === client._id
-                ? { ...styles.tableRow, ...styles.tableRowHighlighted }
-                : styles.tableRow;
-              
+              const rowStyle =
+                highlightedClientId === client._id
+                  ? { ...styles.tableRow, ...styles.tableRowHighlighted }
+                  : styles.tableRow;
+
               return (
                 <tr
                   key={client._id}
                   style={rowStyle}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = styles.tableRowHover.backgroundColor;
+                    e.currentTarget.style.backgroundColor =
+                      styles.tableRowHover.backgroundColor;
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = 
-                      highlightedClientId === client._id 
-                        ? styles.tableRowHighlighted.backgroundColor 
+                    e.currentTarget.style.backgroundColor =
+                      highlightedClientId === client._id
+                        ? styles.tableRowHighlighted.backgroundColor
                         : 'white';
                   }}
                 >
                   <td style={styles.tableCell}>{client.email}</td>
-                  <td style={styles.tableCell}>{client.company || "-"}</td>
+                  <td style={styles.tableCell}>{client.company || '-'}</td>
                   <td style={styles.tableCell}>
                     <span style={getStatusStyle(client.status)}>
                       {client.status}
@@ -207,7 +209,9 @@ const ClientList = ({
                     <div style={styles.tagContainer}>
                       {Array.isArray(client.tags) && client.tags.length > 0 ? (
                         client.tags.map((tag, idx) => (
-                          <span key={idx} style={styles.tagChip}>{tag}</span>
+                          <span key={idx} style={styles.tagChip}>
+                            {tag}
+                          </span>
                         ))
                       ) : (
                         <em>None</em>
@@ -229,7 +233,10 @@ const ClientList = ({
                         Edit
                       </button>
                       <button
-                        style={{ ...styles.actionButton, ...styles.deleteButton }}
+                        style={{
+                          ...styles.actionButton,
+                          ...styles.deleteButton,
+                        }}
                         onClick={() => onDelete(client._id)}
                       >
                         Delete

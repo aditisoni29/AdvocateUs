@@ -132,7 +132,9 @@ class DocumentService {
    */
   async downloadDocument(id) {
     try {
-      const response = await api.get(`/documents/${id}/download`, { responseType: 'blob' }); // Use imported api instance
+      const response = await api.get(`/documents/${id}/download`, {
+        responseType: 'blob',
+      }); // Use imported api instance
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -146,9 +148,10 @@ class DocumentService {
    */
   handleError(error) {
     console.error('API Error:', error);
-    const errorMessage = error.response?.data?.message || 'An unexpected error occurred';
+    const errorMessage =
+      error.response?.data?.message || 'An unexpected error occurred';
     return new Error(errorMessage);
   }
 }
 
-export default new DocumentService(); 
+export default new DocumentService();

@@ -11,9 +11,9 @@ export async function fetchCourtData(rawCnr) {
 
   try {
     const { data } = await axios.get(url, {
-      timeout: 5_000,       // 5 seconds max
-      headers: { 
-        'User-Agent': 'AdvocateUs-Server' 
+      timeout: 5_000, // 5 seconds max
+      headers: {
+        'User-Agent': 'AdvocateUs-Server',
       },
     });
 

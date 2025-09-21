@@ -78,4 +78,4 @@ const useClientData = () => {
   };
 };
 
-export default useClientData; 
+export default useClientData;
