@@ -108,9 +108,9 @@ jobs:
     container: ghcr.io/railwayapp/cli:latest
     env:
       RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-      PROJECT_ID: 0f5abc97-208e-4cdd-8265-a34f0b45d0eb
-      SVC_ID: a9662742-f28b-4503-a8b4-f826d4a871d5
-      ENV_ID: d48c3cd6-5eaf-43f2-8984-3748caf8445a
+      PROJECT_ID: e9f81d5e-c392-4e52-a3e1-22ac50c5a37b
+      SVC_ID: 954e3f25-ae1e-43a3-944e-7c228f545a1b
+      ENV_ID: c210d335-0250-4c96-ade5-03c7399be6f3
       
     steps:
     - name: 🔍 Check Railway Status
