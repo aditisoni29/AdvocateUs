@@ -48,7 +48,6 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 cursor: 'pointer',
                 padding: '0.5rem',
                 borderRadius: '8px',
-                marginRight: '1rem',
                 minWidth: '40px',
                 minHeight: '40px',
                 position: 'absolute',

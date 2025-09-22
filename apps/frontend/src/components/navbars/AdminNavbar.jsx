@@ -42,22 +42,21 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
       borderBottom: '1px solid #e5e7eb',
       boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
       width: '100%',
-      minHeight: '74px'
+      minHeight: '40px'
     }}>
       <div className="navbar-container" style={{ 
-        maxWidth: '1280px',
-        margin: '0 auto',
-        padding: '0 1.5rem',
+        width: '100%', // Full width
+        padding: '0', // No horizontal padding
         position: 'relative'
       }}>
         <div className="navbar-content" style={{
           display: 'flex',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '0.75rem 0',
           minHeight: '64px',
-          gap: '2.5rem',
-          paddingLeft: '3rem'
+          width: '100%',
+          paddingLeft: '0', // Remove left padding
+          paddingRight: '0', // Remove right padding
+          gap: 0
         }}>
 
           {/* Sidebar Toggle Button - Only show on dashboard pages */}
@@ -121,8 +120,17 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
           </Link>
 
-          {/* Desktop Navigation */}
-          <ul className="navbar-links">
+          {/* CENTER: Nav Links */}
+          <ul className="navbar-links" style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '2rem',
+            margin: 0,
+            padding: 0,
+            listStyle: 'none',
+            flex: 1,
+            justifyContent: 'center'
+          }}>
             {navLinks.map((link) => (
               <li key={link.to}>
                 <Link
@@ -135,8 +143,8 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
             ))}
           </ul>
 
-          {/* User Menu */}
-          <div className="navbar-user">
+          {/* RIGHT: User Menu */}
+          <div className="navbar-user" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 0 }}>
             <div className="navbar-user-menu">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}

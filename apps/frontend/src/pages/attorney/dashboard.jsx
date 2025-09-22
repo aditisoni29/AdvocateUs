@@ -95,14 +95,15 @@ const DashboardHeader = styled.header`
   align-items: center;
   margin-bottom: 3rem;
   flex-wrap: wrap;
-  gap: 1.5rem;
 
   @media (max-width: 768px) {
     flex-direction: column;
     align-items: flex-start;
     margin-bottom: 2rem;
+    gap: 1.5rem; /* ✅ optional: add smaller gap for mobile */
   }
 `;
+
 
 const WelcomeContainer = styled.div`
   h1 {
