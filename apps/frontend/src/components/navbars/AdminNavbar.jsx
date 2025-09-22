@@ -42,7 +42,7 @@ const AdminNavbar = ({ onSidebarToggle, sidebarOpen }) => {
       borderBottom: '1px solid #e5e7eb',
       boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
       width: '100%',
-      minHeight: '40px'
+      minHeight: '40      git statuspx'
     }}>
       <div className="navbar-container" style={{ 
         width: '100%', // Full width
