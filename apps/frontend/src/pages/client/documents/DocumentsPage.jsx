@@ -216,7 +216,10 @@ const DocumentsPage = () => {
               className={currentFolder === null ? 'active' : ''}
               onClick={() => setCurrentFolder(null)}
             >
-              <FaFolderOpen /> All Documents
+              <div className="folder-content">
+                <FaFolderOpen />
+                <span>All Documents</span>
+              </div>
               <span className="folder-count">{documents.length}</span>
             </li>
             {folders.map((folder) => (
@@ -225,7 +228,10 @@ const DocumentsPage = () => {
                 className={currentFolder === folder.id ? 'active' : ''}
                 onClick={() => setCurrentFolder(folder.id)}
               >
-                <FaFolderOpen /> {folder.name}
+                <div className="folder-content">
+                  <FaFolderOpen />
+                  <span>{folder.name}</span>
+                </div>
                 <span className="folder-count">{folder.count}</span>
               </li>
             ))}
