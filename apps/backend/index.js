@@ -1,20 +1,20 @@
 // Load environment variables FIRST, before any other imports
-// import dotenv from 'dotenv';
-// import path from 'path';
-// import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = path.dirname(__filename);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // // Load environment variables
-// const envPath = path.resolve(__dirname, '../../.env');
-// const localEnvPath = path.resolve(__dirname, '.env');
-// console.log('🔍 Loading .env from:', envPath);
-// console.log('🔍 Loading local .env from:', localEnvPath);
+const envPath = path.resolve(__dirname, '../../.env');
+const localEnvPath = path.resolve(__dirname, '.env');
+console.log('🔍 Loading .env from:', envPath);
+console.log('🔍 Loading local .env from:', localEnvPath);
 
 // // Load both .env files - local takes precedence
-// dotenv.config({ path: envPath });
-// dotenv.config({ path: localEnvPath });
+dotenv.config({ path: envPath });
+dotenv.config({ path: localEnvPath });
 
 // Conditionally load .env files ONLY in non-production environments
 // if (process.env.NODE_ENV !== 'production') {
@@ -26,8 +26,8 @@
 //   const localEnvPath = path.resolve(__dirname, '.env');
 
 //   // Load both .env files - local takes precedence
-//   dotenv.config({ path: envPath });
-//   dotenv.config({ path: localEnvPath });
+// dotenv.config({ path: envPath });
+// dotenv.config({ path: localEnvPath });
 // }
 
 // =================================================================
