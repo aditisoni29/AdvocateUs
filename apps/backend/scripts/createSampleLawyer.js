@@ -1,9 +1,9 @@
 import mongoose from 'mongoose';
 import Lawyer from '../models/legal/Lawyer.js';
 import LawFirm from '../models/legal/LawFirm.js';
-// import dotenv from 'dotenv';
+import dotenv from 'dotenv';
 
-// dotenv.config();
+dotenv.config();
 
 const MONGODB_URI =
   process.env.MONGODB_URI || 'mongodb://localhost:27017/advocateus';

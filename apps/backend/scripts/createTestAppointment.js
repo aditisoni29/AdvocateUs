@@ -1,9 +1,9 @@
-// import dotenv from 'dotenv';
+import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import connectDB from '../config/database.js';
 import Appointment from '../models/Appointment.js';
 
-// dotenv.config();
+dotenv.config();
 
 const dummyClientId = new mongoose.Types.ObjectId();
 const dummyLawyerId = new mongoose.Types.ObjectId();
