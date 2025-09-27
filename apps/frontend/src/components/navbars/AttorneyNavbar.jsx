@@ -83,8 +83,16 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
           {/* Logo */}
           <Link to="/attorney-dashboard" className="navbar-logo">
-            <img src={logo} alt="AdvocateUs Logo" />
-            <span className="navbar-logo-text">AdvocateUs</span>
+            <img
+              src={logo}
+              alt="AdvocateUs Logo"
+            />
+            <span
+              className="navbar-logo-text"
+              style={{ letterSpacing: '-0.5px' }}
+            >
+              AdvocateUs
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
