@@ -137,7 +137,8 @@ router.get('/', async (req, res) => {
       specialization: employee.specialization,
       language: employee.language,
       bio: employee.bio,
-      testimonials: employee.testimonials
+      testimonials: employee.testimonials,
+      weeklyAvailability: employee.weeklyAvailability || undefined
     }));
 
     // Map lawyers
@@ -170,7 +171,8 @@ router.get('/', async (req, res) => {
         specialization: lawyer.specialization,
         language: lawyer.language,
         bio: lawyer.bio,
-        testimonials: lawyer.testimonials
+        testimonials: lawyer.testimonials,
+        weeklyAvailability: lawyer.weeklyAvailability || undefined
       };
     });
 

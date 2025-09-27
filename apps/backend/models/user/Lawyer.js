@@ -41,6 +41,24 @@ const lawyerSchema = new mongoose.Schema({
   language: { type: String, trim: true },
   bio: { type: String, trim: true },
   testimonials: { type: String, trim: true },
+  // Weekly Availability map: Sunday..Saturday -> { available, startTime, endTime }
+  weeklyAvailability: {
+    type: Map,
+    of: new mongoose.Schema({
+      available: { type: Boolean, default: false },
+      startTime: { type: String, default: null },
+      endTime: { type: String, default: null }
+    }, { _id: false }),
+    default: {
+      Sunday:   { available: false, startTime: null, endTime: null },
+      Monday:   { available: true,  startTime: null, endTime: null },
+      Tuesday:  { available: true,  startTime: null, endTime: null },
+      Wednesday:{ available: true,  startTime: null, endTime: null },
+      Thursday: { available: true,  startTime: null, endTime: null },
+      Friday:   { available: true,  startTime: null, endTime: null },
+      Saturday: { available: false, startTime: null, endTime: null }
+    }
+  },
   profileComplete: { type: Boolean, default: true },
   profileImage: String
 

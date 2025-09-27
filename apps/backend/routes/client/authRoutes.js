@@ -1289,6 +1289,54 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
       // We don't need to manually hash it here before updating
     }
 
+    // Normalize weeklyAvailability if provided (may come as JSON string or nested fields)
+    if (updates.weeklyAvailability) {
+      let raw = updates.weeklyAvailability;
+      try {
+        if (typeof raw === 'string') {
+          raw = JSON.parse(raw);
+        }
+      } catch (e) {}
+
+      const toBool = (v) => {
+        if (typeof v === 'boolean') return v;
+        if (typeof v === 'string') {
+          const s = v.trim().toLowerCase();
+          if (s === 'true' || s === '1') return true;
+          if (s === 'false' || s === '0') return false;
+        }
+        if (typeof v === 'number') return v === 1;
+        return !!v;
+      };
+
+      const normalizeDay = (dayObj) => {
+        // If boolean provided, wrap into object
+        if (typeof dayObj === 'boolean') {
+          return { available: dayObj, startTime: null, endTime: null };
+        }
+        if (typeof dayObj === 'string' || typeof dayObj === 'number') {
+          return { available: toBool(dayObj), startTime: null, endTime: null };
+        }
+        if (dayObj && typeof dayObj === 'object') {
+          const available = toBool(dayObj.available ?? dayObj.isAvailable ?? dayObj.enabled ?? false);
+          const startTime = typeof dayObj.startTime === 'string' ? dayObj.startTime : null;
+          const endTime = typeof dayObj.endTime === 'string' ? dayObj.endTime : null;
+          return { available, startTime, endTime };
+        }
+        return { available: false, startTime: null, endTime: null };
+      };
+
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      if (raw && typeof raw === 'object') {
+        const normalized = {};
+        for (const day of days) {
+          const value = raw[day] ?? raw[day];
+          normalized[day] = normalizeDay(value);
+        }
+        updates.weeklyAvailability = normalized;
+      }
+    }
+
     // First, get the user to determine their role
     const existingUser = await User.findById(userId);
     if (!existingUser) {
@@ -1306,10 +1354,9 @@ router.patch('/me', upload.single('profilePic'), async (req, res) => {
         runValidators: true,
       }).select('-password');
     } else if (existingUser.role === 'lawyer') {
-      user = await Lawyer.findByIdAndUpdate(userId, updates, {
-        new: true,
-        runValidators: true,
-      }).select('-password');
+      if (updates.weeklyAvailability && typeof updates.weeklyAvailability === 'object') {
+      }
+      user = await Lawyer.findByIdAndUpdate(userId, updates, { new: true, runValidators: true }).select('-password');
     } else if (existingUser.role === 'firm') {
       user = await Firm.findByIdAndUpdate(userId, updates, {
         new: true,

@@ -449,7 +449,8 @@
 
 .lawyer-specialization,
 .lawyer-location,
-.lawyer-experience {
+.lawyer-experience,
+.lawyer-language {
   display: flex;
   align-items: center;
   margin-bottom: 0.6rem;

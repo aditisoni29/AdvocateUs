@@ -27,6 +27,15 @@ const ProfilePage = () => {
     consultationFee: "",
     location: "",
     availability: "Available",
+    weeklyAvailability: {
+      Sunday: { available: false, startTime: null, endTime: null },
+      Monday: { available: true,  startTime: null, endTime: null },
+      Tuesday:{ available: true,  startTime: null, endTime: null },
+      Wednesday:{ available: true,  startTime: null, endTime: null },
+      Thursday:{ available: true,  startTime: null, endTime: null },
+      Friday: { available: true,  startTime: null, endTime: null },
+      Saturday:{ available: false, startTime: null, endTime: null }
+    },
     contactEmail: "",
     contactPhone: "",
     yearsOfExperience: "",
@@ -59,6 +68,29 @@ const ProfilePage = () => {
           consultationFee: data.user.consultationFee || "",
           location: data.user.location || data.user.address || data.user.cityState || "",
           availability: data.user.availability || "Available",
+          weeklyAvailability: (data.user.weeklyAvailability && typeof data.user.weeklyAvailability === 'object') ? (() => {
+            const normalize = (dayVal) => {
+              if (typeof dayVal === 'boolean') return { available: !!dayVal, startTime: null, endTime: null };
+              if (dayVal && typeof dayVal === 'object') {
+                return {
+                  available: !!(dayVal.available ?? dayVal.isAvailable ?? dayVal.enabled ?? false),
+                  startTime: typeof dayVal.startTime === 'string' ? dayVal.startTime : null,
+                  endTime: typeof dayVal.endTime === 'string' ? dayVal.endTime : null
+                };
+              }
+              return { available: false, startTime: null, endTime: null };
+            };
+            const src = data.user.weeklyAvailability;
+            return {
+              Sunday: normalize(src.Sunday ?? src['Sunday']),
+              Monday: normalize(src.Monday ?? src['Monday']),
+              Tuesday: normalize(src.Tuesday ?? src['Tuesday']),
+              Wednesday: normalize(src.Wednesday ?? src['Wednesday']),
+              Thursday: normalize(src.Thursday ?? src['Thursday']),
+              Friday: normalize(src.Friday ?? src['Friday']),
+              Saturday: normalize(src.Saturday ?? src['Saturday'])
+            };
+          })() : prev.weeklyAvailability,
           contactEmail: data.user.email || "",
           contactPhone: data.user.contact_phone || data.user.phone || "",
           yearsOfExperience: (data.user.yearsOfExperience ?? ""),
@@ -114,6 +146,7 @@ const ProfilePage = () => {
           location: professionalData.location || undefined, // Map to location field
           language: professionalData.language || undefined,
           availability: professionalData.availability,
+          weeklyAvailability: professionalData.weeklyAvailability,
           testimonials: professionalData.testimonials,
           bio: professionalData.experienceInfo
         } : {})
@@ -450,26 +483,6 @@ const ProfilePage = () => {
                   </div>
 
                   <div className="form-group">
-                    <label>Availability Status</label>
-                    <div className="availability-toggle">
-                      <button
-                        type="button"
-                        className={`availability-btn ${professionalData.availability === 'Available' ? 'active' : ''}`}
-                        onClick={() => setProfessionalData({ ...professionalData, availability: 'Available' })}
-                      >
-                        Available
-                      </button>
-                      <button
-                        type="button"
-                        className={`availability-btn ${professionalData.availability === 'Not Available' ? 'active' : ''}`}
-                        onClick={() => setProfessionalData({ ...professionalData, availability: 'Not Available' })}
-                      >
-                        Not Available
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="form-group">
                     <label>Contact Email</label>
                     <input type="email" value={professionalData.contactEmail} disabled style={{ backgroundColor: '#f5f5f5', color: '#666' }} />
                   </div>
@@ -523,6 +536,139 @@ const ProfilePage = () => {
                       value={professionalData.testimonials}
                       onChange={(e) => setProfessionalData({ ...professionalData, testimonials: e.target.value })}
                     />
+                  </div>
+
+                  <div className="form-group">
+                    <label></label>
+                  </div>
+
+                  <div className="form-group">
+                    <label>Weekly Availability</label>
+                    <div className="weekly-availability-container">
+                      <div className="weekly-availability-grid">
+                        {['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((day) => {
+                          const dayVal = professionalData.weeklyAvailability[day] || { available: false, startTime: null, endTime: null };
+                          return (
+                            <div key={day} className="availability-day-container">
+                              <button
+                                type="button"
+                                onClick={() => setProfessionalData(prev => ({
+                                  ...prev,
+                                  weeklyAvailability: {
+                                    ...prev.weeklyAvailability,
+                                        [day]: { ...prev.weeklyAvailability[day], available: !dayVal.available }
+                                  }
+                                }))}
+                                className={`availability-btn ${dayVal.available ? 'active' : ''}`}
+                                title={`${day}: ${dayVal.available ? 'Available' : 'Not Available'}`}
+                              >
+                                <span className="day-name">
+                                  {day}
+                                </span>
+                                <span className="day-status">
+                                    {dayVal.available ? 'Available' : 'Not Available'}
+                                </span>
+                              </button>
+                              {dayVal.available && (
+                                <div className="time-inputs-container">
+                                  {/* Start time input */}
+                                  <input
+                                    type="time"
+                                    value={dayVal.startTime || ''}
+                                    onChange={(e) => setProfessionalData(prev => ({
+                                      ...prev,
+                                      weeklyAvailability: {
+                                        ...prev.weeklyAvailability,
+                                        [day]: { ...dayVal, startTime: e.target.value || null }
+                                      }
+                                    }))}
+                                    className="time-input"
+                                  />
+                                  {/* Start AM/PM selector */}
+                                  <select
+                                    value={(dayVal.startTime && (() => { const [h] = dayVal.startTime.split(':').map(Number); return h >= 12 ? 'PM' : 'AM'; })()) || 'AM'}
+                                    onChange={(e) => setProfessionalData(prev => {
+                                      const current = prev.weeklyAvailability[day]?.startTime;
+                                      let hour = 9, minute = 0;
+                                      if (current && current.includes(':')) {
+                                        const parts = current.split(':');
+                                        hour = parseInt(parts[0], 10);
+                                        minute = parseInt(parts[1], 10);
+                                      }
+                                      if (e.target.value === 'AM') {
+                                        if (hour >= 12) hour = hour - 12;
+                                      } else {
+                                        if (hour < 12) hour = hour + 12;
+                                      }
+                                      const hh = String(hour).padStart(2, '0');
+                                      const mm = String(minute).padStart(2, '0');
+                                      return {
+                                        ...prev,
+                                        weeklyAvailability: {
+                                          ...prev.weeklyAvailability,
+                                          [day]: { ...dayVal, startTime: `${hh}:${mm}` }
+                                        }
+                                      };
+                                    })}
+                                    className="time-select"
+                                  >
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                  </select>
+
+                                  <span className="time-separator">to</span>
+
+                                  {/* End time input */}
+                                  <input
+                                    type="time"
+                                    value={dayVal.endTime || ''}
+                                    onChange={(e) => setProfessionalData(prev => ({
+                                      ...prev,
+                                      weeklyAvailability: {
+                                        ...prev.weeklyAvailability,
+                                        [day]: { ...dayVal, endTime: e.target.value || null }
+                                      }
+                                    }))}
+                                    className="time-input"
+                                  />
+                                  {/* End AM/PM selector */}
+                                  <select
+                                    value={(dayVal.endTime && (() => { const [h] = dayVal.endTime.split(':').map(Number); return h >= 12 ? 'PM' : 'AM'; })()) || 'AM'}
+                                    onChange={(e) => setProfessionalData(prev => {
+                                      const current = prev.weeklyAvailability[day]?.endTime;
+                                      let hour = 17, minute = 0;
+                                      if (current && current.includes(':')) {
+                                        const parts = current.split(':');
+                                        hour = parseInt(parts[0], 10);
+                                        minute = parseInt(parts[1], 10);
+                                      }
+                                      if (e.target.value === 'AM') {
+                                        if (hour >= 12) hour = hour - 12;
+                                      } else {
+                                        if (hour < 12) hour = hour + 12;
+                                      }
+                                      const hh = String(hour).padStart(2, '0');
+                                      const mm = String(minute).padStart(2, '0');
+                                      return {
+                                        ...prev,
+                                        weeklyAvailability: {
+                                          ...prev.weeklyAvailability,
+                                          [day]: { ...dayVal, endTime: `${hh}:${mm}` }
+                                        }
+                                      };
+                                    })}
+                                    className="time-select"
+                                  >
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                  </select>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="form-actions" style={{ marginTop: 12 }}>

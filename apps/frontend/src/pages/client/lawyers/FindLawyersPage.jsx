@@ -1,12 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  FaBriefcase,
-  FaFilter,
-  FaGavel,
-  FaMapMarkerAlt,
-  FaSearch,
-  FaStar,
-} from 'react-icons/fa';
+import { FaBriefcase, FaFilter, FaGavel, FaMapMarkerAlt, FaSearch, FaStar, FaGlobe, FaInfoCircle } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import lawyerService from '../../../api/client/lawyerService';
 import api from '../../../config/api.js';
@@ -132,6 +125,83 @@ const FindLawyers = () => {
     const cleanBaseUrl = baseUrl.replace('/api', ''); // Remove /api if present
     return `${cleanBaseUrl}/uploads/${idProof}`;
   };
+
+  // Normalize availability display using weeklyAvailability if present
+  const formatAvailability = (availability, weekly) => {
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const short = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const safeWeekly = (weekly && typeof weekly === 'object') ? weekly : null;
+
+    if (safeWeekly) {
+      const availableDays = days.map((d, idx) => {
+        const dv = safeWeekly[d];
+        if (!dv) return null;
+        const available = typeof dv === 'boolean' ? dv : !!(dv.available);
+        return available ? short[idx] : null;
+      }).filter(Boolean);
+      const count = availableDays.length;
+      if (count === 0) return 'Not Available';
+      if (count === 7) return 'Available: Every day';
+      // Common weekday pattern Mon–Fri
+      const isWeekdayAvailable = (day) => {
+        const dv = safeWeekly[day];
+        return typeof dv === 'boolean' ? dv : !!(dv && dv.available);
+      };
+      const isWeekdays = isWeekdayAvailable('Monday') && isWeekdayAvailable('Tuesday') && isWeekdayAvailable('Wednesday') && isWeekdayAvailable('Thursday') && isWeekdayAvailable('Friday') && !isWeekdayAvailable('Saturday') && !isWeekdayAvailable('Sunday');
+      if (isWeekdays) return 'Available: Mon – Fri';
+      return `Available: ${availableDays.join(', ')}`;
+    }
+
+    // Fallback to simple availability string
+    if (!availability) return 'N/A';
+    return String(availability);
+  };
+
+  const renderWeeklyAvailability = (weekly) => {
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    if (!weekly || typeof weekly !== 'object') return null;
+    const toAmPm = (time) => {
+      if (!time || typeof time !== 'string') return null;
+      const t = time.trim();
+      // Already AM/PM
+      const ampm = t.match(/^\s*(\d{1,2}):(\d{2})\s*([AaPp][Mm])\s*$/);
+      if (ampm) return `${ampm[1].padStart(2,'0')}:${ampm[2]} ${ampm[3].toUpperCase()}`;
+      // 24-hour
+      const hhmm = t.match(/^(\d{1,2}):(\d{2})$/);
+      if (hhmm) {
+        let h = parseInt(hhmm[1], 10);
+        const m = hhmm[2];
+        const period = h >= 12 ? 'PM' : 'AM';
+        h = h % 12;
+        if (h === 0) h = 12;
+        return `${String(h).padStart(2, '0')}:${m} ${period}`;
+      }
+      return null;
+    };
+    return (
+      <div className="weekly-availability-vertical" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {days.map(day => (
+          <div key={day} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 20, textAlign: 'center', fontWeight: 600 }}>{day[0]}</div>
+            {(() => {
+              const dv = weekly[day];
+              const available = typeof dv === 'boolean' ? dv : !!(dv && dv.available);
+              const startRaw = dv && typeof dv === 'object' ? dv.startTime : null;
+              const endRaw = dv && typeof dv === 'object' ? dv.endTime : null;
+              const start = toAmPm(startRaw) || (startRaw ? startRaw : null);
+              const end = toAmPm(endRaw) || (endRaw ? endRaw : null);
+              return (
+                <div style={{ fontSize: 12, color: available ? '#16a34a' : '#dc2626' }}>
+                  {available ? `Available ${start || 'HH:MM'} - ${end || 'HH:MM'}` : 'Not Available'}
+                </div>
+              );
+            })()}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
 
   // Fetch all lawyers on mount
   useEffect(() => {
@@ -557,7 +627,7 @@ const FindLawyers = () => {
                       className="lawyer-image"
                       style={{
                         backgroundImage: lawyer.idProof
-                          ? `url(${process.env.REACT_APP_API_BASE_URL}/uploads/${lawyer.idProof})`
+                          ? `url(${getLawyerImageUrl(lawyer.idProof)})`
                           : 'none',
                       }}
                     ></div>
@@ -602,6 +672,19 @@ const FindLawyers = () => {
                         years experience
                       </span>
                     </div>
+
+                  {/* Language Spoken */}
+                  {(lawyer.language || lawyer.languages) && (
+                    <div className="lawyer-language">
+                      <FaGlobe className="info-icon" />
+                      <span>
+                        {Array.isArray(lawyer.languages)
+                          ? lawyer.languages.join(', ')
+                          : (lawyer.language || 'N/A')}
+                      </span>
+                    </div>
+                  )}
+
 
                     {lawyer.barNumber && (
                       <div className="lawyer-bar-number">
@@ -650,7 +733,7 @@ const FindLawyers = () => {
 
                     <div className="lawyer-availability">
                       <span className="availability">
-                        {lawyer.availability || 'N/A'}
+                        {formatAvailability(lawyer.availability, lawyer.weeklyAvailability)}
                       </span>
                     </div>
 
@@ -897,26 +980,21 @@ const FindLawyers = () => {
                 </div>
               </div>
 
-              {/* Availability */}
-              <div
-                style={{
-                  padding: '16px',
-                  background: '#f8f9fa',
-                  borderRadius: '8px',
-                }}
-              >
-                <div
-                  style={{
-                    fontWeight: 'bold',
-                    color: '#333',
-                    marginBottom: '4px',
-                  }}
-                >
-                  Availability
-                </div>
+              {/* Language Spoken */}
+              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
+                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Language Spoken</div>
                 <div style={{ color: '#666' }}>
-                  {selectedLawyer.availability || 'N/A'}
+                  {Array.isArray(selectedLawyer.languages)
+                    ? selectedLawyer.languages.join(', ')
+                    : (selectedLawyer.language || 'N/A')}
                 </div>
+              </div>
+
+              {/* Availability */}
+              <div style={{ padding: '16px', background: '#f8f9fa', borderRadius: '8px' }}>
+                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '4px' }}>Availability</div>
+                <div style={{ color: '#666' }}>{formatAvailability(selectedLawyer.availability, selectedLawyer.weeklyAvailability)}</div>
+                {renderWeeklyAvailability(selectedLawyer.weeklyAvailability)}
               </div>
             </div>
 

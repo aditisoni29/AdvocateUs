@@ -31,10 +31,8 @@ const MainLayout = ({ children }) => {
   }, []);
 
   // Pages without footer
-  const noFooterPages = ['/chat', '/video-call', '/payment'];
-  const hideFooter = noFooterPages.some((path) =>
-    location.pathname.includes(path)
-  );
+  const noFooterPages = ['/chat', '/video-call', '/payment', '/login', '/signup', '/forgot-password', '/reset-password'];
+  const hideFooter = noFooterPages.some(path => location.pathname.includes(path));
 
   // Choose navbar based on role
   let NavbarComponent = PublicNavbar;
