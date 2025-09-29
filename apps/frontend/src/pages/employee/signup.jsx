@@ -414,7 +414,7 @@ const Signup = () => {
       <h2 className="form-section-title">Firm Administrator Information</h2>
       <div className="form-row">
         <FormField
-          label="Your Bar Number"
+          label="Your Bar Registration Number"
           name="adminBarNumber"
           value={formData.adminBarNumber}
           onChange={handleChange}
@@ -554,7 +554,7 @@ const Signup = () => {
     <>
       <div className="form-row">
         <FormField
-          label="Bar Number"
+          label="Bar Registration Number"
           name="barNumber"
           value={formData.barNumber}
           onChange={handleChange}
