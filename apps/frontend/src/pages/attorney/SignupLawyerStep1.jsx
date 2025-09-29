@@ -389,7 +389,7 @@ const SignupLawyerStep1 = ({
         {/* Add Bar ID field to Step 1 */}
         <div>
           <label className="signup-label-main">
-            Bar Number <span style={{ color: 'red' }}>*</span>
+            Bar Registration Number <span style={{ color: 'red' }}>*</span>
           </label>
           <input
             className={`signup-input-main ${errors.barId ? 'signup-input-error' : ''}`}
@@ -399,7 +399,7 @@ const SignupLawyerStep1 = ({
             onChange={handleInputChange}
             onBlur={handleBlur}
             required
-            placeholder="Enter your bar number"
+            placeholder="Enter your bar registration number"
           />
           {errors.barId && (
             <div
