@@ -30,7 +30,7 @@ const LawyerDetailPage = () => {
     reviewCount: 127,
     experience: '15+ years',
     photo: 'https://via.placeholder.com/300x400',
-    consultationFee: '$150/hour',
+    consultationFee: '₹150/hour',
     availability: {
       monday: '9:00 AM - 5:00 PM',
       tuesday: '9:00 AM - 5:00 PM',
