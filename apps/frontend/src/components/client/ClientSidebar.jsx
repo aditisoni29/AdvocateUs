@@ -102,21 +102,24 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
 
   const toggleSection = (section) => {
     setExpandedSections((prev) => {
-      const newState = {
-        ...prev,
-        [section]: !prev[section],
-      };
+      const isCurrentlyOpen = !!prev[section];
+      // FAQ-style accordion: close all, then open only clicked (or close if already open)
+      const nextState = Object.keys(prev).reduce((acc, key) => {
+        acc[key] = false;
+        return acc;
+      }, {});
+      nextState[section] = !isCurrentlyOpen;
 
       try {
         localStorage.setItem(
           'clientSidebarExpandedSections',
-          JSON.stringify(newState)
+          JSON.stringify(nextState)
         );
       } catch (error) {
         console.warn('Failed to save sidebar state to localStorage:', error);
       }
 
-      return newState;
+      return nextState;
     });
   };
 
@@ -309,17 +312,7 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
           </div>
         </div>
 
-        {/* Quick Actions - Fixed below user profile */}
-        <div className="sidebar-quick-actions">
-          <button
-            className="quick-action-btn primary"
-            onClick={() => navigate('/book-appointment')}
-            aria-label="Book appointment"
-          >
-            <FaCalendarAlt />
-            <span>Book Appointment</span>
-          </button>
-        </div>
+        {/* Quick Actions removed: Book Appointment button */}
 
         {/* Navigation Menu - Scrollable middle section */}
         <div className="sidebar-nav-container">
