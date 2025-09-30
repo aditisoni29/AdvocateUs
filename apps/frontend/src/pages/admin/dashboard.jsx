@@ -1438,12 +1438,6 @@ const Dashboard = () => {
           >
             <FaUsers /> Client Management
           </button>
-          <button
-            className="btn btn-secondary"
-            onClick={() => navigate('/schedule-meeting')}
-          >
-            <FaCalendarAlt /> Schedule
-          </button>
 
           <Popup
             trigger={

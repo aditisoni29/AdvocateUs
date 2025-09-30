@@ -1407,12 +1407,6 @@ const Dashboard = () => {
           >
             <FaPlus /> New Case
           </button>
-          <button
-            className="btn btn-secondary"
-            onClick={() => navigate('/schedule-meeting')}
-          >
-            <FaCalendarAlt /> Schedule
-          </button>
 
           <Popup
             trigger={
