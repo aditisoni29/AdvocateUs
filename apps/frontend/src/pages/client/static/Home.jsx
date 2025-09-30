@@ -66,7 +66,8 @@ const HomePage = () => {
 
       {/* Hero Section */}
       <section className="hero">
-        <div className="main-content-wrapper">
+        {/* <div className="main-content-wrapper"> */}
+        <div className="">
           <div className="hero-content">
             <h1>Expert Legal Services For Your Peace of Mind</h1>
             <p className="subtitle">
