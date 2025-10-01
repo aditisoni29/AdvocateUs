@@ -3,7 +3,7 @@ name: Build and Push Docker Images
 on:
   push:
     branches:
-      - devops # Runs on push to devop
+      - main # Runs on push to devop
   pull_request:   
   workflow_dispatch: 
 
@@ -29,14 +29,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      # - name: Run ESLint (Backend)
-      #   run: npx eslint apps/backend --ext .js,.mjs,.cjs
+      - name: Run ESLint (Backend)
+        run: npx eslint apps/backend --ext .js,.mjs,.cjs
 
-      # - name: Run ESLint (Frontend)
-      #   run: npx eslint apps/frontend --ext .js,.jsx
-
-      - name: Echo Lint Tests
-        run: echo "✅ Running Lint fine"
+      - name: Run ESLint (Frontend)
+        run: npx eslint apps/frontend --ext .js,.jsx
 
       # - name: Run Prettier Check
       #   run: npx prettier --check "**/*.{js,jsx,json,css,md}" 
@@ -123,7 +120,8 @@ jobs:
  
           
   build-frontend:
-    needs: [build-backend, test-frontend,build-backend]
+    needs: [test-frontend]
+    if: github.event_name == 'push'
     name: Build & Push Frontend
     runs-on: ubuntu-latest
     steps:
@@ -170,7 +168,7 @@ jobs:
     name: Deploy Frontend to Vercel
     runs-on: ubuntu-latest
     needs: build-frontend
-    if: github.ref == 'refs/heads/devops'
+    if: github.ref == 'refs/heads/main'
     steps:
     - uses: actions/checkout@v3
 
