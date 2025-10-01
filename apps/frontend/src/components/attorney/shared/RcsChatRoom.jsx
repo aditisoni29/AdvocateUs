@@ -10,6 +10,7 @@ import {
   FaEllipsisV,
   FaComments,
 } from 'react-icons/fa';
+import defaultAvatar from '../../../assets/images/user.png';
 import styled from 'styled-components';
 import {
   GlobalChatStyles,
@@ -55,8 +56,9 @@ function getAvatar(user) {
         <span>?</span>
       </AvatarContainer>
     );
-  if (user.avatarUrl) {
-    return <img src={user.avatarUrl} alt="avatar" className="user-avatar" />;
+  const src = user.avatarUrl || user.profileImage || defaultAvatar;
+  if (src) {
+    return <img src={src} alt="avatar" className="user-avatar" />;
   }
   const initials = (user.firstName?.[0] || '') + (user.lastName?.[0] || '');
   return <AvatarContainer>{initials}</AvatarContainer>;
