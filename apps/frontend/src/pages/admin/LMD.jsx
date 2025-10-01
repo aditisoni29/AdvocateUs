@@ -1129,11 +1129,6 @@ const OurAttorneys = () => {
     <>
       <GlobalStyle />
       <AttorneysPage>
-        <AttorneysHero>
-          <HeroContent>
-            <h1>Lawyer Management</h1>
-          </HeroContent>
-        </AttorneysHero>
 
         <AttorneysContainer>
           {/* only show filters + status when no card is selected */}

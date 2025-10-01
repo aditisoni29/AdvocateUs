@@ -726,7 +726,7 @@ const FindLawyers = () => {
                     <div className="lawyer-rate">
                       <span className="rate">
 
-                        {lawyer.consultationFee ? `$${lawyer.consultationFee}` : (lawyer.hourlyRate ? `$${lawyer.hourlyRate}/hour` : "N/A")}
+                        {lawyer.consultationFee ? `₹${lawyer.consultationFee}` : (lawyer.hourlyRate ? `₹${lawyer.hourlyRate}/hour` : "N/A")}
 
                       </span>
                     </div>
