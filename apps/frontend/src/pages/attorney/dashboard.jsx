@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+
 import {
   FaBell,
   FaCalendarAlt,
@@ -923,6 +924,7 @@ const BillingCard = styled(DashboardCard)`
   }
 `;
 
+
 const Dashboard = React.memo(() => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
@@ -939,8 +941,8 @@ const Dashboard = React.memo(() => {
     try {
       // Example: if you keep invites + reminders together
       const allNotifIds = [
-        ...inviteNotifications.map((n) => n._id),
-        ...reminderNotifications.map((n) => n._id),
+        ...inviteNotifications.map(n => n._id),
+        ...reminderNotifications.map(n => n._id),
       ];
 
       if (allNotifIds.length === 0) return;
@@ -949,13 +951,14 @@ const Dashboard = React.memo(() => {
       // Example:
       // await axios.post('/api/notifications/markAllRead', { ids: allNotifIds });
 
-      console.log('Marked all notifications as read:', allNotifIds);
+      console.log("Marked all notifications as read:", allNotifIds);
 
       // Optionally update local state so UI refreshes
       // setInviteNotifications(prev => prev.map(n => ({ ...n, status: 'read' })));
       // setReminderNotifications(prev => prev.map(n => ({ ...n, status: 'read' })));
+
     } catch (error) {
-      console.error('Error marking all notifications as read:', error);
+      console.error("Error marking all notifications as read:", error);
     }
   };
 
@@ -976,6 +979,7 @@ const Dashboard = React.memo(() => {
   const [actionLoading, setActionLoading] = useState(false);
   // Remove rcsOpen state, we will use navigation
 
+
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
   const [attendanceMsg, setAttendanceMsg] = useState('');
@@ -985,6 +989,7 @@ const Dashboard = React.memo(() => {
   const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser, loading: authLoading } = useAuth(); // Add authLoading from useAuth
+
   // Initial fetch of attorney requests to power My Requests card and modal
   useEffect(() => {
     if (!currentUser?._id) return;
@@ -1266,15 +1271,14 @@ const Dashboard = React.memo(() => {
       loadDocuments();
 
       // Load user data with fallback to stored data
-      const token =
-        localStorage.getItem('authToken') || localStorage.getItem('token');
+      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
       fetch('http://localhost:5001/api/auth/me', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       })
-        .then((res) => res.json())
-        .then((data) => {
+        .then(res => res.json())
+        .then(data => {
           const userDataFromAPI = data.user || data;
           setUserData(userDataFromAPI);
           setLoading(false);
@@ -1471,6 +1475,66 @@ const Dashboard = React.memo(() => {
       setInviteNotifications(Array.isArray(data) ? data : []);
     } catch (err) {
       setNotifError('Failed to update notification');
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
+  // Mark all pending notifications as read
+  const markAllAsRead = async () => {
+    setNotifLoading(true);
+    setNotifError('');
+    try {
+      // Fetch CSRF token
+      const csrfRes = await fetch('http://localhost:5001/api/csrf-token', { credentials: 'include' });
+      const { csrfToken } = await csrfRes.json();
+
+      // Gather all pending notification IDs (invites and reminders)
+      const pendingInviteIds = inviteNotifications.filter(n => n.status === 'pending').map(n => n._id);
+      const pendingReminderIds = reminderNotifications.filter(n => n.status === 'pending').map(n => n._id);
+
+      // Mark invites as read
+      for (const id of pendingInviteIds) {
+        await fetch(`http://localhost:5001/api/v1/lawyers/notifications/${id}/respond`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+            'X-CSRF-Token': csrfToken
+          },
+          body: JSON.stringify({ response: 'read' })
+        });
+      }
+
+      // Mark reminders as read (if your backend supports this endpoint)
+      for (const id of pendingReminderIds) {
+        await fetch(`http://localhost:5001/api/v1/lawyers/notifications/${id}/respond`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}`,
+            'X-CSRF-Token': csrfToken
+          },
+          body: JSON.stringify({ response: 'read' })
+        });
+      }
+
+      // Refresh notifications
+      const resInvites = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/invite-notifications`, {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+      });
+      const dataInvites = await resInvites.json();
+      setInviteNotifications(Array.isArray(dataInvites) ? dataInvites : []);
+
+      const resReminders = await fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/notifications`, {
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('authToken') || localStorage.getItem('token')}` }
+      });
+      const dataReminders = await resReminders.json();
+      setReminderNotifications(Array.isArray(dataReminders) ? dataReminders.filter(n => n.type === 'reminder') : []);
+    } catch (err) {
+      setNotifError('Failed to mark all as read');
     } finally {
       setNotifLoading(false);
     }
@@ -2398,6 +2462,6 @@ const Dashboard = React.memo(() => {
       )}
     </DashboardPage>
   );
-});
+}
 
 export default Dashboard;

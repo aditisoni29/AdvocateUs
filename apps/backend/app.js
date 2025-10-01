@@ -95,6 +95,17 @@ import { metricsMiddleware, metricsRouter } from './metrics.js';
 const app = express();
 const PORT = process.env.PORT || 5001;
 
+// --- START: ADDED HEALTH CHECK ROUTE ---
+app.get('/api/health', (req, res) => {
+    // Respond with a simple JSON object to confirm the API server is up
+    res.status(200).json({
+        status: 'ok',
+        service: 'AdvocateUs API',
+        timestamp: new Date().toISOString()
+    });
+});
+// --- END: ADDED HEALTH CHECK ROUTE ---
+
 // ---- Middleware ----
 app.use(metricsMiddleware);
 app.use('/metrics', metricsRouter);
@@ -506,6 +517,15 @@ app.use('/api', shareableLinks);
 // Mount Google Calendar OAuth handshake
 app.use('/api/calendar', calendarOAuthRoutes);
 app.use('/api/documents/coedit', coeditRouter);
+
+
+app.use('/api', (req, res, next) => {
+    // Catches any /api/* route that fell through all defined routes
+    res.status(404).json({ 
+        success: false, 
+        message: `API Endpoint Not Found: ${req.originalUrl}` 
+    });
+});
 
 // Chatbot route
 app.post('/api/chatbot/query', async (req, res) => {

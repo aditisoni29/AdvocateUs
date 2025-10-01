@@ -174,6 +174,11 @@ const MyCasesPage = () => {
         });
 
         if (!res.ok) throw new Error(`Failed to fetch cases: ${res.status}`);
+        
+        const contentType = res.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          throw new Error('Response is not JSON');
+        }
 
         const data = await res.json();
         let list = Array.isArray(data)

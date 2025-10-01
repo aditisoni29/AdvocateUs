@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { FaArrowLeft, FaCalendarAlt, FaChevronDown } from 'react-icons/fa';
+import { FaArrowLeft, FaCalendarAlt, FaChevronDown, FaVideo, FaUsers, FaPhone } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
 import { useAuth } from '../../../../context/client/AuthContext';
 import lawyerService from '../../../../services/client/lawyerService'; // Assuming you have this service
 
@@ -66,7 +65,7 @@ const SelectArrow = styled(FaChevronDown)`
 
 const DatePickerContainer = styled.div`
   position: relative;
-
+  
   input {
     width: 100%;
     padding: 0.75rem 1rem 0.75rem 2.5rem;
@@ -185,17 +184,34 @@ const BookAppointment = () => {
   const [specialties, setSpecialties] = useState([]);
   const [selectedSpecialty, setSelectedSpecialty] = useState('');
   const [selectedLawyer, setSelectedLawyer] = useState('');
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split('T')[0]
-  );
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [availableSlots, setAvailableSlots] = useState([]);
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const [selectedMode, setSelectedMode] = useState('');
   const [notes, setNotes] = useState('');
 
   const [loading, setLoading] = useState({ lawyers: true, slots: false });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [lawyerSelectError, setLawyerSelectError] = useState('');
+
+  // Generate next 7 days for date selection
+  const getNextSevenDays = () => {
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const date = new Date();
+      date.setDate(date.getDate() + i);
+      days.push({
+        date: date.toISOString().split('T')[0],
+        dayName: date.toLocaleDateString('en-US', { weekday: 'short' }),
+        dayNumber: date.getDate(),
+        monthName: date.toLocaleDateString('en-US', { month: 'short' })
+      });
+    }
+    return days;
+  };
+
+  const availableDates = getNextSevenDays();
 
   // Fetch lawyers on mount
   useEffect(() => {
@@ -227,6 +243,7 @@ const BookAppointment = () => {
   // Reset lawyer selection when specialty changes
   useEffect(() => {
     setSelectedLawyer('');
+    setSelectedLawyerData(null);
     setLawyerSelectError('');
   }, [selectedSpecialty]);
 
@@ -243,10 +260,12 @@ const BookAppointment = () => {
         'Invalid lawyer selection. Please pick a valid lawyer.'
       );
       setSelectedLawyer('');
+      setSelectedLawyerData(null);
       return;
     }
     setLawyerSelectError('');
     setSelectedLawyer(value);
+    setSelectedLawyerData(chosen);
   };
 
   // Fetch available slots when lawyer or date changes
@@ -282,27 +301,21 @@ const BookAppointment = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLawyerSelectError('');
-    if (
-      !selectedSpecialty ||
-      !selectedLawyer ||
-      !selectedDate ||
-      !selectedSlot
-    ) {
+  setLawyerSelectError('');
+    if (!selectedSpecialty || !selectedLawyer || !selectedDate || !selectedSlot) {
       setError('Please select a specialty, lawyer, date, and time slot.');
       return;
     }
-    setLoading((prev) => ({ ...prev, submitting: true }));
+    setLoading(prev => ({ ...prev, submitting: true }));
     setError('');
     setSuccess('');
 
     try {
-      // 🔧 FIX: Send data in format that backend controller expects
       const appointmentData = {
         lawyer_id: selectedLawyer,
         date: selectedDate,
-        slot: selectedSlot.start, // Send just the time part
-        type: selectedSlot.mode, // Send the meeting type
+        slot: selectedSlot.start,     // Send just the time part
+        type: selectedSlot.mode,      // Send the meeting type
         notes: notes,
       };
 
@@ -322,27 +335,31 @@ const BookAppointment = () => {
     }
   };
 
+  if (loading.lawyers) {
+    return (
+      <div className="book-appointment-page">
+        <div className="loading-container">
+          <div className="spinner-large"></div>
+          <p>Loading lawyers...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <BookingContainer>
-      <FaArrowLeft
-        style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }}
-        onClick={() => window.history.back()}
-      />
+      <FaArrowLeft style={{ cursor: 'pointer', color: 'black', marginRight: '16px' }} onClick={() => window.history.back()} />
       <Header>Book a New Appointment</Header>
-
+      
       {/* 🔍 Debug Info - Remove this after fixing */}
       <DebugInfo>
-        <div>
-          <strong>Debug Info:</strong>
-        </div>
+        <div><strong>Debug Info:</strong></div>
         <div>Selected Lawyer ID: {selectedLawyer}</div>
         <div>Selected Date: {selectedDate}</div>
         <div>Available Slots: {availableSlots.length}</div>
-        <div>
-          Day of Week: {selectedDate ? new Date(selectedDate).getDay() : 'N/A'}
-        </div>
+        <div>Day of Week: {selectedDate ? new Date(selectedDate).getDay() : 'N/A'}</div>
       </DebugInfo>
-
+      
       <form onSubmit={handleSubmit}>
         <FormGroup>
           <Label htmlFor="specialty">Select a Specialty</Label>
@@ -350,18 +367,14 @@ const BookAppointment = () => {
             <Select
               id="specialty"
               value={selectedSpecialty}
-              onChange={(e) => setSelectedSpecialty(e.target.value)}
+              onChange={e => setSelectedSpecialty(e.target.value)}
               required
             >
               <option value="" disabled>
-                {loading.lawyers
-                  ? 'Loading specialties...'
-                  : 'Choose a specialty'}
+                {loading.lawyers ? 'Loading specialties...' : 'Choose a specialty'}
               </option>
-              {specialties.map((spec) => (
-                <option key={spec} value={spec}>
-                  {spec}
-                </option>
+              {specialties.map(spec => (
+                <option key={spec} value={spec}>{spec}</option>
               ))}
             </Select>
             <SelectArrow />
@@ -380,11 +393,7 @@ const BookAppointment = () => {
               required
             >
               <option value="" disabled>
-                {!selectedSpecialty
-                  ? 'Choose a specialty first'
-                  : loading.lawyers
-                    ? 'Loading lawyers...'
-                    : 'Choose a lawyer'}
+                {!selectedSpecialty ? 'Choose a specialty first' : (loading.lawyers ? 'Loading lawyers...' : 'Choose a lawyer')}
               </option>
               {filteredLawyers.map((lawyer) => (
                 <option
@@ -397,15 +406,7 @@ const BookAppointment = () => {
             </Select>
             <SelectArrow />
             {lawyerSelectError && (
-              <div
-                style={{
-                  color: '#b91c1c',
-                  fontSize: '0.9rem',
-                  marginTop: '0.35rem',
-                }}
-              >
-                {lawyerSelectError}
-              </div>
+              <div style={{ color: '#b91c1c', fontSize: '0.9rem', marginTop: '0.35rem' }}>{lawyerSelectError}</div>
             )}
           </SelectWrapper>
         </FormGroup>
@@ -446,9 +447,7 @@ const BookAppointment = () => {
                 </SlotsContainer>
               </FormGroup>
             ) : (
-              <p>
-                No available slots for this day. Please select another date.
-              </p>
+              <p>No available slots for this day. Please select another date.</p>
             )}
 
             <FormGroup>
@@ -461,19 +460,29 @@ const BookAppointment = () => {
               />
             </FormGroup>
 
-            <SubmitButton
-              type="submit"
-              disabled={!selectedSlot || loading.submitting}
-            >
+            <SubmitButton type="submit" disabled={!selectedSlot || loading.submitting}>
               {loading.submitting ? 'Booking...' : 'Book Appointment'}
             </SubmitButton>
           </>
         )}
 
-        {error && <Alert type="error">{error}</Alert>}
-        {success && <Alert type="success">{success}</Alert>}
-      </form>
-    </BookingContainer>
+          {error && <div className="error-message" style={{ marginTop: '1rem' }}>{error}</div>}
+          {success && (
+            <div style={{ 
+              marginTop: '1rem', 
+              padding: '1rem', 
+              backgroundColor: '#f0fdf4', 
+              color: '#166534', 
+              borderRadius: '8px',
+              textAlign: 'center',
+              fontWeight: '500'
+            }}>
+              {success}
+            </div>
+          )}
+        </form>
+      </div>
+    </div>
   );
 };
 

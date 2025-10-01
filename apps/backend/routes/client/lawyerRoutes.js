@@ -25,29 +25,20 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ message: 'Lawyer not found' });
     }
 
-
-    const lawyerData = {
-      id: foundUser._id,
-      name: `${foundUser.firstName || ''} ${foundUser.lastName || ''}`.trim(),
-      specialties: foundUser.specialties || [],
-      rating: foundUser.rating || 4.5,
-      reviewsCount: foundUser.reviewsCount || 0,
-      yearsOfExperience: foundUser.yearsOfExperience || 0,
-      consultationFee: foundUser.consultationFee || 0,
-      profileImage: foundUser.profileImage || foundUser.avatar || '/default-avatar.png',
-      email: foundUser.email,
-      phone: foundUser.contact_phone || '',
-      barNumber: foundUser.barNumber || '',
-      firmId: foundUser.firmId || null,
-      isOnline: onlineLawyers.has(foundUser._id.toString()),
-      // Professional details
-      location: foundUser.location,
-      availability: foundUser.availability,
-      specialization: foundUser.specialization,
-      language: foundUser.language,
-      bio: foundUser.bio,
-      testimonials: foundUser.testimonials
-
+    const lawyer = {
+      id: employee._id,
+      name: `${employee.firstName || ''} ${employee.lastName || ''}`.trim(),
+      specialties: employee.specialties || [],
+      rating: employee.rating || 4.5,
+      reviewsCount: employee.reviewsCount || 0,
+      yearsOfExperience: employee.yearsOfExperience || 0,
+      consultationFee: employee.consultationFee || 0,
+      profileImage: employee.profileImage || employee.avatar || '/default-avatar.png',
+      email: employee.email,
+      phone: employee.contact_phone || '',
+      barNumber: employee.barNumber || '',
+      firmId: employee.firmId || null,
+      isOnline: onlineLawyers.has(employee._id.toString()),
     };
 
     res.json(lawyerData);
@@ -124,8 +115,7 @@ router.get('/', async (req, res) => {
       reviewsCount: employee.reviewsCount || 0,
       yearsOfExperience: employee.yearsOfExperience || 0,
       consultationFee: employee.consultationFee || 0,
-      profileImage:
-        employee.profileImage || employee.avatar || '/default-avatar.png',
+      profileImage: employee.profileImage || employee.avatar || '/default-avatar.png',
       email: employee.email,
       phone: employee.contact_phone || '',
       barNumber: employee.barNumber || '',
@@ -191,6 +181,5 @@ router.get('/', async (req, res) => {
 // ============================
 // Book appointment
 // ============================
-router.post('/appointments/book', lawyerController.bookAppointment);
 
 export default router;
