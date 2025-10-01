@@ -58,6 +58,7 @@ jobs:
   build-backend:
     # needs: [lint, test-backend]
     needs: [test-backend]
+    if: github.event_name == 'push'
     name: Build & Push Backend
     runs-on: ubuntu-latest
     steps:
