@@ -146,47 +146,21 @@ export const getAppointmentById = async (req, res) => {
 // Removed stray top-level try/catch and code. All booking logic is inside the exported bookAppointment function below.
 
 // Fixed: Exported async function for booking an appointment
-// Fixed: Exported async function for booking an appointment
 export const bookAppointment = async (req, res) => {
   try {
-    console.log('📅 BookAppointment called with body:', req.body);
-    const { lawyer_id, client_id, date, time, mode, notes } = req.body;
-    // Use client_id from request body since this is an open route
-    // const client_id = req.user?._id;
-
-    // Validate required fields
-    console.log('🔍 Validating fields:', { 
-      lawyer_id: !!lawyer_id, 
-      client_id: !!client_id, 
-      date: !!date, 
-      time: !!time, 
-      mode: !!mode,
-      values: { lawyer_id, client_id, date, time, mode }
-    });
-    
-    if (!lawyer_id || !client_id || !date || !time || !mode) {
-      console.log('❌ Missing required fields:', { lawyer_id, client_id, date, time, mode });
-      return res.status(400).json({ error: "Missing required fields: lawyer_id, client_id, date, time, mode" });
-    }
+    const { lawyer_id, date, time, mode, notes } = req.body;
+    const client_id = req.user?._id;
 
     // Load lawyer for timezone and calendar info
-    console.log('🔍 Looking up lawyer with ID:', lawyer_id);
     const lawyer = await User.findById(lawyer_id);
-    console.log('🔍 Lawyer found:', !!lawyer, lawyer ? lawyer.name : 'N/A');
     if (!lawyer) {
-      return res.status(404).json({ error: "Lawyer not found" });
+      return res.status(404).json({ error: 'Lawyer not found' });
     }
 
     // Build start and end datetimes
-    const effectiveTz = lawyer?.timezone || req.user?.timezone || 'Asia/Kolkata';
+    const effectiveTz =
+      lawyer?.timezone || req.user?.timezone || 'Asia/Kolkata';
     const startDayjs = parseZonedDateTime(date, time, effectiveTz);
-    console.log('🕐 Parsed startDayjs:', startDayjs.isValid() ? 'valid' : 'invalid', startDayjs.format());
-    
-    if (!startDayjs.isValid()) {
-      console.log('❌ Invalid date/time format');
-      return res.status(400).json({ error: "Invalid date or time format" });
-    }
-    
     const endDayjs = startDayjs.add(30, 'minute');
     const startDt = startDayjs.toDate();
     const endDt = endDayjs.toDate();
@@ -199,29 +173,24 @@ export const bookAppointment = async (req, res) => {
 
     // 1. Validate: slot is within lawyer's availability
     const dayOfWeek = dayjs(startDt).day();
-    const availability = await LawyerAvailability.findOne({ lawyer_id, day_of_week: dayOfWeek });
+    const availability = await LawyerAvailability.findOne({
+      lawyer_id,
+      day_of_week: dayOfWeek,
+    });
     const slotKey = `${time}|${mode}`;
     if (!availability || !availability.available_slots.includes(slotKey)) {
-      return res.status(400).json({ error: "Selected time not in available slots" });
+      return res
+        .status(400)
+        .json({ error: 'Selected time not in available slots' });
     }
 
     // 2. Check if slot still free
     const free = await isSlotAvailable(lawyer_id, startDt, endDt);
     if (!free) {
-      return res.status(409).json({ error: "Slot just got booked" });
+      return res.status(409).json({ error: 'Slot just got booked' });
     }
 
     // 3. Create Appointment
-    console.log('📅 Creating appointment with data:', {
-      client_id,
-      lawyer_id,
-      start_datetime: startDt,
-      end_datetime: endDt,
-      mode,
-      notes: notes || "",
-      status: "confirmed"
-    });
-    
     const appointment = new Appointment({
       client_id,
       lawyer_id,
@@ -235,14 +204,16 @@ export const bookAppointment = async (req, res) => {
     // 4. Optional: create calendar event
     try {
       const creatorUser = await User.findById(req.user._id).lean();
-      const targetCredentials = (lawyer.calendar_linked && lawyer.calendar_provider === 'google')
-        ? lawyer.calendar_credentials
-        : (creatorUser?.calendar_linked && creatorUser?.calendar_provider === 'google')
-          ? creatorUser.calendar_credentials
-          : null;
+      const targetCredentials =
+        lawyer.calendar_linked && lawyer.calendar_provider === 'google'
+          ? lawyer.calendar_credentials
+          : creatorUser?.calendar_linked &&
+              creatorUser?.calendar_provider === 'google'
+            ? creatorUser.calendar_credentials
+            : null;
 
       if (targetCredentials) {
-        const attendees = [creatorUser?.email, lawyer?.contact_email]
+        const attendees = [req.user?.email, lawyer?.contact_email]
           .filter(Boolean)
           .map((e) => ({ email: e }));
 
@@ -278,9 +249,7 @@ export const bookAppointment = async (req, res) => {
       // Do not block booking on calendar errors
     }
 
-    console.log('💾 Saving appointment...');
     await appointment.save();
-    console.log('✅ Appointment saved successfully with ID:', appointment._id);
 
     // 6. Emit real-time update
     io.to(`lawyer_${lawyer_id}`).emit('slotBooked', {
@@ -288,43 +257,10 @@ export const bookAppointment = async (req, res) => {
       end: endDt.toISOString(),
     });
 
-    console.log('📤 Returning appointment data with multiple ID formats for frontend compatibility');
-    
-    // FIXED: Return appointment data in multiple formats for frontend compatibility
-    const responseData = {
-      success: true,
-      message: "Appointment created successfully",
-      // Multiple ID formats to ensure frontend can find it
-      _id: appointment._id,
-      id: appointment._id,
-      appointmentId: appointment._id,
-      // Full appointment object
-      appointment: {
-        _id: appointment._id,
-        id: appointment._id,
-        appointmentId: appointment._id,
-        client_id: appointment.client_id,
-        lawyer_id: appointment.lawyer_id,
-        start_datetime: appointment.start_datetime,
-        end_datetime: appointment.end_datetime,
-        mode: appointment.mode,
-        notes: appointment.notes,
-        status: appointment.status,
-        calendar_event_id: appointment.calendar_event_id,
-        createdAt: appointment.createdAt,
-        updatedAt: appointment.updatedAt
-      },
-      // Additional metadata that might be useful
-      data: appointment,
-      created: appointment._id
-    };
-
-    console.log('📤 Final response data:', responseData);
-    
-    return res.status(201).json(responseData);
+    return res.status(201).json({ appointment });
   } catch (err) {
-    console.error("Failed to book appointment:", err);
-    return res.status(500).json({ error: "Failed to book appointment" });
+    console.error('Failed to book appointment:', err);
+    return res.status(500).json({ error: 'Failed to book appointment' });
   }
 };
 
@@ -533,77 +469,5 @@ export const declineAppointment = async (req, res) => {
   } catch (err) {
     console.error('Error declining appointment:', err);
     return res.status(500).json({ message: 'Server error' });
-  }
-};
-
-// Add this function to your existing appointmentController.js
-export const getAppointmentByIdForPayment = async (req, res) => {
-  try {
-    const { appointmentId } = req.params;
-    
-    if (!appointmentId) {
-      return res.status(400).json({ msg: "Appointment ID is required" });
-    }
-
-    const appointment = await Appointment.findById(appointmentId)
-      .populate('lawyer_id', 'firstName lastName name email phone firmName')
-      .populate('client_id', 'firstName lastName name email phone')
-      .lean();
-
-    if (!appointment) {
-      return res.status(404).json({ msg: "Appointment not found" });
-    }
-
-    const transformedAppointment = {
-      _id: appointment._id,
-      appointmentId: appointment._id,
-      lawyerId: appointment.lawyer_id?._id,
-      clientId: appointment.client_id?._id,
-      lawyer: {
-        _id: appointment.lawyer_id?._id,
-        name: appointment.lawyer_id?.name || 
-              `${appointment.lawyer_id?.firstName || ''} ${appointment.lawyer_id?.lastName || ''}`.trim(),
-        firstName: appointment.lawyer_id?.firstName,
-        lastName: appointment.lawyer_id?.lastName,
-        email: appointment.lawyer_id?.email,
-        phone: appointment.lawyer_id?.phone,
-        firmName: appointment.lawyer_id?.firmName
-      },
-      client: {
-        _id: appointment.client_id?._id,
-        name: appointment.client_id?.name || 
-              `${appointment.client_id?.firstName || ''} ${appointment.client_id?.lastName || ''}`.trim(),
-        firstName: appointment.client_id?.firstName,
-        lastName: appointment.client_id?.lastName,
-        email: appointment.client_id?.email,
-        phone: appointment.client_id?.phone,
-        mobile: appointment.client_id?.phone
-      },
-      date: appointment.start_datetime,
-      time: appointment.start_datetime ? 
-            new Date(appointment.start_datetime).toLocaleTimeString('en-US', { 
-              hour: '2-digit', 
-              minute: '2-digit', 
-              hour12: true 
-            }) : null,
-      status: appointment.status,
-      mode: appointment.mode,
-      preferredMode: appointment.mode,
-      caseType: 'General',
-      description: appointment.notes || '',
-      notes: appointment.notes,
-      meetingLink: appointment.meeting_link,
-      fee: 180,
-      amount: 180,
-      paid: appointment.paid || false,
-      paymentDetails: appointment.paymentDetails,
-      createdAt: appointment.createdAt,
-      updatedAt: appointment.updatedAt
-    };
-
-    res.json(transformedAppointment);
-  } catch (error) {
-    console.error('Error fetching appointment:', error);
-    res.status(500).json({ msg: "Error fetching appointment details" });
   }
 };

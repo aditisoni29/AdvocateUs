@@ -12,18 +12,23 @@ export async function bookAppointment(req, res) {
     const clientId = req.user?._id?.toString() || req.body.clientId;
     const date = req.body.date;
     const time = req.body.time || req.body.slot; // "10:00"
-    const typeInput = req.body.type;             // "in-person" or "inperson"
-    const original = req.body.original;          // optional "HH:mm|in-person"
-    const notes = req.body.notes || "";
+    const typeInput = req.body.type; // "in-person" or "inperson"
+    const original = req.body.original; // optional "HH:mm|in-person"
+    const notes = req.body.notes || '';
 
-    if (!lawyerId || !date || (!original && (!time || !typeInput)) || !clientId) {
-      return res.status(400).json({ message: "Missing required fields" });
+    if (
+      !lawyerId ||
+      !date ||
+      (!original && (!time || !typeInput)) ||
+      !clientId
+    ) {
+      return res.status(400).json({ message: 'Missing required fields' });
     }
 
     // Normalize date -> weekday
-    const m = moment(date, ["YYYY-MM-DD", "DD-MM-YYYY"], true);
+    const m = moment(date, ['YYYY-MM-DD', 'DD-MM-YYYY'], true);
     if (!m.isValid()) {
-      return res.status(400).json({ message: "Invalid date format" });
+      return res.status(400).json({ message: 'Invalid date format' });
     }
     const dayOfWeek = m.day(); // 0..6
 
@@ -34,13 +39,15 @@ export async function bookAppointment(req, res) {
     });
 
     if (!availability || !Array.isArray(availability.available_slots)) {
-      return res.status(404).json({ message: "No availability found for this date" });
+      return res
+        .status(404)
+        .json({ message: 'No availability found for this date' });
     }
 
     // Build the exact slot key as stored in DB
     const normalizeType = (s) => {
       if (!s) return s;
-      return s.toLowerCase() === "inperson" ? "in-person" : s;
+      return s.toLowerCase() === 'inperson' ? 'in-person' : s;
     };
 
     let requestedSlot = original; // prefer exact if provided
@@ -50,30 +57,30 @@ export async function bookAppointment(req, res) {
 
     // Ensure the slot exists
     if (!availability.available_slots.includes(requestedSlot)) {
-      return res.status(400).json({ message: "Selected slot not available" });
+      return res.status(400).json({ message: 'Selected slot not available' });
     }
 
     // Prevent double booking
-    const [slotTime, slotType] = requestedSlot.split("|");
+    const [slotTime, slotType] = requestedSlot.split('|');
     const existing = await Appointment.findOne({
       lawyerId,
-      date: m.format("YYYY-MM-DD"),
+      date: m.format('YYYY-MM-DD'),
       time: slotTime,
       type: slotType,
     });
     if (existing) {
-      return res.status(400).json({ message: "Slot already booked" });
+      return res.status(400).json({ message: 'Slot already booked' });
     }
 
     // Create appointment (pending)
     const newAppointment = new Appointment({
       lawyerId,
       clientId,
-      date: m.format("YYYY-MM-DD"),
+      date: m.format('YYYY-MM-DD'),
       time: slotTime,
       type: slotType, // "video" or "in-person"
       notes,
-      status: "pending",
+      status: 'pending',
     });
     await newAppointment.save();
 
@@ -84,12 +91,12 @@ export async function bookAppointment(req, res) {
     await availability.save();
 
     return res.status(201).json({
-      message: "Appointment booked successfully",
+      message: 'Appointment booked successfully',
       appointment: newAppointment,
     });
   } catch (err) {
-    console.error("Error booking appointment:", err);
-    res.status(500).json({ message: "Server error", error: err.message });
+    console.error('Error booking appointment:', err);
+    res.status(500).json({ message: 'Server error', error: err.message });
   }
 }
 // ✅ Fetch Lawyer Availability

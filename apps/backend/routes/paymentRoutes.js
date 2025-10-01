@@ -9,12 +9,12 @@ import {
 const router = express.Router();
 
 //  Webhook comes from the payment provider — no JWT or roles
-router.post("/webhook", paymentController.handleWebhook);
+router.post('/webhook', paymentController.handleWebhook);
 
-// Everything else needs a valid token…
+//  Everything else needs a valid token…
 router.use(verifyJwt);
 
-// Clients can create orders & verify their own payments
+//  Clients can create orders & verify their own payments
 router.post(
   '/create-order',
   requireRoles('client', 'firm'),
@@ -32,17 +32,10 @@ router.post(
   paymentController.verifyPayment
 );
 
-// Verification summary endpoint
+//  Lawyers, Employees & Admins can list all payments (legal view)
 router.get(
-  "/verification-summary",
-  requireRoles("client", "firm"),
-  paymentController.getVerificationSummary
-);
-
-// Lawyers, Employees & Admins can list all payments (legal view)
-router.get(
-  "/history",
-  requireRoles("lawyer","employee","admin"),
+  '/history',
+  requireRoles('lawyer', 'employee', 'admin'),
   paymentController.listPayments
 );
 

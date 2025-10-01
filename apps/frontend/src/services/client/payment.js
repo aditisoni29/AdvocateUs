@@ -1,7 +1,8 @@
 import api from '../../config/api';
 
 export const fetchAppointment = async (appointmentId) => {
-  const response = await api.get(`v1/appointments/payment/${appointmentId}`);  return response.data;
+  const response = await api.get(`v1/appointments/${appointmentId}`);
+  return response.data;
 };
 
 export const createOrder = async (lawyerId, amount, paymentMonth, clientId) => {

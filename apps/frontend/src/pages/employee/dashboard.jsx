@@ -1074,7 +1074,7 @@ const Dashboard = () => {
     const token =
       localStorage.getItem('authToken') || localStorage.getItem('token');
     console.log('Fetching user data with token:', !!token);
-    
+
     fetch('http://localhost:5001/api/auth/me', {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -1082,13 +1082,6 @@ const Dashboard = () => {
     })
       .then((res) => {
         console.log('User data API response status:', res.status);
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        const contentType = res.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          throw new Error('Response is not JSON');
-        }
         return res.json();
       })
       .then((data) => {
@@ -1122,7 +1115,7 @@ const Dashboard = () => {
     console.log('Using token:', token ? 'Token available' : 'No token');
 
     // Fetch tasks from LMD system (LawyerTask)
-    fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5001/api'}/v1/lawyers/${currentUser._id}/tasks`, {
+    fetch(`http://localhost:5001/api/v1/lawyers/${currentUser._id}/tasks`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -1130,13 +1123,6 @@ const Dashboard = () => {
       .then((res) => {
         console.log('LMD Task fetch response status:', res.status);
         console.log('LMD Task fetch response headers:', res.headers);
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        const contentType = res.headers.get('content-type');
-        if (!contentType || !contentType.includes('application/json')) {
-          throw new Error('Response is not JSON');
-        }
         return res.json();
       })
       .then((data) => {

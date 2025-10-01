@@ -62,19 +62,12 @@ const ChatInterface = ({ onClose, userIsPaid }) => {
     setIsBotTyping(true);
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5001/api'}/chatbot/query`, {
+      const response = await fetch('http://localhost:5001/api/chatbot/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: message, clientId: '123456' }),
       });
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const contentType = response.headers.get('content-type');
-      if (!contentType || !contentType.includes('application/json')) {
-        throw new Error('Response is not JSON');
-      }
       const data = await response.json();
       const botReply = data.reply || '⚠ Sorry, no response received.';
 

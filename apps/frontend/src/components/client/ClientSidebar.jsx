@@ -315,7 +315,7 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
 
         {/* Quick Actions - Fixed below user profile */}
         <div className="sidebar-quick-actions">
-          <button 
+          <button
             className="quick-action-btn primary"
             onClick={() => navigate('/book-appointment')}
             aria-label="Book appointment"
@@ -323,7 +323,6 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
             <FaCalendarAlt />
             <span>Book Appointment</span>
           </button>
-        
         </div>
 
         {/* Navigation Menu - Scrollable middle section */}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   FaBell,
   FaCalendarCheck,
@@ -13,6 +13,7 @@ import {
   FaSearch,
 } from 'react-icons/fa';
 import ReactModal from 'react-modal';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../../context/client/AuthContext';
 import api from '../../../services/legal/axios';
 import '../../../styles/pages/dashboard.css';
@@ -20,7 +21,9 @@ import '../../../styles/pages/dashboard.css';
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
   const [upcomingAppointments, setUpcomingAppointments] = useState([]);
+
   const [activeCases, setActiveCases] = useState([]);
+
   const [notifications, setNotifications] = useState([]);
   const [notificationsLoading, setNotificationsLoading] = useState(true);
   const [notificationsError, setNotificationsError] = useState(null);
@@ -63,8 +66,10 @@ const Dashboard = () => {
       console.log('🔍 Finding lawyer for client email:', currentUser.email);
 
       // First, find the client document to get the associated lawyer
-      const clientResponse = await api.get(`/clients?email=${currentUser.email}`);
-      
+      const clientResponse = await api.get(
+        `/clients?email=${currentUser.email}`
+      );
+
       if (clientResponse.data && clientResponse.data.length > 0) {
         const client = clientResponse.data[0];
         console.log('✅ Found client:', client._id, client.name, client.email);
@@ -83,32 +88,11 @@ const Dashboard = () => {
     }
   };
 
-  // Fetch appointments for this client
-  const fetchAppointments = async () => {
-    try {
-      if (!currentUser?._id) return;
-      // Assumption: endpoint returns an array of appointment objects
-      const res = await api.get(`/appointments?clientId=${currentUser._id}`);
-      const arr = Array.isArray(res.data) ? res.data : (res.data?.data || []);
-      // Optional: keep only future appointments and sort by date ascending
-      const now = new Date();
-      const future = arr
-        .filter(a => a && a.date && !isNaN(new Date(a.date)))
-        .filter(a => new Date(a.date) >= new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)) // include today's appointments
-        .sort((a, b) => new Date(a.date) - new Date(b.date));
-      setUpcomingAppointments(future);
-    } catch (err) {
-      console.error('Error fetching appointments:', err);
-      setUpcomingAppointments([]);
-    }
-  };
-
   // Find lawyer when component mounts and handle initialization
   useEffect(() => {
     const initializeDashboard = async () => {
       if (currentUser) {
         await findLawyerId();
-        await fetchAppointments(); // load appointments when we have currentUser
       }
       // Add small delay to prevent flash of loading state on refresh
       setTimeout(() => {
@@ -149,12 +133,11 @@ const Dashboard = () => {
 
   const navigate = useNavigate();
 
-const handleChatClick = () => {
-  navigate('/dashboard/messages');
-};
+  const handleChatClick = () => {
+    navigate('/dashboard/messages');
+  };
 
-
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   // Get full name properly
   const getFullName = () => {
@@ -242,33 +225,24 @@ const handleChatClick = () => {
                 </div>
                 <span>Causelist</span>
               </Link>
-
-          {/* Removed broken Link that referenced an undefined `appointment` */}
-          {/* Render appointments (if any) as quick links/cards with Make Payment button */}
-          {upcomingAppointments.length > 0 && upcomingAppointments.map(appointment => (
-            <div key={appointment._id} className="quick-link appointment-quick-link">
-              <div className="quick-link-icon">
-                <FaMoneyBillWave />
-              </div>
-              <div className="quick-link-details">
-                <span className="appointment-lawyer">{appointment.lawyer || 'Lawyer'}</span>
-                <span className="appointment-date">
-                  {appointment.date ? new Date(appointment.date).toLocaleDateString() : 'No date'}
-                </span>
-              </div>
-              <Link to={`/dashboard/payments/${appointment._id}`} className="btn pay-btn">
-                Make Payment
+              <Link to="/dashboard/payments" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaMoneyBillWave />
+                </div>
+                <span>Make Payment</span>
               </Link>
-            </div>
-          ))}
-
-          
-          <Link to="/settings" className="quick-link">
-            <div className="quick-link-icon">
-              <FaCog />
-            </div>
-            <span>Settings</span>
-          </Link>
+              <Link to="/book-appointment" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaCalendarCheck />
+                </div>
+                <span>Book Appointment</span>
+              </Link>
+              <Link to="/settings" className="quick-link">
+                <div className="quick-link-icon">
+                  <FaCog />
+                </div>
+                <span>Settings</span>
+              </Link>
             </div>
           </div>
         </div>
@@ -330,21 +304,24 @@ const handleChatClick = () => {
             <div className="card-content">
               {upcomingAppointments.length > 0 ? (
                 <ul className="appointment-list">
-                  {upcomingAppointments.map(event => (
+                  {upcomingAppointments.map((event) => (
                     <li key={event.id} className="appointment-item">
                       <div className="appointment-details">
-                        <h4>{appointment.lawyer || 'Lawyer'}</h4>
-                        <p className="specialty">{appointment.specialty || ''}</p>
+                        <h4>{event.lawyer}</h4>
+                        <p className="specialty">{event.specialty}</p>
                         <div className="appointment-meta">
                           <span className="meta-item">
-                            <FaCalendarCheck /> {new Date(event.date).toLocaleDateString()}
+                            <FaCalendarCheck />{' '}
+                            {new Date(event.date).toLocaleDateString()}
                           </span>
                           <span className="meta-item">
-                            <FaClock /> {appointment.time || ''}
+                            <FaClock /> {event.time}
                           </span>
                         </div>
                       </div>
-                      <div className={`appointment-status status-${event.status || ''}`}>
+                      <div
+                        className={`appointment-status status-${event.status || ''}`}
+                      >
                         {event.status || ''}
                       </div>
                     </li>
@@ -426,11 +403,7 @@ const handleChatClick = () => {
                       <th>Status</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    
-                    
-                    
-                  </tbody>
+                  <tbody></tbody>
                 </table>
               </div>
             </div>

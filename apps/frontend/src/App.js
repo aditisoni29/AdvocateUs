@@ -25,6 +25,7 @@ import './index.css';
 
 import InviteEmployee from './pages/admin/InviteEmployee.jsx';
 import VerifyEmail from './pages/VerifyEmail.jsx';
+import Feedback from "./pages/Feedback"; 
 
 // Lazy-loaded components
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -216,8 +217,12 @@ const AttorneyRcsChatPage = React.lazy(
 const AttorneyChatPage = React.lazy(() => import('./pages/attorney/ChatPage'));
 const AdminNavbar = lazy(() => import('./components/navbars/AdminNavbar'));
 
-const Meeting = React.lazy(() => import("./components/attorney/schedule-meeting"));
-const Book = React.lazy(() => import("./components/client/features/dashboard/BookAppointment.jsx"));
+const Meeting = React.lazy(
+  () => import('./components/attorney/schedule-meeting')
+);
+const Book = React.lazy(
+  () => import('./components/client/features/dashboard/BookAppointment.jsx')
+);
 
 function App() {
   // Google OAuth Client ID - you'll need to set this in your environment variables
@@ -335,7 +340,10 @@ function App() {
                       element={<ForgotPassword />}
                     />
                     <Route path="/reset-password" element={<ResetPassword />} />
-                    <Route path="/auth/reset-password" element={<ForgotPassword />}/>
+                    <Route
+                      path="/auth/reset-password"
+                      element={<ForgotPassword />}
+                    />
                   </Route>
 
                   {/* Protected Routes - Client Dashboard */}
@@ -373,7 +381,9 @@ function App() {
                     path="/book-appointment"
                     element={
                       <ProtectedRoute requiredRole="client">
-                        <DashboardLayout><Book /></DashboardLayout>
+                        <DashboardLayout>
+                          <Book />
+                        </DashboardLayout>
                       </ProtectedRoute>
                     }
                   />
@@ -447,9 +457,8 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
-
                   <Route
-                    path="/dashboard/payments/:appointmentId"
+                    path="/dashboard/payments"
                     element={
                       <ProtectedRoute requiredRole="client">
                         <DashboardLayout>
@@ -458,8 +467,6 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
-
-
                   <Route
                     path="/dashboard/calendar"
                     element={
@@ -538,25 +545,24 @@ function App() {
                     path="/book-appointment"
                     element={
                       <ProtectedRoute>
-                        <DashboardLayout><BookAppointmentPage /></DashboardLayout>
+                        <DashboardLayout>
+                          <BookAppointmentPage />
+                        </DashboardLayout>
                       </ProtectedRoute>
                     }
                   />
-
-
 
                   {/* Specific lawyer book appointment route */}
                   <Route
                     path="/book-appointment/:lawyerId"
                     element={
                       <ProtectedRoute>
-                        <DashboardLayout><BookAppointmentPage /></DashboardLayout>
+                        <DashboardLayout>
+                          <BookAppointmentPage />
+                        </DashboardLayout>
                       </ProtectedRoute>
                     }
                   />
-
-                  <Route path="/appointment-success" element={<AppointmentSuccess />} />
-
 
                   <Route
                     path="/chat/:lawyerId"
@@ -620,15 +626,6 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
-                  <Route
-                    path="/attorney-dashboard/notifications"
-                    element={
-                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee"]}>
-                        <DashboardLayout><NotificationsPage /></DashboardLayout>
-                      </ProtectedRoute>
-                    }
-                  />
-
 
                   {/* ToDoList Route */}
                   <Route
@@ -809,14 +806,20 @@ function App() {
                   <Route
                     path="/auth/reset-password"
                     element={
-                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee","client"]}>
-                        <DashboardLayout><ForgotPassword /></DashboardLayout>
+                      <ProtectedRoute
+                        requiredRole={[
+                          'lawyer',
+                          'attorney',
+                          'employee',
+                          'client',
+                        ]}
+                      >
+                        <DashboardLayout>
+                          <ForgotPassword />
+                        </DashboardLayout>
                       </ProtectedRoute>
                     }
                   />
-
-                  
-
 
                   {/* Admin/Firm Routes */}
                   <Route
@@ -959,8 +962,17 @@ function App() {
                   <Route
                     path="/attorney/new-case-component"
                     element={
-                      <ProtectedRoute requiredRole={["lawyer", "attorney", "employee","client"]}>
-                        <DashboardLayout><AttorneyNewCase /></DashboardLayout>
+                      <ProtectedRoute
+                        requiredRole={[
+                          'lawyer',
+                          'attorney',
+                          'employee',
+                          'client',
+                        ]}
+                      >
+                        <DashboardLayout>
+                          <AttorneyNewCase />
+                        </DashboardLayout>
                       </ProtectedRoute>
                     }
                   />

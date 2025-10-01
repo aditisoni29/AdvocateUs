@@ -1,4 +1,3 @@
-
 import api from '../../config/api';
 
 class LawyerService {
@@ -65,7 +64,10 @@ class LawyerService {
 
   async bookAppointment(lawyerId, appointmentData) {
     try {
-      const response = await api.post(`/v1/appointments/${lawyerId}`, appointmentData);
+      const response = await api.post(
+        `/v1/appointments/${lawyerId}`,
+        appointmentData
+      );
       return response.data;
     } catch (error) {
       throw this.handleError(error);
