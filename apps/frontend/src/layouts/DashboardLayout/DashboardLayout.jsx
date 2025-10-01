@@ -22,14 +22,14 @@ const DashboardLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(() => {
     try {
       const saved = localStorage.getItem('clientSidebarOpen');
-      return saved ? JSON.parse(saved) : true; // Default to open for clients
+      return saved ? JSON.parse(saved) : false; // Collapsed by default on first load
     } catch (error) {
       console.warn('Failed to load sidebar state from localStorage:', error);
-      return true;
+      return false;
     }
   });
-  const [attorneySidebarOpen, setAttorneySidebarOpen] = useState(true);
-  const [adminSidebarOpen, setAdminSidebarOpen] = useState(true);
+  const [attorneySidebarOpen, setAttorneySidebarOpen] = useState(false);
+  const [adminSidebarOpen, setAdminSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
 

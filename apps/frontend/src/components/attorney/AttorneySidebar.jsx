@@ -30,9 +30,9 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
   const navigate = useNavigate();
   const { currentUser, logout } = useAuth();
   const [expandedSections, setExpandedSections] = useState({
-    main: true,
-    casemanagement: true,
-    clientmanagement: true,
+    main: false,
+    casemanagement: false,
+    clientmanagement: false,
     calendarscheduling: false,
     legaltools: false,
     billingfinance: false,
@@ -66,10 +66,15 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
   );
 
   const toggleSection = (section) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [section]: !prev[section],
-    }));
+    setExpandedSections((prev) => {
+      const isOpen = !!prev[section];
+      const next = Object.keys(prev).reduce((acc, key) => {
+        acc[key] = false;
+        return acc;
+      }, {});
+      next[section] = !isOpen;
+      return next;
+    });
   };
 
   const isActive = (path) => location.pathname === path;

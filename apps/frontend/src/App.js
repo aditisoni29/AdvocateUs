@@ -122,6 +122,7 @@ const AdminClientManagement = lazy(
 const CaseList = lazy(() => import('./pages/attorney/CaseList'));
 const AttorneyCauseList = lazy(() => import('./pages/attorney/causelist'));
 const ELibrary = lazy(() => import('./pages/attorney/elibrary'));
+const ComingSoon = lazy(() => import('./pages/common/ComingSoon'));
 const LMD = lazy(() => import('./pages/admin/LMD'));
 const AdminProfile = lazy(() => import('./pages/admin/profile'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
@@ -516,7 +517,7 @@ function App() {
                     element={
                       <ProtectedRoute>
                         <DashboardLayout>
-                          <CauseListPage />
+                          <ComingSoon title="Cause List — Coming Soon" description="We’re preparing real-time court cause lists with filters and alerts." />
                         </DashboardLayout>
                       </ProtectedRoute>
                     }
@@ -694,7 +695,7 @@ function App() {
                         requiredRole={['lawyer', 'attorney', 'employee']}
                       >
                         <DashboardLayout>
-                          <AttorneyCauseList />
+                          <ComingSoon title="Cause List — Coming Soon" description="Attorney-focused cause lists with starred cases and reminders are on the way." />
                         </DashboardLayout>
                       </ProtectedRoute>
                     }
@@ -706,7 +707,7 @@ function App() {
                         requiredRole={['lawyer', 'attorney', 'employee']}
                       >
                         <DashboardLayout>
-                          <ELibrary />
+                          <ComingSoon title="E‑Library — Coming Soon" description="A curated legal library with search and bookmarks is being built." />
                         </DashboardLayout>
                       </ProtectedRoute>
                     }
@@ -864,7 +865,19 @@ function App() {
                     element={
                       <ProtectedRoute requiredRole={['admin', 'firm']}>
                         <DashboardLayout>
-                          <ELibrary />
+                          <ComingSoon title="E‑Library — Coming Soon" description="Firm-wide legal resources and knowledge base will be available soon." />
+                        </DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Two-Factor Authentication Placeholder */}
+                  <Route
+                    path="/security/2fa"
+                    element={
+                      <ProtectedRoute requiredRole={[ 'client','lawyer','attorney','admin','firm','employee' ]}>
+                        <DashboardLayout>
+                          <ComingSoon title="Two‑Factor Authentication — Coming Soon" description="Secure your account with OTP or authenticator apps. Setup flow arriving shortly." />
                         </DashboardLayout>
                       </ProtectedRoute>
                     }
