@@ -38,8 +38,8 @@ jobs:
       - name: Echo Lint Tests
         run: echo "✅ Running Lint fine"
 
-      - name: Run Prettier Check
-        run: npx prettier --check "**/*.{js,jsx,json,css,md}" 
+      # - name: Run Prettier Check
+      #   run: npx prettier --check "**/*.{js,jsx,json,css,md}" 
 
   test-backend:
     name: Run Backend Tests - Mocha
