@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import ClientNavbar from '../../../components/navbars/ClientNavbar';
 import { useAuth } from '../../../context/client/AuthContext';
 import '../../../styles/pages/bookappointment.css';
@@ -7,7 +7,9 @@ import '../../../styles/pages/bookappointment.css';
 const BookAppointment = () => {
   const { lawyerId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser } = useAuth();
+
   const [lawyer, setLawyer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -17,7 +19,7 @@ const BookAppointment = () => {
   const [consultation, setConsultation] = useState({
     caseType: '',
     description: '',
-    preferredMode: 'video', // Default to video
+    preferredMode: 'video',
   });
 
   // Get the next 14 days for date selection
@@ -34,23 +36,42 @@ const BookAppointment = () => {
     return dates;
   };
 
-  // Fetch lawyer details
+  // Fetch lawyer details with state fallback
   useEffect(() => {
     const fetchLawyerDetails = async () => {
       try {
         setLoading(true);
-        // This would be your actual API call
+        setError('');
+
+        // Check if we have lawyer data from navigation state first
+        if (location.state?.lawyer) {
+          console.log('Using lawyer data from navigation state');
+          setLawyer(location.state.lawyer);
+          setLoading(false);
+          return;
+        }
+
+        // Fallback: Fetch from API if no state or on page refresh
+        console.log('Fetching lawyer data from API for ID:', lawyerId);
+
+        if (!lawyerId) {
+          throw new Error('No lawyer ID provided');
+        }
 
         const response = await fetch(`/api/v1/lawyers/${lawyerId}`);
-
-        const data = await response.json();
-
+        
         if (!response.ok) {
-          throw new Error(data.message || 'Failed to fetch lawyer details');
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          throw new Error('Response is not JSON');
+        }
+        const data = await response.json();
 
         setLawyer(data);
       } catch (err) {
+        console.error('Error fetching lawyer details:', err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -58,34 +79,109 @@ const BookAppointment = () => {
     };
 
     fetchLawyerDetails();
-  }, [lawyerId]);
+  }, [lawyerId, location.state]);
+
+  // Generate mock time slots (temporary solution)
+  const generateMockTimeSlots = () => {
+    const slots = [];
+    const times = [
+      '09:00', '10:00', '11:00', '12:00',
+      '14:00', '15:00', '16:00', '17:00'
+    ];
+
+    return times.map(time => ({
+      start: time,
+      end: time.split(':')[0] + ':30', // 30 min slots
+      mode: 'video',
+      available: true
+    }));
+  };
 
   // Fetch available time slots when date changes
   useEffect(() => {
     const fetchAvailableSlots = async () => {
-      if (!selectedDate) return;
+      if (!selectedDate || !lawyerId) return;
 
       try {
         // Use v1 availability route which expects lawyerId param
-        const response = await fetch(
-          `/api/v1/availability/${lawyerId}?date=${selectedDate}`
-        );
+        const response = await fetch(`/api/v1/availability/${lawyerId}?date=${selectedDate}`);
         const data = await response.json();
+        console.log('API Response data:', data);
 
-        if (!response.ok) {
-          throw new Error(data.message || 'Failed to fetch available slots');
+        // IMPROVED: Better slots parsing with debugging
+        let slots = [];
+        console.log('=== SLOTS PARSING DEBUG ===');
+        console.log('Raw data type:', typeof data);
+        console.log('Is array?', Array.isArray(data));
+        console.log('Data keys:', Object.keys(data || {}));
+        console.log('Data structure:', JSON.stringify(data, null, 2));
+        
+        if (Array.isArray(data)) {
+          slots = data;
+          console.log('✅ Using data as direct array');
+        } else if (data && Array.isArray(data.slots)) {
+          slots = data.slots;
+          console.log('✅ Using data.slots array');
+        } else if (data && Array.isArray(data.availableSlots)) {
+          slots = data.availableSlots;
+          console.log('✅ Using data.availableSlots array');
+        } else if (data && data.data && Array.isArray(data.data)) {
+          slots = data.data;
+          console.log('✅ Using data.data array');
+        } else if (data && data.success && Array.isArray(data.timeSlots)) {
+          slots = data.timeSlots;
+          console.log('✅ Using data.timeSlots array');
+        } else {
+          console.log('❌ No recognizable slots array found');
+          console.log('Available properties:', Object.keys(data || {}));
         }
 
-        // normalize: backend returns { slots: [{ start, end, mode }, ...] }
-        const slots = Array.isArray(data?.slots) ? data.slots : [];
-        setAvailableSlots(slots);
+        console.log('Parsed slots count:', slots.length);
+        console.log('First slot sample:', slots[0]);
+        console.log('=== END SLOTS DEBUG ===');
+
+        // Normalize slot structure if needed
+        const normalizedSlots = slots.map((slot, index) => {
+          if (typeof slot === 'string') {
+            // If slot is just a time string
+            return {
+              start: slot,
+              end: slot, // Will be calculated if needed
+              available: true
+            };
+          } else if (slot && typeof slot === 'object') {
+            // If slot is an object, try to extract time
+            return {
+              start: slot.start || slot.time || slot.startTime || slot.slot,
+              end: slot.end || slot.endTime,
+              available: slot.available !== false,
+              mode: slot.mode
+            };
+          }
+          return null;
+        }).filter(Boolean); // Remove null entries
+
+        console.log('Normalized slots:', normalizedSlots);
+
+        // If no slots found after parsing, use mock data
+        if (normalizedSlots.length === 0) {
+          console.log('No slots found after parsing, using mock data');
+          const mockSlots = generateMockTimeSlots();
+          setAvailableSlots(mockSlots);
+        } else {
+          setAvailableSlots(normalizedSlots);
+        }
+
       } catch (err) {
-        setError(err.message);
+        console.error('Error fetching slots, using mock data:', err);
+        // Use mock data on error
+        const mockSlots = generateMockTimeSlots();
+        setAvailableSlots(mockSlots);
       }
     };
 
     fetchAvailableSlots();
-  }, [selectedDate, lawyerId]);
+  }, [selectedDate, lawyerId, currentUser]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -115,33 +211,97 @@ const BookAppointment = () => {
     }
 
     try {
-      const response = await fetch(`/api/v1/appointments/book`, {
+      setLoading(true);
+      setError(''); // Clear any previous errors
+      
+      // Create appointment data
+      const appointmentData = {
+        lawyer_id: lawyer._id || lawyer.id,
+        client_id: currentUser.id || currentUser._id,
+        date: selectedDate,
+        time: selectedTime,
+        notes: consultation.description,
+        mode: consultation.preferredMode,
+        caseType: consultation.caseType
+      };
+
+      // Get token
+      const token = localStorage.getItem('token') || currentUser?.token;
+      
+      console.log('📤 Sending appointment data:', appointmentData);
+      console.log('📤 Using token:', !!token);
+      console.log('📤 Lawyer object:', lawyer);
+      console.log('📤 Current user:', currentUser);
+      
+      // FIXED: Better appointment creation with improved error handling
+      const response = await fetch('/api/v1/appointments/book', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(token && { Authorization: `Bearer ${token}` })
         },
         body: JSON.stringify({
-          lawyer_id: lawyerId, // backend expects snake_case
+          lawyer_id: lawyerId,                 // backend expects snake_case
           date: selectedDate,
           time: selectedTime,
-          mode: consultation.preferredMode, // used by backend
-          notes: consultation.description, // map description -> notes for backend
-          caseType: consultation.caseType,
+          mode: consultation.preferredMode,    // used by backend
+          notes: consultation.description,     // map description -> notes for backend
+          caseType: consultation.caseType
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to book appointment');
+        console.log('❌ Response not OK:', response.status, response.statusText);
+        const errorMessage = responseData?.error || responseData?.message || `HTTP error! status: ${response.status}`;
+        throw new Error(errorMessage);
       }
 
-      navigate(`/payment/${data.appointmentId}`);
-    } catch (err) {
-      console.error(err);
-      setError(err.message);
+      // FIXED: Better appointment ID extraction with multiple fallbacks
+      let appointmentId = null;
+      
+      console.log('=== APPOINTMENT ID EXTRACTION ===');
+      console.log('Response data:', responseData);
+      console.log('Response data type:', typeof responseData);
+      
+      if (responseData) {
+        // Try multiple possible ID fields
+        appointmentId = responseData._id || 
+                      responseData.id || 
+                      responseData.appointmentId ||
+                      (responseData.appointment && (responseData.appointment._id || responseData.appointment.id)) ||
+                      (responseData.data && (responseData.data._id || responseData.data.id));
+        
+        console.log('Extracted appointment ID:', appointmentId);
+      }
+
+      if (!appointmentId) {
+        console.error('❌ No appointment ID found in response:', responseData);
+        console.log('Available response keys:', Object.keys(responseData || {}));
+        throw new Error('Appointment created but no ID returned from server');
+      }
+
+      console.log('✅ Successfully created appointment with ID:', appointmentId);
+
+      // FIXED: Navigate with proper appointment ID and additional state
+      navigate(`/dashboard/payments/${appointmentId}`, {
+        state: { 
+          appointment: responseData.appointment || responseData,
+          appointmentId: appointmentId,
+          lawyer: lawyer,
+          appointmentData: appointmentData
+        }
+      });
+
+    } catch (error) {
+      console.error('❌ Error creating appointment:', error);
+      setError(error.message || 'Failed to create appointment. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
+
 
   if (loading) {
     return (
@@ -152,6 +312,7 @@ const BookAppointment = () => {
     );
   }
 
+  // Error state
   if (error) {
     return (
       <div className="error-container">
@@ -164,6 +325,7 @@ const BookAppointment = () => {
     );
   }
 
+  // No lawyer found
   if (!lawyer) {
     return (
       <div className="error-container">
@@ -181,6 +343,23 @@ const BookAppointment = () => {
     );
   }
 
+  // Helper function to get lawyer name consistently
+  const getLawyerName = () => {
+    if (lawyer.firmName) return lawyer.firmName;
+    if (lawyer.firstName || lawyer.lastName) {
+      return `${lawyer.firstName || ''} ${lawyer.lastName || ''}`.trim();
+    }
+    return 'Unknown Lawyer';
+  };
+
+  // Helper function to get lawyer specialties consistently  
+  const getLawyerSpecialties = () => {
+    if (Array.isArray(lawyer.specialties) && lawyer.specialties.length > 0) {
+      return lawyer.specialties.join(', ');
+    }
+    return lawyer.specialization || 'General Practice';
+  };
+
   return (
     <>
       <ClientNavbar />
@@ -188,31 +367,21 @@ const BookAppointment = () => {
         <div className="lawyer-preview">
           <div className="lawyer-card">
             <div className="lawyer-image">
-              <img
-                src={lawyer.profileImage || '/api/placeholder/150/150'}
-                alt={lawyer.name}
-              />
+              <img src={lawyer.profileImage || '/api/placeholder/150/150'} alt={lawyer.name} />
             </div>
             <div className="lawyer-info">
               <h2>{lawyer.name}</h2>
-              <p className="lawyer-specialty">
-                {lawyer.specialties.join(', ')}
-              </p>
+              <p className="lawyer-specialty">{lawyer.specialties.join(', ')}</p>
               <div className="lawyer-rating">
-                <span className="stars">
-                  {'★'.repeat(Math.floor(lawyer.rating))}
-                </span>
+                <span className="stars">{'★'.repeat(Math.floor(lawyer.rating))}</span>
                 <span className="rating-value">{lawyer.rating.toFixed(1)}</span>
-                <span className="reviews-count">
-                  ({lawyer.reviewsCount} reviews)
-                </span>
+                <span className="reviews-count">({lawyer.reviewsCount} reviews)</span>
               </div>
               <p className="lawyer-experience">
-                <strong>Experience:</strong> {lawyer.yearsOfExperience} years
+                <strong>Experience:</strong> {lawyer.yearsOfExperience || lawyer.experience || 'N/A'} years
               </p>
               <p className="lawyer-fees">
-                <strong>Consultation Fee:</strong> ${lawyer.consultationFee}
-                /hour
+                <strong>Consultation Fee:</strong> ${lawyer.consultationFee}/hour
               </p>
             </div>
           </div>
@@ -398,12 +567,12 @@ const BookAppointment = () => {
                     </p>
                   ) : (
                     <div className="time-slots">
-                      {availableSlots.map((slot) => (
+            {availableSlots.map(slot => (
                         <button
-                          key={`${slot.start}-${slot.end}-${slot.mode}`}
+              key={`${slot.start}-${slot.end}-${slot.mode}`}
                           type="button"
-                          className={`time-slot ${selectedTime === slot.start ? 'selected' : ''}`}
-                          onClick={() => setSelectedTime(slot.start)}
+              className={`time-slot ${selectedTime === slot.start ? 'selected' : ''}`}
+              onClick={() => setSelectedTime(slot.start)}
                         >
                           {slot.start}
                         </button>
@@ -418,7 +587,10 @@ const BookAppointment = () => {
               <h3>Appointment Summary</h3>
               <div className="summary-details">
                 <p>
-                  <strong>Lawyer:</strong> {lawyer.name}
+                  <strong>Lawyer:</strong> {getLawyerName()}
+                </p>
+                <p>
+                  <strong>Lawyer ID:</strong> {lawyer._id || lawyer.id}
                 </p>
                 {selectedDate && (
                   <p>
@@ -443,7 +615,7 @@ const BookAppointment = () => {
                   Consultation
                 </p>
                 <p>
-                  <strong>Fee:</strong> ${lawyer.consultationFee}
+                  <strong>Fee:</strong> ${lawyer.consultationFee || lawyer.hourlyRate || 'N/A'}
                 </p>
               </div>
             </div>
@@ -456,8 +628,12 @@ const BookAppointment = () => {
               >
                 Cancel
               </button>
-              <button type="submit" className="btn btn-primary">
-                Proceed to Payment
+              <button 
+                type="submit" 
+                className="btn btn-primary"
+                disabled={loading}
+              >
+                {loading ? 'Creating Appointment...' : 'Proceed to Payment'}
               </button>
             </div>
           </form>

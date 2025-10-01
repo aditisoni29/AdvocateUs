@@ -33,18 +33,16 @@ const getCsrfToken = async () => {
 };
 
 // Request interceptor
+// Request interceptor (REPLACE EXISTING ONE)
 api.interceptors.request.use(
   (config) => {
     // Guard against invalid tokens
-    const raw =
-      localStorage.getItem('token') || localStorage.getItem('authToken') || '';
+    const raw = localStorage.getItem('token') || localStorage.getItem('authToken') || '';
     const token = raw && raw !== 'null' && raw !== 'undefined' ? raw : '';
     if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
-  (error) => {
-    return Promise.reject(handleApiError(error));
-  }
+  (error) => Promise.reject(handleApiError(error))
 );
 
 // Response interceptor

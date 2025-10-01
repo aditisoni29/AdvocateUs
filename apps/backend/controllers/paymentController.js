@@ -43,7 +43,7 @@ const createOrder = async (req, res) => {
   }
 };
 
-// ✅ Verify Razorpay Payment (this is where your bug was)
+// ✅ Verify Razorpay Payment
 const verifyPayment = async (req, res) => {
   try {
     const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body;
@@ -144,16 +144,35 @@ const handleWebhook = async (req, res) => {
   }
 };
 
+
 const listPayments = async (req, res) => {
   // Implement your logic here, e.g.:
   // const payments = await Payment.find({});
   // res.json(payments);
-  res.status(501).json({ msg: 'Not implemented' });
+  res.status(501).json({ msg: "Not implemented" });
+};
+
+// ✅ Temporary Mock Razorpay Verification Summary
+const getVerificationSummary = (req, res) => {
+  const items = [
+    { key: 'email', label: 'Email verified', status: 'done' },
+    { key: 'phone', label: 'Phone verified', status: 'done' },
+    { key: 'PAN', label: 'PAN verified', status: 'pending' },
+    { key: 'bank', label: 'Bank verified', status: 'pending' }
+  ];
+
+  const completed = items.filter(i => i.status === 'done').length;
+
+  res.json({
+    total: items.length,
+    completed,
+    items
+  });
 };
 
 export default {
   createOrder,
   verifyPayment,
   handleWebhook,
-  listPayments,
+  listPayments
 };

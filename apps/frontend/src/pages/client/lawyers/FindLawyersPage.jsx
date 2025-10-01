@@ -390,6 +390,7 @@ const FindLawyers = () => {
     setFilters((prev) => ({ ...prev, location: city }));
     setSuggestions([]); // hide dropdown
   };
+  
   const resetFilters = () => {
     setSearchTerm('');
     setFilters({
@@ -410,7 +411,7 @@ const FindLawyers = () => {
 
       // The api instance from config/api.js automatically handles CSRF tokens and authentication
       await api.post('/v1/attorney/requests', { lawyer: lawyerId });
-      setAppliedLawyers((prev) => [...prev, lawyerId]);
+      setAppliedLawyers(prev => [...prev, lawyerId]);
       setModalOpen(false);
       setSelectedLawyer(null);
       alert('Appointment request sent successfully!');
@@ -420,15 +421,10 @@ const FindLawyers = () => {
         if (err.response.data?.message?.includes('csrf')) {
           alert('Security token error. Please refresh the page and try again.');
         } else {
-          alert(
-            'Access denied. Please make sure you are logged in as a client.'
-          );
+          alert('Access denied. Please make sure you are logged in as a client.');
         }
       } else if (err.response?.status === 400) {
-        alert(
-          err.response.data.error ||
-            'Failed to apply for appointment. Please try again.'
-        );
+        alert(err.response.data.error || 'Failed to apply for appointment. Please try again.');
       } else {
         alert('Failed to apply for appointment. Please try again.');
       }
@@ -487,7 +483,7 @@ const FindLawyers = () => {
             type="text"
             name="searchTerm"
             value={searchTerm}
-            onChange={handleInputChange}
+            onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search by name, specialization, or location..."
             className="flex-1 min-w-0 md:min-w-[620px] lg:min-w-[820px] xl:min-w-[1000px] 2xl:min-w-[1120px] placeholder:text-gray-400"
           />
@@ -627,8 +623,8 @@ const FindLawyers = () => {
                       className="lawyer-image"
                       style={{
                         backgroundImage: lawyer.idProof
-                          ? `url(${getLawyerImageUrl(lawyer.idProof)})`
-                          : 'none',
+                          ? `url(${process.env.REACT_APP_API_BASE_URL}/uploads/${lawyer.idProof})`
+                          : "none",
                       }}
                     ></div>
                   </div>
@@ -1088,15 +1084,9 @@ const FindLawyers = () => {
                   opacity: bookingLoading ? 0.7 : 1,
                   transition: 'background 0.2s',
                 }}
-                onMouseOver={(e) =>
-                  !bookingLoading && (e.target.style.background = '#1565c0')
-                }
-                onMouseOut={(e) =>
-                  !bookingLoading && (e.target.style.background = '#1976d2')
-                }
-                onClick={() =>
-                  handleBookAppointment(selectedLawyer._id || selectedLawyer.id)
-                }
+                onMouseOver={(e) => !bookingLoading && (e.target.style.background = '#1565c0')}
+                onMouseOut={(e) => !bookingLoading && (e.target.style.background = '#1976d2')}
+                onClick={() => handleBookAppointment(selectedLawyer._id || selectedLawyer.id)}
                 disabled={bookingLoading}
               >
                 {bookingLoading ? 'Booking...' : 'Book Appointment'}

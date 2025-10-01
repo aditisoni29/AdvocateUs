@@ -124,10 +124,19 @@ export default function PdfGenerationLanding() {
         },
       });
       if (!resp.ok) {
-        const body = await resp.json();
-        throw new Error(body.error || 'Generation failed');
+        const contentType = resp.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const body = await resp.json();
+          throw new Error(body.error || 'Generation failed');
+        } else {
+          throw new Error(`HTTP error! status: ${resp.status}`);
+        }
       }
       setProgress(100);
+      const contentType = resp.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Response is not JSON');
+      }
       const { url } = await resp.json();
       setDownloadUrl(url);
     } catch (err) {
