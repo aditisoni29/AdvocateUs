@@ -78,4 +78,4 @@ router.put('/:id/accept', requireRoles('lawyer'),acceptAppointment);
 router.put('/:id/decline',requireRoles('lawyer'),  declineAppointment);
 // >>>>>>> main
 
-export default router;
+export default router;git 

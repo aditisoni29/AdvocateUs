@@ -15,30 +15,30 @@ const router = express.Router();
 router.get('/:id', async (req, res) => {
   try {
     // Try to find in both Employee and Lawyer models
-    const [employee, lawyer] = await Promise.all([
+    const [employeeDoc, lawyerDoc] = await Promise.all([
       Employee.findById(req.params.id).lean(),
       Lawyer.findById(req.params.id).lean()
     ]);
 
-    const foundUser = employee || lawyer;
+    const foundUser = employeeDoc || lawyerDoc;
     if (!foundUser) {
       return res.status(404).json({ message: 'Lawyer not found' });
     }
 
-    const lawyer = {
-      id: employee._id,
-      name: `${employee.firstName || ''} ${employee.lastName || ''}`.trim(),
-      specialties: employee.specialties || [],
-      rating: employee.rating || 4.5,
-      reviewsCount: employee.reviewsCount || 0,
-      yearsOfExperience: employee.yearsOfExperience || 0,
-      consultationFee: employee.consultationFee || 0,
-      profileImage: employee.profileImage || employee.avatar || '/default-avatar.png',
-      email: employee.email,
-      phone: employee.contact_phone || '',
-      barNumber: employee.barNumber || '',
-      firmId: employee.firmId || null,
-      isOnline: onlineLawyers.has(employee._id.toString()),
+    const lawyerData = {
+      id: foundUser._id,
+      name: `${foundUser.firstName || ''} ${foundUser.lastName || ''}`.trim(),
+      specialties: foundUser.specialties || [],
+      rating: foundUser.rating || 4.5,
+      reviewsCount: foundUser.reviewsCount || 0,
+      yearsOfExperience: foundUser.yearsOfExperience || 0,
+      consultationFee: foundUser.consultationFee || 0,
+      profileImage: foundUser.profileImage || foundUser.avatar || '/default-avatar.png',
+      email: foundUser.email,
+      phone: foundUser.contact_phone || '',
+      barNumber: foundUser.barNumber || '',
+      firmId: foundUser.firmId || null,
+      isOnline: onlineLawyers.has(foundUser._id.toString()),
     };
 
     res.json(lawyerData);
