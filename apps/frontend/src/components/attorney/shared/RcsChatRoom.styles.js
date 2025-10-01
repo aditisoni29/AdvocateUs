@@ -64,7 +64,11 @@ export const Sidebar = styled.div`
   display: flex;
   flex-direction: column;
   padding: 1rem;
-  overflow-y: hidden;
+  /* Allow internal list to scroll */
+  overflow-y: auto;
+  /* Critical for flex children (like the threads list) to be able to shrink and scroll */
+  min-height: 0;
+  overscroll-behavior: contain;
 
   @media (max-width: 768px) {
     width: 100%;
