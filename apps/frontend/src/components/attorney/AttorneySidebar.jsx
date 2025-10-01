@@ -244,14 +244,6 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
             <FaPlus />
             <span>New Case</span>
           </button>
-          <button
-            className="quick-action-btn secondary"
-            onClick={() => navigate('/schedule-meeting')}
-            aria-label="Schedule meeting"
-          >
-            <FaCalendarAlt />
-            <span>Schedule Meeting</span>
-          </button>
         </div>
 
         {/* Navigation Menu */}

@@ -1572,12 +1572,6 @@ const Dashboard = React.memo(() => {
           >
             <FaPlus /> New Case
           </button>
-          <button
-            className="btn btn-secondary"
-            onClick={() => navigate('/schedule-meeting')}
-          >
-            <FaCalendarAlt /> Schedule
-          </button>
 
           <button
             className="btn btn-secondary"
