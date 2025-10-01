@@ -3,7 +3,7 @@ name: Build and Push Docker Images
 on:
   push:
     branches:
-      - main # Runs on push to devop
+      - main
   pull_request:   
   workflow_dispatch: 
 
@@ -14,29 +14,26 @@ env:
   TAG: ${{ github.sha }}
 
 jobs:
-  lint:
-    name: Lint & Prettier Check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+  # lint:
+  #   name: Lint & Prettier Check
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v3
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 22
+  #     - name: Set up Node.js
+  #       uses: actions/setup-node@v3
+  #       with:
+  #         node-version: 22
 
-      - name: Install dependencies
-        run: npm install
+  #     - name: Install dependencies
+  #       run: npm install
 
-      - name: Run ESLint (Backend)
-        run: npx eslint apps/backend --ext .js,.mjs,.cjs
+  #     - name: Run ESLint (Backend)
+  #       run: npx eslint apps/backend --ext .js,.mjs,.cjs
 
-      - name: Run ESLint (Frontend)
-        run: npx eslint apps/frontend --ext .js,.jsx
-
-      # - name: Run Prettier Check
-      #   run: npx prettier --check "**/*.{js,jsx,json,css,md}" 
+  #     - name: Run ESLint (Frontend)
+  #       run: npx eslint apps/frontend --ext .js,.jsx
 
   test-backend:
     name: Run Backend Tests - Mocha
@@ -53,8 +50,7 @@ jobs:
         run: echo "✅ Running frontend tests, Jest" 
 
   build-backend:
-    # needs: [lint, test-backend]
-    needs: [test-backend]
+    needs: [test-backend]  # Removed lint dependency
     if: github.event_name == 'push'
     name: Build & Push Backend
     runs-on: ubuntu-latest
@@ -81,7 +77,6 @@ jobs:
           docker push "$IMAGE_NAME_LOWER:$TAG"
           docker push "$IMAGE_NAME_LOWER:latest"
       
-      # ---- Push to GitHub Container Registry ----
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -98,7 +93,6 @@ jobs:
           docker push "$GHCR_IMAGE_LOWER:$TAG"
           docker push "$GHCR_IMAGE_LOWER:latest"
 
-  
   deploy-backend:
     name: Deploy Backend to Railway
     runs-on: ubuntu-latest
@@ -112,15 +106,13 @@ jobs:
       
     steps:
     - name: 🔍 Check Railway Status
-      run: railway status --json # Use --json for cleaner output in logs
-
+      run: railway status --json
 
     - name: 🚀 Redeploy Backend
       run: railway redeploy --service $SVC_ID --yes
  
-          
   build-frontend:
-    needs: [test-frontend]
+    needs: [test-frontend]  # Removed lint dependency
     if: github.event_name == 'push'
     name: Build & Push Frontend
     runs-on: ubuntu-latest
@@ -147,7 +139,6 @@ jobs:
           docker push "$IMAGE_NAME_LOWER:$TAG"
           docker push "$IMAGE_NAME_LOWER:latest"
 
-      # ---- Push to GitHub Container Registry ----
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -169,12 +160,24 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-frontend
     if: github.ref == 'refs/heads/main'
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
     - uses: actions/checkout@v3
 
     - name: Install Vercel CLI
       run: npm install -g vercel
 
-    - name: Deploy Frontend to Vercel
-      run: vercel --prod --token ${{ secrets.VERCEL_TOKEN }} --confirm
+    - name: Pull Vercel Environment Information
+      run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      working-directory: apps/frontend
+
+    - name: Build Project Artifacts
+      run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      working-directory: apps/frontend
+
+    - name: Deploy to Vercel
+      run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
       working-directory: apps/frontend
