@@ -1,26 +1,23 @@
-
+# Base image
 FROM node:22-alpine AS base
+
+# Set working directory to backend folder
 WORKDIR /app
 
+# Copy package.json and package-lock.json from backend
+COPY apps/backend/package*.json ./
 
-FROM base AS dependencies
-COPY package*.json ./
-
+# Install production dependencies
 RUN npm ci --only=production
 
+# Copy backend source code
+COPY apps/backend/ ./
 
-FROM base AS production
+# Set environment to production
 ENV NODE_ENV=production
 
-COPY --from=dependencies /app/node_modules ./node_modules
+# Expose backend port
+EXPOSE 5001
 
-COPY . .
-
-# Make the start script executable
-# RUN chmod +x ./start.sh
-
-# Expose the port your app runs on
-EXPOSE 8080
-
-# CMD ["./start.sh"]
-CMD ["node", "index.js"]  
+# Start backend
+CMD ["node", "index.js"]
