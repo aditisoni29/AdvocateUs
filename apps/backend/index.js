@@ -77,17 +77,14 @@ dotenv.config({ path: localEnvPath });
 // console.log('EMAIL_FROM:', process.env.EMAIL_FROM || 'NOT LOADED');
 
 // NOW import other modules after env vars are loaded
-import { server } from './app.js';
+
 // import { setupSocketServer } from "./services/socketService.js";
 
 //Initialze socket.io
 // setupSocketServer(server);
-
+import { server } from './app.js';
 import connectDB, { closeConnection } from './config/database.js';
-import './jobs/legal/causelistReminders.js';
-import './jobs/legal/fetchCauselists.js';
-import { startCaseSync } from './jobs/legal/syncCases.js'; //this is where it starts🌿
-import './utils/legal/reminderCron.js';
+import { startCaseSync } from './jobs/legal/syncCases.js';
 
 const PORT = process.env.PORT || 5001;
 
