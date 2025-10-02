@@ -1,20 +1,14 @@
 // Load environment variables FIRST, before any other imports
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+
+
+
 
 // // Load environment variables
-const envPath = path.resolve(__dirname, '../../.env');
-const localEnvPath = path.resolve(__dirname, '.env');
-console.log('🔍 Loading .env from:', envPath);
-console.log('🔍 Loading local .env from:', localEnvPath);
+
 
 // // Load both .env files - local takes precedence
-dotenv.config({ path: envPath });
-dotenv.config({ path: localEnvPath });
+
 
 // Conditionally load .env files ONLY in non-production environments
 // if (process.env.NODE_ENV !== 'production') {
@@ -82,6 +76,35 @@ dotenv.config({ path: localEnvPath });
 
 //Initialze socket.io
 // setupSocketServer(server);
+
+import { fileURLToPath } from 'url';
+import path from 'path';
+import dotenv from 'dotenv';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+console.log(`--- Application Starting ---`);
+console.log(`Initial NODE_ENV: ${process.env.NODE_ENV}`);
+
+// Only load .env in development
+if (process.env.NODE_ENV !== 'production') {
+  console.log('✅ Development mode detected. Loading .env files...');
+  const envPath = path.resolve(__dirname, '../../.env'); // root .env
+  const localEnvPath = path.resolve(__dirname, '.env');  // backend folder .env
+  dotenv.config({ path: envPath });
+  dotenv.config({ path: localEnvPath });
+} else {
+  console.log('✅ Production mode detected. Skipping .env files.');
+}
+
+// Final sanity check for required env vars
+if (!process.env.MONGODB_URI) {
+  console.error('❌ MONGODB_URI is not defined. Exiting...');
+  process.exit(1);
+}
+
+
 import { server } from './app.js';
 import connectDB, { closeConnection } from './config/database.js';
 import { startCaseSync } from './jobs/legal/syncCases.js';
