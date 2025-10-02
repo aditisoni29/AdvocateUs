@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "start": "node apps/backend/index.js"
+  },
   "dependencies": {
     "get-user-locale": "^3.0.0",
     "react-calendar": "^5.1.0"
