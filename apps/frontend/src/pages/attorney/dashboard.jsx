@@ -1577,7 +1577,7 @@ const Dashboard = React.memo(() => {
             className="btn btn-secondary"
             onClick={() => navigate('/attorney/rcs')}
           >
-            <FaComments /> Open RCS Chat
+            <FaComments /> Open Messages
           </button>
         </QuickActions>
       </DashboardHeader>
