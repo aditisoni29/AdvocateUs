@@ -4,7 +4,6 @@ import {
   FaBell,
   FaCalendarCheck,
   FaClock,
-  FaCog,
   FaComments,
   FaFileContract,
   FaGavel,
@@ -236,12 +235,6 @@ const Dashboard = () => {
                   <FaCalendarCheck />
                 </div>
                 <span>Book Appointment</span>
-              </Link>
-              <Link to="/settings" className="quick-link">
-                <div className="quick-link-icon">
-                  <FaCog />
-                </div>
-                <span>Settings</span>
               </Link>
             </div>
           </div>
