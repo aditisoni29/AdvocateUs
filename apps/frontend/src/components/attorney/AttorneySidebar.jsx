@@ -146,7 +146,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
     {
       title: 'Communication',
       items: [
-        { label: 'RCS Chat', icon: <FaComments />, path: '/attorney/rcs' },
+        { label: 'Messages', icon: <FaComments />, path: '/attorney/rcs' },
       ],
     },
   ];
