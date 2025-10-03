@@ -401,7 +401,7 @@ const LoginPage = () => {
             <motion.button
               type="button"
               onClick={handleSubmit}
-              className="btn btn-primary btn-large"
+              className="btn btn-primary btn-small"
               disabled={isSubmitting || isGoogleLoading}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
