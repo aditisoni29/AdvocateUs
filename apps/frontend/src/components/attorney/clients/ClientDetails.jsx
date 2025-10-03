@@ -748,7 +748,7 @@ const ClientDetails = ({
                   className="btn-base btn-info"
                   onClick={() => navigate('/admin/rcs-chat')}
                 >
-                  <FaComments /> Open RCS Chat
+                  <FaComments /> Open Messages
                 </button>
 
                 <button
