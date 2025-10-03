@@ -130,13 +130,13 @@ const BookAppointment = () => {
         }),
       });
 
-      const data = await response.json();
+      const responseData = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to book appointment');
+        throw new Error(responseData.message || 'Failed to book appointment');
       }
 
-      navigate(`/payment/${data.appointmentId}`);
+      navigate(`/payment/${responseData.appointmentId}`);
     } catch (err) {
       console.error(err);
       setError(err.message);

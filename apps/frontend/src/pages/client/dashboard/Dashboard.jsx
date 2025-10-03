@@ -304,25 +304,25 @@ const Dashboard = () => {
             <div className="card-content">
               {upcomingAppointments.length > 0 ? (
                 <ul className="appointment-list">
-                  {upcomingAppointments.map((event) => (
-                    <li key={event.id} className="appointment-item">
+                  {upcomingAppointments.map((appointment) => (
+                    <li key={appointment.id} className="appointment-item">
                       <div className="appointment-details">
-                        <h4>{event.lawyer}</h4>
-                        <p className="specialty">{event.specialty}</p>
+                        <h4>{appointment.lawyer}</h4>
+                        <p className="specialty">{appointment.specialty}</p>
                         <div className="appointment-meta">
                           <span className="meta-item">
                             <FaCalendarCheck />{' '}
-                            {new Date(event.date).toLocaleDateString()}
+                            {new Date(appointment.date).toLocaleDateString()}
                           </span>
                           <span className="meta-item">
-                            <FaClock /> {event.time}
+                            <FaClock /> {appointment.time}
                           </span>
                         </div>
                       </div>
                       <div
-                        className={`appointment-status status-${event.status || ''}`}
+                        className={`appointment-status status-${appointment.status || ''}`}
                       >
-                        {event.status || ''}
+                        {appointment.status || ''}
                       </div>
                     </li>
                   ))}
