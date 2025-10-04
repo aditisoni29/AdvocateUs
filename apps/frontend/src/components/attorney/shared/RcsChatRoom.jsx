@@ -37,6 +37,7 @@ import {
   AvatarContainer,
   EmptyChatState,
 } from './RcsChatRoom.styles.js';
+import { getAvatarProps } from '../../../utils/avatarUtils';
 
 // Helper to deduplicate threads by _id
 function dedupeThreads(threads) {
@@ -55,11 +56,29 @@ function getAvatar(user) {
         <span>?</span>
       </AvatarContainer>
     );
-  if (user.avatarUrl) {
-    return <img src={user.avatarUrl} alt="avatar" className="user-avatar" />;
-  }
-  const initials = (user.firstName?.[0] || '') + (user.lastName?.[0] || '');
-  return <AvatarContainer>{initials}</AvatarContainer>;
+  
+  const avatarProps = getAvatarProps(user);
+  
+  return (
+    <AvatarContainer>
+      <img 
+        src={avatarProps.src} 
+        alt={avatarProps.alt} 
+        className="user-avatar"
+        onError={(e) => {
+          // Hide the image and show initials fallback
+          e.target.style.display = 'none';
+          const initialsSpan = e.target.nextElementSibling;
+          if (initialsSpan) {
+            initialsSpan.style.display = 'flex';
+          }
+        }}
+      />
+      <span style={{ display: avatarProps.hasImage ? 'none' : 'flex' }}>
+        {avatarProps.initials}
+      </span>
+    </AvatarContainer>
+  );
 }
 
 // Typing animation (three bouncing dots)

@@ -89,7 +89,7 @@ const Payment = () => {
         name: 'Lawyer Consultation',
         description: 'Professional legal services',
         order_id: order.id,
-        image: 'https://your-logo-url.com/logo.png', // Add your logo
+        image: '/logo192.png', // Use local logo
         handler: async (response) => {
           const { data } = await axios.post('/api/payments/verify-razorpay', {
             order_id: response.razorpay_order_id,

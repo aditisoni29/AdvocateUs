@@ -136,7 +136,7 @@ const MessagesPage = () => {
                   >
                     <div className="contact-avatar-wrapper">
                       <img
-                        src={contact.avatarUrl || 'https://i.pravatar.cc/150'}
+                        src={contact.avatarUrl || '/default-avatar.png'}
                         alt={fullName}
                         className="contact-avatar"
                       />
@@ -173,7 +173,7 @@ const MessagesPage = () => {
                   />
                   <img
                     src={
-                      selectedContact.avatarUrl || 'https://i.pravatar.cc/150'
+                      selectedContact.avatarUrl || '/default-avatar.png'
                     }
                     alt={`${selectedContact.firstName} ${selectedContact.lastName}`}
                     className="chat-avatar"
