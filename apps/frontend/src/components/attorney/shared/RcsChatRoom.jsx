@@ -17,6 +17,7 @@ import {
   Sidebar,
   SearchContainer,
   SearchInput,
+  ThreadsList,
   ThreadItem,
   ThreadMeta,
   ThreadName,
@@ -309,7 +310,7 @@ const RcsChatRoom = ({ participantId }) => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </SearchContainer>
-          <div className="threads-list" style={{ flex: 1, overflowY: 'auto' }}>
+          <ThreadsList>
             {loadingThreads || loadingEmployees ? (
               <StatusMessage>Loading...</StatusMessage>
             ) : filteredList.length === 0 ? (
@@ -348,7 +349,7 @@ const RcsChatRoom = ({ participantId }) => {
                 );
               })
             )}
-          </div>
+          </ThreadsList>
         </Sidebar>
 
         {/* Chat Window */}

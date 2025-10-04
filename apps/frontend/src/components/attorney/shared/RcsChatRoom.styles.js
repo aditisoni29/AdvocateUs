@@ -64,7 +64,7 @@ export const Sidebar = styled.div`
   display: flex;
   flex-direction: column;
   padding: 1rem;
-  overflow-y: hidden;
+  overflow: hidden; /* Changed from overflow-y: hidden */
 
   @media (max-width: 768px) {
     width: 100%;
@@ -96,6 +96,35 @@ export const SearchInput = styled.input`
     border-color: ${theme.primary};
     box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
   }
+`;
+
+export const ThreadsList = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0.5rem;
+  min-height: 0; /* Important for flex scrolling */
+  
+  /* Custom scrollbar styling */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: ${theme.mediumGray};
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: ${theme.secondary};
+  }
+  
+  /* Smooth scrolling */
+  scroll-behavior: smooth;
 `;
 
 export const ThreadItem = styled.div`
