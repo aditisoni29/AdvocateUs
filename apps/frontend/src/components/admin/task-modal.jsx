@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { FaTimes } from 'react-icons/fa';
 
-fetch('/api/task-modal');
-
 const TaskModal = ({ task, onClose, onSave }) => {
   const [formData, setFormData] = useState({
     title: '',
@@ -31,7 +29,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
         dueDate: formattedDate,
         priority: task.priority || 'medium',
         caseId: task.caseId || '',
-        completed: task.completed || false,
+        completed: task.status === 'completed' || false,
       });
     }
   }, [task]);
@@ -84,7 +82,11 @@ const TaskModal = ({ task, onClose, onSave }) => {
       const submissionData = {
         ...formData,
         dueDate: new Date(formData.dueDate).toISOString(),
+        status: formData.completed ? 'completed' : 'pending',
       };
+
+      // Remove the completed field as it's not part of the API
+      delete submissionData.completed;
 
       // If caseId is empty string, set to null
       if (submissionData.caseId === '') {

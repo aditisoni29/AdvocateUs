@@ -1,5 +1,5 @@
 import Task from '../models/Task.js';
-import { asyncHandler } from '../utils/legal/asyncHandler.js';
+import { asyncHandler } from '../middlewares/asyncHandler.js';
 
 // Get all tasks with filtering, searching, and sorting
 export const getTasks = asyncHandler(async (req, res) => {

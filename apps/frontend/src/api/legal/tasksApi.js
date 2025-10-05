@@ -1,19 +1,15 @@
-// src/api/tasksApi.js
+// src/api/legal/tasksApi.js
 
-import axios from 'axios';
+import axios from '../axios.js';
 
-// Base URL should be set based on your environment
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+// Base path relative to axios baseURL (which is /api/v1)
+const TASK_API_BASE = '/tasks';
 
 const tasksApi = {
   // Get all tasks for current user
-  getAllTasks: async () => {
+  getAllTasks: async (params = {}) => {
     try {
-      const response = await axios.get(`${BASE_URL}/tasks`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-        },
-      });
+      const response = await axios.get(TASK_API_BASE, { params });
       return response.data;
     } catch (error) {
       console.error('Error fetching tasks:', error);
@@ -24,11 +20,7 @@ const tasksApi = {
   // Get task by ID
   getTaskById: async (taskId) => {
     try {
-      const response = await axios.get(`${BASE_URL}/tasks/${taskId}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-        },
-      });
+      const response = await axios.get(`${TASK_API_BASE}/${taskId}`);
       return response.data;
     } catch (error) {
       console.error(`Error fetching task with ID ${taskId}:`, error);
@@ -39,12 +31,7 @@ const tasksApi = {
   // Create a new task
   createTask: async (taskData) => {
     try {
-      const response = await axios.post(`${BASE_URL}/tasks`, taskData, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await axios.post(TASK_API_BASE, taskData);
       return response.data;
     } catch (error) {
       console.error('Error creating task:', error);
@@ -55,16 +42,7 @@ const tasksApi = {
   // Update an existing task
   updateTask: async (taskId, taskData) => {
     try {
-      const response = await axios.put(
-        `${BASE_URL}/tasks/${taskId}`,
-        taskData,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      const response = await axios.put(`${TASK_API_BASE}/${taskId}`, taskData);
       return response.data;
     } catch (error) {
       console.error(`Error updating task with ID ${taskId}:`, error);
@@ -75,22 +53,10 @@ const tasksApi = {
   // Toggle task completion status
   toggleTaskCompletion: async (taskId, isCompleted) => {
     try {
-      const response = await axios.patch(
-        `${BASE_URL}/tasks/${taskId}/toggle`,
-        { completed: isCompleted },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+      const response = await axios.patch(`${TASK_API_BASE}/${taskId}/toggle`);
       return response.data;
     } catch (error) {
-      console.error(
-        `Error toggling completion for task with ID ${taskId}:`,
-        error
-      );
+      console.error(`Error toggling completion for task with ID ${taskId}:`, error);
       throw error;
     }
   },
@@ -98,11 +64,7 @@ const tasksApi = {
   // Delete a task
   deleteTask: async (taskId) => {
     try {
-      const response = await axios.delete(`${BASE_URL}/tasks/${taskId}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-        },
-      });
+      const response = await axios.delete(`${TASK_API_BASE}/${taskId}`);
       return response.data;
     } catch (error) {
       console.error(`Error deleting task with ID ${taskId}:`, error);
@@ -110,20 +72,30 @@ const tasksApi = {
     }
   },
 
-  // Get priority tasks (for dashboard)
+  // Get priority tasks (for dashboard) - using the main getTasks with filters
   getPriorityTasks: async (limit = 5) => {
     try {
-      const response = await axios.get(
-        `${BASE_URL}/tasks/priority?limit=${limit}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('authToken')}`,
-          },
-        }
-      );
-      return response.data;
+      const response = await axios.get(TASK_API_BASE, { 
+        params: { 
+          limit,
+          sortBy: 'priority',
+          sortOrder: 'desc'
+        } 
+      });
+      return response.data.data || response.data; // Handle different response structures
     } catch (error) {
       console.error('Error fetching priority tasks:', error);
+      throw error;
+    }
+  },
+
+  // Get task statistics
+  getTaskStats: async () => {
+    try {
+      const response = await axios.get(`${TASK_API_BASE}/stats`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching task stats:', error);
       throw error;
     }
   },

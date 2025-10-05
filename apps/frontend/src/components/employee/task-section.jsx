@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { FaPlus, FaPen, FaTrash, FaCheck } from 'react-icons/fa';
-import tasksApi from '../api/tasksApi';
-import TaskModal from '../components/task-modal';
-
-fetch('/api/task-section');
+import tasksApi from '../../api/legal/tasksApi';
+import TaskModal from './task-modal';
 
 const TasksSection = () => {
   const [tasks, setTasks] = useState([]);
@@ -23,7 +21,7 @@ const TasksSection = () => {
   // Calculate progress when tasks change
   useEffect(() => {
     if (tasks.length > 0) {
-      const completedTasks = tasks.filter((task) => task.completed).length;
+      const completedTasks = tasks.filter((task) => task.status === 'completed').length;
       const calculatedProgress = Math.round(
         (completedTasks / tasks.length) * 100
       );
@@ -54,7 +52,7 @@ const TasksSection = () => {
       await tasksApi.toggleTaskCompletion(taskId, !isCompleted);
       setTasks(
         tasks.map((task) =>
-          task._id === taskId ? { ...task, completed: !isCompleted } : task
+          task._id === taskId ? { ...task, status: !isCompleted ? 'completed' : 'pending' } : task
         )
       );
     } catch (err) {
@@ -181,15 +179,15 @@ const TasksSection = () => {
                     <input
                       type="checkbox"
                       id={`task-${task._id}`}
-                      checked={task.completed}
+                      checked={task.status === 'completed'}
                       onChange={() =>
-                        toggleTaskCompletion(task._id, task.completed)
+                        toggleTaskCompletion(task._id, task.status === 'completed')
                       }
                     />
                     <label htmlFor={`task-${task._id}`}>
                       <span className="task-title">{task.title}</span>
                       <span className="task-due">
-                        {task.completed
+                        {task.status === 'completed'
                           ? 'Completed'
                           : formatDueDate(task.dueDate)}
                       </span>
