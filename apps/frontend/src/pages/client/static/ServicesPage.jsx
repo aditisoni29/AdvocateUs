@@ -28,6 +28,20 @@ const ServicesPage = () => {
   return (
     <>
       <div className="services-page">
+        <div
+          style={{
+            background: '#0ea5e9',
+            color: '#ffffff',
+            padding: '10px 16px',
+            textAlign: 'center',
+            fontWeight: 600,
+            borderRadius: '8px',
+            margin: '16px auto',
+            maxWidth: '1100px'
+          }}
+        >
+          Coming soon — more service categories and online booking!
+        </div>
         {/* Hero Section */}
         <section className="services-hero">
           <div className="services-hero-content">

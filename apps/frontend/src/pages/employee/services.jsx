@@ -4,6 +4,20 @@ import ClientManagement from './ClientManagement';
 function Services() {
   return (
     <div className="services-page">
+      <div
+        style={{
+          background: '#0ea5e9',
+          color: '#ffffff',
+          padding: '10px 16px',
+          textAlign: 'center',
+          fontWeight: 600,
+          borderRadius: '8px',
+          margin: '16px auto',
+          maxWidth: '1100px'
+        }}
+      >
+        Coming soon — internal service tools and workflows!
+      </div>
       <ClientManagement />
     </div>
   );
