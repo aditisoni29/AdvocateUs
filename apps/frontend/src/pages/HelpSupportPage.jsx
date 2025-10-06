@@ -38,6 +38,7 @@ const HelpAndSupport = () => {
     priority: 'medium',
     subject: '',
     message: '',
+    images: [], // New field for images
   });
   const [formErrors, setFormErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
@@ -132,6 +133,24 @@ const HelpAndSupport = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Handler for image file input change
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setSupportForm((prev) => ({
+      ...prev,
+      images: [...prev.images, ...files].slice(0, 5), // Limit to 5 images
+    }));
+  };
+
+  // Remove image from selected images
+  const removeImage = (index) => {
+    setSupportForm((prev) => {
+      const newImages = [...prev.images];
+      newImages.splice(index, 1);
+      return { ...prev, images: newImages };
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log('🚀 Form submission started');
@@ -149,24 +168,29 @@ const HelpAndSupport = () => {
     setIsLoading(true);
 
     try {
-      const requestBody = {
-        ...supportForm,
-        phone: supportForm.phone.replace(/\s/g, ''),
-        submittedAt: new Date().toISOString(),
-      };
+      const formData = new FormData();
+      formData.append('name', supportForm.name);
+      formData.append('email', supportForm.email);
+      formData.append('phone', supportForm.phone.replace(/\s/g, ''));
+      formData.append('issueType', supportForm.issueType);
+      formData.append('priority', supportForm.priority);
+      formData.append('subject', supportForm.subject);
+      formData.append('message', supportForm.message);
+      formData.append('submittedAt', new Date().toISOString());
+
+      supportForm.images.forEach((image) => {
+        formData.append('images', image);
+      });
 
       console.log(
         '📤 Sending request to:',
         `${BACKEND_URL}/api/support/request`
       );
-      console.log('📦 Request body:', requestBody);
+      console.log('📦 Form data:', formData);
 
       const response = await fetch(`${BACKEND_URL}/api/support/request`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody),
+        body: formData,
       });
 
       console.log('📥 Response status:', response.status);
@@ -189,6 +213,7 @@ const HelpAndSupport = () => {
         priority: 'medium',
         subject: '',
         message: '',
+        images: [],
       });
       setFormErrors({});
 
@@ -946,6 +971,109 @@ const HelpAndSupport = () => {
                 >
                   {formErrors.message}
                 </p>
+              )}
+            </div>
+
+            {/* Image Upload Section */}
+            <div
+              style={{
+                backgroundColor: '#f9fafb',
+                border: '1px solid #e5e7eb',
+                borderRadius: '8px',
+                padding: '20px',
+                marginTop: '1.5rem',
+              }}
+            >
+              <h3
+                style={{
+                  fontSize: '1rem',
+                  fontWeight: '600',
+                  color: '#374151',
+                  marginBottom: '0.5rem',
+                }}
+              >
+                Attach Images (Optional)
+              </h3>
+              <p
+                style={{
+                  color: '#6b7280',
+                  fontSize: '0.875rem',
+                  marginBottom: '1rem',
+                }}
+              >
+                You can attach up to 5 images to help us better understand your issue.
+                Supported formats: JPEG, PNG, GIF. Maximum file size: 5MB each.
+              </p>
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/gif"
+                multiple
+                onChange={handleImageChange}
+                style={{
+                  marginBottom: '1rem',
+                  padding: '8px',
+                  border: '1px solid #d1d5db',
+                  borderRadius: '4px',
+                  width: '100%',
+                  maxWidth: '400px',
+                }}
+              />
+
+              {/* Image Preview */}
+              {supportForm.images.length > 0 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '10px',
+                    marginTop: '1rem',
+                  }}
+                >
+                  {supportForm.images.map((image, index) => (
+                    <div
+                      key={index}
+                      style={{
+                        position: 'relative',
+                        display: 'inline-block',
+                      }}
+                    >
+                      <img
+                        src={URL.createObjectURL(image)}
+                        alt={`Preview ${index + 1}`}
+                        style={{
+                          width: '100px',
+                          height: '100px',
+                          objectFit: 'cover',
+                          borderRadius: '4px',
+                          border: '1px solid #d1d5db',
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(index)}
+                        style={{
+                          position: 'absolute',
+                          top: '-5px',
+                          right: '-5px',
+                          backgroundColor: '#ef4444',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '50%',
+                          width: '20px',
+                          height: '20px',
+                          cursor: 'pointer',
+                          fontSize: '12px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
 

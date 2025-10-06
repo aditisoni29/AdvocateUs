@@ -1,7 +1,34 @@
 import express from 'express';
+import multer from 'multer';
+import path from 'path';
 import { sendEmail } from '../services/emailService.js';
 
 const router = express.Router();
+
+// Configure multer storage
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.join(process.cwd(), 'uploads', 'support'));
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    const ext = path.extname(file.originalname);
+    cb(null, file.fieldname + '-' + uniqueSuffix + ext);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB max file size
+  fileFilter: function (req, file, cb) {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only JPEG, PNG, and GIF images are allowed'));
+    }
+  },
+});
 
 router.get('/test', (req, res) => {
   console.log('🧪 Support route test endpoint hit');
@@ -46,7 +73,10 @@ router.post('/test-email', async (req, res) => {
   }
 });
 
-router.post('/request', async (req, res) => {
+router.post(
+  '/request',
+  upload.array('images', 5), // Accept up to 5 images
+  async (req, res) => {
   try {
     console.log('📧 Support request received at:', new Date().toISOString());
     console.log('📧 Request headers:', req.headers);
@@ -153,6 +183,26 @@ router.post('/request', async (req, res) => {
     }
 
     console.log('✅ All validations passed');
+
+    // Prepare image URLs for email body
+    const imageUrls = req.files.map(
+      (file) => `${process.env.FRONTEND_URL || 'http://localhost:3000'}/uploads/support/${file.filename}`
+    );
+
+    let imagesHtml = '';
+    if (imageUrls.length > 0) {
+      imagesHtml = `
+        <div style="margin-top: 20px;">
+          <h3>Attached Images</h3>
+          ${imageUrls
+            .map(
+              (url) =>
+                `<img src="${url}" alt="Support Image" style="max-width: 100%; height: auto; margin-bottom: 10px; border: 1px solid #e5e7eb; border-radius: 8px;" />`
+            )
+            .join('')}
+        </div>
+      `;
+    }
 
     const emailSubject = `[Support Request] ${subject} - ${issueType}`;
 
