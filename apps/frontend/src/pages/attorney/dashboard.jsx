@@ -31,6 +31,36 @@ import DocumentVersionControl from './Version';
 
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
 
+// Server base from API URL (trim /api/v1)
+const API_URL = (
+  process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1'
+).replace(/\/+$/, '');
+const SERVER_BASE = API_URL.replace(/\/api(?:\/v1)?$/, '');
+
+// Helper to get a valid token (returns undefined if invalid)
+const getAuthToken = () => {
+  const t = (
+    localStorage.getItem('authToken') ||
+    localStorage.getItem('token') ||
+    ''
+  ).trim();
+  if (!t || t.toLowerCase() === 'null' || t.toLowerCase() === 'undefined')
+    return undefined;
+  return t;
+};
+
+// Helper to include client timezone in requests (normalize to canonical IANA)
+const tzHeader = () => {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const map = {
+    'Asia/Calcutta': 'Asia/Kolkata',
+    'Asia/Katmandu': 'Asia/Kathmandu',
+    'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+  };
+  const canonical = map[tz] || tz;
+  return { 'X-Timezone': canonical };
+};
+
 // Animations
 const fadeInUp = keyframes`
   from {
@@ -958,6 +988,45 @@ const Dashboard = React.memo(() => {
       console.error('Error marking all notifications as read:', error);
     }
   };
+
+  // Fetch upcoming events for the lawyer (kept in sync with CalendarPage)
+  useEffect(() => {
+    let interval;
+    const fetchUpcomingEvents = async () => {
+      try {
+        const token = getAuthToken();
+        const headers = token
+          ? { Authorization: `Bearer ${token}`, ...tzHeader() }
+          : { ...tzHeader() };
+        const res = await fetch(`${SERVER_BASE}/api/calendarevent/events`, {
+          headers,
+        });
+        const data = await res.json();
+        const now = new Date();
+        const normalized = (Array.isArray(data) ? data : []).map((ev) => ({
+          ...ev,
+          event_id: ev.event_id || ev._id,
+          // Normalize date/time fields similar to CalendarPage
+          date: ev.date ? new Date(ev.date) : (ev.startTime ? new Date(ev.startTime) : (ev.start ? new Date(ev.start) : undefined)),
+          startTime: ev.startTime ? new Date(ev.startTime) : (ev.start ? new Date(ev.start) : undefined),
+          endTime: ev.endTime ? new Date(ev.endTime) : (ev.end ? new Date(ev.end) : undefined),
+        }));
+        const items = normalized
+          .filter((ev) => ev.date && ev.date >= now)
+          .sort((a, b) => a.date - b.date)
+          .slice(0, 5);
+        setUpcomingEvents(items);
+      } catch (err) {
+        setUpcomingEvents([]);
+      }
+    };
+
+    fetchUpcomingEvents();
+    interval = setInterval(fetchUpcomingEvents, 10000); // Poll every 10s
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, []);
 
   const [timeRecords, setTimeRecords] = useState(() => {
     const saved = localStorage.getItem('timeRecords');
