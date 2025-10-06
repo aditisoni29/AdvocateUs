@@ -173,7 +173,7 @@ const AttorneySettings = () => {
   };
 
   // Reusable components
-  const ToggleOption = ({ label, checked, onChange, description }) => (
+  const ToggleOption = ({ label, checked, onChange, description, disabled }) => (
     <div className={styles.toggleOption}>
       <label className={styles.toggleLabel}>
         <input
@@ -181,6 +181,7 @@ const AttorneySettings = () => {
           checked={checked}
           onChange={onChange}
           className={styles.visuallyHidden}
+          disabled={disabled}
         />
         <span className={styles.toggleSwitch}>
           <span
@@ -422,10 +423,11 @@ const AttorneySettings = () => {
           </h2>
           <div className={styles.settingsCard}>
             <ToggleOption
-              label="Two-Factor Authentication (2FA)"
+              label="Two-Factor Authentication (2FA) (Coming Soon)"
               checked={settings.twoFA}
               onChange={() => handleToggle('twoFA')}
               description="Add an extra layer of security to your account"
+              disabled
             />
             {settings.twoFA && (
               <div className={styles.securityStatus}>

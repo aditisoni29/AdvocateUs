@@ -270,8 +270,9 @@ const Settings = () => {
             type="checkbox"
             checked={global2FA}
             onChange={() => setGlobal2FA((v) => !v)}
+            disabled
           />{' '}
-          Enable 2FA for all users
+          Enable 2FA for all users (Coming Soon)
         </label>
       </div>
       <div className={styles.securityRow}>
