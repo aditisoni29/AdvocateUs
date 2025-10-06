@@ -32,6 +32,13 @@ router.post(
   paymentController.verifyPayment
 );
 
+//  Clients can list their own payments
+router.get(
+  '/list',
+  requireRoles('client'),
+  paymentController.listPayments
+);
+
 //  Lawyers, Employees & Admins can list all payments (legal view)
 router.get(
   '/history',

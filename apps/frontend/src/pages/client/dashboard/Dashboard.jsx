@@ -20,7 +20,8 @@ import '../../../styles/pages/dashboard.css';
 
 const Dashboard = () => {
   const { currentUser, loading: authLoading } = useAuth();
-  const [upcomingAppointments, setUpcomingAppointments] = useState([]);
+  // Removed upcomingAppointments state as we will replace the card
+  // const [upcomingAppointments, setUpcomingAppointments] = useState([]);
 
   const [activeCases, setActiveCases] = useState([]);
 
@@ -34,6 +35,33 @@ const Dashboard = () => {
 
   // Add loading state for UI consistency
   const [isInitializing, setIsInitializing] = useState(true);
+
+  // New state for recent payments
+  const [recentPayments, setRecentPayments] = useState([]);
+  const [paymentsLoading, setPaymentsLoading] = useState(false);
+  const [paymentsError, setPaymentsError] = useState(null);
+
+  // Fetch recent payments for client
+  const fetchRecentPayments = async () => {
+    try {
+      setPaymentsLoading(true);
+      setPaymentsError(null);
+      const response = await api.get('/payments/list');
+      setRecentPayments(response.data);
+    } catch (err) {
+      console.error('Error fetching recent payments:', err);
+      setPaymentsError('Failed to load recent payments');
+    } finally {
+      setPaymentsLoading(false);
+    }
+  };
+
+  // Fetch recent payments on component mount after auth
+  useEffect(() => {
+    if (!authLoading && currentUser) {
+      fetchRecentPayments();
+    }
+  }, [authLoading, currentUser]);
 
   // Fetch notifications
   const fetchNotifications = async () => {
@@ -251,11 +279,11 @@ const Dashboard = () => {
         <div className="quick-stats">
           <div className="stat-card">
             <div className="stat-icon">
-              <FaCalendarCheck />
+              <FaMoneyBillWave />
             </div>
             <div className="stat-content">
-              <h3>{upcomingAppointments.length}</h3>
-              <p>Upcoming Appointments</p>
+              <h3>{recentPayments.length}</h3>
+              <p>Recent Payments</p>
             </div>
           </div>
 
@@ -281,11 +309,11 @@ const Dashboard = () => {
 
           <div className="stat-card">
             <div className="stat-icon">
-              <FaMoneyBillWave />
+              <FaCalendarCheck />
             </div>
             <div className="stat-content">
               <h3>0</h3>
-              <p>Total Payments</p>
+              <p>Upcoming Appointments</p>
             </div>
           </div>
         </div>
@@ -295,42 +323,53 @@ const Dashboard = () => {
           <div className="dashboard-card">
             <div className="card-header">
               <h3>
-                <FaCalendarCheck /> Upcoming Events
+                <FaMoneyBillWave /> Recent Payments
               </h3>
-              <Link to="/dashboard/events" className="view-all">
+              <Link to="/dashboard/billing" className="view-all">
                 View All
               </Link>
             </div>
             <div className="card-content">
-              {upcomingAppointments.length > 0 ? (
-                <ul className="appointment-list">
-                  {upcomingAppointments.map((event) => (
-                    <li key={event.id} className="appointment-item">
-                      <div className="appointment-details">
-                        <h4>{event.lawyer}</h4>
-                        <p className="specialty">{event.specialty}</p>
-                        <div className="appointment-meta">
-                          <span className="meta-item">
-                            <FaCalendarCheck />{' '}
-                            {new Date(event.date).toLocaleDateString()}
-                          </span>
-                          <span className="meta-item">
-                            <FaClock /> {event.time}
-                          </span>
-                        </div>
-                      </div>
-                      <div
-                        className={`appointment-status status-${event.status || ''}`}
-                      >
-                        {event.status || ''}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+              {paymentsLoading ? (
+                <div className="loading-state">
+                  <div className="spinner"></div>
+                  <p>Loading recent payments...</p>
+                </div>
+              ) : paymentsError ? (
+                <div className="error-state">
+                  <p>{paymentsError}</p>
+                </div>
+              ) : recentPayments.length > 0 ? (
+                <div className="table-wrapper">
+                  <table className="payment-table">
+                    <thead>
+                      <tr>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentPayments.map((payment) => (
+                        <tr key={payment._id}>
+                          <td>Legal Service</td>
+                          <td>{new Date(payment.createdAt).toLocaleDateString()}</td>
+                          <td>₹{payment.amount}</td>
+                          <td>
+                            <span className={`status-${payment.status.toLowerCase()}`}>
+                              {payment.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               ) : (
                 <div className="empty-state">
-                  <FaCalendarCheck className="empty-icon" />
-                  <p>No upcoming Events</p>
+                  <FaMoneyBillWave className="empty-icon" />
+                  <p>No recent payments</p>
                 </div>
               )}
             </div>
@@ -380,32 +419,6 @@ const Dashboard = () => {
                   </Link>
                 </div>
               )}
-            </div>
-          </div>
-
-          <div className="dashboard-card payment-history full-width">
-            <div className="card-header">
-              <h3>
-                <FaMoneyBillWave /> Recent Payments
-              </h3>
-              <Link to="/dashboard/billing" className="view-all">
-                View All
-              </Link>
-            </div>
-            <div className="card-content">
-              <div className="table-wrapper">
-                <table className="payment-table">
-                  <thead>
-                    <tr>
-                      <th>Service</th>
-                      <th>Date</th>
-                      <th>Amount</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
             </div>
           </div>
         </div>

@@ -133,7 +133,9 @@ const InvoiceBillingSystem = () => {
       fetchInvoices();
     } catch (err) {
       console.error(err);
-      addNotification('Failed to create invoice', 'error');
+      const errorMessage =
+        err.response?.data?.error || err.response?.data?.message || 'Failed to create invoice';
+      addNotification(errorMessage, 'error');
     }
   };
 
@@ -430,7 +432,8 @@ AdvocateUs`.trim();
                     </div>
                   </div>
 
-                  <div>
+                  {/* Removed duplicate clientEmail and invoiceDate inputs */}
+                  {/* <div>
                     <label className="invoice-form-label">Client Email *</label>
                     <input
                       type="email"
@@ -459,7 +462,7 @@ AdvocateUs`.trim();
                       }
                       className="invoice-form-input"
                     />
-                  </div>
+                  </div> */}
 
                   <div>
                     <div className="invoice-form-section-header">

@@ -20,11 +20,13 @@ const createInvoice = async (req, res) => {
 
     for (let field of requiredFields) {
       if (!req.body[field]) {
+        console.error(`Validation error: ${field} is required.`);
         return res.status(400).json({ error: `${field} is required.` });
       }
     }
 
     if (!Array.isArray(req.body.services) || req.body.services.length === 0) {
+      console.error('Validation error: At least one service is required.');
       return res
         .status(400)
         .json({ error: 'At least one service is required.' });
@@ -36,7 +38,8 @@ const createInvoice = async (req, res) => {
         typeof svc.quantity !== 'number' ||
         typeof svc.price !== 'number'
       ) {
-        return res.status(400).json({ error: `Invalid service at index ${i}` });
+      console.error(`Validation error: Invalid service at index ${i}`);
+      return res.status(400).json({ error: `Invalid service at index ${i}` });
       }
     }
 
@@ -44,6 +47,7 @@ const createInvoice = async (req, res) => {
       invoiceNumber: req.body.invoiceNumber,
     });
     if (existingInvoice) {
+      console.error('Validation error: Invoice with this number already exists.');
       return res
         .status(400)
         .json({ error: 'Invoice with this number already exists.' });

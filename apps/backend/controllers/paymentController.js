@@ -145,10 +145,26 @@ const handleWebhook = async (req, res) => {
 };
 
 const listPayments = async (req, res) => {
-  // Implement your logic here, e.g.:
-  // const payments = await Payment.find({});
-  // res.json(payments);
-  res.status(501).json({ msg: 'Not implemented' });
+  try {
+    // Assuming req.user contains authenticated user info with _id as clientId
+    const clientId = req.user?._id;
+
+    if (!clientId) {
+      return res.status(401).json({ msg: 'Unauthorized: Client not authenticated' });
+    }
+
+    // Fetch recent payments for the client, sorted by createdAt descending, limit 20
+    const payments = await Payment.find({ clientId })
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .select('amount status paymentMode createdAt')
+      .lean();
+
+    res.json(payments);
+  } catch (err) {
+    console.error('Error fetching payments:', err);
+    res.status(500).json({ msg: 'Error fetching payments' });
+  }
 };
 
 export default {

@@ -5,10 +5,12 @@ import axios from 'axios';
 const getBaseURL = () => {
   if (typeof window !== 'undefined') {
     // Running in browser (frontend)
-    return (
-      process.env.REACT_APP_API_BASE_URL ||
-      'http://localhost:5001/api/v1/invoices'
-    );
+    let baseUrl =
+      process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/api/v1/invoices';
+    if (!baseUrl.endsWith('/api/v1/invoices')) {
+      baseUrl = baseUrl.replace(/\/$/, '') + '/api/v1/invoices';
+    }
+    return baseUrl;
   } else {
     // Running in Node.js (backend)
     return (
