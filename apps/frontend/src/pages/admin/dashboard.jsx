@@ -1434,12 +1434,6 @@ const Dashboard = () => {
           </button>
           <button
             className="btn btn-secondary"
-            onClick={() => navigate('/admin/clients')}
-          >
-            <FaUsers /> Client Management
-          </button>
-          <button
-            className="btn btn-secondary"
             onClick={() => navigate('/schedule-meeting')}
           >
             <FaCalendarAlt /> Schedule
