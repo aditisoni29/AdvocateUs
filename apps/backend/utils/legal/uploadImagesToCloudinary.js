@@ -7,6 +7,7 @@ import ApiError from '../utils/ApiError.js';
 import { ApiResponse } from '../utils/ApiRsponse.js';
 import Image from '../models/Image.models.js';
 import connectDB from '../db/index.js';
+import { verifyImageFile } from './verifyImageFile.js';
 
 // dotenv.config();
 
@@ -183,6 +184,12 @@ const uploadImageToCloudinary = async (imagePath, product) => {
   try {
     console.log(`🚀 Uploading ${product.fileName} to Cloudinary...`);
 
+    const verification = verifyImageFile(imagePath, { maxBytes: 10 * 1024 * 1024 });
+    if (!verification.ok) {
+      console.warn(`⛔ Skipping ${product.fileName}: ${verification.reason}`);
+      return null;
+    }
+
     const result = await cloudinary.uploader.upload(imagePath, {
       resource_type: 'image',
       folder: 'images',
@@ -256,7 +263,9 @@ export const uploadAllImages = async () => {
 
       const filePath = path.join(IMAGE_FOLDER, file);
       const imageUrl = await uploadImageToCloudinary(filePath, product);
-      uploadedImages.push(imageUrl);
+      if (imageUrl) {
+        uploadedImages.push(imageUrl);
+      }
 
       // 🗑️ Delete local file after upload
       fs.unlinkSync(filePath);
