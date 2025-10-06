@@ -532,19 +532,28 @@ const MyCasesPage = () => {
           <div className="my-cases-analytics">
             <div className="analytics-card">
               <div className="analytics-number active">
-                {cases.filter((c) => c.status === 'Active').length}
+                {cases.filter((c) => {
+                  const s = (c.status || '').toLowerCase();
+                  return s === 'active' || s === 'in progress' || s === 'open';
+                }).length}
               </div>
               <div className="analytics-label">Active Cases</div>
             </div>
             <div className="analytics-card">
               <div className="analytics-number pending">
-                {cases.filter((c) => c.status === 'Pending').length}
+                {cases.filter((c) => {
+                  const s = (c.status || '').toLowerCase();
+                  return s === 'pending' || s === 'awaiting' || s === 'new';
+                }).length}
               </div>
               <div className="analytics-label">Pending Cases</div>
             </div>
             <div className="analytics-card">
               <div className="analytics-number closed">
-                {cases.filter((c) => c.status === 'Closed').length}
+                {cases.filter((c) => {
+                  const s = (c.status || '').toLowerCase();
+                  return s === 'closed' || s === 'completed' || s === 'resolved';
+                }).length}
               </div>
               <div className="analytics-label">Closed Cases</div>
             </div>
