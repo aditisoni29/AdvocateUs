@@ -294,18 +294,12 @@ function SignupLawFirmStep3({
             </div>
           </div>
 
-          {/* Submit buttons remain the same */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginTop: 16,
-            }}
-          >
+          <div style={{ display: 'flex', gap: '12px', marginTop: 16 }}>
             <button
               type="button"
-              className="btn btn-secondary btn-large"
               onClick={onBack}
+              className="btn btn-secondary btn-small"
+              style={{ flex: 1 }}
               disabled={isSubmitting}
             >
               Back
@@ -313,16 +307,10 @@ function SignupLawFirmStep3({
             <button
               type="submit"
               className="btn btn-primary btn-large"
+              style={{ flex: 2 }}
               disabled={isSubmitting}
             >
-              {isSubmitting ? (
-                <span>
-                  Creating Account...
-                  {/* Optional: Add a loading spinner here */}
-                </span>
-              ) : (
-                'Complete Registration'
-              )}
+              {isSubmitting ? 'Creating Account...' : 'Complete Registration'}
             </button>
           </div>
         </form>

@@ -218,12 +218,12 @@ const SignupLawFirmStep2 = ({
             marginTop: 20,
           }}
         >
-          <button type="button" onClick={onBack} className="btn btn-secondary">
+          <button type="button" onClick={onBack} className="btn btn-secondary btn-small">
             Back
           </button>
           <button
             type="submit"
-            className="btn btn-primary btn-large"
+            className="btn btn-primary btn-medium"
             disabled={isSubmitting}
           >
             {isSubmitting ? 'Validating...' : 'Next'}

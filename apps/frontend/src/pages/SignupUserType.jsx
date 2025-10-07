@@ -47,7 +47,6 @@ const SignupUserType = () => {
       console.log('Google OAuth success for role:', selectedRole);
       console.log('Credential:', credentialResponse.credential);
 
-      // Use the configured api instance instead of direct fetch
       const response = await api.post('/v1/auth/google', {
         credential: credentialResponse.credential,
         role: selectedRole,
@@ -57,7 +56,6 @@ const SignupUserType = () => {
 
       if (response.status === 200) {
         if (selectedRole === 'client') {
-          // Client: Direct navigation, no extra forms
           const token = data.accessToken || data.token;
           const user = data.user;
 
@@ -66,11 +64,10 @@ const SignupUserType = () => {
           }
           navigate('/dashboard');
         } else {
-          // Lawyer/Firm: Show Step 2 form
           navigate(`/signup/${selectedRole}/step2`, {
             state: {
-              googleData: data.googleData, // Pre-fill name, email
-              userId: data.userId, // To link the Step 2 data
+              googleData: data.googleData,
+              userId: data.userId,
             },
           });
         }
@@ -92,25 +89,6 @@ const SignupUserType = () => {
     alert('Google signup failed. Please try again.');
     setIsGoogleLoading(false);
   };
-
-  const cardStyle = (selected) => ({
-    padding: '1.5rem',
-    border: `2px solid ${selected ? '#2563eb' : '#e5e7eb'}`,
-    borderRadius: 12,
-    cursor: 'pointer',
-    background: selected ? '#f4f8ff' : '#fff',
-    color: selected ? '#2563eb' : '#374151',
-    fontWeight: selected ? 600 : 500,
-    boxShadow: selected
-      ? '0 4px 12px rgba(37, 99, 235, 0.15)'
-      : '0 2px 4px rgba(0, 0, 0, 0.1)',
-    transition: 'all 0.2s ease',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    textAlign: 'center',
-    minHeight: 160,
-  });
 
   return (
     <div className="signup-split-container">
@@ -135,18 +113,13 @@ const SignupUserType = () => {
             legal ecosystem.
           </p>
 
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1rem',
-              marginBottom: 24,
-            }}
-          >
+          <div className="account-type-cards">
             {accountTypes.map((type) => (
               <div
                 key={type.value}
-                style={cardStyle(selectedRole === type.value)}
+                className={`account-type-card ${
+                  selectedRole === type.value ? 'selected' : ''
+                }`}
                 onClick={() => handleTypeSelection(type.value)}
                 onKeyDown={(e) =>
                   e.key === 'Enter' && handleTypeSelection(type.value)
@@ -155,30 +128,20 @@ const SignupUserType = () => {
                 role="button"
                 aria-pressed={selectedRole === type.value}
               >
-                <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>
-                  {type.icon}
-                </div>
-                <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.1rem' }}>
-                  {type.label}
-                </h3>
-                <p style={{ margin: 0, fontSize: '0.9rem', opacity: 0.8 }}>
-                  {type.description}
-                </p>
+                <div className="account-type-icon">{type.icon}</div>
+                <h3 className="account-type-label">{type.label}</h3>
+                <p className="account-type-description">{type.description}</p>
               </div>
             ))}
           </div>
 
-          {/* Google OAuth Button - Only show if role is selected */}
-          {/* Removed Google OAuth button and related logic as per new workflow */}
           {selectedRole && (
             <div style={{ marginBottom: 24 }}>
-              <div style={{ textAlign: 'center', marginBottom: 16 }}>
-                <span style={{ color: '#64748b', fontSize: '14px' }}></span>
-              </div>
               <button
                 onClick={() => navigate(`/signup/${selectedRole}`)}
-                className="btn btn-primary btn-large"
+                className="btn btn-primary btn-medium"
                 style={{ width: '100%' }}
+                disabled={isGoogleLoading}
               >
                 Continue Your Registration
               </button>

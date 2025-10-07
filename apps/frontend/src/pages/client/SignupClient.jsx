@@ -1,3 +1,4 @@
+// src/pages/client/SignupClient.jsx
 import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import PhoneInput from 'react-phone-number-input';
@@ -495,7 +496,7 @@ const SignupClient = ({ googlePrefill }) => {
         cases with confidence.
       </p>
 
-      <form onSubmit={handleSubmit} className="signup-form-main">
+      <form onSubmit={handleSubmit} className="signup-form-main" noValidate>
         {/* General Error Display */}
         {(globalError || errorRef.current || generalError) && (
           <div
@@ -518,7 +519,9 @@ const SignupClient = ({ googlePrefill }) => {
 
         <label className="signup-label-main">Full Name</label>
         <input
-          className={`signup-input-main ${errors.fullName ? 'signup-input-error' : ''}`}
+          className={`signup-input-main ${
+            errors.fullName ? 'signup-input-error' : ''
+          }`}
           type="text"
           name="fullName"
           value={formData.fullName}
@@ -542,9 +545,11 @@ const SignupClient = ({ googlePrefill }) => {
         )}
 
         <label className="signup-label-main">Email</label>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="verification-input-group">
           <input
-            className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
+            className={`signup-input-main ${
+              errors.email ? 'signup-input-error' : ''
+            }`}
             type="email"
             name="email"
             value={formData.email}
@@ -552,7 +557,6 @@ const SignupClient = ({ googlePrefill }) => {
             onBlur={handleBlur}
             required
             placeholder="you@email.com"
-            style={{ flex: 1 }}
             disabled={emailVerificationStep === 'verified'}
           />
           {emailVerificationStep !== 'verified' && (
@@ -561,15 +565,6 @@ const SignupClient = ({ googlePrefill }) => {
               onClick={sendEmailOtp}
               disabled={!formData.email || isSendingEmailOtp}
               className="verification-button"
-              style={{
-                padding: '6px 12px',
-                backgroundColor: '#4f46e5',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-                cursor: 'pointer',
-                fontSize: 13,
-              }}
             >
               {isSendingEmailOtp ? 'Sending...' : 'Verify Email'}
             </button>
@@ -615,36 +610,20 @@ const SignupClient = ({ googlePrefill }) => {
               onClick={verifyEmailOtp}
               disabled={!emailOtp || isVerifyingEmailOtp}
               className="verification-button"
-              style={{
-                padding: '6px 12px',
-                backgroundColor: '#4f46e5',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-                cursor: 'pointer',
-                fontSize: 13,
-              }}
             >
               {isVerifyingEmailOtp ? 'Verifying...' : 'Verify Code'}
             </button>
           </div>
         )}
         {emailVerificationStep === 'verified' && (
-          <div
-            style={{
-              color: '#10b981',
-              marginTop: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
+          <div className="verification-success">
             <svg
               width="16"
               height="16"
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
+              style={{ marginRight: 6 }}
             >
               <path
                 d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"
@@ -670,54 +649,48 @@ const SignupClient = ({ googlePrefill }) => {
 
         <label className="signup-label-main">Phone</label>
         {verificationStep === 'input' && (
-          <>
-            <PhoneInput
-              international
-              defaultCountry="US"
-              placeholder="+1 555 123 4567"
-              value={formData.phone}
-              onChange={handlePhoneChange}
-              className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
-              onBlur={() => {
-                if (!formData.phone) {
-                  setErrors((prev) => ({
-                    ...prev,
-                    phone: 'Phone number is required',
-                  }));
-                }
-              }}
-            />
-            {errors.phone && (
-              <div
-                className="signup-error-main"
-                style={{
-                  color: '#dc2626',
-                  fontSize: '13px',
-                  marginTop: '4px',
-                  fontWeight: '500',
-                }}
-              >
-                {errors.phone}
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={sendVerificationCode}
-              disabled={!formData.phone || isSendingCode}
-              className="verification-button"
-              style={{
-                marginTop: '10px',
-                padding: '8px 16px',
-                backgroundColor: '#4f46e5',
-                color: 'white',
-                border: 'none',
-                borderRadius: '4px',
-                cursor: 'pointer',
-              }}
-            >
-              {isSendingCode ? 'Sending...' : 'Send Verification Code'}
-            </button>
-          </>
+          <PhoneInput
+            international
+            defaultCountry="US"
+            placeholder="+1 555 123 4567"
+            value={formData.phone}
+            onChange={handlePhoneChange}
+            className={`signup-input-main ${
+              errors.phone ? 'signup-input-error' : ''
+            }`}
+            onBlur={() => {
+              if (!formData.phone) {
+                setErrors((prev) => ({
+                  ...prev,
+                  phone: 'Phone number is required',
+                }));
+              }
+            }}
+          />
+        )}
+        {errors.phone && (
+          <div
+            className="signup-error-main"
+            style={{
+              color: '#dc2626',
+              fontSize: '13px',
+              marginTop: '4px',
+              fontWeight: '500',
+            }}
+          >
+            {errors.phone}
+          </div>
+        )}
+        {verificationStep === 'input' && (
+          <button
+            type="button"
+            onClick={sendVerificationCode}
+            disabled={!formData.phone || isSendingCode}
+            className="verification-button"
+            style={{ marginTop: '10px' }}
+          >
+            {isSendingCode ? 'Sending...' : 'Send Verification Code'}
+          </button>
         )}
 
         {verificationStep === 'verify' && (
@@ -733,20 +706,12 @@ const SignupClient = ({ googlePrefill }) => {
               className="signup-input-main"
               style={{ marginBottom: '10px' }}
             />
-            <div style={{ display: 'flex', gap: '10px' }}>
+            <div className="verification-buttons">
               <button
                 type="button"
                 onClick={verifyPhoneNumber}
                 disabled={!verificationCode || isVerifying}
                 className="verification-button"
-                style={{
-                  padding: '8px 16px',
-                  backgroundColor: '#4f46e5',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                }}
               >
                 {isVerifying ? 'Verifying...' : 'Verify Code'}
               </button>
@@ -754,15 +719,7 @@ const SignupClient = ({ googlePrefill }) => {
                 type="button"
                 onClick={resendVerificationCode}
                 disabled={isSendingCode}
-                className="verification-button"
-                style={{
-                  padding: '8px 16px',
-                  backgroundColor: '#6366f1',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                }}
+                className="verification-button resend-button"
               >
                 Resend Code
               </button>
@@ -771,21 +728,14 @@ const SignupClient = ({ googlePrefill }) => {
         )}
 
         {verificationStep === 'verified' && (
-          <div
-            style={{
-              color: '#10b981',
-              marginTop: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
+          <div className="verification-success">
             <svg
               width="16"
               height="16"
               viewBox="0 0 24 24"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
+              style={{ marginRight: 6 }}
             >
               <path
                 d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"
@@ -811,9 +761,11 @@ const SignupClient = ({ googlePrefill }) => {
         )}
 
         <label className="signup-label-main">Password</label>
-        <div style={{ position: 'relative' }}>
+        <div className="password-input-wrapper">
           <input
-            className={`signup-input-main ${errors.password ? 'signup-input-error' : ''}`}
+            className={`signup-input-main ${
+              errors.password ? 'signup-input-error' : ''
+            }`}
             type={showPassword ? 'text' : 'password'}
             name="password"
             value={formData.password}
@@ -821,45 +773,25 @@ const SignupClient = ({ googlePrefill }) => {
             onBlur={handleBlur}
             required
             placeholder="Password"
-            style={{ paddingRight: 80 }}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            style={{
-              position: 'absolute',
-              right: 10,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              background: 'none',
-              border: 'none',
-              color: '#2563eb',
-              fontWeight: 600,
-              cursor: 'pointer',
-              fontSize: 14,
-            }}
+            className="show-password-button"
           >
             {showPassword ? 'Hide' : 'Show'}
           </button>
         </div>
         {errors.password && (
-          <div
-            className="signup-error-main"
-            style={{
-              color: '#dc2626',
-              fontSize: '13px',
-              marginTop: '4px',
-              fontWeight: '500',
-            }}
-          >
-            {errors.password}
-          </div>
+          <div className="signup-error-main">{errors.password}</div>
         )}
 
         <label className="signup-label-main">Confirm Password</label>
-        <div style={{ position: 'relative' }}>
+        <div className="password-input-wrapper">
           <input
-            className={`signup-input-main ${errors.confirmPassword ? 'signup-input-error' : ''}`}
+            className={`signup-input-main ${
+              errors.confirmPassword ? 'signup-input-error' : ''
+            }`}
             type={showConfirmPassword ? 'text' : 'password'}
             name="confirmPassword"
             value={formData.confirmPassword}
@@ -867,43 +799,22 @@ const SignupClient = ({ googlePrefill }) => {
             onBlur={handleBlur}
             required
             placeholder="Confirm Password"
-            style={{ paddingRight: 80 }}
           />
           <button
             type="button"
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            style={{
-              position: 'absolute',
-              right: 10,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              background: 'none',
-              border: 'none',
-              color: '#2563eb',
-              fontWeight: 600,
-              cursor: 'pointer',
-              fontSize: 14,
-            }}
+            className="show-password-button"
           >
             {showConfirmPassword ? 'Hide' : 'Show'}
           </button>
         </div>
         {errors.confirmPassword && (
-          <div
-            className="signup-error-main"
-            style={{
-              color: '#dc2626',
-              fontSize: '13px',
-              marginTop: '4px',
-              fontWeight: '500',
-            }}
-          >
-            {errors.confirmPassword}
-          </div>
+          <div className="signup-error-main">{errors.confirmPassword}</div>
         )}
 
         <label className="signup-label-main">ID Proof</label>
         <input
+          className="signup-input-main"
           type="file"
           name="idProof"
           accept="image/*,application/pdf"
@@ -912,7 +823,7 @@ const SignupClient = ({ googlePrefill }) => {
 
         <button
           type="submit"
-          className="btn btn-primary btn-large"
+          className="btn btn-primary btn-medium"
           disabled={isSubmitting}
         >
           {isSubmitting ? 'Creating Account...' : 'Sign Up'}

@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 import FacebookLogin from '../../components/auth/FacebookLogin';
 import GoogleLogin from '../../components/auth/GoogleLogin';
 import { useAuth } from '../../context/client/AuthContext';
@@ -72,6 +74,17 @@ const SignupLawyerStep1 = ({
       setEmailOtp('');
       setEmailVerificationError('');
     }
+  };
+
+  const handlePhoneChange = (value) => {
+    setFormData((prev) => ({
+      ...prev,
+      phone: value,
+    }));
+    setErrors((prev) => ({
+      ...prev,
+      phone: '',
+    }));
   };
 
   const handleBlur = (e) => {
@@ -232,7 +245,7 @@ const SignupLawyerStep1 = ({
 
         <div>
           <label className="signup-label-main">Email</label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="verification-input-group">
             <input
               className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
               type="email"
@@ -242,7 +255,6 @@ const SignupLawyerStep1 = ({
               onBlur={handleBlur}
               required
               placeholder="you@email.com"
-              style={{ flex: 1 }}
               disabled={emailVerificationStep === 'verified'}
             />
             {emailVerificationStep !== 'verified' && (
@@ -251,15 +263,6 @@ const SignupLawyerStep1 = ({
                 onClick={sendEmailOtp}
                 disabled={!formData.email || isSendingEmailOtp}
                 className="verification-button"
-                style={{
-                  padding: '6px 12px',
-                  backgroundColor: '#4f46e5',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: 13,
-                }}
               >
                 {isSendingEmailOtp ? 'Sending...' : 'Verify Email'}
               </button>
@@ -305,36 +308,20 @@ const SignupLawyerStep1 = ({
                 onClick={verifyEmailOtp}
                 disabled={!emailOtp || isVerifyingEmailOtp}
                 className="verification-button"
-                style={{
-                  padding: '6px 12px',
-                  backgroundColor: '#4f46e5',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: 13,
-                }}
               >
                 {isVerifyingEmailOtp ? 'Verifying...' : 'Verify Code'}
               </button>
             </div>
           )}
           {emailVerificationStep === 'verified' && (
-            <div
-              style={{
-                color: '#10b981',
-                marginTop: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
+            <div className="verification-success">
               <svg
                 width="16"
                 height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
+                style={{ marginRight: 6 }}
               >
                 <path
                   d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"
@@ -361,15 +348,21 @@ const SignupLawyerStep1 = ({
 
         <div>
           <label className="signup-label-main">Phone</label>
-          <input
-            className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={handleInputChange}
-            onBlur={handleBlur}
-            required
+          <PhoneInput
+            international
+            defaultCountry="US"
             placeholder="+1 555 123 4567"
+            value={formData.phone}
+            onChange={handlePhoneChange}
+            className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
+            onBlur={() => {
+              if (!formData.phone) {
+                setErrors((prev) => ({
+                  ...prev,
+                  phone: 'Phone number is required',
+                }));
+              }
+            }}
           />
           {errors.phone && (
             <div
@@ -418,7 +411,7 @@ const SignupLawyerStep1 = ({
 
         <div>
           <label className="signup-label-main">Password</label>
-          <div style={{ position: 'relative' }}>
+          <div className="password-input-wrapper">
             <input
               className={`signup-input-main ${errors.password ? 'signup-input-error' : ''}`}
               type={showPassword ? 'text' : 'password'}
@@ -428,23 +421,11 @@ const SignupLawyerStep1 = ({
               onBlur={handleBlur}
               required
               placeholder="Password"
-              style={{ paddingRight: 80 }}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              style={{
-                position: 'absolute',
-                right: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: '#2563eb',
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontSize: 14,
-              }}
+              className="show-password-button"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -456,7 +437,7 @@ const SignupLawyerStep1 = ({
 
         <div>
           <label className="signup-label-main">Confirm Password</label>
-          <div style={{ position: 'relative' }}>
+          <div className="password-input-wrapper">
             <input
               className={`signup-input-main ${errors.confirmPassword ? 'signup-input-error' : ''}`}
               type={showConfirmPassword ? 'text' : 'password'}
@@ -466,23 +447,11 @@ const SignupLawyerStep1 = ({
               onBlur={handleBlur}
               required
               placeholder="Confirm Password"
-              style={{ paddingRight: 80 }}
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              style={{
-                position: 'absolute',
-                right: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: '#2563eb',
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontSize: 14,
-              }}
+              className="show-password-button"
             >
               {showConfirmPassword ? 'Hide' : 'Show'}
             </button>
@@ -494,7 +463,7 @@ const SignupLawyerStep1 = ({
 
         <button
           type="submit"
-          className="btn btn-primary btn-large"
+          className="btn btn-primary btn-medium"
           disabled={isSubmitting}
         >
           {isSubmitting ? 'Processing...' : 'Next Step'}

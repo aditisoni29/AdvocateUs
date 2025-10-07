@@ -438,7 +438,7 @@ const SignupPage = () => {
           <div style={{ marginTop: '24px', textAlign: 'center' }}>
             <button
               type="button"
-              className="btn btn-primary btn-large"
+              className="btn btn-secondary btn-medium"
               style={{ marginRight: '10px' }}
               onClick={handleBackToTypeSelection}
             >
@@ -458,32 +458,99 @@ const SignupPage = () => {
           backgroundImage: "url('/high-angle-man-working-as-lawyer.jpg')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
+          position: 'relative',
         }}
       >
+        {/* Welcome message at the top */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '20px',
+            left: '20px',
+            right: '20px',
+            background: 'rgba(30, 41, 59, 0.85)',
+            color: '#fff',
+            padding: '16px 20px',
+            borderRadius: '12px',
+            textAlign: 'center',
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+          }}
+        >
+          <h2
+            style={{ 
+              color: '#fff', 
+              textShadow: '0 2px 8px rgba(0,0,0,0.5)',
+              fontSize: '1.4rem',
+              fontWeight: '700',
+              margin: '0 0 8px 0',
+              letterSpacing: '-0.5px'
+            }}
+          >
+            Welcome to AdvocateUS
+          </h2>
+          <p
+            style={{ 
+              color: '#e2e8f0', 
+              textShadow: '0 1px 4px rgba(0,0,0,0.5)',
+              fontSize: '0.9rem',
+              margin: '0',
+              lineHeight: '1.4'
+            }}
+          >
+            Your comprehensive legal platform
+          </p>
+        </div>
+
+        {/* Bottom content area */}
         <div
           className="signup-split-overlay"
           style={{
-            background: 'rgba(30, 41, 59, 0.32)',
+            background: 'rgba(30, 41, 59, 0.15)',
             color: '#fff',
             height: '100%',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'center',
+            justifyContent: 'flex-end',
             alignItems: 'center',
             textAlign: 'center',
+            padding: '40px 20px',
           }}
         >
-          <h2
-            style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}
+          <div
+            style={{
+              background: 'rgba(30, 41, 59, 0.8)',
+              padding: '24px 32px',
+              borderRadius: '16px',
+              backdropFilter: 'blur(10px)',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+              maxWidth: '320px',
+            }}
           >
-            Welcome to AdvocateUS Law Firm Portal
-          </h2>
-          <p
-            style={{ color: '#fff', textShadow: '0 2px 8px rgba(0,0,0,0.35)' }}
-          >
-            Register as a client, lawyer, or law firm to access your
-            personalized legal dashboard and services.
-          </p>
+            <h3
+              style={{ 
+                color: '#fff', 
+                textShadow: '0 2px 8px rgba(0,0,0,0.5)',
+                fontSize: '1.2rem',
+                fontWeight: '600',
+                margin: '0 0 12px 0'
+              }}
+            >
+              Join Our Legal Network
+            </h3>
+            <p
+              style={{ 
+                color: '#e2e8f0', 
+                textShadow: '0 1px 4px rgba(0,0,0,0.5)',
+                fontSize: '0.9rem',
+                margin: '0',
+                lineHeight: '1.5'
+              }}
+            >
+              Register as a client, lawyer, or law firm to access your
+              personalized legal dashboard and services.
+            </p>
+          </div>
         </div>
       </div>
     </div>

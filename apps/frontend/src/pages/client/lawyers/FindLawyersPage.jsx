@@ -496,7 +496,7 @@ const FindLawyers = () => {
             <button
               className="filter-toggle px-3 py-2 text-sm font-medium whitespace-nowrap"
               onClick={() => setShowFilters(!showFilters)}
-            >
+            >np
               <FaFilter className="inline mr-1" /> {showFilters ? 'Hide' : 'Filters'}
             </button>
 

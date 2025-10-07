@@ -2,6 +2,8 @@
 
 import axios from 'axios';
 import { useEffect, useState } from 'react';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 import FacebookLogin from '../../components/auth/FacebookLogin';
 import GoogleLogin from '../../components/auth/GoogleLogin';
 import '../../styles/pages/SignupGlobal.css';
@@ -66,6 +68,17 @@ const SignupLawFirmStep1 = ({
       setEmailOtp('');
       setEmailVerificationError('');
     }
+  };
+
+  const handlePhoneChange = (value) => {
+    setFormData((prev) => ({
+      ...prev,
+      phone: value,
+    }));
+    setErrors((prev) => ({
+      ...prev,
+      phone: '',
+    }));
   };
 
   const handleSubmit = (e) => {
@@ -226,10 +239,9 @@ const SignupLawFirmStep1 = ({
           )}
         </div>
 
-        {/* ✅ FIX 3: Fixed Email section - removed duplicate input */}
         <div>
           <label className="signup-label-main">Email</label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="verification-input-group">
             <input
               className={`signup-input-main ${errors.email ? 'signup-input-error' : ''}`}
               type="email"
@@ -237,7 +249,6 @@ const SignupLawFirmStep1 = ({
               value={formData.email}
               onChange={handleInputChange}
               placeholder="you@example.com"
-              style={{ flex: 1 }}
               disabled={emailVerificationStep === 'verified'}
             />
             {emailVerificationStep !== 'verified' && (
@@ -246,21 +257,11 @@ const SignupLawFirmStep1 = ({
                 onClick={sendEmailOtp}
                 disabled={!formData.email || isSendingEmailOtp}
                 className="verification-button"
-                style={{
-                  padding: '6px 12px',
-                  backgroundColor: '#4f46e5',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: 13,
-                }}
               >
                 {isSendingEmailOtp ? 'Sending...' : 'Verify Email'}
               </button>
             )}
           </div>
-          {/* ✅ REMOVED: Duplicate email input field */}
           {errors.email && (
             <div
               className="signup-error-main"
@@ -301,36 +302,20 @@ const SignupLawFirmStep1 = ({
                 onClick={verifyEmailOtp}
                 disabled={!emailOtp || isVerifyingEmailOtp}
                 className="verification-button"
-                style={{
-                  padding: '6px 12px',
-                  backgroundColor: '#4f46e5',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  fontSize: 13,
-                }}
               >
                 {isVerifyingEmailOtp ? 'Verifying...' : 'Verify Code'}
               </button>
             </div>
           )}
           {emailVerificationStep === 'verified' && (
-            <div
-              style={{
-                color: '#10b981',
-                marginTop: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
+            <div className="verification-success">
               <svg
                 width="16"
                 height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
+                style={{ marginRight: 6 }}
               >
                 <path
                   d="M9 16.17L4.83 12L3.41 13.41L9 19L21 7L19.59 5.59L9 16.17Z"
@@ -355,16 +340,23 @@ const SignupLawFirmStep1 = ({
           )}
         </div>
 
-        {/* Phone */}
         <div>
           <label className="signup-label-main">Phone</label>
-          <input
-            className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
-            type="tel"
-            name="phone"
+          <PhoneInput
+            international
+            defaultCountry="US"
+            placeholder="+1 555 123 4567"
             value={formData.phone}
-            onChange={handleInputChange}
-            placeholder="+91 98765 43210"
+            onChange={handlePhoneChange}
+            className={`signup-input-main ${errors.phone ? 'signup-input-error' : ''}`}
+            onBlur={() => {
+              if (!formData.phone) {
+                setErrors((prev) => ({
+                  ...prev,
+                  phone: 'Phone number is required',
+                }));
+              }
+            }}
           />
           {errors.phone && (
             <div
@@ -381,10 +373,9 @@ const SignupLawFirmStep1 = ({
           )}
         </div>
 
-        {/* Password */}
         <div>
           <label className="signup-label-main">Password</label>
-          <div style={{ position: 'relative' }}>
+          <div className="password-input-wrapper">
             <input
               className={`signup-input-main ${errors.password ? 'signup-input-error' : ''}`}
               type={showPassword ? 'text' : 'password'}
@@ -392,22 +383,11 @@ const SignupLawFirmStep1 = ({
               value={formData.password}
               onChange={handleInputChange}
               placeholder="Enter password"
-              style={{ paddingRight: 80 }}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              style={{
-                position: 'absolute',
-                right: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: '#2563eb',
-                cursor: 'pointer',
-                fontWeight: 600,
-              }}
+              className="show-password-button"
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>
@@ -417,10 +397,9 @@ const SignupLawFirmStep1 = ({
           )}
         </div>
 
-        {/* Confirm Password */}
         <div>
           <label className="signup-label-main">Confirm Password</label>
-          <div style={{ position: 'relative' }}>
+          <div className="password-input-wrapper">
             <input
               className={`signup-input-main ${errors.confirmPassword ? 'signup-input-error' : ''}`}
               type={showConfirmPassword ? 'text' : 'password'}
@@ -428,22 +407,11 @@ const SignupLawFirmStep1 = ({
               value={formData.confirmPassword}
               onChange={handleInputChange}
               placeholder="Confirm password"
-              style={{ paddingRight: 80 }}
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              style={{
-                position: 'absolute',
-                right: 10,
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: '#2563eb',
-                cursor: 'pointer',
-                fontWeight: 600,
-              }}
+              className="show-password-button"
             >
               {showConfirmPassword ? 'Hide' : 'Show'}
             </button>
@@ -453,7 +421,7 @@ const SignupLawFirmStep1 = ({
           )}
         </div>
 
-        <button type="submit" className="btn btn-primary btn-large">
+        <button type="submit" className="btn btn-primary btn-medium">
           Next: Firm Details
         </button>
       </form>

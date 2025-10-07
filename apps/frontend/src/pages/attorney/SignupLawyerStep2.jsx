@@ -204,7 +204,7 @@ const SignupLawyerStep2 = ({
             <button
               type="button"
               onClick={onBack}
-              className="btn btn-secondary"
+              className="btn btn-secondary btn-small"
               style={{ flex: 1 }}
               disabled={isSubmitting}
             >
@@ -212,7 +212,7 @@ const SignupLawyerStep2 = ({
             </button>
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn btn-primary btn-large"
               style={{ flex: 2 }}
               disabled={isSubmitting}
             >
