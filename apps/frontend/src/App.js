@@ -123,6 +123,7 @@ const AdminClientManagement = lazy(
 const CaseList = lazy(() => import('./pages/attorney/CaseList'));
 const AttorneyCauseList = lazy(() => import('./pages/attorney/causelist'));
 const ELibrary = lazy(() => import('./pages/attorney/elibrary'));
+const AttorneyDMS = lazy(() => import('./pages/attorney/DMS'));
 const LMD = lazy(() => import('./pages/admin/LMD'));
 const AdminProfile = lazy(() => import('./pages/admin/profile'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
@@ -704,6 +705,18 @@ function App() {
                       >
                         <DashboardLayout>
                           <ELibrary />
+                        </DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/attorney/dms"
+                    element={
+                      <ProtectedRoute
+                        requiredRole={['lawyer', 'attorney', 'employee']}
+                      >
+                        <DashboardLayout>
+                          <AttorneyDMS />
                         </DashboardLayout>
                       </ProtectedRoute>
                     }

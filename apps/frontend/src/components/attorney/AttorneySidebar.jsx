@@ -131,6 +131,7 @@ const AttorneySidebar = ({ isOpen, onToggle }) => {
       items: [
         { label: 'E-Library', icon: <FaBook />, path: '/attorney/elibrary' },
         { label: 'Cause List', icon: <FaGavel />, path: '/attorney/causelist' },
+        { label: 'DMS', icon: <FaFileAlt />, path: '/attorney/dms' },
       ],
     },
     {
