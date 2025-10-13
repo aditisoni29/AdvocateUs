@@ -1,17 +1,16 @@
-// frontend/src/services/api/payment.js
-
-import axios from 'axios';
+// frontend/src/api/client/payment.js
+import api from '../../config/api';
 
 // Create order API
-export const createOrder = async (lawyerId, amount, caseId, clientId) => {
-  const response = await axios.post(
-    'http://localhost:5001/payment/create-order',
+export const createOrder = async (lawyerId, amount, caseId, clientId, paymentMonth) => {
+  const response = await api.post(
+    '/v1/payment/create-order',
     {
       lawyerId,
-      appointmentId: caseId, // correctly pass appointmentId
+      caseId, // backend maps caseId -> appointmentId
       clientId,
       amount,
-      currency: 'INR',
+      paymentMonth,
     }
   );
   return response.data;
@@ -19,6 +18,6 @@ export const createOrder = async (lawyerId, amount, caseId, clientId) => {
 
 // Verify payment API
 export const verifyPayment = async (verificationData) => {
-  const response = await axios.post('/payment/verify', verificationData);
+  const response = await api.post('/v1/payment/verify', verificationData);
   return response.data;
 };

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
-import { loadRazorpay } from '../../utils/razorpay';
-import { createOrder, verifyPayment } from '../../services/api/payment';
+import { loadRazorpay } from '../../utils/client/razorpay';
+import { createOrder, verifyPayment } from '../../../api/client/payment';
 
 const PaymentPage = () => {
   const { appointmentId } = useParams();
@@ -52,6 +52,10 @@ const PaymentPage = () => {
     }
 
     try {
+      const storedUser = localStorage.getItem('userData');
+      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+      const clientId = parsedUser?._id || parsedUser?.id;
+      const paymentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
       const {
         orderId,
         razorpayKey,
@@ -59,7 +63,9 @@ const PaymentPage = () => {
       } = await createOrder(
         appointment.lawyer,
         appointment.fee || 1000,
-        appointmentId
+        appointmentId,
+        clientId,
+        paymentMonth
       );
 
       const options = {
