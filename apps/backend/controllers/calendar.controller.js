@@ -30,8 +30,25 @@ export const generateAuthURL = async (req, res) => {
     redirectUri
   );
   // Allow client to supply JWT in state so we can identify the user on callback
-  const incomingState =
+  let incomingState =
     typeof req.query.state === 'string' ? req.query.state : undefined;
+  // Fallback: if no state provided explicitly, try Authorization bearer or cookie token
+  if (!incomingState) {
+    try {
+      const authHeader = req.headers['authorization'] || req.headers['Authorization'];
+      if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+        incomingState = authHeader.slice('Bearer '.length).trim();
+      }
+    } catch (_) {}
+  }
+  if (!incomingState) {
+    try {
+      const cookieToken = req.cookies?.accessToken || req.cookies?.token;
+      if (typeof cookieToken === 'string' && cookieToken.length > 0) {
+        incomingState = cookieToken;
+      }
+    } catch (_) {}
+  }
   // Optional redirect path to return to (relative path only)
   const redirectParam =
     typeof req.query.redirect === 'string' ? req.query.redirect : undefined;
@@ -91,11 +108,19 @@ export const handleCallback = async (req, res) => {
   if (!code) {
     return res.status(400).json({ error: 'Missing OAuth code' });
   }
-  if (!state) {
-    return res.status(400).json({ error: 'Missing OAuth state' });
+  // state is preferred, but allow fallback to Authorization/cookie for better reliability
+  const headerAuth = req.headers['authorization'] || req.headers['Authorization'];
+  const bearerToken =
+    typeof headerAuth === 'string' && headerAuth.startsWith('Bearer ')
+      ? headerAuth.slice('Bearer '.length).trim()
+      : undefined;
+  const cookieToken = req.cookies?.accessToken || req.cookies?.token;
+  const effectiveState = state || bearerToken || cookieToken;
+  if (!effectiveState) {
+    return res.status(400).json({ error: 'Missing OAuth state or auth token' });
   }
   // Extract optional redirect from state (format: "<jwt>|r=<base64Path>")
-  let stateJwt = String(state);
+  let stateJwt = String(effectiveState);
   let redirectPath;
   const rMarker = '|r=';
   const idx = stateJwt.indexOf(rMarker);
@@ -167,6 +192,19 @@ export const handleCallback = async (req, res) => {
 
   // Redirect back to frontend with success flag
   const front = process.env.FRONTEND_URL || 'http://localhost:3000';
-  const targetPath = redirectPath || '/schedule-meeting';
+  // Prefer explicit redirect from state; otherwise choose sensible defaults per role
+  let targetPath = redirectPath;
+  if (!targetPath) {
+    try {
+      // user is available from earlier lookup
+      if (user?.role === 'firm' || user?.role === 'admin') {
+        targetPath = '/settings';
+      } else {
+        targetPath = '/schedule-meeting';
+      }
+    } catch (_) {
+      targetPath = '/schedule-meeting';
+    }
+  }
   res.redirect(`${front}${targetPath}?calendar=connected`);
 };
