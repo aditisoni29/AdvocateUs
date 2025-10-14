@@ -932,8 +932,6 @@ const Dashboard = React.memo(() => {
   const [selectedDocId, setSelectedDocId] = useState('');
   const [loadingDocs, setLoadingDocs] = useState(true);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
-  const [isClockedIn, setIsClockedIn] = useState(false);
-  const [clockInTime, setClockInTime] = useState(null);
 
   const markAllAsRead = () => {
     try {
@@ -959,10 +957,6 @@ const Dashboard = React.memo(() => {
     }
   };
 
-  const [timeRecords, setTimeRecords] = useState(() => {
-    const saved = localStorage.getItem('timeRecords');
-    return saved ? JSON.parse(saved) : [];
-  });
   const [tasks, setTasks] = useState([]);
   const [tasksLoading, setTasksLoading] = useState(true);
   const [inviteNotifications, setInviteNotifications] = useState([]);
@@ -978,7 +972,6 @@ const Dashboard = React.memo(() => {
 
   // 👇 ADD THESE 3 LINES HERE
   const [employeeId, setEmployeeId] = useState('');
-  const [attendanceMsg, setAttendanceMsg] = useState('');
   const API_BASE = (
     process.env.REACT_APP_API_URL || 'http://localhost:5001'
   ).replace(/\/+$/, '');
@@ -1050,73 +1043,6 @@ const Dashboard = React.memo(() => {
     }
   }, [socket, currentUser?._id]);
 
-  useEffect(() => {
-    const savedIsClockedIn = localStorage.getItem('isClockedIn') === 'true';
-    const savedClockInTime = localStorage.getItem('clockInTime');
-
-    if (savedIsClockedIn && savedClockInTime) {
-      setIsClockedIn(true);
-      setClockInTime(new Date(savedClockInTime));
-      setAttendanceMsg(
-        'Resumed session - Clocked in at ' +
-          new Date(savedClockInTime).toLocaleTimeString()
-      );
-    }
-  }, []);
-
-  const handleClockToggle = () => {
-    const now = new Date();
-
-    if (!isClockedIn) {
-      setClockInTime(now);
-      setIsClockedIn(true);
-      setAttendanceMsg('Clocked in at ' + now.toLocaleTimeString());
-
-      localStorage.setItem('isClockedIn', 'true');
-      localStorage.setItem('clockInTime', now.toISOString());
-
-      // ⬇ Emit online status
-      if (socket && currentUser?._id) {
-        try {
-          socket.emit('lawyerOnline', currentUser._id);
-        } catch (error) {
-          console.error('Error emitting lawyerOnline:', error);
-        }
-      }
-    } else {
-      const clockOutTime = now;
-      const duration = Math.floor(
-        (clockOutTime - new Date(clockInTime)) / 60000
-      );
-
-      const newRecord = {
-        date: new Date(clockInTime).toLocaleDateString(),
-        clockIn: new Date(clockInTime).toLocaleTimeString(),
-        clockOut: clockOutTime.toLocaleTimeString(),
-        totalMinutes: duration,
-      };
-
-      const updatedRecords = [newRecord, ...timeRecords];
-      setTimeRecords(updatedRecords);
-      localStorage.setItem('timeRecords', JSON.stringify(updatedRecords));
-
-      setClockInTime(null);
-      setIsClockedIn(false);
-      setAttendanceMsg('Clocked out at ' + clockOutTime.toLocaleTimeString());
-
-      localStorage.removeItem('isClockedIn');
-      localStorage.removeItem('clockInTime');
-
-      // ⬇ Emit offline status
-      if (socket && currentUser?._id) {
-        try {
-          socket.emit('lawyerOffline', currentUser._id);
-        } catch (error) {
-          console.error('Error emitting lawyerOffline:', error);
-        }
-      }
-    }
-  };
 
   const handleTaskToggle = (taskId, currentStatus) => {
     const token =
