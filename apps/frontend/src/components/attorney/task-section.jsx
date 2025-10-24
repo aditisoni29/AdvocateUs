@@ -98,7 +98,8 @@ const TasksSection = () => {
         );
       } else {
         // Create new task
-        const newTask = await tasksApi.createTask(taskData);
+        const response = await tasksApi.createTask(taskData);
+        const newTask = response.data || response;
         setTasks([...tasks, newTask]);
       }
       setShowModal(false);

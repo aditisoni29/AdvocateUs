@@ -77,6 +77,11 @@ const taskSchema = new mongoose.Schema(
       min: 0,
       default: 0,
     },
+    caseId: {
+      type: String,
+      trim: true,
+      default: null,
+    },
   },
   {
     timestamps: true,

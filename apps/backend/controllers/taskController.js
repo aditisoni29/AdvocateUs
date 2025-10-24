@@ -172,6 +172,7 @@ export const createTask = asyncHandler(async (req, res) => {
     tags,
     notes,
     estimatedHours,
+    caseId,
   } = req.body;
 
   const userId = req.user._id;
@@ -210,6 +211,7 @@ export const createTask = asyncHandler(async (req, res) => {
     tags: tags || [],
     notes: notes || '',
     estimatedHours: estimatedHours || 0,
+    caseId: caseId || null,
   };
 
   const task = new Task(taskData);

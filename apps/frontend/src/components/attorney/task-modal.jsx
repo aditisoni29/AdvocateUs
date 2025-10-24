@@ -61,10 +61,6 @@ const TaskModal = ({ task, onClose, onSave }) => {
       newErrors.title = 'Title is required';
     }
 
-    if (!formData.dueDate) {
-      newErrors.dueDate = 'Due date is required';
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -83,7 +79,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
       // Format date properly before sending to API
       const submissionData = {
         ...formData,
-        dueDate: new Date(formData.dueDate).toISOString(),
+        dueDate: formData.dueDate ? new Date(formData.dueDate).toISOString() : null,
       };
 
       // If caseId is empty string, set to null
@@ -140,18 +136,14 @@ const TaskModal = ({ task, onClose, onSave }) => {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="dueDate">Due Date *</label>
+              <label htmlFor="dueDate">Due Date</label>
               <input
                 type="date"
                 id="dueDate"
                 name="dueDate"
                 value={formData.dueDate}
                 onChange={handleChange}
-                className={errors.dueDate ? 'error' : ''}
               />
-              {errors.dueDate && (
-                <div className="error-message">{errors.dueDate}</div>
-              )}
             </div>
 
             <div className="form-group">

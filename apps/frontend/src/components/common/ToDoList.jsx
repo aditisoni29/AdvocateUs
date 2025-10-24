@@ -80,6 +80,7 @@ const ToDoList = () => {
         title: newTask.title.trim(),
         description: newTask.description.trim(),
         tags: newTask.tags.filter((tag) => tag.trim()),
+        dueDate: newTask.dueDate ? new Date(newTask.dueDate).toISOString() : null,
       };
 
       const response = await taskApi.createTask(taskData);
