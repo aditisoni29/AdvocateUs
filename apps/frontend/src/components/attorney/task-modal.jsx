@@ -12,7 +12,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
     dueDate: '',
     priority: 'medium',
     caseId: '',
-    completed: false,
+    status: 'pending',
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -31,7 +31,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
         dueDate: formattedDate,
         priority: task.priority || 'medium',
         caseId: task.caseId || '',
-        completed: task.completed || false,
+        status: task.status || 'pending',
       });
     }
   }, [task]);
@@ -186,16 +186,19 @@ const TaskModal = ({ task, onClose, onSave }) => {
           </div>
 
           {task && (
-            <div className="form-group checkbox-group">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="completed"
-                  checked={formData.completed}
-                  onChange={handleChange}
-                />
-                Mark as completed
-              </label>
+            <div className="form-group">
+              <label htmlFor="status">Status</label>
+              <select
+                id="status"
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+              >
+                <option value="pending">Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
             </div>
           )}
 

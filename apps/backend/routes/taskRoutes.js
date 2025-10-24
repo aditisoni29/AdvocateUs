@@ -7,6 +7,7 @@ import {
   deleteTask,
   toggleTaskStatus,
   getTaskStats,
+  getPriorityTasks,
 } from '../controllers/taskController.js';
 import {
   verifyJwt,
@@ -25,6 +26,10 @@ router.get('/', getTasks);
 // Get task statistics
 // Access: All authenticated users (filtered by role)
 router.get('/stats', getTaskStats);
+
+// Get priority tasks (for dashboard)
+// Access: All authenticated users (filtered by role)
+router.get('/priority', getPriorityTasks);
 
 // Get a single task by ID
 // Access: Task owner, assigned user, or admin/firm

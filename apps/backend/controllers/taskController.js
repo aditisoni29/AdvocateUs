@@ -388,6 +388,48 @@ export const toggleTaskStatus = asyncHandler(async (req, res) => {
   });
 });
 
+// Get priority tasks for dashboard
+export const getPriorityTasks = asyncHandler(async (req, res) => {
+  const { limit = 5 } = req.query;
+  const userId = req.user._id;
+  const userRole = req.user.role;
+  const firmId =
+    req.user.firmId || (req.user.role === 'firm' ? req.user._id : null);
+
+  // Build query based on user role
+  let query = {};
+  if (userRole === 'firm') {
+    query = firmId ? { firmId } : {};
+  } else if (userRole !== 'admin') {
+    query = {
+      $and: [
+        firmId ? { firmId } : {},
+        { $or: [{ assignedTo: userId }, { createdBy: userId }] },
+      ].filter(Boolean),
+    };
+  }
+
+  // Get priority tasks (high priority, not completed, due soon)
+  const priorityTasks = await Task.find({
+    ...query,
+    status: { $ne: 'completed' },
+    $or: [
+      { priority: 'urgent' },
+      { priority: 'high' },
+      { dueDate: { $lte: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) } }, // Due within 7 days
+    ],
+  })
+    .populate('assignedTo', 'email role', null, { strictPopulate: false })
+    .populate('createdBy', 'email role', null, { strictPopulate: false })
+    .sort({ priority: -1, dueDate: 1 }) // Sort by priority (urgent first) then due date
+    .limit(parseInt(limit));
+
+  res.json({
+    success: true,
+    data: priorityTasks,
+  });
+});
+
 // Get task statistics
 export const getTaskStats = asyncHandler(async (req, res) => {
   const userId = req.user._id;

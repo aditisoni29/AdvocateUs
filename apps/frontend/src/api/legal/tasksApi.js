@@ -121,7 +121,7 @@ const tasksApi = {
           },
         }
       );
-      return response.data;
+      return response.data.data; // Return the data array directly
     } catch (error) {
       console.error('Error fetching priority tasks:', error);
       throw error;

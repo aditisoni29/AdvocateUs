@@ -12,7 +12,7 @@ const TaskModal = ({ task, onClose, onSave }) => {
     dueDate: '',
     priority: 'medium',
     caseId: '',
-    completed: false,
+    status: 'pending',
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);

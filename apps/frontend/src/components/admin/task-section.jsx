@@ -23,7 +23,7 @@ const TasksSection = () => {
   // Calculate progress when tasks change
   useEffect(() => {
     if (tasks.length > 0) {
-      const completedTasks = tasks.filter((task) => task.completed).length;
+      const completedTasks = tasks.filter((task) => task.status === 'completed').length;
       const calculatedProgress = Math.round(
         (completedTasks / tasks.length) * 100
       );
@@ -49,12 +49,12 @@ const TasksSection = () => {
   };
 
   // Toggle task completion
-  const toggleTaskCompletion = async (taskId, isCompleted) => {
+  const toggleTaskCompletion = async (taskId, currentStatus) => {
     try {
-      await tasksApi.toggleTaskCompletion(taskId, !isCompleted);
+      await tasksApi.toggleTaskCompletion(taskId, currentStatus !== 'completed');
       setTasks(
         tasks.map((task) =>
-          task._id === taskId ? { ...task, completed: !isCompleted } : task
+          task._id === taskId ? { ...task, status: currentStatus === 'completed' ? 'pending' : 'completed' } : task
         )
       );
     } catch (err) {
@@ -181,15 +181,15 @@ const TasksSection = () => {
                     <input
                       type="checkbox"
                       id={`task-${task._id}`}
-                      checked={task.completed}
+                      checked={task.status === 'completed'}
                       onChange={() =>
-                        toggleTaskCompletion(task._id, task.completed)
+                        toggleTaskCompletion(task._id, task.status)
                       }
                     />
                     <label htmlFor={`task-${task._id}`}>
                       <span className="task-title">{task.title}</span>
                       <span className="task-due">
-                        {task.completed
+                        {task.status === 'completed'
                           ? 'Completed'
                           : formatDueDate(task.dueDate)}
                       </span>
