@@ -460,13 +460,6 @@ export const getTaskStats = asyncHandler(async (req, res) => {
     },
   ]);
 
-  // Get overdue tasks count
-  const overdueCount = await Task.countDocuments({
-    ...query,
-    dueDate: { $lt: new Date() },
-    status: { $ne: 'completed' },
-  });
-
   // Get tasks due today
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -489,7 +482,6 @@ export const getTaskStats = asyncHandler(async (req, res) => {
     success: true,
     data: {
       statusStats,
-      overdueCount,
       dueTodayCount,
     },
   });

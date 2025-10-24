@@ -224,18 +224,6 @@ const ToDoList = () => {
     }
   };
 
-  // Check if task is overdue
-  const isOverdue = (task) => {
-    if (!task.dueDate || task.status === 'completed') return false;
-    try {
-      const dueDate = new Date(task.dueDate);
-      const now = new Date();
-      return dueDate < now;
-    } catch (error) {
-      console.error('Error checking overdue status:', error);
-      return false;
-    }
-  };
 
   if (loading) {
     return (
@@ -479,15 +467,13 @@ const ToDoList = () => {
               className={`bg-white rounded-lg shadow-md p-6 border-l-4 ${
                 task.status === 'completed'
                   ? 'border-green-500 opacity-75'
-                  : isOverdue(task)
-                    ? 'border-red-500'
-                    : task.priority === 'urgent'
-                      ? 'border-red-400'
-                      : task.priority === 'high'
-                        ? 'border-orange-400'
-                        : task.priority === 'medium'
-                          ? 'border-yellow-400'
-                          : 'border-green-400'
+                  : task.priority === 'urgent'
+                    ? 'border-red-400'
+                    : task.priority === 'high'
+                      ? 'border-orange-400'
+                      : task.priority === 'medium'
+                        ? 'border-yellow-400'
+                        : 'border-green-400'
               }`}
             >
               <div className="flex items-start justify-between">
@@ -525,13 +511,6 @@ const ToDoList = () => {
                     >
                       {task.status}
                     </span>
-
-                    {isOverdue(task) && (
-                      <FaExclamationTriangle
-                        className="text-red-500"
-                        title="Overdue"
-                      />
-                    )}
                   </div>
 
                   {task.description && (

@@ -257,12 +257,7 @@ const ToDoList = () => {
     }
   };
 
-  const isOverdue = (dueDate, status) => {
-    return status !== 'completed' && new Date(dueDate) < new Date();
-  };
-
   const getStatusBorderColor = (task) => {
-    if (isOverdue(task.dueDate, task.status)) return '#dc2626'; // red
     if (task.status === 'completed') return '#22c55e'; // green
     return '#2563eb'; // blue for pending, in-progress
   };
@@ -690,13 +685,6 @@ const ToDoList = () => {
       flexShrink: 0,
       marginTop: 4,
     }),
-    overdueIcon: {
-      fontSize: 14,
-      color: '#dc2626',
-      marginLeft: 8,
-      flexShrink: 0,
-      marginTop: 4,
-    },
     descriptionText: {
       color: '#4b5563',
       marginTop: 4,
@@ -1012,12 +1000,6 @@ const ToDoList = () => {
             </div>
             <div style={styles.summaryLabel}>Completed</div>
           </div>
-          <div>
-            <div style={styles.summaryNumber('#dc2626')}>
-              {tasks.filter((t) => isOverdue(t.dueDate, t.status)).length}
-            </div>
-            <div style={styles.summaryLabel}>Overdue</div>
-          </div>
         </div>
       </div>
 
@@ -1306,12 +1288,6 @@ const ToDoList = () => {
                                 getPriorityColor(task.priority)
                               )}
                             />
-                            {isOverdue(task.dueDate, task.status) && (
-                              <FaExclamationTriangle
-                                style={styles.overdueIcon}
-                                title="Task is overdue"
-                              />
-                            )}
                           </div>
 
                           {task.description && (
@@ -1323,13 +1299,7 @@ const ToDoList = () => {
                           <div style={styles.taskInfoRow}>
                             <div style={styles.taskInfoItem}>
                               <FaCalendarAlt />
-                              <span
-                                style={
-                                  isOverdue(task.dueDate, task.status)
-                                    ? { color: '#dc2626', fontWeight: '600' }
-                                    : {}
-                                }
-                              >
+                              <span>
                                 Due:{' '}
                                 {task.dueDate
                                   ? new Date(task.dueDate).toLocaleDateString()

@@ -66,7 +66,6 @@ apps/frontend/src/
 
 ### Virtual Fields
 
-- `isOverdue`: Boolean - Checks if task is overdue
 - `daysUntilDue`: Number - Days until due date
 
 ### Indexes
@@ -158,7 +157,6 @@ All endpoints require JWT authentication via `verifyJwt` middleware.
 - **Sorting**: Sort by any field in ascending/descending order
 - **Pagination**: Efficient pagination for large datasets
 - **Statistics**: Get task statistics and analytics
-- **Overdue Detection**: Automatic overdue task identification
 
 ### 📱 Frontend Integration
 

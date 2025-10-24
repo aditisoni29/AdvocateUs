@@ -85,12 +85,6 @@ const taskSchema = new mongoose.Schema(
   }
 );
 
-// Virtual for checking if task is overdue
-taskSchema.virtual('isOverdue').get(function () {
-  if (!this.dueDate || this.status === 'completed') return false;
-  return new Date() > this.dueDate;
-});
-
 // Virtual for days until due
 taskSchema.virtual('daysUntilDue').get(function () {
   if (!this.dueDate) return null;

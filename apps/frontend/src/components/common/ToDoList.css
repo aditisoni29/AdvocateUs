@@ -213,9 +213,6 @@
   opacity: 0.75;
 }
 
-.todo-item.overdue {
-  border-left-color: #ef4444;
-}
 
 .todo-item.urgent {
   border-left-color: #f97316;
