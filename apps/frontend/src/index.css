@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import centralized spacing utilities */
+@import './styles/spacing.css';
+
 body {
   margin: 0;
   font-family:
@@ -15,3 +18,4 @@ code {
   font-family:
     source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
+

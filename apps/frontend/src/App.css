@@ -20,6 +20,34 @@
   --shadow-md: 0 8px 16px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
   --transition: all 0.3s ease;
+  
+  /* Standardized Spacing System (8px grid) */
+  --spacing-0: 0;
+  --spacing-1: 0.5rem;   /* 8px */
+  --spacing-2: 1rem;     /* 16px */
+  --spacing-3: 1.5rem;   /* 24px */
+  --spacing-4: 2rem;     /* 32px */
+  --spacing-5: 2.5rem;   /* 40px */
+  --spacing-6: 3rem;     /* 48px */
+  --spacing-8: 4rem;     /* 64px */
+  --spacing-10: 5rem;    /* 80px */
+  --spacing-12: 6rem;    /* 96px */
+  
+  /* Section spacing */
+  --section-padding-sm: 3rem 1.5rem;
+  --section-padding-md: 4rem 2rem;
+  --section-padding-lg: 6rem 2rem;
+  
+  /* Container max-widths */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1200px;
+  
+  /* Card spacing */
+  --card-padding: 1.5rem;
+  --card-padding-lg: 2rem;
+  --card-margin: 1.5rem;
 }
 
 * {

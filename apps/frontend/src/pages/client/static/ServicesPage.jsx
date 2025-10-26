@@ -43,8 +43,8 @@ const ServicesPage = () => {
 
         {/* Main Services Grid */}
         <div className="dashboard-page">
-          <div className="dashboard-header">
-            <h1>Our Legal Services</h1>
+          <div className="section-header">
+            <h2>Our Legal Services</h2>
             <p>
               Choose from our comprehensive range of legal services designed to
               meet all your legal needs
