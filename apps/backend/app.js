@@ -31,23 +31,16 @@ import CalendarEvent from './models/client/CalendarEvent.js';
 import Notification from './models/legal/Notification.js';
 import socketRcsHandler from './services/legal/socketRcsHandler.js';
 import onlineLawyers from './utils/legal/onlineLawyers.js';
+import { metricsMiddleware, metricsRouter } from './metrics.js';
 
 // ---- Routes ----
-import appointmentRoutesV1 from './routes/appointmentRoutes.js';
-import availabilityRoutesV1 from './routes/appointmentRoutes.js';
-import meetingRoutes from './routes/legal/meeting.routes.js';
-import authRoutesV1 from './routes/auth.js';
-import calendarRoutesV1 from './routes/calendarEventRoutes.js';
-import causeListRoutes from './routes/causelistRoutes.js';
-import onlyclientroute from './routes/client/clientRoutes.js';
-import invoiceRoutesV1 from './routes/invoice.js';
 import lawyerRoutesV1 from './routes/legal/Lawyer.js';
+import authRoutesV1 from './routes/auth.js';
 import attachmentRoutes from './routes/legal/attachmentRoutes.js';
-import attorneyRequestsRouter from './routes/legal/attorneyRequests.js';
-import CartRouter from './routes/legal/cart.router.js';
-import caseRoutes from './routes/legal/caseRoutes.js';
-app.use('/api/v1/meeting', meetingRoutes);
+import appointmentRoutesV1 from './routes/appointmentRoutes.js';
+import invoiceRoutesV1 from './routes/invoice.js';
 import clientDocumentRoutes from './routes/legal/clientDocuments.js';
+import calendarRoutesV1 from './routes/calendar.routes.js';
 import clientRoutes from './routes/legal/clientRoutes.js';
 import compressRouter from './routes/legal/compress.route.js';
 import convertRouter from './routes/legal/convert.routes.js';
@@ -66,32 +59,6 @@ import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
 
-import inviteemployeeRoutes from './routes/inviteemployeeRoutes.js';
-import chatRoutes from './routes/legal/chat.routes.js';
-import messageRoutes from './routes/legal/messageRoutes.js';
-import taskRoutes from './routes/taskRoutes.js';
-import supportRoutes from './routes/supportRoutes.js';
-import feedbackRoutes from './routes/feedbackRoutes.js';
-
-// Client routes
-import appointments from './routes/appointmentRoutes.js';
-import calendarOAuthRoutes from './routes/calendar.routes.js';
-import calendarEventRoutes from './routes/calendarEventRoutes.js';
-import authRoutes from './routes/client/authRoutes.js';
-import coeditRouter from './routes/client/coedit.js';
-import documentsRouter from './routes/client/documents.js';
-import foldersRouter from './routes/client/folders.js';
-import lawyers from './routes/client/lawyerRoutes.js';
-import notificationsRouter from './routes/client/notifications.js';
-import rulesRouter from './routes/client/rules.js';
-import shareableLinks from './routes/client/ShareableLinks.js';
-import invoiceRoutes from './routes/invoice.js';
-
-// Other
-import phoneVerificationRoutes from './routes/phoneVerificationRoutes.js';
-import { metricsMiddleware, metricsRouter } from './metrics.js';
-
-// ---- App Initialization ----
 const app = express();
 const PORT = process.env.PORT || 5001;
 
@@ -207,7 +174,7 @@ const io = new SocketServer(server, {
   path: '/socket.io',
 });
 
-// ... (Socket middleware & events unchanged)
+// Socket middleware & events
 io.use(async (socket, next) => {
   console.log('🔍 Socket connection attempt - socket.id:', socket.id);
   console.log('🔍 Socket handshake auth:', socket.handshake.auth);
@@ -295,6 +262,7 @@ app.use((req, res, next) => {
 
 const socketToLawyer = new Map();
 const socketToEmployee = new Map();
+
 io.on('connection', (socket) => {
   console.log('✅ Socket connected:', socket.id);
   console.log('🔍 Socket user:', socket.user);
@@ -321,7 +289,7 @@ io.on('connection', (socket) => {
   socket.on('employeeOnline', (employeeId) => {
     console.log('🔍 employeeOnline event received:', employeeId);
     if (employeeId) {
-      onlineLawyers.add(employeeId); // Reuse the same Set for employees
+      onlineLawyers.add(employeeId);
       socketToEmployee.set(socket.id, employeeId);
       console.log('✅ Employee marked as online:', employeeId);
       io.emit('employeeStatusChanged', { employeeId, status: 'online' });
@@ -330,7 +298,7 @@ io.on('connection', (socket) => {
 
   socket.on('employeeOffline', (employeeId) => {
     if (employeeId) {
-      onlineLawyers.delete(employeeId); // Reuse the same Set for employees
+      onlineLawyers.delete(employeeId);
       for (const [sid, eid] of socketToEmployee.entries()) {
         if (eid === employeeId) socketToEmployee.delete(sid);
       }
@@ -451,7 +419,7 @@ async function runReminderSweep() {
 
 setInterval(runReminderSweep, 60 * 1000);
 
-// ---- Routes ----
+// ---- API Routes ----
 app.use('/api/v1/calendar', calendarRoutesV1);
 app.use('/api/v1/client-docs', clientDocumentRoutes);
 app.use('/api/v1/clients', clientRoutes);
@@ -469,43 +437,18 @@ app.use('/api/v1/documents/version', versionRoutes);
 app.use('/api/v1/appointments', appointmentRoutesV1);
 app.use('/api/v1/attachments', attachmentRoutes);
 app.use('/api/v1/auth', authRoutesV1);
+app.use('/api/auth', authRoutesV1);
 app.use('/api/v1/lawyers', lawyerRoutesV1);
-app.use('/api/v1/causelists', causeListRoutes);
-app.use('/api/v1/cases', caseRoutes);
-app.use('/api/v1/cart', CartRouter);
 app.use('/api/v1/payment', paymentRoutesV1);
 app.use('/api/v1/time', timeRoutes);
-app.use('/api/v1/availability', availabilityRoutesV1);
 app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use('/api/v1/lawfirms', lawFirmRoutes);
 app.use('/api/v1', firmStatsRoutes);
 app.use('/api/v1/employees', employeeRoutes);
-app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/users', userRoutes);
-app.use('/api/v1/messages', messageRoutes);
-app.use('/api/v1/tasks', taskRoutes);
-app.use('/api/v1', inviteemployeeRoutes);
-app.use('/api/v1/attorney', attorneyRequestsRouter);
-app.use('/api/phone', phoneVerificationRoutes);
-app.use('/api/support', supportRoutes);
-app.use('/api/feedback', feedbackRoutes);
 
-// Client routes
+// Static file serving
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
-app.use('/api/invoices', invoiceRoutes);
-app.use('/api/clients', onlyclientroute);
-app.use('/api/auth', authRoutes);
-app.use('/api/appointments', appointments);
-app.use('/api/lawyers', lawyers);
-app.use('/api/calendarevent', calendarEventRoutes);
-app.use('/api/documents', documentsRouter);
-app.use('/api/folders', foldersRouter);
-app.use('/api/notifications', notificationsRouter);
-app.use('/api/rules', rulesRouter);
-app.use('/api', shareableLinks);
-// Mount Google Calendar OAuth handshake
-app.use('/api/calendar', calendarOAuthRoutes);
-app.use('/api/documents/coedit', coeditRouter);
 
 // Chatbot route
 app.post('/api/chatbot/query', async (req, res) => {
@@ -535,7 +478,7 @@ app.post('/api/chatbot/query', async (req, res) => {
   }
 });
 
-// Serve frontend
+// Serve frontend in production
 if (process.env.NODE_ENV === 'production') {
   const frontendPath = path.join(process.cwd(), 'frontend', 'build');
   app.use(express.static(frontendPath));

@@ -7,7 +7,7 @@ import {
   getAppointmentsForLawyer,
   updateAppointmentStatus,
 } from '../controllers/appointmentController.js';
-import { bookAppointment } from '../controllers/client/lawyerController.js';
+import { bookAppointment } from '../controllers/appointmentController.js';
 import {
   getAvailability,
   setAvailability,
@@ -47,9 +47,9 @@ router.post(
   setAvailability
 );
 
+
 // Clients can book a new appointment
-//
-// router.post("/book", bookAppointment);
+router.post("/book", bookAppointment);
 
 // // Check availability
 // router.get("/availability/:lawyerId", getAvailability);

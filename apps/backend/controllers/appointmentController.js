@@ -68,80 +68,102 @@ export const getAppointmentById = async (req, res) => {
   }
 };
 
-// export const bookAppointment = async (req, res) => {
-//   try {
-//     const { lawyer_id, date, slot, type, notes } = req.body;
-//     const client_id = req.user?._id;
 
-//     if (!lawyer_id || !date || !slot) {
-//       return res.status(400).json({ error: "Lawyer, date and slot are required" });
-//     }
+export const bookAppointment = async (req, res) => {
+  try {
+    const { lawyer_id, date, slot, type, notes } = req.body;
+    const client_id = req.user?._id;
 
-//     // Build slotKey
-//     let slotKey;
-//     if (slot.includes("|")) {
-//       // Already in "HH:mm|mode"
-//       slotKey = slot;
-//     } else {
-//       // Combine with type (fallback to "in-person")
-//       slotKey = `${slot}|${type || "in-person"}`;
-//     }
+    if (!lawyer_id || !date || !slot) {
+      return res.status(400).json({ error: "Lawyer, date and slot are required" });
+    }
 
-//     // Split into time and mode
-//     const [time, mode] = slotKey.split("|");
-//     if (!time || !mode) {
-//       return res.status(400).json({ error: "Invalid slot format. Expected 'HH:mm|mode'" });
-//     }
+    // Build slotKey
+    let slotKey;
+    if (slot.includes("|")) {
+      // Already in "HH:mm|mode"
+      slotKey = slot;
+    } else {
+      // Combine with type (fallback to "in-person")
+      slotKey = `${slot}|${type || "in-person"}`;
+    }
 
-//     // Load lawyer
-//     const lawyer = await User.findById(lawyer_id);
-//     if (!lawyer) {
-//       return res.status(404).json({ error: "Lawyer not found" });
-//     }
+    // Split into time and mode
+    const [time, mode] = slotKey.split("|");
+    if (!time || !mode) {
+      return res.status(400).json({ error: "Invalid slot format. Expected 'HH:mm|mode'" });
+    }
 
-//     // Build datetimes
-//     const startDt = makeDateTime(date, time, lawyer.timezone);
-//     const endDt = dayjs(startDt).add(30, "minute").toDate();
+    // Load lawyer
+    const lawyer = await User.findById(lawyer_id);
+    if (!lawyer) {
+      return res.status(404).json({ error: "Lawyer not found" });
+    }
 
-//     // Validate availability
-//     const dayOfWeek = dayjs(startDt).day();
-//     const availability = await LawyerAvailability.findOne({ lawyer_id, day_of_week: dayOfWeek });
+    // Build datetimes
+    // Helper function to build DateTime
+    const makeDateTime = (date, time, timezone) => {
+      const tz = timezone || 'Asia/Kolkata';
+      const candidates = [
+        'H:mm',
+        'HH:mm',
+        'H:mm:ss',
+        'HH:mm:ss',
+        'h:mm A',
+        'hh:mm A',
+        'h:mmA',
+        'hh:mmA',
+      ];
+      for (const fmt of candidates) {
+        const dj = dayjs.tz(`${date} ${time}`, `YYYY-MM-DD ${fmt}`, tz, true);
+        if (dj.isValid()) return dj.toDate();
+      }
+      // Fallback
+      return dayjs.tz(`${date}T${time}`, tz).toDate();
+    };
 
-//     if (!availability || !availability.available_slots.includes(slotKey)) {
-//       return res.status(400).json({ error: "Selected time not in available slots" });
-//     }
+    const startDt = makeDateTime(date, time, lawyer.timezone);
+    const endDt = dayjs(startDt).add(30, "minute").toDate();
 
-//     // Check if slot is free
-//     const free = await isSlotAvailable(lawyer_id, startDt, endDt);
-//     if (!free) {
-//       return res.status(409).json({ error: "Slot just got booked" });
-//     }
+    // Validate availability
+    const dayOfWeek = dayjs(startDt).day();
+    const availability = await LawyerAvailability.findOne({ lawyer_id, day_of_week: dayOfWeek });
 
-//     // Create appointment
-//     const appointment = new Appointment({
-//       client_id,
-//       lawyer_id,
-//       start_datetime: startDt,
-//       end_datetime: endDt,
-//       mode,
-//       notes: notes || "",
-//       status: "confirmed",
-//     });
+    if (!availability || !availability.available_slots.includes(slotKey)) {
+      return res.status(400).json({ error: "Selected time not in available slots" });
+    }
 
-//     await appointment.save();
+    // Check if slot is free
+    const free = await isSlotAvailable(lawyer_id, startDt, endDt);
+    if (!free) {
+      return res.status(409).json({ error: "Slot just got booked" });
+    }
 
-//     // Emit real-time update
-//     io.to(`lawyer_${lawyer_id}`).emit("slotBooked", {
-//       start: startDt.toISOString(),
-///       end: endDt.toISOString(),
-//     });
+    // Create appointment
+    const appointment = new Appointment({
+      client_id,
+      lawyer_id,
+      start_datetime: startDt,
+      end_datetime: endDt,
+      mode,
+      notes: notes || "",
+      status: "confirmed",
+    });
 
-//     return res.status(201).json({ appointment });
-//   } catch (err) {
-//     console.error("Failed to book appointment:", err);
-//     return res.status(500).json({ error: "Failed to book appointment" });
-//   }
-// };
+    await appointment.save();
+
+    // Emit real-time update
+    io.to(`lawyer_${lawyer_id}`).emit("slotBooked", {
+      start: startDt.toISOString(),
+      end: endDt.toISOString(),
+    });
+
+    return res.status(201).json({ appointment });
+  } catch (err) {
+    console.error("Failed to book appointment:", err);
+    return res.status(500).json({ error: "Failed to book appointment" });
+  }
+};
 
 // Removed stray top-level try/catch and code. All booking logic is inside the exported bookAppointment function below.
 

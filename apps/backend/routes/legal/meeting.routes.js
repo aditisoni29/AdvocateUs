@@ -6,7 +6,7 @@ import {
 } from '../../middlewares/auth/auth.middleware.js';
 import { generateGoogleMeetLink } from '../../services/legal/googleMeetService.js';
 
-import { generateZoomLink } from '../../Services/legal/zoomService.js';
+import { createZoomMeeting } from '../../services/legal/zoomService.js';
 
 import { createMeeting, getMeetings } from '../../controllers/legal/meetingController.js';
 
@@ -23,10 +23,10 @@ router.get('/', getMeetings);
 
 // POST /api/v1/meeting/zoom
 router.post('/zoom', async (req, res) => {
-  const { topic, startTime, duration } = req.body;
+  const { topic, startTime } = req.body;
   try {
-    const link = await generateZoomLink(topic, startTime, duration);
-    res.json({ zoomLink: link });
+    const meeting = await createZoomMeeting({ topic, start_time: startTime });
+    res.json({ zoomLink: meeting.join_url, meeting });
   } catch (err) {
     res.status(500).json({ error: 'Failed to generate Zoom link' });
   }
