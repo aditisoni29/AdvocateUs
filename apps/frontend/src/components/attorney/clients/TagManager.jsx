@@ -19,7 +19,7 @@ const TagManager = ({
 
   return (
     <div className="tag-manager-container">
-      <style jsx>{`
+  <style>{`
         .tag-manager-container {
           background: #ffffff;
           border-radius: 0.5rem;

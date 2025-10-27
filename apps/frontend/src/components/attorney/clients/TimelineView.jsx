@@ -14,7 +14,7 @@ const TimelineView = ({ timeline = [] }) => {
 
   return (
     <div className="timeline-container">
-      <style jsx>{`
+  <style>{`
         .timeline-container {
           background: #ffffff;
           border-radius: 0.5rem;

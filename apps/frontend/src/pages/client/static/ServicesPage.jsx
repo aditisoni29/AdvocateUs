@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FaGavel,
@@ -23,8 +23,94 @@ import {
   FaSearch,
 } from 'react-icons/fa';
 import '../../../styles/pages/services.css';
+import LawyerService from '../../../services/client/lawyerService';
+import api from '../../../config/api';
 
 const ServicesPage = () => {
+  // Modal state and selected service
+  const [showModal, setShowModal] = useState(false);
+  const [selectedService, setSelectedService] = useState(null);
+  const [lawyers, setLawyers] = useState([]);
+  const [lawyerId, setLawyerId] = useState('');
+  const [meetingType, setMeetingType] = useState('in-person');
+  const [formState, setFormState] = useState({ name: '', email: '', date: '', time: '' });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  // Open modal with service info
+  const handleBookService = (serviceName) => {
+    setSelectedService(serviceName);
+    setShowModal(true);
+    setError('');
+    setSuccess('');
+    setFormState({ name: '', email: '', date: '', time: '' });
+    setLawyerId('');
+    setMeetingType('in-person');
+  };
+
+  // Close modal
+  const handleCloseModal = () => {
+    setShowModal(false);
+    setSelectedService(null);
+    setError('');
+    setSuccess('');
+  };
+
+  // Real API call for appointment booking
+  const handleScheduleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    if (!lawyerId) {
+      setError('Please select a lawyer.');
+      return;
+    }
+    if (!formState.name || !formState.email || !formState.date || !formState.time) {
+      setError('Please fill all fields.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const payload = {
+        lawyerId,
+        date: formState.date,
+        time: formState.time,
+        type: meetingType,
+        notes: `Service: ${selectedService}\nName: ${formState.name}\nEmail: ${formState.email}`,
+      };
+      const res = await api.post('/appointments/book', payload);
+      setSuccess('Appointment scheduled successfully!');
+      setTimeout(() => {
+        setShowModal(false);
+        setSelectedService(null);
+        setSuccess('');
+      }, 1500);
+    } catch (err) {
+      setError(
+        err?.response?.data?.message || err?.message || 'Failed to schedule appointment.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch lawyers on modal open
+  useEffect(() => {
+    if (showModal) {
+      const fetchLawyers = async () => {
+        try {
+          const service = new LawyerService();
+          const { lawyers } = await service.getLawyers();
+          setLawyers(lawyers);
+        } catch (err) {
+          setLawyers([]);
+        }
+      };
+      fetchLawyers();
+    }
+  }, [showModal]);
+
   return (
     <>
       <div className="services-page">
@@ -78,7 +164,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Trademark Services')}>
                       Book This Service
                     </button>
                   </div>
@@ -101,7 +187,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Copyright Services')}>
                       Book This Service
                     </button>
                   </div>
@@ -121,7 +207,7 @@ const ServicesPage = () => {
                     <Link to="/services#patent-services" className="learn-more">
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Patent Services')}>
                       Book This Service
                     </button>
                   </div>
@@ -143,7 +229,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Design Protection')}>
                       Book This Service
                     </button>
                   </div>
@@ -176,7 +262,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Personal & Property Agreements')}>
                       Book This Service
                     </button>
                   </div>
@@ -200,7 +286,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Commercial & Corporate Agreements')}>
                       Book This Service
                     </button>
                   </div>
@@ -223,7 +309,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Confidentiality & NDAs')}>
                       Book This Service
                     </button>
                   </div>
@@ -246,7 +332,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('IP Assignment Agreements')}>
                       Book This Service
                     </button>
                   </div>
@@ -280,7 +366,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Business Formation & Partnerships')}>
                       Book This Service
                     </button>
                   </div>
@@ -303,7 +389,7 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Employment & Contracts')}>
                       Book This Service
                     </button>
                   </div>
@@ -326,9 +412,105 @@ const ServicesPage = () => {
                     >
                       Learn More <span>→</span>
                     </Link>
-                    <button className="btn btn-secondary">
+                    <button className="btn btn-secondary" onClick={() => handleBookService('Infringement Actions')}>
                       Book This Service
                     </button>
+      {/* Meeting Scheduler Modal */}
+      {showModal && (
+        <div className="meeting-modal-overlay">
+          <div className="meeting-modal">
+            <button className="modal-close-btn" onClick={handleCloseModal}>&times;</button>
+            <h2>Schedule Meeting</h2>
+            <p style={{ marginBottom: '1rem' }}>
+              Service: <b>{selectedService}</b>
+            </p>
+            <form onSubmit={handleScheduleSubmit} className="meeting-form">
+              <label>
+                Name
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="Your Name"
+                  value={formState.name}
+                  onChange={e => setFormState(f => ({ ...f, name: e.target.value }))}
+                />
+              </label>
+              <label>
+                Email
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="you@email.com"
+                  value={formState.email}
+                  onChange={e => setFormState(f => ({ ...f, email: e.target.value }))}
+                />
+              </label>
+              <label>
+                Date
+                <input
+                  type="date"
+                  name="date"
+                  required
+                  value={formState.date}
+                  onChange={e => setFormState(f => ({ ...f, date: e.target.value }))}
+                />
+              </label>
+              <label>
+                Time
+                <input
+                  type="time"
+                  name="time"
+                  required
+                  value={formState.time}
+                  onChange={e => setFormState(f => ({ ...f, time: e.target.value }))}
+                />
+              </label>
+              <label>
+                Lawyer
+                <select
+                  required
+                  value={lawyerId}
+                  onChange={e => setLawyerId(e.target.value)}
+                >
+                  <option value="">Select a lawyer</option>
+                  {lawyers.map(lawyer => (
+                    <option key={lawyer._id || lawyer.id} value={lawyer._id || lawyer.id}>
+                      {lawyer.name || lawyer.fullName || lawyer.email}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Meeting Type
+                <select
+                  required
+                  value={meetingType}
+                  onChange={e => setMeetingType(e.target.value)}
+                >
+                  <option value="in-person">In-person</option>
+                  <option value="video">Video</option>
+                </select>
+              </label>
+              {error && (
+                <div style={{ color: '#dc2626', margin: '8px 0', fontWeight: 500 }}>{error}</div>
+              )}
+              {success && (
+                <div style={{ color: '#10b981', margin: '8px 0', fontWeight: 500 }}>{success}</div>
+              )}
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{ marginTop: '1rem', width: '100%' }}
+                disabled={loading}
+              >
+                {loading ? 'Scheduling...' : 'Schedule'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
                   </div>
                 </div>
               </div>

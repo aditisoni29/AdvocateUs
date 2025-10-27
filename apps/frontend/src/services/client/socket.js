@@ -26,6 +26,7 @@ socket.on('connect_error', (err) => {
 /**
  * Connect socket with JWT token
  */
+
 export function connectWithToken(token) {
   if (!token) {
     console.warn('connectWithToken: No token provided');

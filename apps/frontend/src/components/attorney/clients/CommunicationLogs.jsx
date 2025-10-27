@@ -5,7 +5,7 @@ import { FaComments, FaCalendarAlt, FaUser } from 'react-icons/fa';
 const CommunicationLogs = ({ logs }) => {
   return (
     <div className="communication-logs-container">
-      <style jsx>{`
+  <style>{`
         .communication-logs-container {
           background: #ffffff;
           border-radius: 8px;

@@ -138,7 +138,7 @@ const ClientDetails = ({
 
   return (
     <>
-      <style jsx>{`
+  <style>{`
         /* === Client Details Specific Styles === */
         .client-details-wrapper {
           min-height: 100vh;

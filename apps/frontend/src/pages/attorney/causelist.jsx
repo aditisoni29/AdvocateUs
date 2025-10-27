@@ -1013,7 +1013,7 @@ const CauseList = () => {
         </div>
       )}
 
-      <style jsx>{`
+  <style>{`
         /* CSS Variables */
         :root {
           --primary: #1a365d;

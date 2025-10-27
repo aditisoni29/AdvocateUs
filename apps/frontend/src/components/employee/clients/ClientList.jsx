@@ -6,7 +6,7 @@ const ClientList = ({ clients, loading, error, onView, onEdit, onDelete }) => {
 
   return (
     <div className="client-list-container">
-      <style jsx>{`
+  <style>{`
         .client-list-container {
           overflow-x: auto;
           margin: 1.5rem 0;

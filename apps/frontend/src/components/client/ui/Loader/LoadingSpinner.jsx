@@ -28,7 +28,7 @@ const LoadingSpinner = ({
         style={spinnerStyle}
         aria-hidden="true"
       />
-      <style jsx>{`
+  <style>{`
         @keyframes spin {
           to {
             transform: rotate(360deg);

@@ -33,7 +33,7 @@ const ConsentHistory = ({ consents }) => {
 
   return (
     <div className="consent-history-container">
-      <style jsx>{`
+  <style>{`
         .consent-history-container {
           background: #ffffff;
           border-radius: 0.5rem;
