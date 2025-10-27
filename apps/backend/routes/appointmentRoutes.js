@@ -66,11 +66,7 @@ router.post(
 // // Cancel or reschedule (client, lawyer or admin)
 // router.patch("/:appointmentId", updateAppointmentStatus);
 // =======
-router.post(
-  '/book',
-  requireRoles('client', 'firm', 'admin', 'employee', 'lawyer'),
-  bookAppointment
-);
+
 
 // Get lawyer's availability
 router.get(

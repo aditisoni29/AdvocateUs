@@ -1,9 +1,36 @@
+
 import api from '../../config/api';
 
 /**
  * Service for handling lawyer related API calls
  */
 class LawyerService {
+  /**
+   * Fetch all meetings for the current user (lawyer)
+   * @returns {Promise} - API response with meetings array
+   */
+  async getMeetings() {
+    try {
+      const response = await api.get('/v1/meeting');
+      return response.data;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
+  /**
+   * Schedule a new meeting (lawyer-side)
+   * @param {Object} meetingData - { title, date, time, participants, notes }
+   * @returns {Promise} - API response with created meeting
+   */
+  async scheduleMeeting(meetingData) {
+    try {
+      // Fixed endpoint to match backend
+      const response = await api.post('/v1/meeting', meetingData);
+      return response.data;
+    } catch (error) {
+      throw this.handleError(error);
+    }
+  }
   /**
    * Get all lawyers with optional filters
    * @param {Object} filters - Filter parameters for lawyers
@@ -108,20 +135,7 @@ class LawyerService {
     }
   }
 
-  /**
-   * Book an appointment with a lawyer
-   * @param {Object} appointmentData - Appointment details
-   * @returns {Promise} - API response with booked appointment data
-   */
-  async bookAppointment(appointmentData) {
-    try {
-      // CORRECTED: Changed signature and URL to point to the correct v1 booking route
-      const response = await api.post(`/v1/appointments/book`, appointmentData);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
+
 
   /**
    * Get all appointments for the current user
@@ -201,4 +215,5 @@ class LawyerService {
   }
 }
 
-export default new LawyerService();
+const lawyerService = new LawyerService();
+export default lawyerService;

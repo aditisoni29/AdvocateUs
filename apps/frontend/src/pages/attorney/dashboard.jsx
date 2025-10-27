@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   FaBell,
   FaCalendarAlt,
@@ -16,6 +16,8 @@ import {
   FaPlus,
   FaPuzzlePiece,
   FaUsers,
+  FaPassport,
+  FaKey,
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import 'reactjs-popup/dist/index.css';
@@ -29,7 +31,10 @@ import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; //
 import { listDocuments } from '../../services/legal/documentService';
 import DocumentVersionControl from './Version';
 
+
 import { useAuth } from '../../context/client/AuthContext'; // (attorney dashboard)
+import Modal from 'react-modal';
+
 
 // Animations
 const fadeInUp = keyframes`
@@ -924,6 +929,32 @@ const BillingCard = styled(DashboardCard)`
 `;
 
 const Dashboard = React.memo(() => {
+  const [attendanceMsg, setAttendanceMsg] = useState('');
+  const [actionLoading, setActionLoading] = useState(false);
+  // State for meetings list
+  const [meetings, setMeetings] = useState([]);
+  const [meetingsLoading, setMeetingsLoading] = useState(false);
+  const [meetingsError, setMeetingsError] = useState('');
+
+  // Fetch meetings on mount and after scheduling
+  const fetchMeetings = async () => {
+    setMeetingsLoading(true);
+    setMeetingsError('');
+    try {
+      const lawyerService = require('../../services/client/lawyerService').default;
+      const data = await lawyerService.getMeetings();
+      setMeetings(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setMeetingsError(err.message || 'Failed to fetch meetings');
+    } finally {
+      setMeetingsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMeetings();
+    // eslint-disable-next-line
+  }, []);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState(null);
@@ -973,16 +1004,45 @@ const Dashboard = React.memo(() => {
   const [requestsModalOpen, setRequestsModalOpen] = useState(false);
   const [requests, setRequests] = useState([]);
   const [selectedRequestIndex, setSelectedRequestIndex] = useState(0);
-  const [actionLoading, setActionLoading] = useState(false);
-  // Remove rcsOpen state, we will use navigation
+  // const [actionLoading, setActionLoading] = useState(false); // unused
 
-  // 👇 ADD THESE 3 LINES HERE
-  const [employeeId, setEmployeeId] = useState('');
-  const [attendanceMsg, setAttendanceMsg] = useState('');
-  const API_BASE = (
-    process.env.REACT_APP_API_URL || 'http://localhost:5001'
-  ).replace(/\/+$/, '');
-  const API_URL = 'http://localhost:5001'; // or your backend URL
+  // State for schedule meeting modal
+  const [isScheduleMeetingOpen, setIsScheduleMeetingOpen] = useState(false);
+  const [meetingTitle, setMeetingTitle] = useState('');
+  const [meetingDate, setMeetingDate] = useState('');
+  const [meetingTime, setMeetingTime] = useState('');
+  const [meetingParticipants, setMeetingParticipants] = useState('');
+  const [meetingNotes, setMeetingNotes] = useState('');
+  const [meetingLoading, setMeetingLoading] = useState(false);
+  const [meetingError, setMeetingError] = useState('');
+
+  async function handleScheduleMeeting() {
+    const payload = {
+      title: meetingTitle,
+      date: meetingDate,
+      time: meetingTime,
+      participants: meetingParticipants.split(',').map(e => e.trim()),
+      notes: meetingNotes,
+    };
+    const lawyerService = require('../../services/client/lawyerService').default;
+  await lawyerService.scheduleMeeting(payload);
+  setMeetingTitle('');
+  setMeetingDate('');
+  setMeetingTime('');
+  setMeetingParticipants('');
+  setMeetingNotes('');
+  // Refresh meetings list after scheduling
+  await fetchMeetings();
+  return true;
+  }
+
+  // Remove rcsOpen state, we will use navigation
+  // const [employeeId, setEmployeeId] = useState(''); // unused
+  // const [attendanceMsg, setAttendanceMsg] = useState(''); // unused
+  // const API_BASE = (
+  //   process.env.REACT_APP_API_URL || 'http://localhost:5001'
+  // ).replace(/\/+$/, '');
+  // const API_URL = 'http://localhost:5001'; // or your backend URL
   const { socket, isConnected } = useSocket();
   const { currentUser, loading: authLoading } = useAuth(); // Add authLoading from useAuth
   // Initial fetch of attorney requests to power My Requests card and modal
@@ -1554,7 +1614,43 @@ const Dashboard = React.memo(() => {
 
   return (
     <DashboardPage>
-      <DashboardHeader>
+
+
+  <DashboardHeader>
+      {/* --- Scheduled Meetings Section --- */}
+      <section style={{ margin: '2rem 0' }}>
+        <h2>Scheduled Meetings</h2>
+        {meetingsLoading ? (
+          <div>Loading meetings...</div>
+        ) : meetingsError ? (
+          <div style={{ color: 'red' }}>{meetingsError}</div>
+        ) : meetings.length === 0 ? (
+          <div>No meetings scheduled yet.</div>
+        ) : (
+          <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 12 }}>
+            <thead>
+              <tr style={{ background: '#f3f4f6' }}>
+                <th style={{ padding: 8, border: '1px solid #e5e7eb' }}>Title</th>
+                <th style={{ padding: 8, border: '1px solid #e5e7eb' }}>Date</th>
+                <th style={{ padding: 8, border: '1px solid #e5e7eb' }}>Time</th>
+                <th style={{ padding: 8, border: '1px solid #e5e7eb' }}>Participants</th>
+                <th style={{ padding: 8, border: '1px solid #e5e7eb' }}>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {meetings.map((m) => (
+                <tr key={m._id}>
+                  <td style={{ padding: 8, border: '1px solid #e5e7eb' }}>{m.title}</td>
+                  <td style={{ padding: 8, border: '1px solid #e5e7eb' }}>{m.date}</td>
+                  <td style={{ padding: 8, border: '1px solid #e5e7eb' }}>{m.time}</td>
+                  <td style={{ padding: 8, border: '1px solid #e5e7eb' }}>{Array.isArray(m.participants) ? m.participants.join(', ') : m.participants}</td>
+                  <td style={{ padding: 8, border: '1px solid #e5e7eb' }}>{m.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
         <WelcomeContainer>
           <h1>
             Welcome back,{' '}
@@ -1579,7 +1675,101 @@ const Dashboard = React.memo(() => {
           >
             <FaComments /> Open Messages
           </button>
+
+          <button
+            className="btn btn-primary"
+            onClick={() => setIsScheduleMeetingOpen(true)}
+          >
+            <FaCalendarAlt /> Schedule Meeting
+          </button>
         </QuickActions>
+
+        {/* Schedule Meeting Modal */}
+        <Modal
+          isOpen={isScheduleMeetingOpen}
+          onRequestClose={() => setIsScheduleMeetingOpen(false)}
+          contentLabel="Schedule Meeting"
+          ariaHideApp={false}
+          style={{ content: { maxWidth: 400, margin: 'auto' } }}
+        >
+          <h2>Schedule Meeting</h2>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setMeetingError('');
+              setMeetingLoading(true);
+              try {
+                await handleScheduleMeeting();
+                setIsScheduleMeetingOpen(false);
+              } catch (err) {
+                setMeetingError(err.message || 'Failed to schedule meeting');
+              } finally {
+                setMeetingLoading(false);
+              }
+            }}
+          >
+            <div style={{ marginBottom: 12 }}>
+              <label>Title</label>
+              <input
+                type="text"
+                value={meetingTitle}
+                onChange={e => setMeetingTitle(e.target.value)}
+                required
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label>Date</label>
+              <input
+                type="date"
+                value={meetingDate}
+                onChange={e => setMeetingDate(e.target.value)}
+                required
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label>Time</label>
+              <input
+                type="time"
+                value={meetingTime}
+                onChange={e => setMeetingTime(e.target.value)}
+                required
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label>Participants (comma-separated emails)</label>
+              <input
+                type="text"
+                value={meetingParticipants}
+                onChange={e => setMeetingParticipants(e.target.value)}
+                placeholder="email1@example.com, email2@example.com"
+                required
+                style={{ width: '100%' }}
+              />
+            </div>
+            <div style={{ marginBottom: 12 }}>
+              <label>Notes (optional)</label>
+              <textarea
+                value={meetingNotes}
+                onChange={e => setMeetingNotes(e.target.value)}
+                style={{ width: '100%' }}
+              />
+            </div>
+            {meetingError && (
+              <div style={{ color: 'red', marginBottom: 8 }}>{meetingError}</div>
+            )}
+            <button type="submit" className="btn btn-primary" disabled={meetingLoading}>
+              {meetingLoading ? 'Scheduling...' : 'Schedule Meeting'}
+            </button>
+            <button type="button" onClick={() => setIsScheduleMeetingOpen(false)} style={{ marginLeft: 10 }}>
+              Cancel
+            </button>
+          </form>
+        </Modal>
+
+
       </DashboardHeader>
       <DashboardGrid>
         {/* Stats Section */}
@@ -1909,10 +2099,7 @@ const Dashboard = React.memo(() => {
         </DocumentCard>
       </DashboardGrid>
       {/* Invite Notification Modal */}
-      {/* Notifications Modal */}
-      // Replace the notifications modal section in your Dashboard component
-      with this updated version:
-      {/* Notifications Modal */}
+  {/* Notifications Modal (replace with updated version if needed) */}
       {notifModalOpen && (
         <div
           style={{

@@ -188,9 +188,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// ============================
-// Book appointment
-// ============================
-router.post('/appointments/book', lawyerController.bookAppointment);
+
 
 export default router;

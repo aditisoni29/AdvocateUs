@@ -33,10 +33,9 @@ import socketRcsHandler from './services/legal/socketRcsHandler.js';
 import onlineLawyers from './utils/legal/onlineLawyers.js';
 
 // ---- Routes ----
-import {
-  default as appointmentRoutesV1,
-  default as availabilityRoutesV1,
-} from './routes/appointmentRoutes.js';
+import appointmentRoutesV1 from './routes/appointmentRoutes.js';
+import availabilityRoutesV1 from './routes/appointmentRoutes.js';
+import meetingRoutes from './routes/legal/meeting.routes.js';
 import authRoutesV1 from './routes/auth.js';
 import calendarRoutesV1 from './routes/calendarEventRoutes.js';
 import causeListRoutes from './routes/causelistRoutes.js';
@@ -47,6 +46,7 @@ import attachmentRoutes from './routes/legal/attachmentRoutes.js';
 import attorneyRequestsRouter from './routes/legal/attorneyRequests.js';
 import CartRouter from './routes/legal/cart.router.js';
 import caseRoutes from './routes/legal/caseRoutes.js';
+app.use('/api/v1/meeting', meetingRoutes);
 import clientDocumentRoutes from './routes/legal/clientDocuments.js';
 import clientRoutes from './routes/legal/clientRoutes.js';
 import compressRouter from './routes/legal/compress.route.js';

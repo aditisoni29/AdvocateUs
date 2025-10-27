@@ -8,10 +8,18 @@ import { generateGoogleMeetLink } from '../../services/legal/googleMeetService.j
 
 import { generateZoomLink } from '../../Services/legal/zoomService.js';
 
+import { createMeeting, getMeetings } from '../../controllers/legal/meetingController.js';
+
 const router = express.Router();
 
 // Protect all meeting routes: only lawyers, employees, and admins
 router.use(verifyJwt, requireRoles('lawyer', 'employee', 'admin'));
+
+// POST /api/v1/meeting/ (generic meeting creation)
+router.post('/', createMeeting);
+
+// GET /api/v1/meeting/ (fetch all meetings for current user)
+router.get('/', getMeetings);
 
 // POST /api/v1/meeting/zoom
 router.post('/zoom', async (req, res) => {

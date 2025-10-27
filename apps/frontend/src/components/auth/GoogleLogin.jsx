@@ -6,12 +6,12 @@ const GoogleLogin = ({
   onError,
   isLoading,
   setIsLoading,
-  width = '100%',
+  width = 240,
   text = 'signup_with',
   size = 'large',
 }) => {
   return (
-    <div style={{ width: width }}>
+    <div style={{ width }}>
       <GoogleOAuthLogin
         onSuccess={onSuccess}
         onError={onError}
@@ -19,7 +19,7 @@ const GoogleLogin = ({
         size={size}
         text={text}
         theme="outline"
-        width="100%"
+        width={width}
       />
     </div>
   );
