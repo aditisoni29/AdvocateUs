@@ -15,7 +15,9 @@ const api = axios.create({
 // Add token dynamically before each request
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('authToken') || 
+                   localStorage.getItem('token') || 
+                   localStorage.getItem('accessToken');
     if (token) {
       config.headers['Authorization'] = `Bearer ${token}`;
     }
@@ -24,7 +26,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-export default {
+const clientManagementApi = {
   get: () => api.get('/clients'),
   getById: (id) => api.get(`/clients/${id}`),
   create: (data) => api.post('/clients', data),
@@ -34,3 +36,5 @@ export default {
     return api.delete(`/clients/${id}`);
   },
 };
+
+export default clientManagementApi;

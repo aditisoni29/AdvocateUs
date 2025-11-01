@@ -3,7 +3,7 @@ import express from 'express';
 import { getProfile, updateProfile, googleLogin, googleSignup, listAllUsers, login, logout, register, facebookSignup, facebookLogin } from '../controllers/legal/authController.js';
 import { requireRoles, verifyJwt } from '../middlewares/auth/auth.middleware.js';
 import { upload } from '../middlewares/legal/multer.middleware.js';
-import User from '../models/User.js';
+import User from '../models/user.js';
 
 
 
@@ -73,6 +73,7 @@ router.post('/login', login);
 
 // Protected routes (require authentication)
 router.get('/profile', verifyJwt, getProfile);
+router.get('/me', verifyJwt, getProfile); // Alias for /profile
 router.patch('/me', verifyJwt, updateProfile);
 router.post('/logout', verifyJwt, logout);
 

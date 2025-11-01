@@ -53,23 +53,38 @@ export const getAvailability = async (req, res) => {
     // 3) Build free slots by subtracting busy from template
     const freeSlots = availDoc.available_slots
       .map((slotStr) => {
-        // slotStr e.g. "10:00|video" or just "10:00"
-        const [time, mode] = slotStr.split('|');
-        const effectiveMode = mode || 'in-person'; // Default to 'in-person' if mode is missing
+        // Parse slot format: "10:00-11:00|video" or "10:00|video" or "10:00"
+        const parts = slotStr.split('|');
+        const timeRange = parts[0];
+        const effectiveMode = parts[1] || 'in-person';
 
-        // assume 30m default
-        const start = makeDateTime(date, time, availDoc.timezone || 'UTC');
-        const end = dayjs(start).add(30, 'minute').toDate();
+        let startTime, endTime;
+        
+        // Check if it's a time range (10:00-11:00) or single time (10:00)
+        if (timeRange.includes('-')) {
+          const [s, e] = timeRange.split('-');
+          startTime = s;
+          endTime = e;
+        } else {
+          // Single time point - assume 30min duration
+          startTime = timeRange;
+          const startDate = makeDateTime(date, startTime, availDoc.timezone || 'UTC');
+          endTime = dayjs(startDate).add(30, 'minute').format('HH:mm');
+        }
 
-        // check overlap
+        const start = makeDateTime(date, startTime, availDoc.timezone || 'UTC');
+        const end = makeDateTime(date, endTime, availDoc.timezone || 'UTC');
+
+        // Check overlap
         const isBusy = busy.some(
           (appt) => appt.start_datetime < end && appt.end_datetime > start
         );
+        
         return isBusy
           ? null
           : {
-              start: time,
-              end: dayjs(end).format('HH:mm'),
+              start: startTime,
+              end: endTime,
               mode: effectiveMode,
             };
       })
@@ -91,4 +106,23 @@ export const setAvailability = async (req, res) => {
     { upsert: true, new: true }
   );
   res.json({ success: true, availability: doc });
+};
+
+/**
+ * GET /availability/weekly/:lawyerId
+ * Returns: Array of all 7 days availability template
+ */
+export const getWeeklyAvailability = async (req, res) => {
+  const { lawyerId } = req.params;
+  
+  try {
+    const availDocs = await LawyerAvailability.find({
+      lawyer_id: lawyerId,
+    }).sort({ day_of_week: 1 });
+    
+    return res.json(availDocs);
+  } catch (err) {
+    console.error('getWeeklyAvailability error:', err);
+    return res.status(500).json({ message: 'Failed to load weekly availability' });
+  }
 };

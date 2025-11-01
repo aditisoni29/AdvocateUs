@@ -2,6 +2,7 @@
 import express from 'express';
 import {
   getAvailability,
+  getWeeklyAvailability,
   setAvailability,
 } from '../controllers/legal/availabilityController.js';
 import {
@@ -15,8 +16,18 @@ const router = express.Router();
 router.use(verifyJwt);
 
 /**
+ * GET /api/v1/availability/weekly/:lawyerId
+ * • Get all 7 days of weekly availability template
+ */
+router.get(
+  '/weekly/:lawyerId',
+  requireRoles('lawyer', 'admin', 'employee'),
+  getWeeklyAvailability
+);
+
+/**
  * GET /api/v1/availability/:lawyerId
- * • Clients, Lawyers & Admins can fetch availability
+ * • Clients, Lawyers & Admins can fetch availability for a specific date
  */
 router.get(
   '/:lawyerId',

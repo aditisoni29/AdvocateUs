@@ -1054,12 +1054,13 @@ const ScheduleMeeting = () => {
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().split('T')[0]
   );
+  const [refreshTrigger, setRefreshTrigger] = useState(0); // Trigger for calendar refresh
   // Calendar connect state
   const [connectLoading, setConnectLoading] = useState(false);
   const [connectError, setConnectError] = useState('');
   const [isCalendarConnected, setIsCalendarConnected] = useState(false);
   const API_BASE = (
-    process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/v1'
+    process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001'
   ).replace(/\/+$/, '');
 
   // Fetch "cases" (unchanged)
@@ -1111,9 +1112,8 @@ const ScheduleMeeting = () => {
     const fetchAvailability = async () => {
       setLoadingAvailability(true);
       try {
-        const today = new Date().toISOString().split('T')[0];
         const response = await axios.get(
-          `${BACKEND_URL}/availability/${lawyerId}?date=${today}`,
+          `${BACKEND_URL}/availability/weekly/${lawyerId}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         const fetchedAvailability = Array.isArray(response.data)
@@ -1145,7 +1145,7 @@ const ScheduleMeeting = () => {
     fetchAvailability();
   }, [lawyerId]);
 
-  // Fetch appointments on mount
+  // Fetch appointments on mount and when slots are updated
   useEffect(() => {
     async function fetchAppointments() {
       setAppointmentsLoading(true);
@@ -1162,7 +1162,7 @@ const ScheduleMeeting = () => {
       }
     }
     fetchAppointments();
-  }, [selectedDate, lawyerId]);
+  }, [selectedDate, lawyerId, refreshTrigger, BACKEND_URL, token]);
 
   // Map appointments to calendar events
   const calendarEvents = (appointments || []).map((appt) => ({
@@ -1272,6 +1272,12 @@ const ScheduleMeeting = () => {
       return;
     }
 
+    // Validate buffer time
+    if (bufferTime <= 0) {
+      setError('Please select a buffer time greater than 0 minutes');
+      return;
+    }
+
     setSavingAvailability(true);
     setError('');
 
@@ -1279,20 +1285,31 @@ const ScheduleMeeting = () => {
       const dayAvail = availability[dayIdx];
       const mode = slot.mode || 'in-person';
 
-      // Generate individual 30-minute slots from the time range
+      // Break the time range into slots based on buffer time
       const newSlots = [];
       let current = dayjs(`2000-01-01T${slot.start}`);
       const end = dayjs(`2000-01-01T${slot.end}`);
 
       while (current.isBefore(end)) {
-        newSlots.push(`${current.format('HH:mm')}|${mode}`);
-        current = current.add(30, 'minute');
+        const slotEnd = current.add(bufferTime, 'minute');
+        if (slotEnd.isAfter(end)) break; // Don't create partial slots beyond end time
+        
+        // Format: "HH:mm-HH:mm|mode"
+        const slotString = `${current.format('HH:mm')}-${slotEnd.format('HH:mm')}|${mode}`;
+        newSlots.push(slotString);
+        current = slotEnd;
+      }
+
+      if (newSlots.length === 0) {
+        setError(`Buffer time (${bufferTime}min) is too large for the selected time range`);
+        setSavingAvailability(false);
+        return;
       }
 
       const updatedSlots = [...dayAvail.available_slots, ...newSlots];
 
       await axios.post(
-        `${BACKEND_URL}/v1/availability/lawyer`,
+        `${BACKEND_URL}/availability/lawyer`,
         {
           lawyer_id: lawyerId,
           day_of_week: dayIdx,
@@ -1319,6 +1336,9 @@ const ScheduleMeeting = () => {
         [dayIdx]: { start: '', end: '', mode: 'in-person' },
       }));
 
+      // Trigger calendar refresh
+      setRefreshTrigger((prev) => prev + 1);
+
       setSuccess('Time slot added successfully!');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
@@ -1343,7 +1363,7 @@ const ScheduleMeeting = () => {
       );
 
       await axios.post(
-        `${BACKEND_URL}/v1/availability/lawyer`,
+        `${BACKEND_URL}/availability/lawyer`,
         {
           lawyer_id: lawyerId,
           day_of_week: dayIdx,
@@ -1364,6 +1384,9 @@ const ScheduleMeeting = () => {
             : day
         )
       );
+
+      // Trigger calendar refresh
+      setRefreshTrigger((prev) => prev + 1);
 
       setSuccess('Time slot removed successfully!');
       setTimeout(() => setSuccess(''), 3000);
@@ -1403,8 +1426,14 @@ const ScheduleMeeting = () => {
 
   // Format slot display
   const formatSlotDisplay = (slot) => {
-    const [time, mode] = slot.split('|');
-    return { time, mode: mode || 'in-person' };
+    const parts = slot.split('|');
+    const time = parts[0]; // Could be "10:00" or "10:00-11:00"
+    const mode = parts[1] || 'in-person';
+    
+    return { 
+      time: time, 
+      mode: mode 
+    };
   };
 
   // Get mode icon

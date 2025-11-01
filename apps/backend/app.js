@@ -38,6 +38,7 @@ import lawyerRoutesV1 from './routes/legal/Lawyer.js';
 import authRoutesV1 from './routes/auth.js';
 import attachmentRoutes from './routes/legal/attachmentRoutes.js';
 import appointmentRoutesV1 from './routes/appointmentRoutes.js';
+import availabilityRoutes from './routes/availabilityRoutes.js';
 import invoiceRoutesV1 from './routes/invoice.js';
 import clientDocumentRoutes from './routes/legal/clientDocuments.js';
 import calendarRoutesV1 from './routes/calendar.routes.js';
@@ -58,6 +59,7 @@ import versionRoutes from './routes/legal/Version.routes.js';
 import videoRoutes from './routes/legal/video.routes.js';
 import paymentRoutesV1 from './routes/paymentRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
+import meetingRoutes from './routes/legal/meeting.routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -420,6 +422,7 @@ async function runReminderSweep() {
 setInterval(runReminderSweep, 60 * 1000);
 
 // ---- API Routes ----
+app.use('/api/v1/meeting', meetingRoutes);
 app.use('/api/v1/calendar', calendarRoutesV1);
 app.use('/api/v1/client-docs', clientDocumentRoutes);
 app.use('/api/v1/clients', clientRoutes);
@@ -435,9 +438,12 @@ app.use('/api/v1/documentGeneration', genRouter);
 app.use('/api/v1/invoices', invoiceRoutesV1);
 app.use('/api/v1/documents/version', versionRoutes);
 app.use('/api/v1/appointments', appointmentRoutesV1);
+app.use('/api/appointments', appointmentRoutesV1); // Legacy compatibility
+app.use('/api/v1/availability', availabilityRoutes);
+app.use('/api/availability', availabilityRoutes); // Legacy compatibility
 app.use('/api/v1/attachments', attachmentRoutes);
 app.use('/api/v1/auth', authRoutesV1);
-app.use('/api/auth', authRoutesV1);
+app.use('/api/auth', authRoutesV1); // Legacy compatibility
 app.use('/api/v1/lawyers', lawyerRoutesV1);
 app.use('/api/v1/payment', paymentRoutesV1);
 app.use('/api/v1/time', timeRoutes);

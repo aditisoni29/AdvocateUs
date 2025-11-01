@@ -4,14 +4,10 @@ import api from '../api/clientManagementApi';
 import ClientList from '../components/clients/ClientList';
 import ClientForm from '../components/clients/ClientForm';
 import ClientDetails from '../components/clients/ClientDetails';
-// Removed these imports as they are now handled within ClientDetails
-// import TagManager from '../components/clients/TagManager';
-// import ConsentHistory from '../components/clients/ConsentHistory';
-// import CommunicationLogs from '../components/clients/CommunicationLogs';
-// import DocumentVault from '../components/clients/DocumentVault';
-// import TimelineView from '../components/clients/TimelineView';
+import { useAuth } from '../context/client/AuthContext';
 
 const ClientManagement = () => {
+  const { currentUser } = useAuth();
   const [clients, setClients] = useState([]);
   const [filteredClients, setFilteredClients] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -32,18 +28,11 @@ const ClientManagement = () => {
   });
   const [tags, setTags] = useState([]);
   const [availableTags] = useState(['VIP', 'Corporate', 'Litigation', 'New']);
-  const [consents] = useState([]);
-  const [logs] = useState([]);
   const [documents, setDocuments] = useState([]);
-  const [timeline] = useState([]);
-
-  const currentUser = {
-    id: '64fcb6e8a0d12f1c9e6e7123',
-    name: 'John Doe',
-    role: 'admin',
-  };
 
   const fetchClients = useCallback(async () => {
+    if (!currentUser) return;
+    
     setLoading(true);
     setError(null);
     try {
@@ -56,7 +45,7 @@ const ClientManagement = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentUser]);
 
   useEffect(() => {
     fetchClients();
@@ -127,8 +116,8 @@ const ClientManagement = () => {
         ...formData,
         tags,
         documents,
-        created_by: currentUser.id,
-        associated_lawyers: [currentUser.id],
+        created_by: currentUser?._id,
+        associated_lawyers: [currentUser?._id],
         case_summary: [],
         communication_log: [],
       };
@@ -250,17 +239,16 @@ const ClientManagement = () => {
       </div>
     );
 
-  const renderView = () => {
-    switch (currentView) {
-      case 'create':
-      case 'edit':
-        return renderClientForm();
-      case 'view':
-        return renderClientDetails();
-      default:
-        return renderClientList();
-    }
-  };
+  // Show loading if user is not yet loaded
+  if (!currentUser) {
+    return (
+      <div className="client-management-container">
+        <div className="loading-overlay">
+          <div className="spinner"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="client-management-container">

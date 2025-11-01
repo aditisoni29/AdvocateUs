@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import api from '../../api/legal/clientManagementApi';
 import ClientDetails from '../../components/attorney/clients/ClientDetails';
 import ClientForm from '../../components/attorney/clients/ClientForm';
 import ClientList from '../../components/attorney/clients/ClientList';
+import { useAuth } from '../../context/client/AuthContext';
 import '../../styles/pages/clientmanagement.css';
 
 const ClientManagement = () => {
+  const { currentUser } = useAuth();
   const [clients, setClients] = useState([]);
   const [filteredClients, setFilteredClients] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -35,9 +36,9 @@ const ClientManagement = () => {
   const [userSearchLoading, setUserSearchLoading] = useState(false);
   const [userSearchError, setUserSearchError] = useState(null);
 
-  const navigate = useNavigate();
-
   useEffect(() => {
+    if (!currentUser) return;
+    
     const load = async () => {
       setLoading(true);
       setError(null);
@@ -57,7 +58,7 @@ const ClientManagement = () => {
       }
     };
     load();
-  }, []);
+  }, [currentUser]);
 
   useEffect(() => {
     if (!searchTerm.trim()) {
@@ -329,6 +330,29 @@ const ClientManagement = () => {
       />
     </div>
   );
+
+  // Show loading if user is not yet loaded
+  if (!currentUser) {
+    return (
+      <div className="client-management-container">
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '400px'
+        }}>
+          <div style={{
+            border: '4px solid rgba(0, 0, 0, 0.1)',
+            borderRadius: '50%',
+            borderTop: '4px solid #3b82f6',
+            width: '40px',
+            height: '40px',
+            animation: 'spin 1s linear infinite'
+          }}></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="client-management-container">
