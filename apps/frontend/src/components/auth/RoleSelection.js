@@ -19,7 +19,7 @@ const roles = [
   },
   {
     key: 'admin',
-    title: 'Lawfirm Admin',
+    title: 'Law Firm Admin',
     icon: <FaUserShield className="text-red-600 text-4xl mb-2" />,
     description:
       'Manage your law firm, invite employees, and oversee all operations.',

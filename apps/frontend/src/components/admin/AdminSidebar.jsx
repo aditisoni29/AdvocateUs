@@ -253,7 +253,7 @@ const AdminSidebar = ({ isOpen, onToggle }) => {
             <h4>
               {currentUser?.firstName === 'Lawyer' &&
               currentUser?.lastName === 'Test-one'
-                ? 'Lawfirm Test-one'
+                ? 'Law Firm Test-one'
                 : `${currentUser?.firstName || ''} ${currentUser?.lastName || ''}`.trim()}
             </h4>
             <p>Administrator</p>
