@@ -229,7 +229,7 @@ const HelpAndSupport = () => {
           Help & Support
         </h1>
         <p style={{ color: '#4b5563' }}>
-          Get the help you need to make the most of RBFA platform
+          Get the help you need to make the most of AdvocateUs platform
         </p>
       </div>
 
@@ -645,15 +645,27 @@ const HelpAndSupport = () => {
                   style={{
                     width: '100%',
                     padding: '0.5rem 0.75rem',
-                    border: '1px solid #d1d5db',
+                    border: `1px solid ${formErrors.name ? '#f87171' : '#d1d5db'}`,
                     borderRadius: '0.375rem',
                     outline: 'none',
-                    boxShadow: '0 0 0 0px #2563eb',
+                    boxShadow: `0 0 0 2px ${formErrors.name ? 'rgba(239, 68, 68, 0.2)' : 'transparent'}`,
                     transition:
                       'border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out',
                   }}
                   placeholder="Enter your full name"
                 />
+                {formErrors.name && (
+                  <p
+                    style={{
+                      color: '#ef4444',
+                      fontSize: '0.75rem',
+                      lineHeight: '1rem',
+                      marginTop: '0.25rem',
+                    }}
+                  >
+                    {formErrors.name}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -680,16 +692,16 @@ const HelpAndSupport = () => {
                   style={{
                     width: '100%',
                     padding: '0.5rem 0.75rem',
-                    border: '1px solid #d1d5db',
+                    border: `1px solid ${formErrors.email ? '#f87171' : '#d1d5db'}`,
                     borderRadius: '0.375rem',
                     outline: 'none',
-                    boxShadow: '0 0 0 0px #2563eb',
+                    boxShadow: `0 0 0 2px ${formErrors.email ? 'rgba(239, 68, 68, 0.2)' : 'transparent'}`,
                     transition:
                       'border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out',
                   }}
                   placeholder="Enter your email address"
                 />
-                {formErrors.name && (
+                {formErrors.email && (
                   <p
                     style={{
                       color: '#ef4444',
@@ -698,7 +710,7 @@ const HelpAndSupport = () => {
                       marginTop: '0.25rem',
                     }}
                   >
-                    {formErrors.name}
+                    {formErrors.email}
                   </p>
                 )}
               </div>
