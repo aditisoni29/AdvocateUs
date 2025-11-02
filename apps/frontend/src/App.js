@@ -1099,7 +1099,6 @@ function App() {
                     }
                   />
 
-                  {/* NEW: Help & Support Route */}
                   <Route
                     path="/help-support"
                     element={
