@@ -1,0 +1,241 @@
+/* Global Spacing Fix - Consistent margins across all pages */
+
+/* Reset dashboard content padding to be consistent */
+.dashboard-content {
+  padding: 1.5rem !important;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Ensure consistent page container margins */
+.page-container,
+.client-management-container,
+.attorney-management-container,
+.admin-management-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Fix card and content spacing */
+.card,
+.content-card,
+.dashboard-card {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+}
+
+/* Fix section margins */
+.section,
+.page-section {
+  margin-bottom: 2rem;
+}
+
+/* Consistent form spacing */
+.form-container {
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Table container spacing */
+.table-container,
+.data-table-wrapper {
+  margin: 1.5rem 0;
+  padding: 0;
+}
+
+/* Modal and dialog spacing */
+.modal-content,
+.dialog-content {
+  padding: 2rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .dashboard-content {
+    padding: 1.25rem !important;
+  }
+  
+  .page-container,
+  .client-management-container,
+  .attorney-management-container,
+  .admin-management-container {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-content {
+    padding: 1rem !important;
+  }
+  
+  .page-container,
+  .client-management-container,
+  .attorney-management-container,
+  .admin-management-container {
+    padding: 0 1rem;
+  }
+  
+  .card,
+  .content-card,
+  .dashboard-card {
+    margin-bottom: 1rem;
+    padding: 1rem;
+  }
+  
+  .modal-content,
+  .dialog-content {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-content {
+    padding: 0.75rem !important;
+  }
+  
+  .page-container,
+  .client-management-container,
+  .attorney-management-container,
+  .admin-management-container {
+    padding: 0 0.75rem;
+  }
+  
+  .card,
+  .content-card,
+  .dashboard-card {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+  }
+}
+
+/* Fix header and navbar spacing */
+.dashboard-header {
+  padding: 1rem 1.5rem !important;
+  margin-bottom: 0 !important;
+}
+
+/* Fix sidebar spacing */
+.dashboard-sidebar {
+  padding: 0 !important;
+}
+
+.sidebar-nav {
+  padding: 1rem 0 !important;
+}
+
+.sidebar-nav a {
+  padding: 0.75rem 1.25rem !important;
+  margin: 0.125rem 0 !important;
+}
+
+/* Fix main content area when sidebar is open/closed */
+.dashboard-main {
+  transition: margin-left 0.3s ease;
+}
+
+.dashboard-main.with-sidebar {
+  margin-left: 280px;
+}
+
+.dashboard-main.without-sidebar {
+  margin-left: 0;
+}
+
+@media (max-width: 768px) {
+  .dashboard-main,
+  .dashboard-main.with-sidebar,
+  .dashboard-main.without-sidebar {
+    margin-left: 0 !important;
+  }
+  
+  .dashboard-header {
+    padding: 0.75rem 1rem !important;
+  }
+}
+
+/* Fix button spacing */
+.btn,
+button {
+  margin: 0.25rem;
+}
+
+.btn-group {
+  margin: 0.5rem 0;
+}
+
+/* Fix list spacing */
+ul, ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+
+/* Fix paragraph spacing */
+p {
+  margin-bottom: 1rem;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+
+/* Fix grid and flex layouts */
+.grid-container,
+.flex-container {
+  gap: 1.5rem;
+  padding: 0;
+  margin: 0 0 1.5rem 0;
+}
+
+@media (max-width: 768px) {
+  .grid-container,
+  .flex-container {
+    gap: 1rem;
+    margin: 0 0 1rem 0;
+  }
+}
+
+/* Fix specific page margins */
+.home-page,
+.attorneys-page,
+.services-page,
+.elibrary-page {
+  margin: 0;
+  padding: 0;
+}
+
+/* Fix hero sections */
+.hero,
+.services-hero,
+.attorneys-hero,
+.elibrary-hero {
+  margin: 0;
+  padding: 3rem 2rem;
+}
+
+@media (max-width: 768px) {
+  .hero,
+  .services-hero,
+  .attorneys-hero,
+  .elibrary-hero {
+    padding: 2rem 1rem;
+  }
+}
+
+/* Fix footer spacing */
+footer {
+  margin-top: auto;
+  padding: 2rem 1.5rem;
+}
+
+/* Ensure consistent spacing for authenticated content */
+.authenticated-layout .dashboard-content {
+  padding: 1.5rem !important;
+}
+
+@media (max-width: 768px) {
+  .authenticated-layout .dashboard-content {
+    padding: 1rem !important;
+  }
+}

@@ -11,7 +11,27 @@
   width: 100%;
   background: #f8fafc;
   min-height: 100vh;
-  padding-top: 0; /* Remove top padding since navbar is sticky */
+  padding: 1.5rem; /* Consistent padding for all content */
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-attorney-content {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-attorney-content {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-attorney-content {
+    padding: 0.75rem;
+  }
 }
 
 /* Sidebar */
@@ -193,11 +213,12 @@ a.active .nav-icon {
 .dashboard-main {
   flex: 1;
   margin-left: 280px; /* Space for the open sidebar */
-  transition: var(--transition);
+  transition: margin-left 0.3s ease, width 0.3s ease;
   width: calc(100% - 280px); /* Adjust width to not overlap */
   background: #f8fafc;
   border-radius: 0 18px 18px 0;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .dashboard-main.expanded {
@@ -250,10 +271,9 @@ a.active .nav-icon {
 
 .page-title {
   font-size: 1.4rem;
-  margin: 0;
+  margin: 0 0 0 10px;
   color: var(--primary-dark);
   font-weight: 700;
-  margin-left: 10px;
 }
 
 .header-right {
@@ -575,8 +595,28 @@ a.active .nav-icon {
 
 /* Content Area */
 .dashboard-content {
-  padding: 2rem;
+  padding: 1.5rem;
   min-height: calc(100vh - 70px);
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-content {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-content {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-content {
+    padding: 0.75rem;
+  }
 }
 
 /* Responsive Styles */
@@ -749,15 +789,11 @@ a.active .nav-icon {
 
 @media (max-width: 768px) {
   .dashboard-header {
-    padding: 1rem;
+    padding: 0.75rem 1rem;
   }
 
   .page-title {
     font-size: 1.2rem;
-  }
-
-  .dashboard-content {
-    padding: 1.5rem 1rem;
   }
 
   .notifications-menu,
@@ -884,9 +920,6 @@ a.active .nav-icon {
   .admin-layout .dashboard-main,
   .admin-layout .dashboard-main.without-sidebar {
     margin-left: 0;
-  }
-
-  .admin-layout .dashboard-content {
-    padding: 1rem;
+    width: 100%;
   }
 }

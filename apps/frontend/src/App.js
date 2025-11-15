@@ -22,6 +22,7 @@ import { useAuth } from './hooks/client/useAuth';
 import './App.css';
 import './i18n';
 import './index.css';
+import './styles/global-spacing-fix.css';
 
 import InviteEmployee from './pages/admin/InviteEmployee.jsx';
 import VerifyEmail from './pages/VerifyEmail.jsx';
