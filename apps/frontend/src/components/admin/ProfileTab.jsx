@@ -106,6 +106,69 @@ const hrStyle = {
 };
 
 export default function ProfileTab({ lawyer }) {
+  if (!lawyer) return null;
+
+  const safeArray = (value) => {
+    if (Array.isArray(value)) return value;
+    if (typeof value === 'string') {
+      return value
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+    return [];
+  };
+
+  const firstName = lawyer.firstName || lawyer.givenName || '';
+  const lastName = lawyer.lastName || lawyer.familyName || '';
+  const hasFirstLast = firstName || lastName;
+  const fullName = hasFirstLast
+    ? `${firstName} ${lastName}`.trim()
+    : lawyer.name || lawyer.displayName || 'Team Member';
+  const avatarSrc =
+    lawyer.avatar ||
+    lawyer.profileImage ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(
+      fullName
+    )}&background=1a365d&color=fff&size=128`;
+  const roleLabel =
+    lawyer.role || lawyer.title || lawyer.position || 'Attorney';
+  const barNumber = lawyer.barNumber || lawyer.bar_number || '—';
+  const experienceYears =
+    lawyer.yearsOfExperience ??
+    lawyer.experienceYears ??
+    lawyer.experience ??
+    0;
+  const practiceAreas = safeArray(
+    lawyer.practiceAreas || lawyer.practice_area || lawyer.focusAreas
+  );
+  const specialties = safeArray(
+    lawyer.specialties || lawyer.specializations || lawyer.skills
+  );
+  const bio =
+    lawyer.bio ||
+    lawyer.about ||
+    lawyer.summary ||
+    'No bio provided.';
+  const email =
+    lawyer.email ||
+    lawyer.contactEmail ||
+    lawyer.workEmail ||
+    lawyer.userEmail ||
+    '—';
+  const phone =
+    lawyer.contact_phone ||
+    lawyer.phone ||
+    lawyer.mobile ||
+    lawyer.contactPhone ||
+    '—';
+  const address =
+    lawyer.address ||
+    lawyer.location ||
+    lawyer.officeAddress ||
+    lawyer.city ||
+    '—';
+
   return (
     <div style={cardStyle}>
       {/* Avatar, Name, Role, Bar Number, Experience */}
@@ -118,27 +181,20 @@ export default function ProfileTab({ lawyer }) {
         }}
       >
         <img
-          src={
-            lawyer.avatar ||
-            'https://ui-avatars.com/api/?name=' +
-              encodeURIComponent(lawyer.firstName + ' ' + lawyer.lastName) +
-              '&background=1a365d&color=fff&size=128'
-          }
-          alt="Avatar"
+          src={avatarSrc}
+          alt={fullName}
           style={avatarStyle}
         />
-        <h2 style={nameStyle}>
-          {lawyer.firstName} {lawyer.lastName}
-        </h2>
-        <span style={roleStyle}>{lawyer.role}</span>
+        <h2 style={nameStyle}>{fullName}</h2>
+        <span style={roleStyle}>{roleLabel}</span>
         <div style={infoBlockStyle}>
           <div>
             <span style={infoLabelStyle}>Bar Number:</span>{' '}
-            {lawyer.barNumber || '—'}
+            {barNumber}
           </div>
           <div>
             <span style={infoLabelStyle}>Experience:</span>{' '}
-            {lawyer.yearsOfExperience ?? 0} years
+            {experienceYears} years
           </div>
         </div>
       </div>
@@ -149,8 +205,8 @@ export default function ProfileTab({ lawyer }) {
       <div style={{ width: '100%' }}>
         <h3 style={sectionTitleStyle}>Practice Areas</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 0 }}>
-          {lawyer.practiceAreas?.length ? (
-            lawyer.practiceAreas.map((area, i) => (
+          {practiceAreas.length ? (
+            practiceAreas.map((area, i) => (
               <span key={i} style={tagStyle}>
                 {area}
               </span>
@@ -165,8 +221,8 @@ export default function ProfileTab({ lawyer }) {
       <div style={{ width: '100%' }}>
         <h3 style={sectionTitleStyle}>Specialties</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 0 }}>
-          {lawyer.specialties?.length ? (
-            lawyer.specialties.map((s, i) => (
+          {specialties.length ? (
+            specialties.map((s, i) => (
               <span key={i} style={tagGreenStyle}>
                 {s}
               </span>
@@ -182,22 +238,22 @@ export default function ProfileTab({ lawyer }) {
       {/* About */}
       <div style={{ width: '100%' }}>
         <h3 style={sectionTitleStyle}>About</h3>
-        <p style={aboutStyle}>{lawyer.bio || 'No bio provided.'}</p>
+        <p style={aboutStyle}>{bio}</p>
       </div>
 
       {/* Contact */}
       <div style={contactBlockStyle}>
         <div style={contactRowStyle}>
           <EnvelopeIcon style={{ width: 20, height: 20, color: '#6b7280' }} />
-          <span>{lawyer.email}</span>
+          <span>{email}</span>
         </div>
         <div style={contactRowStyle}>
           <PhoneIcon style={{ width: 20, height: 20, color: '#6b7280' }} />
-          <span>{lawyer.contact_phone || '—'}</span>
+          <span>{phone}</span>
         </div>
         <div style={contactRowStyle}>
           <MapPinIcon style={{ width: 20, height: 20, color: '#6b7280' }} />
-          <span>{lawyer.address || '—'}</span>
+          <span>{address}</span>
         </div>
       </div>
     </div>
