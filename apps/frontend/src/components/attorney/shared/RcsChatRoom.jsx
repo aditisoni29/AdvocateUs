@@ -30,6 +30,7 @@ import {
   MessageContent,
   MessageTimestamp,
   InputBar,
+  MessageInput,
   IconButton,
   SendButton,
   TypingIndicator,
@@ -396,7 +397,7 @@ const RcsChatRoom = ({ participantId }) => {
                 <IconButton type="button" title="Attach File">
                   <FaPaperclip />
                 </IconButton>
-                <input
+                <MessageInput
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}

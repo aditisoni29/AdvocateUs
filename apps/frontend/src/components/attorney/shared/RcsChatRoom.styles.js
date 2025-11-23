@@ -282,10 +282,34 @@ export const MessageTimestamp = styled.span`
 export const InputBar = styled.form`
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   padding: 1rem 1.5rem;
   background-color: ${theme.light};
   border-top: 1px solid ${theme.lightGray};
   box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.05); /* Added a subtle top shadow */
+`;
+
+export const MessageInput = styled.input`
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 1px solid ${theme.mediumGray};
+  border-radius: 1.5rem;
+  background-color: ${theme.light};
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  &:focus {
+    border-color: ${theme.primary};
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.1);
+  }
+  &:disabled {
+    background-color: ${theme.lightGray};
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  &::placeholder {
+    color: ${theme.mediumGray};
+  }
 `;
 
 export const SendButton = styled.button`

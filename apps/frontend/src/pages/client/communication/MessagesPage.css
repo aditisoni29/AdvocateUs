@@ -288,9 +288,11 @@
 .chat-footer {
   padding: 0.75rem 1rem;
   border-top: 1px solid var(--border-color);
+  background-color: var(--white);
 }
 .message-form {
   display: flex;
+  align-items: center;
   gap: 0.75rem;
 }
 .message-input {
@@ -298,6 +300,17 @@
   padding: 0.75rem 1rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background-color: var(--white);
+}
+.message-input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+.message-input::placeholder {
+  color: var(--text-muted);
 }
 .send-button {
   width: 40px;
@@ -307,9 +320,22 @@
   background-color: var(--text-muted);
   color: var(--white);
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  flex-shrink: 0;
+}
+.send-button:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+  transform: scale(1.05);
 }
 .send-button.active {
   background-color: var(--primary-color);
+}
+.send-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .no-chat-selected {
