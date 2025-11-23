@@ -7,8 +7,7 @@ import {
   FaTwitter,
   FaUserPlus,
 } from 'react-icons/fa';
-import styled, { createGlobalStyle } from 'styled-components';
-import image from '../../assets/images/law-office.jpg';
+import styled from 'styled-components';
 import NotificationsTab from '../../components/admin/NotificationsTab.jsx';
 import PaymentsTab from '../../components/admin/PaymentGateway/PaymentsTab.jsx';
 import ProfileTab from '../../components/admin/ProfileTab.jsx';
@@ -16,88 +15,18 @@ import TasksTab from '../../components/admin/TasksTab.jsx';
 import { useSocket } from '../../context/SocketContext';
 import api from '../../services/legal/axios.js';
 import { Link } from 'react-router-dom';
-// import { FaChevronDown, FaCircle, FaUserPlus } from "react-icons/fa";
-const GlobalStyle = createGlobalStyle`
 
-  body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Outfit', 'Segoe UI', sans-serif;
-    line-height: 1.6;
-    color: #333;
-    overflow-x: hidden;
-    
-    &.modal-open {
-      overflow: hidden;
-    }
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  :root {
-   --primary: #1a365d;
-  --primary-light: #2c4f7c;
-  --primary-dark: #0f2942;
-  --secondary: #9c4221;
-  --secondary-light: #c05621;
-  --accent: #d69e2e;
-  --accent-light: #ecc94b;
-  --light: #f7fafc;
-  --dark: #1a202c;
-  --text: #2d3748;
-  --text-light: #4a5568;
-  --text-lighter: #718096;
-  --success: #38a169;
-  --error: #e53e3e;
-  --gray-light: #edf2f7;
-  --gray-medium: #e2e8f0;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 8px 16px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
-  --transition: all 0.3s ease;
-  }
+const PageHeader = styled.div`
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #e2e8f0;
 `;
 
-const AttorneysPage = styled.div`
-  min-height: 100vh;
-  background-color: var(--light);
-`;
-
-const AttorneysHero = styled.section`
-  background:
-    linear-gradient(rgba(26, 54, 93, 0.6), rgba(26, 54, 93, 0.65)),
-    url(${image});
-  background-size: cover;
-  background-position: center;
-  height: 450px;
-  color: white;
-  text-align: center;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 1rem;
-
-  &::before {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 80px;
-    background: linear-gradient(transparent, rgba(255, 255, 255, 0.2));
-    z-index: 1;
-  }
-
-  h1 {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-    color: white;
-    line-height: 1.1;
-  }
+const HeaderTitle = styled.h1`
+  font-size: 2rem;
+  font-weight: 600;
+  color: #1a365d;
+  margin: 0;
 
   @media (max-width: 768px) {
     height: 350px;
@@ -1011,7 +940,6 @@ const OurAttorneys = () => {
   const [activeTab, setActiveTab] = useState('profile');
   const sortRef = useRef();
   const filterRef = useRef();
-  const [onlineStatuses, setOnlineStatuses] = useState({});
   const { socket, isConnected } = useSocket();
 
   console.log('LMD.jsx render', { selectedLawyer, activeTab });
@@ -1019,7 +947,7 @@ const OurAttorneys = () => {
   useEffect(() => {
     console.log('lawyerDashboard mounted');
     api
-      .get('/lawyers')
+      .get('/v1/lawyers')
       .then((res) => {
         let arr = Array.isArray(res.data) ? res.data : res.data.lawyers || [];
         console.log('Fetched lawyers/employees data:', arr);
@@ -1033,7 +961,7 @@ const OurAttorneys = () => {
       })
       .catch((err) => {
         console.error('Error fetching lawyers:', err);
-        setError(err.message);
+        setError(err.response?.data?.message || err.message || 'Failed to fetch lawyers');
       })
       .finally(() => setLoading(false));
   }, []);
@@ -1126,15 +1054,12 @@ const OurAttorneys = () => {
   if (error) return <p style={{ color: 'red' }}>Error: {error}</p>;
 
   return (
-    <>
-      <GlobalStyle />
-      <AttorneysPage>
-
-        <AttorneysContainer>
-          {/* only show filters + status when no card is selected */}
-          {!selectedLawyer && (
-            // FaUserPlus is optional, just for icon
-
+    <AttorneysContainer>
+      <PageHeader>
+        <HeaderTitle>Lawyer Management Dashboard</HeaderTitle>
+      </PageHeader>
+      {/* only show filters + status when no card is selected */}
+      {!selectedLawyer && (
             <>
               <FilterControls
                 style={{
@@ -1438,9 +1363,7 @@ const OurAttorneys = () => {
               )}
             </div>
           )}
-        </AttorneysContainer>
-      </AttorneysPage>
-    </>
+    </AttorneysContainer>
   );
 };
 
