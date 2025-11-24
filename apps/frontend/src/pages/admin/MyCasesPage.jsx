@@ -26,7 +26,7 @@ import {
   DollarSign,
   Users,
 } from 'lucide-react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import '../../styles/pages/MyCasesPage.css';
 
 const API_BASE = process.env.REACT_APP_API_URL;
@@ -84,71 +84,6 @@ function normalizeCase(serverCase = {}) {
   };
 }
 
-function getDemoCases() {
-  return [
-    {
-      id: 'CIV-2025-001',
-      title: 'Smith v. Johnson',
-      status: 'Active',
-      court: 'Supreme Court',
-      nextHearing: '2025-05-15',
-      lawyer: {
-        name: 'Sarah Johnson',
-        phone: '+1 (555) 123-4567',
-        email: 'sarah.johnson@lawfirm.com',
-      },
-      description:
-        'Civil dispute regarding property ownership and boundary lines between neighboring properties',
-      priority: 'High',
-      lastUpdate: '2025-07-20',
-      filedDate: '2025-01-15',
-      plaintiffs: ['John Smith', 'Mary Smith'],
-      defendants: ['Robert Johnson', 'Johnson Real Estate LLC'],
-      caseType: 'Civil Property Dispute',
-      estimatedValue: '$450,000',
-      documents: [
-        {
-          name: 'Property Deed',
-          type: 'PDF',
-          size: '2.1 MB',
-          uploadDate: '2025-01-16',
-        },
-        {
-          name: 'Survey Report',
-          type: 'PDF',
-          size: '5.3 MB',
-          uploadDate: '2025-01-18',
-        },
-        {
-          name: 'Witness Statements',
-          type: 'DOCX',
-          size: '1.8 MB',
-          uploadDate: '2025-02-02',
-        },
-      ],
-      recentUpdates: [
-        {
-          date: '2025-07-20',
-          update: 'Motion for summary judgment filed',
-          type: 'filing',
-          urgent: true,
-        },
-        {
-          date: '2025-07-15',
-          update: 'Discovery phase completed',
-          type: 'milestone',
-        },
-        {
-          date: '2025-07-10',
-          update: 'Expert witness deposition scheduled',
-          type: 'schedule',
-        },
-      ],
-    },
-    // ... other demo cases remain the same ...
-  ];
-}
-
 const MyCasesPage = () => {
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -157,14 +92,16 @@ const MyCasesPage = () => {
   const [selectedCase, setSelectedCase] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
-  const navigate = useNavigate();
+  const [error, setError] = useState(null);
   const location = useLocation();
 
   useEffect(() => {
     let mounted = true;
+    const newCaseRaw = location.state?.newCase;
 
     async function loadCases() {
       setLoading(true);
+      setError(null);
       try {
         const token = localStorage.getItem('token');
         const res = await fetch(`${API_BASE}/v1/cases`, {
@@ -185,8 +122,6 @@ const MyCasesPage = () => {
               : [];
 
         const normalized = list.map(normalizeCase);
-        const newCaseRaw = location.state?.newCase;
-
         if (newCaseRaw) {
           const normalizedNew = normalizeCase(newCaseRaw);
           if (!normalized.some((c) => c.id === normalizedNew.id)) {
@@ -194,18 +129,17 @@ const MyCasesPage = () => {
           }
         }
 
-        if (mounted) setCases(normalized);
-      } catch (err) {
-        console.warn('Using demo data due to error:', err.message || err);
-        const demo = getDemoCases();
-        const newCaseRaw = location.state?.newCase;
-        if (newCaseRaw) {
-          const normalizedNew = normalizeCase(newCaseRaw);
-          if (!demo.some((c) => c.id === normalizedNew.id)) {
-            demo.unshift(normalizedNew);
-          }
+        if (mounted) {
+          setCases(normalized);
+          setError(null);
         }
-        if (mounted) setCases(demo);
+      } catch (err) {
+        console.error('Failed to fetch cases:', err);
+        const fallbackCases = newCaseRaw ? [normalizeCase(newCaseRaw)] : [];
+        if (mounted) {
+          setCases(fallbackCases);
+          setError('Unable to load cases right now. Please try again later.');
+        }
       } finally {
         if (mounted) setLoading(false);
       }
@@ -360,6 +294,10 @@ const MyCasesPage = () => {
           </div>
         </div>
       </div>
+
+      {error && !loading && (
+        <div className="cases-error-banner">{error}</div>
+      )}
 
       <div className="modal-section">
         <h3 className="modal-section-title">
