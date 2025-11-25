@@ -224,18 +224,6 @@ const Dashboard = () => {
                 </div>
                 <span>Causelist</span>
               </Link>
-              <Link to="/dashboard/payments" className="quick-link">
-                <div className="quick-link-icon">
-                  <FaMoneyBillWave />
-                </div>
-                <span>Make Payment</span>
-              </Link>
-              <Link to="/book-appointment" className="quick-link">
-                <div className="quick-link-icon">
-                  <FaCalendarCheck />
-                </div>
-                <span>Book Appointment</span>
-              </Link>
             </div>
           </div>
         </div>

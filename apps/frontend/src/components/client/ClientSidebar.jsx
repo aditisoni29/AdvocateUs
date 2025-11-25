@@ -313,17 +313,6 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
         </div>
 
 
-        {/* Quick Actions - Fixed below user profile */}
-        <div className="sidebar-quick-actions">
-          <button
-            className="quick-action-btn primary"
-            onClick={() => navigate('/book-appointment')}
-            aria-label="Book appointment"
-          >
-            <FaCalendarAlt />
-            <span>Book Appointment</span>
-          </button>
-        </div>
 
         {/* Navigation Menu - Scrollable middle section */}
         <div className="sidebar-nav-container">
@@ -386,15 +375,6 @@ const ClientSidebar = ({ isOpen, onToggle }) => {
 
         {/* Sidebar Footer - Fixed at bottom */}
         <div className="sidebar-footer">
-          <Link
-            to="/settings"
-            className="footer-item"
-            tabIndex={0}
-            aria-label="Settings"
-          >
-            <FaCog />
-            <span>Settings</span>
-          </Link>
           <Link
             to="/profile"
             className="footer-item"
