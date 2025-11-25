@@ -107,18 +107,28 @@ const DocumentUploadForm = () => {
           display: inline-flex;
           align-items: center;
           padding: 10px 18px;
-          background: #2563eb;
+          background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
           color: #fff;
           border-radius: 8px;
           font-weight: 600;
           font-size: 1rem;
           border: none;
-          box-shadow: 0 1.5px 6px rgba(37,99,235,0.10);
+          box-shadow: 0 2px 8px rgba(37,99,235,0.15);
           cursor: pointer;
-          transition: background 0.18s;
+          transition: all 0.2s ease;
         }
         .docuploader-file-btn:hover {
-          background: #1e40af;
+          background: linear-gradient(90deg, #1e40af 0%, #1e3a8a 100%);
+          box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+          transform: translateY(-2px);
+        }
+        .docuploader-file-btn:active {
+          transform: translateY(0);
+          box-shadow: 0 1px 4px rgba(37,99,235,0.2);
+        }
+        .docuploader-file-btn:focus-visible {
+          outline: 2px solid #2563eb;
+          outline-offset: 2px;
         }
         .docuploader-upload-btn {
           width: 100%;
@@ -128,21 +138,36 @@ const DocumentUploadForm = () => {
           font-size: 1rem;
           font-weight: 700;
           color: #fff;
-          background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
+          background: linear-gradient(90deg, #10b981 0%, #059669 100%);
           border: none;
-          box-shadow: 0 1.5px 6px rgba(37,99,235,0.10);
+          box-shadow: 0 2px 8px rgba(16,185,129,0.15);
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 8px;
           cursor: pointer;
-          transition: background 0.18s, opacity 0.18s;
+          transition: all 0.2s ease;
+        }
+        .docuploader-upload-btn:hover:not(:disabled) {
+          background: linear-gradient(90deg, #059669 0%, #047857 100%);
+          box-shadow: 0 4px 12px rgba(16,185,129,0.25);
+          transform: translateY(-2px);
+        }
+        .docuploader-upload-btn:active:not(:disabled) {
+          transform: translateY(0);
+          box-shadow: 0 1px 4px rgba(16,185,129,0.2);
+        }
+        .docuploader-upload-btn:focus-visible {
+          outline: 2px solid #10b981;
+          outline-offset: 2px;
         }
         .docuploader-upload-btn:disabled {
           background: #cbd5e1;
           color: #64748b;
           cursor: not-allowed;
-          opacity: 0.7;
+          opacity: 0.6;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+          transform: none;
         }
         .docuploader-files-list {
           margin-top: 16px;

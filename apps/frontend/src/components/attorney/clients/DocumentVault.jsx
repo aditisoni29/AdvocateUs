@@ -201,21 +201,25 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
       backgroundColor: '#DBEAFE',
       color: '#1D4ED8',
       fontSize: '14px',
-      padding: '4px 16px',
+      padding: '6px 18px',
       borderRadius: '6px',
-      border: 'none',
+      border: '1px solid transparent',
+      fontWeight: '600',
       cursor: 'pointer',
-      transition: 'background-color 0.2s',
+      transition: 'all 0.2s ease',
+      boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
     },
     deleteButton: {
       backgroundColor: '#FEE2E2',
       color: '#DC2626',
       fontSize: '14px',
-      padding: '4px 16px',
+      padding: '6px 18px',
       borderRadius: '6px',
-      border: 'none',
+      border: '1px solid transparent',
+      fontWeight: '600',
       cursor: 'pointer',
-      transition: 'background-color 0.2s',
+      transition: 'all 0.2s ease',
+      boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
     },
     emptyState: {
       fontSize: '14px',
@@ -266,24 +270,36 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
                   <button
                     onClick={() => handleOpenDocument(docPath)}
                     style={styles.openButton}
-                    onMouseEnter={(e) =>
-                      (e.target.style.backgroundColor = '#BFDBFE')
-                    }
-                    onMouseLeave={(e) =>
-                      (e.target.style.backgroundColor = '#DBEAFE')
-                    }
+                    onMouseEnter={(e) => {
+                      e.target.style.backgroundColor = '#93C5FD';
+                      e.target.style.borderColor = '#2563EB';
+                      e.target.style.transform = 'translateY(-1px)';
+                      e.target.style.boxShadow = '0 4px 6px rgba(37,99,235,0.2)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.backgroundColor = '#DBEAFE';
+                      e.target.style.borderColor = 'transparent';
+                      e.target.style.transform = 'translateY(0)';
+                      e.target.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+                    }}
                   >
                     Open
                   </button>
                   <button
                     onClick={() => handleDeleteDocument(docPath)}
                     style={styles.deleteButton}
-                    onMouseEnter={(e) =>
-                      (e.target.style.backgroundColor = '#FECACA')
-                    }
-                    onMouseLeave={(e) =>
-                      (e.target.style.backgroundColor = '#FEE2E2')
-                    }
+                    onMouseEnter={(e) => {
+                      e.target.style.backgroundColor = '#FCA5A5';
+                      e.target.style.borderColor = '#DC2626';
+                      e.target.style.transform = 'translateY(-1px)';
+                      e.target.style.boxShadow = '0 4px 6px rgba(220,38,38,0.2)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.backgroundColor = '#FEE2E2';
+                      e.target.style.borderColor = 'transparent';
+                      e.target.style.transform = 'translateY(0)';
+                      e.target.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+                    }}
                   >
                     Delete
                   </button>

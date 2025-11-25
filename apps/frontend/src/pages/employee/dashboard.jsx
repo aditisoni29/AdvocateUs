@@ -15,8 +15,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import 'reactjs-popup/dist/index.css';
 import styled, { keyframes } from 'styled-components';
-import DocumentFeatureCard from '../../components/attorney/DocumentFeatureCard';
-import DocumentUploader from '../../components/attorney/DocumentUploader';
+import DocumentFeatureCard from '../../components/employee/DocumentFeatureCard';
+import DocumentUploader from '../../components/employee/DocumentUploader';
 // import RcsChatRoom from '../../components/attorney/shared/RcsChatRoom';
 import { useSocket } from '../../context/SocketContext';
 import InvoiceBillingSystem from '../../pages/attorney/InvoiceBillingSystem'; // Adjusted import path

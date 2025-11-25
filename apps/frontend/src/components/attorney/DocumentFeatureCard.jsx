@@ -142,30 +142,36 @@ const DocumentFeatureCard = ({
         .docfeature-btn {
           margin-top: auto;
           padding: clamp(0.625rem, 2vw, 0.75rem) clamp(1rem, 3vw, 1.375rem);
-          background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
+          background: ${disabled ? '#94a3b8' : 'linear-gradient(90deg, #2563eb 0%, #1e40af 100%)'};
           color: #fff;
           border-radius: 8px;
           font-weight: 700;
           font-size: clamp(0.875rem, 2vw, 1rem);
           border: none;
-          box-shadow: 0 1.5px 6px rgba(37,99,235,0.10);
+          box-shadow: ${disabled ? '0 1px 3px rgba(0,0,0,0.1)' : '0 2px 8px rgba(37,99,235,0.15)'};
           cursor: ${disabled ? 'not-allowed' : 'pointer'};
-          transition: background 0.18s, box-shadow 0.18s, transform 0.15s;
-          opacity: ${disabled ? 0.6 : 1};
+          transition: all 0.2s ease;
+          opacity: ${disabled ? 0.65 : 1};
           pointer-events: ${disabled ? 'none' : 'auto'};
           width: 100%;
           text-align: center;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          position: relative;
         }
-        .docfeature-btn:hover {
-          background: #1e40af;
-          box-shadow: 0 2.5px 10px rgba(37,99,235,0.13);
-          transform: scale(1.06);
+        .docfeature-btn:focus-visible {
+          outline: 2px solid #2563eb;
+          outline-offset: 2px;
         }
-        .docfeature-btn:active {
-          transform: scale(0.97);
+        .docfeature-btn:hover:not(:disabled) {
+          background: linear-gradient(90deg, #1e40af 0%, #1e3a8a 100%);
+          box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+          transform: translateY(-2px);
+        }
+        .docfeature-btn:active:not(:disabled) {
+          transform: translateY(0);
+          box-shadow: 0 1px 4px rgba(37,99,235,0.2);
         }
         .docfeature-ripple {
           position: absolute;

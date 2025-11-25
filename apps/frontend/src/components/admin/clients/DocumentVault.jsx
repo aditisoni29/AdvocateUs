@@ -168,12 +168,12 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => handleOpenDocument(docPath)}
-                    className="p-2 rounded-lg hover:bg-blue-100 text-blue-600 transition"
-                    title="Open"
+                    className="px-3 py-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 transition-all duration-200 font-medium text-sm border border-transparent hover:border-blue-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
+                    title="Open document"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
+                      className="h-4 w-4 inline mr-1"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -182,18 +182,25 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth="2"
-                        d="M13 16h-1v-4h-1m0-4h.01M12 8v.01M4 6h16M4 6v12h16V6M4 6l8 6 8-6"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
                       />
                     </svg>
+                    Open
                   </button>
                   <button
                     onClick={() => handleDeleteDocument(docPath)}
-                    className="p-2 rounded-lg hover:bg-red-100 text-red-600 transition"
-                    title="Delete"
+                    className="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 transition-all duration-200 font-medium text-sm border border-transparent hover:border-red-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
+                    title="Delete document"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
+                      className="h-4 w-4 inline mr-1"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -202,9 +209,10 @@ const DocumentVault = ({ documents = [], setDocuments, selectedClient }) => {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth="2"
-                        d="M6 18L18 6M6 6l12 12"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                       />
                     </svg>
+                    Delete
                   </button>
                 </div>
               </div>
