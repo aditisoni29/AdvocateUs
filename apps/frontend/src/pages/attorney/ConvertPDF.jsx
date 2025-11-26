@@ -2,6 +2,8 @@ import axios from 'axios';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 
+import { buildApiUrl } from '../../utils/getApiBase';
+
 const ConvertPDF = () => {
   const [file, setFile] = useState(null);
   const [convertedUrl, setConvertedUrl] = useState('');
@@ -22,8 +24,7 @@ const ConvertPDF = () => {
     setConvertedUrl('');
 
     try {
-      const base = process.env.REACT_APP_API_URL.replace(/\/+$/, '');
-      const res = await axios.post(`${base}/convert`, formData, {
+      const res = await axios.post(buildApiUrl('/convert'), formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (event) => {
           const percent = Math.round((event.loaded * 100) / event.total);

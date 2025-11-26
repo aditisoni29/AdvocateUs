@@ -2,7 +2,9 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import { useSocket } from '../../context/SocketContext';
-// import FolderPickerModal from '../../components/admin/FolderPickerModal';
+
+import FolderPickerModal from '../../components/admin/FolderPickerModal';
+import { buildApiUrl } from '../../utils/getApiBase';
 
 export default function CaptureFile() {
   const [incomingFile, setIncomingFile] = useState(null);
@@ -10,7 +12,7 @@ export default function CaptureFile() {
   const folders = ['Legal Docs', 'Client Notes', 'Evidence'];
 
   // REST API base (for axios) *and* socket path prefix
-  const API = process.env.REACT_APP_API_URL;
+  const API = buildApiUrl();
   console.log('[CaptureFile] API    =', API);
   console.log('[CaptureFile] folders=', folders);
 
@@ -31,7 +33,7 @@ export default function CaptureFile() {
   const handleSelectFolder = async (folderName) => {
     if (!incomingFile) return;
     const { id, filename } = incomingFile;
-    const url = `${API}/attachments/pending/${id}/save`;
+    const url = buildApiUrl(`/attachments/pending/${id}/save`);
 
     console.log('[DEBUG] POST to:', url, { folder: folderName });
     try {
@@ -56,14 +58,13 @@ export default function CaptureFile() {
         </p>
       )}
 
-      {/* TODO: Restore FolderPickerModal import and usage when the component is available. */}
-      {/* <FolderPickerModal
-        isOpen   ={showModal}
-        fileName ={incomingFile?.filename}
-        folders  ={folders}
-        onSelect ={handleSelectFolder}
-        onClose  ={() => setShowModal(false)}
-      /> */}
+      <FolderPickerModal
+        isOpen={showModal}
+        fileName={incomingFile?.filename}
+        folders={folders}
+        onSelect={handleSelectFolder}
+        onClose={() => setShowModal(false)}
+      />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'react-toastify';
 
-const BACKEND_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
+import { buildApiUrl } from '../../utils/getApiBase';
 const ManagePDFs = () => {
   const [mergeFiles, setMergeFiles] = useState([]);
   const [splitFile, setSplitFile] = useState(null);
@@ -51,7 +51,7 @@ const ManagePDFs = () => {
   const handleUpload = async (endpoint, formData, outputName) => {
     setUploadProgress(0);
     try {
-      const res = await axios.post(`${BACKEND_URL}${endpoint}`, formData, {
+      const res = await axios.post(buildApiUrl(endpoint), formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         responseType: 'blob',
         onUploadProgress: (progressEvent) => {
