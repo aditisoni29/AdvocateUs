@@ -118,7 +118,7 @@ const ClientManagement = lazy(
   () => import('./pages/attorney/ClientManagement')
 );
 const AdminClientManagement = lazy(
-  () => import('./pages/attorney/ClientManagement')
+  () => import('./pages/admin/ClientManagement')
 );
 const CaseList = lazy(() => import('./pages/attorney/CaseList'));
 const AttorneyCauseList = lazy(() => import('./pages/attorney/causelist'));
