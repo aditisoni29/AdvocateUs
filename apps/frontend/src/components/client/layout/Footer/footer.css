@@ -30,7 +30,7 @@
 }
 
 .footer-brand {
-  flex: 0 0 100%;
+  flex: 0 0 auto;
   max-width: 300px;
   margin-bottom: 2rem;
 }
@@ -233,6 +233,14 @@
   padding: 2.5rem 2rem 2rem 2rem;
   margin-bottom: 1.5rem;
   position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3rem;
+  align-items: flex-start;
+}
+
+.enhanced-footer .footer-brand {
+  margin-bottom: 0;
 }
 
 .enhanced-footer-links {
@@ -240,8 +248,8 @@
   flex-wrap: wrap;
   gap: 2.5rem;
   justify-content: flex-start;
-  width: 100%;
-  margin-top: 1.5rem;
+  flex: 1;
+  margin-top: 0;
 }
 
 .enhanced-footer-links .footer-links-column {
@@ -376,6 +384,9 @@
 
 /* Responsive adjustments for immersive footer */
 @media (max-width: 992px) {
+  .enhanced-footer {
+    flex-direction: column;
+  }
   .enhanced-footer-links {
     flex-direction: column;
     gap: 2rem;
