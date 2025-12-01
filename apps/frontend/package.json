@@ -19,7 +19,7 @@
     "cloudinary": "^2.8.0",
     "crypto-js": "^4.2.0",
     "date-fns": "4.1.0",
-    "dayjs": "^1.11.13",
+    "dayjs": "^1.11.19",
     "dotenv": "^17.2.3",
     "firebase": "^11.10.0",
     "framer-motion": "^12.23.0",
