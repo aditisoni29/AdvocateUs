@@ -22,6 +22,13 @@ const ProfilePage = () => {
   const [editedUser, setEditedUser] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
+  // Phone verification state
+  const [phoneCode, setPhoneCode] = useState('');
+  const [isSendingPhoneCode, setIsSendingPhoneCode] = useState(false);
+  const [isVerifyingPhoneCode, setIsVerifyingPhoneCode] = useState(false);
+  const [verifiedPhoneNumber, setVerifiedPhoneNumber] = useState('');
+  const [phoneVerificationMessage, setPhoneVerificationMessage] = useState('');
+  const [phoneVerificationError, setPhoneVerificationError] = useState('');
   const [professionalData, setProfessionalData] = useState({
     specialization: "",
     consultationFee: "",
@@ -114,9 +121,85 @@ const ProfilePage = () => {
     }
   };
 
+  const sendPhoneVerificationCode = async () => {
+    try {
+      setPhoneVerificationError('');
+      setPhoneVerificationMessage('');
+      const phoneNumber = editedUser.phone || editedUser.contact_phone;
+      if (!phoneNumber || !phoneNumber.trim()) {
+        setPhoneVerificationError('Please enter a valid phone number before requesting a code.');
+        return;
+      }
+
+      setIsSendingPhoneCode(true);
+      await api.post('/phone/send-verification-code', {
+        phoneNumber,
+      });
+      setPhoneVerificationMessage('Verification code sent via SMS. Please check your phone.');
+    } catch (err) {
+      console.error('Failed to send phone verification code:', err);
+      const msg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        'Failed to send verification code. Please try again.';
+      setPhoneVerificationError(msg);
+    } finally {
+      setIsSendingPhoneCode(false);
+    }
+  };
+
+  const verifyPhoneCode = async () => {
+    try {
+      setPhoneVerificationError('');
+      setPhoneVerificationMessage('');
+      const phoneNumber = editedUser.phone || editedUser.contact_phone;
+      if (!phoneNumber || !phoneNumber.trim()) {
+        setPhoneVerificationError('Please enter a valid phone number before verifying.');
+        return;
+      }
+      if (!phoneCode || !phoneCode.trim()) {
+        setPhoneVerificationError('Please enter the verification code sent to your phone.');
+        return;
+      }
+
+      setIsVerifyingPhoneCode(true);
+      const { data } = await api.post('/phone/verify-code', {
+        phoneNumber,
+        code: phoneCode,
+      });
+
+      if (data?.success && data?.verified) {
+        setVerifiedPhoneNumber(phoneNumber);
+        setPhoneVerificationMessage('Phone number verified successfully.');
+      } else {
+        setPhoneVerificationError('Verification failed. Please check the code and try again.');
+      }
+    } catch (err) {
+      console.error('Failed to verify phone code:', err);
+      const msg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        'Failed to verify code. Please try again.';
+      setPhoneVerificationError(msg);
+    } finally {
+      setIsVerifyingPhoneCode(false);
+    }
+  };
+
   const handleSave = async () => {
     try {
       setIsSaving(true);
+      setError(null);
+
+      // Enforce phone verification when number has been changed
+      const originalPhone = user.phone || user.contact_phone || '';
+      const newPhone = editedUser.phone || editedUser.contact_phone || '';
+      const phoneChanged = originalPhone.trim() !== newPhone.trim();
+      if (phoneChanged && newPhone.trim() && verifiedPhoneNumber.trim() !== newPhone.trim()) {
+        setIsSaving(false);
+        setError('Please verify your phone number via SMS before saving changes.');
+        return;
+      }
 
       // Fetch CSRF token first
       let csrfToken;
@@ -373,20 +456,62 @@ const ProfilePage = () => {
                     <li>
                       <FaPhone />
                       <strong>Phone:</strong>
-                      <input
-                        value={
-                          editedUser.phone || editedUser.contact_phone || ''
-                        }
-                        onChange={(e) => {
-                          const phoneValue = e.target.value;
-                          setEditedUser({
-                            ...editedUser,
-                            // Update both fields to handle different user roles
-                            phone: phoneValue,
-                            contact_phone: phoneValue,
-                          });
-                        }}
-                      />
+                      <div className="phone-edit-group">
+                        <input
+                          value={
+                            editedUser.phone || editedUser.contact_phone || ''
+                          }
+                          onChange={(e) => {
+                            const phoneValue = e.target.value;
+                            setEditedUser({
+                              ...editedUser,
+                              // Update both fields to handle different user roles
+                              phone: phoneValue,
+                              contact_phone: phoneValue,
+                            });
+                            // Reset verification state when phone changes
+                            setVerifiedPhoneNumber('');
+                            setPhoneCode('');
+                            setPhoneVerificationMessage('');
+                            setPhoneVerificationError('');
+                          }}
+                          placeholder="Enter your phone number"
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={sendPhoneVerificationCode}
+                          disabled={isSendingPhoneCode}
+                        >
+                          {isSendingPhoneCode ? 'Sending...' : 'Send Code'}
+                        </button>
+                      </div>
+                      <div className="phone-verify-group">
+                        <input
+                          type="text"
+                          value={phoneCode}
+                          onChange={(e) => setPhoneCode(e.target.value)}
+                          placeholder="Enter verification code"
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={verifyPhoneCode}
+                          disabled={isVerifyingPhoneCode || !phoneCode.trim()}
+                        >
+                          {isVerifyingPhoneCode ? 'Verifying...' : 'Verify'}
+                        </button>
+                      </div>
+                      {phoneVerificationMessage && (
+                        <div className="phone-verify-message success">
+                          {phoneVerificationMessage}
+                        </div>
+                      )}
+                      {phoneVerificationError && (
+                        <div className="phone-verify-message error">
+                          {phoneVerificationError}
+                        </div>
+                      )}
                     </li>
                     <li>
                       <FaIdCard />
