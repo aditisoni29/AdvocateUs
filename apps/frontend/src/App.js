@@ -124,6 +124,7 @@ const CaseList = lazy(() => import('./pages/attorney/CaseList'));
 const AttorneyCauseList = lazy(() => import('./pages/attorney/causelist'));
 const ELibrary = lazy(() => import('./pages/attorney/elibrary'));
 const ComingSoon = lazy(() => import('./pages/common/ComingSoon.jsx'));
+const ProfileSetupPage = lazy(() => import('./pages/common/ProfileSetupPage'));
 const LMD = lazy(() => import('./pages/admin/LMD'));
 const AdminProfile = lazy(() => import('./pages/admin/profile'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
@@ -497,7 +498,16 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
-                
+                  
+                  {/* Profile Setup Route - Accessible to all authenticated users */}
+                  <Route
+                    path="/profile-setup"
+                    element={
+                      <ProtectedRoute>
+                        <ProfileSetupPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
                   <Route
                     path="/settings"
