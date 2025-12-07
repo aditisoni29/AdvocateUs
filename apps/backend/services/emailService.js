@@ -3,11 +3,11 @@
 import nodemailer from 'nodemailer';
 
 console.log('🔍 Email Service Debug:');
-console.log('EMAIL_USER:', process.env.EMAIL_USER || 'NOT SET');
+console.log('AOL_EMAIL_USER:', process.env.AOL_EMAIL_USER || process.env.EMAIL_USER || 'NOT SET');
 console.log(
-  'EMAIL_PASS:',
-  process.env.EMAIL_PASS
-    ? 'Set (length: ' + process.env.EMAIL_PASS.length + ')'
+  'AOL_EMAIL_PASS:',
+  process.env.AOL_EMAIL_PASS || process.env.EMAIL_PASS
+    ? 'Set (length: ' + (process.env.AOL_EMAIL_PASS || process.env.EMAIL_PASS || '').length + ')'
     : 'NOT SET'
 );
 console.log('EMAIL_TO:', process.env.EMAIL_TO || 'NOT SET');
@@ -15,11 +15,11 @@ console.log('🔍 End Email Service Debug');
 
 const createTransporter = () => {
   const authConfig = {
-    user: process.env.EMAIL_USER || process.env.GMAIL_USER,
-    pass: process.env.EMAIL_PASS || process.env.GMAIL_APP_PASSWORD,
+    user: process.env.AOL_EMAIL_USER || process.env.EMAIL_USER,
+    pass: process.env.AOL_EMAIL_PASS || process.env.EMAIL_PASS,
   };
 
-  console.log('🔍 Creating transporter with Auth Config:', {
+  console.log('🔍 Creating AOL Mail transporter with Auth Config:', {
     user: authConfig.user || 'MISSING',
     pass: authConfig.pass
       ? 'SET (length: ' + authConfig.pass.length + ')'
@@ -27,7 +27,9 @@ const createTransporter = () => {
   });
 
   return nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.aol.com',
+    port: 587,
+    secure: false, // true for 465, false for other ports
     auth: authConfig,
     tls: {
       rejectUnauthorized: false,
@@ -45,7 +47,7 @@ export const sendEmail = async (to, subject, htmlBody, pdfPath = null, pdfFilena
     const transporter = createTransporter();
 
     const mailOptions = {
-      from: process.env.EMAIL_USER || process.env.GMAIL_USER,
+      from: process.env.AOL_EMAIL_USER || process.env.EMAIL_USER,
       to,
       subject,
       html: htmlBody,

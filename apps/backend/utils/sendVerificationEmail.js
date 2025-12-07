@@ -3,17 +3,23 @@ import nodemailer from 'nodemailer';
 
 export async function sendVerificationEmail(email, token) {
   const transporter = nodemailer.createTransport({
-    service: 'Gmail', // Or use Mailtrap / your SMTP
+    host: 'smtp.aol.com',
+    port: 587,
+    secure: false, // true for 465, false for other ports
     auth: {
-      user: process.env.SMTP_EMAIL,
-      pass: process.env.SMTP_PASSWORD,
+      user: process.env.AOL_EMAIL_USER || process.env.SMTP_EMAIL || process.env.EMAIL_USER,
+      pass: process.env.AOL_EMAIL_PASS || process.env.SMTP_PASSWORD || process.env.EMAIL_PASS,
+    },
+    tls: {
+      rejectUnauthorized: false,
     },
   });
 
   const verificationUrl = `${process.env.FRONTEND_BASE_URL}/verify-email?token=${token}`;
+  const fromEmail = process.env.AOL_EMAIL_USER || process.env.SMTP_EMAIL || process.env.EMAIL_USER;
 
   const mailOptions = {
-    from: `"AdvocateUs Support" <${process.env.SMTP_EMAIL}>`,
+    from: `"AdvocateUs Support" <${fromEmail}>`,
     to: email,
     subject: 'Verify Your Email - AdvocateUs',
     html: `

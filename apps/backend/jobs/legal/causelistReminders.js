@@ -10,12 +10,17 @@ const twilioClient = new Twilio(
   process.env.TWILIO_AUTH_TOKEN
 );
 
-// Initialize Nodemailer transporter
+// Initialize Nodemailer transporter - AOL Mail
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.aol.com',
+  port: 587,
+  secure: false, // true for 465, false for other ports
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: process.env.AOL_EMAIL_USER || process.env.EMAIL_USER,
+    pass: process.env.AOL_EMAIL_PASS || process.env.EMAIL_PASS,
+  },
+  tls: {
+    rejectUnauthorized: false,
   },
 });
 
@@ -63,8 +68,9 @@ const sendCauselistReminders = async () => {
 
     // Send Email via Nodemailer
     if (lawyer.contact_email) {
+      const fromEmail = process.env.AOL_EMAIL_USER || process.env.EMAIL_USER;
       await transporter.sendMail({
-        from: process.env.EMAIL_USER,
+        from: fromEmail,
         to: lawyer.contact_email,
         subject: `Hearing Reminder: Case ${causelist.case_number}`,
         text: message,

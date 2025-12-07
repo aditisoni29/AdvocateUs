@@ -180,15 +180,21 @@ const sendInvoiceEmail = async (req, res) => {
     if (!invoice) return res.status(404).json({ error: 'Invoice not found' });
 
     const transporter = nodemailer.createTransport({
-      service: 'gmail',
+      host: 'smtp.aol.com',
+      port: 587,
+      secure: false, // true for 465, false for other ports
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+        user: process.env.AOL_EMAIL_USER || process.env.EMAIL_USER,
+        pass: process.env.AOL_EMAIL_PASS || process.env.EMAIL_PASS,
+      },
+      tls: {
+        rejectUnauthorized: false,
       },
     });
 
+    const fromEmail = process.env.AOL_EMAIL_USER || process.env.EMAIL_USER;
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: fromEmail,
       to: invoice.clientEmail,
       subject: `Invoice ${invoice.invoiceNumber}`,
       text: `Dear ${invoice.clientName},\n\nPlease find your invoice of amount ₹${invoice.totalAmount}.\nStatus: ${invoice.status}\n\nThank you!`,

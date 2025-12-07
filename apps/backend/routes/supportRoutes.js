@@ -9,8 +9,8 @@ router.get('/test', (req, res) => {
     message: 'Support route is working!',
     timestamp: new Date().toISOString(),
     environment: {
-      EMAIL_USER: process.env.EMAIL_USER ? 'SET' : 'NOT SET',
-      EMAIL_PASS: process.env.EMAIL_PASS ? 'SET' : 'NOT SET',
+      AOL_EMAIL_USER: process.env.AOL_EMAIL_USER || process.env.EMAIL_USER ? 'SET' : 'NOT SET',
+      AOL_EMAIL_PASS: process.env.AOL_EMAIL_PASS || process.env.EMAIL_PASS ? 'SET' : 'NOT SET',
       EMAIL_TO: process.env.EMAIL_TO ? 'SET' : 'NOT SET',
     },
   });
@@ -233,7 +233,7 @@ router.post('/request', async (req, res) => {
     `;
 
     const supportEmail =
-      process.env.EMAIL_TO || process.env.EMAIL_USER || process.env.GMAIL_USER;
+      process.env.EMAIL_TO || process.env.AOL_EMAIL_USER || process.env.EMAIL_USER;
 
     if (!supportEmail) {
       console.error('❌ Email configuration error: EMAIL_TO not set');

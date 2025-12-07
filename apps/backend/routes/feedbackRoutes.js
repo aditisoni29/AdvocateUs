@@ -17,7 +17,7 @@ router.post('/request', upload.single('screenshot'), async (req, res) => {
       return res.status(400).json({ error: 'name, url and feedback are required' });
     }
 
-    const supportEmail = process.env.EMAIL_TO || process.env.EMAIL_USER || process.env.GMAIL_USER;
+    const supportEmail = process.env.EMAIL_TO || process.env.AOL_EMAIL_USER || process.env.EMAIL_USER;
     if (!supportEmail) {
       return res.status(500).json({ error: 'Email not configured' });
     }

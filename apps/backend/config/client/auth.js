@@ -368,12 +368,17 @@ const passwordResetLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Email transporter setup
+// Email transporter setup - AOL Mail
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.aol.com',
+  port: 587,
+  secure: false, // true for 465, false for other ports
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: process.env.AOL_EMAIL_USER || process.env.EMAIL_USER,
+    pass: process.env.AOL_EMAIL_PASS || process.env.EMAIL_PASS,
+  },
+  tls: {
+    rejectUnauthorized: false,
   },
 });
 
