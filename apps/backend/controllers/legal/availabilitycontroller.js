@@ -82,6 +82,46 @@ export const getAvailability = async (req, res) => {
   }
 };
 
+/**
+ * GET /availability/lawyer/:lawyerId/all
+ * Returns all availability for a lawyer (all days of week)
+ */
+export const getAllAvailability = async (req, res) => {
+  const { lawyerId } = req.params;
+  
+  // Validate lawyerId is a valid ObjectId
+  const isValidObjectId = /^[0-9a-fA-F]{24}$/.test(String(lawyerId));
+  if (!isValidObjectId) {
+    return res.status(400).json({ message: 'Invalid lawyerId' });
+  }
+
+  try {
+    const allAvailability = await LawyerAvailability.find({
+      lawyer_id: lawyerId,
+    }).sort({ day_of_week: 1 });
+
+    // Convert to a more convenient format: { day_of_week: { slots: [...], timezone: '...' } }
+    const availabilityMap = {};
+    allAvailability.forEach((avail) => {
+      availabilityMap[avail.day_of_week] = {
+        slots: avail.available_slots || [],
+        timezone: avail.timezone || 'UTC',
+      };
+    });
+
+    // Ensure all days are represented (0-6)
+    const result = {};
+    for (let day = 0; day <= 6; day++) {
+      result[day] = availabilityMap[day] || { slots: [], timezone: 'UTC' };
+    }
+
+    return res.json({ availability: result });
+  } catch (err) {
+    console.error('getAllAvailability error:', err);
+    return res.status(500).json({ message: 'Failed to load availability' });
+  }
+};
+
 export const setAvailability = async (req, res) => {
   const { lawyer_id, day_of_week, available_slots, timezone } = req.body;
   // Upsert so you can call multiple times:
