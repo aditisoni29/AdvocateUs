@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'react';
-import { FaBriefcase, FaFilter, FaGavel, FaMapMarkerAlt, FaSearch, FaStar, FaGlobe, FaInfoCircle } from 'react-icons/fa';
+import {
+  FaBriefcase,
+  FaFilter,
+  FaGavel,
+  FaGlobe,
+  FaInfoCircle,
+  FaMapMarkerAlt,
+  FaSearch,
+  FaStar,
+} from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import lawyerService from '../../../api/client/lawyerService';
 import api from '../../../config/api.js';
+import LawyerAvailabilityModal from '../../../components/client/lawyers/LawyerAvailabilityModal';
 import '../../../styles/pages/findlawyer.css';
 
 const indianCities = [
@@ -116,6 +126,8 @@ const FindLawyers = () => {
   const [selectedLawyer, setSelectedLawyer] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
+  const [availabilityModalOpen, setAvailabilityModalOpen] = useState(false);
+  const [availabilityLawyer, setAvailabilityLawyer] = useState(null);
 
   // Helper function to get lawyer image URL
   const getLawyerImageUrl = (idProof) => {
@@ -442,10 +454,20 @@ const FindLawyers = () => {
     setModalOpen(true);
   };
 
+  const openAvailabilityModal = (lawyer) => {
+    setAvailabilityLawyer(lawyer);
+    setAvailabilityModalOpen(true);
+  };
+
   const closeLawyerModal = () => {
     setModalOpen(false);
     setSelectedLawyer(null);
     setBookingLoading(false);
+  };
+
+  const closeAvailabilityModal = () => {
+    setAvailabilityModalOpen(false);
+    setAvailabilityLawyer(null);
   };
 
   const handlePageChange = (page) => {
@@ -737,17 +759,28 @@ const FindLawyers = () => {
                       </span>
                     </div>
 
-                    <button
-                      className="btn btn-primary book-btn"
-                      onClick={() => openLawyerModal(lawyer)}
-                      disabled={appliedLawyers.includes(
-                        lawyer._id || lawyer.id
-                      )}
-                    >
-                      {appliedLawyers.includes(lawyer._id || lawyer.id)
-                        ? 'Applied'
-                        : 'Book Appointment'}
-                    </button>
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                      <button
+                        className="btn btn-secondary"
+                        style={{ flex: '1 1 160px', minWidth: 0 }}
+                        onClick={() => openAvailabilityModal(lawyer)}
+                      >
+                        View Availability
+                      </button>
+
+                      <button
+                        className="btn btn-primary book-btn"
+                        style={{ flex: '1 1 160px', minWidth: 0 }}
+                        onClick={() => openLawyerModal(lawyer)}
+                        disabled={appliedLawyers.includes(
+                          lawyer._id || lawyer.id
+                        )}
+                      >
+                        {appliedLawyers.includes(lawyer._id || lawyer.id)
+                          ? 'Applied'
+                          : 'Book Appointment'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -1105,6 +1138,12 @@ const FindLawyers = () => {
           </div>
         </div>
       )}
+
+      <LawyerAvailabilityModal
+        isOpen={availabilityModalOpen}
+        lawyer={availabilityLawyer}
+        onClose={closeAvailabilityModal}
+      />
     </div>
   );
 };
