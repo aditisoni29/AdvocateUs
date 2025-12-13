@@ -5,6 +5,9 @@ import {
 } from '../middlewares/auth/auth.middleware.js';
 import Notification from '../models/legal/Notification.js';
 import Lawyer from '../models/user/Lawyer.js';
+import { sendEmail } from '../services/emailService.js';
+import { employeeInviteEmail } from '../utils/emailTemplates.js';
+import User from '../models/user.js';
 
 const router = express.Router();
 
@@ -39,6 +42,39 @@ router.post(
         status: 'pending',
         sentAt: new Date(),
       });
+
+      // Send email notification to the invited employee
+      try {
+        if (lawyer.email) {
+          // Get firm name for the email
+          let firmName = 'a law firm';
+          try {
+            const firmUser = await User.findById(firmId).select('firstName lastName name email');
+            if (firmUser) {
+              const f = (firmUser.firstName || '').trim();
+              const l = (firmUser.lastName || '').trim();
+              if (f || l) firmName = `${f} ${l}`.trim();
+              else if (firmUser.name?.trim()) firmName = firmUser.name.trim();
+            }
+          } catch (firmErr) {
+            console.warn('Could not fetch firm name for email:', firmErr);
+          }
+
+          const frontendUrl = process.env.FRONTEND_BASE_URL || process.env.REACT_APP_API_URL?.replace('/api', '') || '';
+          const inviteLink = frontendUrl ? `${frontendUrl}/invites` : null;
+
+          const emailHtml = employeeInviteEmail(firmName, message || '', inviteLink);
+          await sendEmail(
+            lawyer.email,
+            'Employee Invitation - AdvocateUs',
+            emailHtml
+          );
+          console.log('✅ Invite email sent to employee:', lawyer.email);
+        }
+      } catch (emailErr) {
+        console.error('❌ Error sending invite email:', emailErr);
+        // Don't fail the request if email fails
+      }
 
       res.status(200).json({
         message: 'Invitation sent and notification created!',

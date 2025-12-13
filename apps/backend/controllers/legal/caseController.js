@@ -9,7 +9,14 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 import axios from 'axios';
+import mongoose from 'mongoose';
 import Case from '../../models/legal/case.js';
+import { sendEmail } from '../../services/emailService.js';
+import {
+  caseCreatedEmail,
+  caseUpdatedEmail,
+} from '../../utils/emailTemplates.js';
+import User from '../../models/user.js';
 
 const IK_BASE = process.env.INDIAN_KANOON_API_URL;
 const IK_KEY = process.env.INDIAN_KANOON_API_KEY;
@@ -93,6 +100,11 @@ export async function createOrUpdateCase(req, res) {
         .status(400)
         .json({ error: 'title, petitioner and caseNumber are required' });
     }
+    
+    // Check if case already exists
+    const existingCase = await Case.findOne({ caseNumber });
+    const isNewCase = !existingCase;
+    
     // Always set created_by to current user if not already set
     const update = { ...req.body, created_by: req.user._id };
     const saved = await Case.findOneAndUpdate(
@@ -100,6 +112,100 @@ export async function createOrUpdateCase(req, res) {
       { $set: update, $currentDate: { lastFetchedAt: true } },
       { upsert: true, new: true }
     );
+
+    // Send email notifications
+    try {
+      const creator = await User.findById(req.user._id).select('email firstName lastName name role');
+      if (!creator) {
+        console.warn('Could not find creator user for email notification');
+      } else {
+        // Determine who should receive the email
+        // For new cases: notify the creator
+        // For updates: notify the creator and any assigned attorneys
+        const recipients = [creator];
+        
+        // If there's an assigned attorney, add them to recipients
+        // Note: assignedAttorney is stored as a String, so we need to check if it's a valid ObjectId
+        if (saved.assignedAttorney) {
+          try {
+            // Check if it's a valid ObjectId
+            if (mongoose.Types.ObjectId.isValid(saved.assignedAttorney)) {
+              const assignedUser = await User.findById(saved.assignedAttorney).select('email firstName lastName name role');
+              if (assignedUser && assignedUser._id.toString() !== creator._id.toString()) {
+                recipients.push(assignedUser);
+              }
+            }
+          } catch (assignErr) {
+            console.warn('Could not fetch assigned attorney for email:', assignErr);
+          }
+        }
+
+        // Convert saved case to plain object for email template
+        const caseData = saved.toObject ? saved.toObject() : saved;
+
+        // Send emails to all recipients
+        for (const recipient of recipients) {
+          if (!recipient?.email) continue;
+
+          let recipientName = 'User';
+          const f = (recipient.firstName || '').trim();
+          const l = (recipient.lastName || '').trim();
+          if (f || l) recipientName = `${f} ${l}`.trim();
+          else if (recipient.name?.trim()) recipientName = recipient.name.trim();
+          else if (recipient.email) recipientName = recipient.email;
+
+          if (isNewCase) {
+            // New case email
+            const emailHtml = caseCreatedEmail(
+              caseData,
+              recipientName,
+              recipient.role
+            );
+            await sendEmail(
+              recipient.email,
+              `New Case Created: ${saved.caseNumber} - AdvocateUs`,
+              emailHtml
+            );
+            console.log(`✅ Case creation email sent to ${recipient.role}:`, recipient.email);
+          } else {
+            // Case update email - detect what changed
+            const changes = [];
+            if (existingCase.title !== saved.title) {
+              changes.push(`Title updated to: ${saved.title}`);
+            }
+            if (existingCase.status !== saved.status) {
+              changes.push(`Status changed from ${existingCase.status} to ${saved.status}`);
+            }
+            if (existingCase.nextHearingDate?.toString() !== saved.nextHearingDate?.toString()) {
+              changes.push(`Next hearing date updated`);
+            }
+            if (existingCase.courtName !== saved.courtName) {
+              changes.push(`Court updated to: ${saved.courtName}`);
+            }
+            if (changes.length === 0) {
+              changes.push('Case details have been updated');
+            }
+
+            const emailHtml = caseUpdatedEmail(
+              caseData,
+              recipientName,
+              recipient.role,
+              changes
+            );
+            await sendEmail(
+              recipient.email,
+              `Case Updated: ${saved.caseNumber} - AdvocateUs`,
+              emailHtml
+            );
+            console.log(`✅ Case update email sent to ${recipient.role}:`, recipient.email);
+          }
+        }
+      }
+    } catch (emailErr) {
+      console.error('❌ Error sending case email notifications:', emailErr);
+      // Don't fail the request if email fails
+    }
+
     return res.status(201).json(saved);
   } catch (err) {
     console.error('Error creating case:', err);

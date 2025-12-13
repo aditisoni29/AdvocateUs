@@ -6,6 +6,14 @@ import {
 } from '../../middlewares/auth/auth.middleware.js'; // Adjust path as needed
 import AppointmentRequest from '../../models/legal/AppointmentRequests.js';
 import ClientNotification from '../../models/legal/ClientNotification.js';
+import { sendEmail } from '../../services/emailService.js';
+import {
+  appointmentRequestCreatedToLawyer,
+  appointmentRequestCreatedToClient,
+  appointmentRequestAcceptedToClient,
+  appointmentRequestRejectedToClient,
+} from '../../utils/emailTemplates.js';
+import User from '../../models/user.js';
 
 const router = express.Router();
 
@@ -51,18 +59,18 @@ router.post(
 
       await appointmentRequest.save();
 
+      // Build a client display name
+      let clientName = 'A client';
+      if (req.user) {
+        const f = (req.user.firstName || '').trim();
+        const l = (req.user.lastName || '').trim();
+        if (f || l) clientName = `${f} ${l}`.trim();
+        else if (req.user.name?.trim()) clientName = req.user.name.trim();
+        else if (req.user.email) clientName = req.user.email;
+      }
+
       // Emit real-time event to the target lawyer's room so their dashboard updates immediately
       try {
-        // Build a client display name
-        let clientName = 'A client';
-        if (req.user) {
-          const f = (req.user.firstName || '').trim();
-          const l = (req.user.lastName || '').trim();
-          if (f || l) clientName = `${f} ${l}`.trim();
-          else if (req.user.name?.trim()) clientName = req.user.name.trim();
-          else if (req.user.email) clientName = req.user.email;
-        }
-
         const payload = {
           _id: appointmentRequest._id,
           clientName,
@@ -76,6 +84,55 @@ router.post(
         req.io?.to(`lawyer_${lawyer}`).emit('attorney:request:new', payload);
       } catch (emitErr) {
         console.warn('Failed to emit attorney:request:new', emitErr?.message);
+      }
+
+      // Send email notifications
+      try {
+        // Get lawyer details for email
+        const lawyerUser = await User.findById(lawyer).select('email firstName lastName name');
+        
+        if (lawyerUser?.email) {
+          // Email to lawyer
+          const lawyerEmailHtml = appointmentRequestCreatedToLawyer(
+            clientName,
+            req.user?.email || 'N/A',
+            appointmentRequest.type,
+            appointmentRequest.time
+          );
+          await sendEmail(
+            lawyerUser.email,
+            'New Appointment Request - AdvocateUs',
+            lawyerEmailHtml
+          );
+          console.log('✅ Email sent to lawyer:', lawyerUser.email);
+        }
+
+        // Email to client
+        if (req.user?.email) {
+          let lawyerName = 'the lawyer';
+          if (lawyerUser) {
+            const f = (lawyerUser.firstName || '').trim();
+            const l = (lawyerUser.lastName || '').trim();
+            if (f || l) lawyerName = `${f} ${l}`.trim();
+            else if (lawyerUser.name?.trim()) lawyerName = lawyerUser.name.trim();
+            else if (lawyerUser.email) lawyerName = lawyerUser.email;
+          }
+
+          const clientEmailHtml = appointmentRequestCreatedToClient(
+            lawyerName,
+            appointmentRequest.type,
+            appointmentRequest.time
+          );
+          await sendEmail(
+            req.user.email,
+            'Appointment Request Sent - AdvocateUs',
+            clientEmailHtml
+          );
+          console.log('✅ Email sent to client:', req.user.email);
+        }
+      } catch (emailErr) {
+        console.error('❌ Error sending email notifications:', emailErr);
+        // Don't fail the request if email fails
       }
 
       console.log(
@@ -257,6 +314,26 @@ router.post(
       });
       await notification.save();
 
+      // Send email notification to client
+      try {
+        if (request.client?.email) {
+          const emailHtml = appointmentRequestAcceptedToClient(
+            lawyerName,
+            request.type,
+            request.time
+          );
+          await sendEmail(
+            request.client.email,
+            'Appointment Request Accepted - AdvocateUs',
+            emailHtml
+          );
+          console.log('✅ Acceptance email sent to client:', request.client.email);
+        }
+      } catch (emailErr) {
+        console.error('❌ Error sending acceptance email:', emailErr);
+        // Don't fail the request if email fails
+      }
+
       res.json({ success: true, status: request.status });
     } catch (err) {
       console.error('Error accepting request:', err);
@@ -340,6 +417,26 @@ router.post(
         appointmentRequest: request._id,
       });
       await notification.save();
+
+      // Send email notification to client
+      try {
+        if (request.client?.email) {
+          const emailHtml = appointmentRequestRejectedToClient(
+            lawyerName,
+            request.type,
+            request.time
+          );
+          await sendEmail(
+            request.client.email,
+            'Appointment Request Update - AdvocateUs',
+            emailHtml
+          );
+          console.log('✅ Rejection email sent to client:', request.client.email);
+        }
+      } catch (emailErr) {
+        console.error('❌ Error sending rejection email:', emailErr);
+        // Don't fail the request if email fails
+      }
 
       res.json({ success: true, status: request.status });
     } catch (err) {
