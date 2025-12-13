@@ -305,3 +305,59 @@ export const caseUpdatedEmail = (caseDetails, recipientName, recipientRole, chan
   return getBaseTemplate(content);
 };
 
+/**
+ * Appointment Booked - Email to Client
+ */
+export const appointmentBookedToClient = (lawyerName, appointmentDate, appointmentTime, mode, notes, meetingLink = null) => {
+  const content = `
+    <div class="header">
+      <h1>Appointment Confirmed</h1>
+    </div>
+    <div class="content">
+      <p>Dear Client,</p>
+      <p>Your appointment has been successfully booked!</p>
+      
+      <div class="info-box">
+        <p><strong>Lawyer:</strong> ${lawyerName || 'N/A'}</p>
+        <p><strong>Date:</strong> ${appointmentDate ? new Date(appointmentDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A'}</p>
+        <p><strong>Time:</strong> ${appointmentTime || 'N/A'}</p>
+        <p><strong>Mode:</strong> ${mode === 'video' ? 'Video Call' : mode === 'call' ? 'Phone Call' : 'In-Person'}</p>
+        ${meetingLink ? `<p><strong>Meeting Link:</strong> <a href="${meetingLink}">${meetingLink}</a></p>` : ''}
+        ${notes ? `<p><strong>Notes:</strong> ${notes}</p>` : ''}
+        <p><strong>Status:</strong> <span class="status-badge status-accepted">Confirmed</span></p>
+      </div>
+      
+      <p>Please mark this date and time in your calendar. You will receive a reminder before your appointment.</p>
+    </div>
+  `;
+  return getBaseTemplate(content);
+};
+
+/**
+ * Appointment Booked - Email to Lawyer
+ */
+export const appointmentBookedToLawyer = (clientName, clientEmail, appointmentDate, appointmentTime, mode, notes) => {
+  const content = `
+    <div class="header">
+      <h1>New Appointment Booked</h1>
+    </div>
+    <div class="content">
+      <p>Dear Lawyer,</p>
+      <p>A new appointment has been booked with you.</p>
+      
+      <div class="info-box">
+        <p><strong>Client Name:</strong> ${clientName || 'N/A'}</p>
+        <p><strong>Client Email:</strong> ${clientEmail || 'N/A'}</p>
+        <p><strong>Date:</strong> ${appointmentDate ? new Date(appointmentDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'N/A'}</p>
+        <p><strong>Time:</strong> ${appointmentTime || 'N/A'}</p>
+        <p><strong>Mode:</strong> ${mode === 'video' ? 'Video Call' : mode === 'call' ? 'Phone Call' : 'In-Person'}</p>
+        ${notes ? `<p><strong>Notes:</strong> ${notes}</p>` : ''}
+        <p><strong>Status:</strong> <span class="status-badge status-accepted">Confirmed</span></p>
+      </div>
+      
+      <p>Please prepare for this appointment and ensure your calendar is updated.</p>
+    </div>
+  `;
+  return getBaseTemplate(content);
+};
+
