@@ -451,12 +451,12 @@ const ToDoList = () => {
       gap: 8,
       fontSize: 14,
       fontWeight: '500',
-      backgroundColor: isActive ? '#2563eb' : 'transparent',
+      backgroundColor: isActive ? '#1a365d' : 'transparent',
       color: isActive ? 'white' : '#6b7280',
       transition: 'all 0.3s ease',
     }),
     addButton: {
-      backgroundColor: '#2563eb',
+      backgroundColor: '#1a365d',
       color: 'white',
       padding: '8px 16px',
       borderRadius: 8,
@@ -626,7 +626,7 @@ const ToDoList = () => {
     },
     buttonSave: {
       padding: '8px 16px',
-      backgroundColor: '#2563eb',
+      backgroundColor: '#1a365d',
       color: 'white',
       borderRadius: 8,
       cursor: 'pointer',
@@ -923,10 +923,10 @@ const ToDoList = () => {
               onClick={() => setShowAddForm(true)}
               style={styles.addButton}
               onMouseOver={(e) =>
-                (e.currentTarget.style.backgroundColor = '#1d4ed8')
+                (e.currentTarget.style.backgroundColor = '#153051')
               }
               onMouseOut={(e) =>
-                (e.currentTarget.style.backgroundColor = '#2563eb')
+                (e.currentTarget.style.backgroundColor = '#1a365d')
               }
             >
               <FaPlus /> Add Task
@@ -1112,10 +1112,10 @@ const ToDoList = () => {
                     type="submit"
                     style={styles.buttonSave}
                     onMouseOver={(e) =>
-                      (e.currentTarget.style.backgroundColor = '#1d4ed8')
+                      (e.currentTarget.style.backgroundColor = '#153051')
                     }
                     onMouseOut={(e) =>
-                      (e.currentTarget.style.backgroundColor = '#2563eb')
+                      (e.currentTarget.style.backgroundColor = '#1a365d')
                     }
                   >
                     <FaSave /> Save Task
@@ -1246,10 +1246,10 @@ const ToDoList = () => {
                         onClick={handleSaveEdit}
                         style={styles.buttonSave}
                         onMouseOver={(e) =>
-                          (e.currentTarget.style.backgroundColor = '#1d4ed8')
+                          (e.currentTarget.style.backgroundColor = '#153051')
                         }
                         onMouseOut={(e) =>
-                          (e.currentTarget.style.backgroundColor = '#2563eb')
+                          (e.currentTarget.style.backgroundColor = '#1a365d')
                         }
                       >
                         <FaSave /> Save

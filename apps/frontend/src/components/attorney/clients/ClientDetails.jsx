@@ -386,38 +386,30 @@ const ClientDetails = ({
 
         /* Specific Action Buttons */
         .btn-success {
-          background: linear-gradient(135deg, var(--success) 0%, #047857 100%);
+          background: #10b981;
           color: var(--light);
         }
 
         .btn-success:hover {
-          background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+          background: #059669;
         }
 
         .btn-info {
-          background: linear-gradient(
-            135deg,
-            var(--primary) 0%,
-            var(--primary-light) 100%
-          );
+          background: #1a365d;
           color: var(--light);
         }
 
         .btn-info:hover {
-          background: linear-gradient(
-            135deg,
-            var(--primary-light) 0%,
-            #1d4ed8 100%
-          );
+          background: #153051;
         }
 
         .btn-danger {
-          background: linear-gradient(135deg, var(--error) 0%, #b91c1c 100%);
+          background: #ef4444;
           color: var(--light);
         }
 
         .btn-danger:hover {
-          background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+          background: #dc2626;
         }
 
         .client-chat-overlay {

@@ -75,9 +75,9 @@ const DocumentUploadForm = () => {
                      file:mr-4 file:py-2 file:px-4
                      file:rounded-lg file:border-0
                      file:text-sm file:font-semibold
-                     file:bg-gradient-to-r file:from-blue-500 file:to-blue-600
+                     file:bg-[#1a365d]
                      file:text-white
-                     hover:file:from-blue-600 hover:file:to-blue-700
+                     hover:file:bg-[#153051]
                      file:shadow-sm hover:file:shadow-md
                      file:transition-all file:duration-200
                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
@@ -86,8 +86,8 @@ const DocumentUploadForm = () => {
         <button
           onClick={handleUpload}
           disabled={isUploading}
-          className="px-6 py-3 text-white font-semibold bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 
-                     disabled:opacity-60 disabled:cursor-not-allowed disabled:from-gray-400 disabled:to-gray-500 disabled:shadow-sm
+          className="px-6 py-3 text-white font-semibold bg-[#10b981] hover:bg-[#059669] rounded-lg shadow-md hover:shadow-lg transition-all duration-200 
+                     disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-gray-500 disabled:shadow-sm
                      focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2
                      active:transform active:scale-[0.98]"
         >

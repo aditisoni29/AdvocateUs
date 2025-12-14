@@ -20,7 +20,7 @@
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #1a365d 0%, #0f2942 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -163,7 +163,7 @@
 }
 
 input:checked + .toggleSwitch {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #1a365d;
 }
 
 .toggleContent {
@@ -220,12 +220,12 @@ input:checked + .toggleSwitch {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #1a365d;
   display: none;
 }
 
 input:checked + .radioButton {
-  border-color: #667eea;
+  border-color: #1a365d;
 }
 
 input:checked + .radioButton .radioDot {
@@ -285,17 +285,17 @@ input:checked + .radioButton .radioDot {
 
 .settingsPage .btnPrimary,
 .settingsPage button.btnPrimary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  background: #1a365d !important;
   color: white !important;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 15px rgba(26, 54, 93, 0.3);
   border: none !important;
 }
 
 .settingsPage .btnPrimary:hover,
 .settingsPage button.btnPrimary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%) !important;
+  box-shadow: 0 6px 20px rgba(26, 54, 93, 0.4);
+  background: #153051 !important;
 }
 
 .settingsPage .btnPrimary:disabled,
@@ -303,7 +303,7 @@ input:checked + .radioButton .radioDot {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
-  background: linear-gradient(135deg, #a0a0a0 0%, #808080 100%) !important;
+  background: #94a3b8 !important;
 }
 
 .settingsPage .btnSecondary,
@@ -401,7 +401,7 @@ input:checked + .radioButton .radioDot {
 }
 
 .defaultBadge {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #1a365d;
   color: white;
   padding: 4px 12px;
   border-radius: 12px;
@@ -473,7 +473,7 @@ input:checked + .radioButton .radioDot {
 }
 
 .currentSessionBadge {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #1a365d;
   color: white;
   padding: 6px 12px;
   border-radius: 12px;
@@ -717,9 +717,9 @@ button[class*='btnPrimary'],
 .btnPrimary,
 button.primary,
 .primary-button {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  background: #1a365d !important;
   color: white !important;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 15px rgba(26, 54, 93, 0.3);
   border: none !important;
 }
 
@@ -730,8 +730,8 @@ button[class*='btnPrimary']:hover,
 button.primary:hover,
 .primary-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%) !important;
+  box-shadow: 0 6px 20px rgba(26, 54, 93, 0.4);
+  background: #153051 !important;
 }
 
 /* Secondary buttons (Set Default) */
@@ -866,14 +866,14 @@ button:disabled {
 .settingsPage button.btnPrimary:disabled,
 button[class*='btnPrimary']:disabled,
 .btnPrimary:disabled {
-  background: linear-gradient(135deg, #a0a0a0 0%, #808080 100%) !important;
+  background: #94a3b8 !important;
 }
 
 /* Badge styles (Default badge) */
 .defaultBadge,
 .badge,
 .default-badge {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  background: #1a365d !important;
   color: white !important;
   padding: 4px 12px !important;
   border-radius: 12px !important;
@@ -963,17 +963,17 @@ button[class*='btnPrimary']:disabled,
 .btn-primary,
 .MuiButton-contained,
 .ant-btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  background: #1a365d !important;
   color: white !important;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 15px rgba(26, 54, 93, 0.3);
 }
 
 .btn-primary:hover,
 .MuiButton-contained:hover,
 .ant-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%) !important;
+  box-shadow: 0 6px 20px rgba(26, 54, 93, 0.4);
+  background: #153051 !important;
 }
 
 /* Apply secondary styles to common secondary button classes */

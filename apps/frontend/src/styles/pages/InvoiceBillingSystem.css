@@ -15,11 +15,11 @@
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
 
   --success-light: #d1fae5;
-  --success-dark: #059669;
+  --success-dark: #10b981;
   --pending-light: #fef9c3;
   --pending-dark: #d97706;
   --overdue-light: #fee2e2;
-  --overdue-dark: #dc2626;
+  --overdue-dark: #ef4444;
   --paid-button-bg: #0d9488;
   --paid-button-hover: #0f766e;
   --purple-stat-icon-bg: #e0e7ff; /* New color for revenue icon background */
@@ -265,7 +265,7 @@ body {
 }
 
 .invoice-notification-success {
-  background-color: #22c55e;
+  background-color: #10b981;
 }
 
 .invoice-notification-error {
@@ -962,12 +962,12 @@ body {
 }
 
 .invoice-action-button-success {
-  background-color: #22c55e;
+  background-color: #10b981;
   color: #ffffff;
 }
 
 .invoice-action-button-success:hover {
-  background-color: #16a34a;
+  background-color: #10b981;
   transform: translateY(-1px);
 }
 
@@ -1239,7 +1239,7 @@ body {
 
 .invoice-icon-button-green:hover {
   background-color: #a7f3d0;
-  color: #047857;
+  color: #10b981;
   transform: translateY(-1px);
 }
 .invoice-icon-button-green:active {
@@ -1322,7 +1322,7 @@ body {
 }
 
 .invoice-stat-value-green {
-  color: #22c55e;
+  color: #10b981;
 }
 
 .invoice-stat-value-yellow {

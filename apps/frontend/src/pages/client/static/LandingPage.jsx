@@ -110,7 +110,7 @@ const LandingPage = () => {
             <Link to="/signup" className="btn btn-primary btn-large">
               Get Started
             </Link>
-            <Link to="/find-lawyer" className="btn btn-outline btn-large">
+            <Link to="/find-lawyers" className="btn btn-outline btn-large">
               Find a Lawyer
             </Link>
           </div>
@@ -180,31 +180,31 @@ const LandingPage = () => {
         <div className="landing-container">
           <h2 className="landing-section-title">Browse Practice Areas</h2>
           <div className="landing-area-grid">
-            <Link to="/find-lawyer?area=family" className="landing-area-card">
+            <Link to="/find-lawyers?area=family" className="landing-area-card">
               <h3>Family Law</h3>
               <p>Divorce, Child Custody, Adoption</p>
             </Link>
-            <Link to="/find-lawyer?area=business" className="landing-area-card">
+            <Link to="/find-lawyers?area=business" className="landing-area-card">
               <h3>Business Law</h3>
               <p>Contracts, Incorporation, Compliance</p>
             </Link>
             <Link
-              to="/find-lawyer?area=realestate"
+              to="/find-lawyers?area=realestate"
               className="landing-area-card"
             >
               <h3>Real Estate</h3>
               <p>Property Disputes, Leases, Closings</p>
             </Link>
-            <Link to="/find-lawyer?area=criminal" className="landing-area-card">
+            <Link to="/find-lawyers?area=criminal" className="landing-area-card">
               <h3>Criminal Defense</h3>
               <p>Felonies, Misdemeanors, DUI</p>
             </Link>
-            <Link to="/find-lawyer?area=injury" className="landing-area-card">
+            <Link to="/find-lawyers?area=injury" className="landing-area-card">
               <h3>Personal Injury</h3>
               <p>Accidents, Malpractice, Wrongful Death</p>
             </Link>
             <Link
-              to="/find-lawyer?area=immigration"
+              to="/find-lawyers?area=immigration"
               className="landing-area-card"
             >
               <h3>Immigration</h3>
@@ -212,7 +212,7 @@ const LandingPage = () => {
             </Link>
           </div>
           <div className="landing-view-all">
-            <Link to="/find-lawyer" className="btn btn-secondary">
+            <Link to="/find-lawyers" className="btn btn-secondary">
               View All Practice Areas
             </Link>
           </div>

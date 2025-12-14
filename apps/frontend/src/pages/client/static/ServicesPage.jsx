@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   FaGavel,
   FaBalanceScale,
@@ -26,6 +26,22 @@ import '../../../styles/pages/services.css';
 
 
 function ServicesPage() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.scrollTo) {
+      const sectionId = location.state.scrollTo;
+      const element = document.getElementById(sectionId);
+      
+      if (element) {
+        // Small delay to ensure page is fully rendered
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+    }
+  }, [location]);
+
   return (
     <>
       <div className="services-page">
@@ -54,7 +70,7 @@ function ServicesPage() {
 
           <div className="service-categories">
             {/* Intellectual Property Section */}
-            <div className="category-section">
+            <div id="intellectual-property" className="category-section">
               <h2 className="category-title">
                 <FaLightbulb style={{ marginRight: '0.5rem' }} />
                 Intellectual Property Protection
@@ -145,7 +161,7 @@ function ServicesPage() {
             </div>
 
             {/* Legal Documents & Agreements */}
-            <div className="category-section">
+            <div id="legal-documents" className="category-section">
               <h2 className="category-title">
                 <FaFileContract style={{ marginRight: '0.5rem' }} />
                 Legal Documents & Agreements
@@ -240,7 +256,7 @@ function ServicesPage() {
             </div>
 
             {/* Business & Corporate Law */}
-            <div className="category-section">
+            <div id="business-law" className="category-section">
               <h2 className="category-title">
                 <FaBriefcase style={{ marginRight: '0.5rem' }} />
                 Business & Corporate Law
@@ -315,7 +331,7 @@ function ServicesPage() {
             </div>
 
             {/* Legal Notices & Dispute Resolution */}
-            <div className="category-section">
+            <div id="legal-notices" className="category-section">
               <h2 className="category-title">
                 <FaBell style={{ marginRight: '0.5rem' }} />
                 Legal Notices & Dispute Resolution
@@ -373,8 +389,8 @@ function ServicesPage() {
           </div>
 
           {/* Services Overview Section */}
-          <section className="services">
-            <div className="section-header">
+          <section id="compliance" className="services">
+            <div id="specialized" className="section-header">
               <h2>Our Legal Services</h2>
               <p>
                 From trademark registration to complex business agreements, we

@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background-color: #2563eb;
+  background-color: #1a365d;
   color: white;
   padding: 8px 16px;
   border-radius: 6px;
@@ -48,7 +48,7 @@
 }
 
 .add-case-btn:hover {
-  background-color: #1d4ed8;
+  background-color: #153051;
 }
 
 /* Main Content Styles */
@@ -97,7 +97,7 @@
 }
 
 .analytics-number.active {
-  color: #2563eb;
+  color: #3b82f6;
 }
 
 .analytics-number.pending {
@@ -105,7 +105,7 @@
 }
 
 .analytics-number.closed {
-  color: #16a34a;
+  color: #10b981;
 }
 
 .analytics-label {
@@ -454,7 +454,7 @@
 }
 
 .status-badge.active {
-  color: #2563eb;
+  color: #3b82f6;
   background-color: #dbeafe;
 }
 
@@ -464,12 +464,12 @@
 }
 
 .status-badge.closed {
-  color: #16a34a;
+  color: #10b981;
   background-color: #dcfce7;
 }
 
 .priority-badge.high {
-  color: #dc2626;
+  color: #ef4444;
   background-color: #fee2e2;
 }
 
@@ -479,7 +479,7 @@
 }
 
 .priority-badge.low {
-  color: #16a34a;
+  color: #10b981;
   background-color: #dcfce7;
 }
 
@@ -596,7 +596,7 @@
 }
 
 .view-details-btn {
-  color: #2563eb;
+  color: #3b82f6;
   font-size: clamp(12px, 1.8vw, 14px);
   font-weight: 500;
   background: none;
@@ -957,8 +957,8 @@
 }
 
 .modal-tab.active {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: #3b82f6;
+  border-bottom-color: #3b82f6;
   background-color: white;
 }
 
@@ -1239,13 +1239,13 @@
 }
 
 .footer-btn.primary {
-  background-color: #2563eb;
+  background-color: #1a365d;
   color: white;
-  border: 1px solid #2563eb;
+  border: 1px solid #1a365d;
 }
 
 .footer-btn.primary:hover {
-  background-color: #1d4ed8;
+  background-color: #0f2942;
 }
 
 /* Animations */

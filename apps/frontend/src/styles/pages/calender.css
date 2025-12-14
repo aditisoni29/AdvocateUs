@@ -71,7 +71,7 @@
 }
 
 .nav-btn:hover {
-  background: linear-gradient(135deg, #1a365d 0%, #2c4f7c 100%);
+  background: #1a365d;
   color: white;
   border-color: var(--primary);
   transform: translateY(-1px);
@@ -104,7 +104,7 @@
 }
 
 .view-btn.active {
-  background: linear-gradient(135deg, #1a365d 0%, #2c4f7c 100%);
+  background: #1a365d;
   color: white;
   border-color: var(--primary);
   box-shadow: 0 3px 8px rgba(26, 54, 93, 0.25);
@@ -188,10 +188,10 @@
 }
 
 .today .day-number {
-  background: linear-gradient(135deg, #ecc94b 0%, #d69e2e 100%);
+  background: #d69e2e;
   color: white;
   border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(236, 201, 75, 0.3);
+  box-shadow: 0 2px 6px rgba(214, 158, 46, 0.3);
 }
 
 .event-indicator {
@@ -213,7 +213,7 @@
 }
 
 .selected-date {
-  background: linear-gradient(135deg, #1a365d 0%, #2c4f7c 100%);
+  background: linear-gradient(135deg, #1a365d 0%, #0f2942 100%);
   color: white;
   padding: 1.25rem;
 }
@@ -678,7 +678,7 @@
 }
 .fab-menu-item:hover {
   background: #f5f5f5;
-  color: var(--primary, #2c4f7c);
+  color: var(--primary, #1a365d);
 }
 .fab-icon {
   font-size: 1.3rem;
@@ -1328,13 +1328,13 @@
 }
 
 .calendar-page .btn-primary {
-  background: linear-gradient(135deg, #1a365d 0%, #2c4f7c 100%);
+  background: #1a365d;
   color: white;
   box-shadow: 0 2px 8px rgba(26, 54, 93, 0.2);
 }
 
 .calendar-page .btn-primary:hover {
-  background: linear-gradient(135deg, #2c4f7c 0%, #1a365d 100%);
+  background: #153051;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(26, 54, 93, 0.3);
 }
@@ -1366,13 +1366,13 @@
 
 /* Enhanced FAB Button */
 .fab {
-  background: linear-gradient(135deg, #1a365d 0%, #2c4f7c 100%);
+  background: #1a365d;
   box-shadow: 0 4px 16px rgba(26, 54, 93, 0.3);
   transition: all 0.3s ease;
 }
 
 .fab:hover {
-  background: linear-gradient(135deg, #2c4f7c 0%, #1a365d 100%);
+  background: #153051;
   transform: scale(1.1);
   box-shadow: 0 6px 20px rgba(26, 54, 93, 0.4);
 }

@@ -619,7 +619,7 @@ function App() {
                     path="/attorney-dashboard"
                     element={
                       <ProtectedRoute
-                        requiredRole={['lawyer', 'attorney', 'employee']}
+                        requiredRole={['lawyer', 'attorney']}
                       >
                         <DashboardLayout>
                           <AttorneyDashboard />

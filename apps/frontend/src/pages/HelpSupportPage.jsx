@@ -957,7 +957,7 @@ const HelpAndSupport = () => {
                 style={{
                   width: '100%',
                   padding: '0.75rem 1rem',
-                  backgroundColor: isLoading ? '#9ca3af' : '#2563eb',
+                  backgroundColor: isLoading ? '#9ca3af' : '#1a365d',
                   color: '#ffffff',
                   fontWeight: '600',
                   borderRadius: '0.375rem',

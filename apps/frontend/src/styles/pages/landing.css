@@ -58,10 +58,11 @@
 
 .landing-cta-buttons {
   display: flex;
-  gap: 1.5rem;
+  gap: 1.25rem;
   justify-content: center;
   margin-top: 3rem;
   animation: fadeIn 1.4s ease-out;
+  flex-wrap: wrap;
 }
 
 /* How It Works Section */
@@ -339,18 +340,67 @@
 }
 
 /* Buttons with hover effect */
+.landing-page .btn {
+  padding: 0.875rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+.landing-page .btn-primary {
+  background: #1a365d;
+  color: white;
+  box-shadow: 0 4px 12px rgba(26, 54, 93, 0.3);
+}
+
+.landing-page .btn-primary:hover {
+  background: #153051;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(26, 54, 93, 0.4);
+}
+
+.landing-page .btn-secondary {
+  background: white;
+  color: #1a365d;
+  border: 2px solid #1a365d;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.landing-page .btn-secondary:hover {
+  background: #1a365d;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(26, 54, 93, 0.3);
+}
+
+.landing-page .btn-large {
+  padding: 1rem 2.5rem;
+  font-size: 1.125rem;
+  min-height: 56px;
+}
+
 .btn-outline {
   background-color: transparent;
   color: white;
   border: 2px solid white;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.2);
 }
 
 .btn-outline:hover {
   background-color: white;
-  color: var(--primary);
+  color: #1a365d;
   transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
 }
 
 /* Animations */
@@ -397,7 +447,12 @@
 
   .landing-cta-buttons .btn {
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
+  }
+
+  .landing-page .btn-large {
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
   }
 
   .landing-how-it-works,

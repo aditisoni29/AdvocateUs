@@ -757,7 +757,7 @@ const SignupClient = ({ googlePrefill }) => {
                 className="verification-button"
                 style={{
                   padding: '8px 16px',
-                  backgroundColor: '#6366f1',
+                  backgroundColor: '#1a365d',
                   color: 'white',
                   border: 'none',
                   borderRadius: '4px',

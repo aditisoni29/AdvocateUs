@@ -107,7 +107,7 @@
 }
 
 input:checked + .toggle-switch {
-  background-color: #007aff;
+  background-color: #1a365d;
 }
 
 .toggle-label {
@@ -153,7 +153,7 @@ input:checked + .toggle-switch {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #007aff;
+  background-color: #1a365d;
   display: none;
 }
 

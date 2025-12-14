@@ -50,8 +50,8 @@ const Select = styled.select`
 
   &:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    border-color: #1a365d;
+    box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.2);
   }
 `;
 
@@ -76,8 +76,8 @@ const DatePickerContainer = styled.div`
 
     &:focus {
       outline: none;
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      border-color: #1a365d;
+      box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.2);
     }
   }
 `;
@@ -98,17 +98,17 @@ const SlotsContainer = styled.div`
 
 const SlotButton = styled.button`
   padding: 0.75rem;
-  border: 1px solid ${({ selected }) => (selected ? '#3b82f6' : '#cbd5e1')};
-  background-color: ${({ selected }) => (selected ? '#eff6ff' : '#fff')};
-  color: ${({ selected }) => (selected ? '#1d4ed8' : '#334155')};
+  border: 1px solid ${({ selected }) => (selected ? '#1a365d' : '#cbd5e1')};
+  background-color: ${({ selected }) => (selected ? 'rgba(26, 54, 93, 0.05)' : '#fff')};
+  color: ${({ selected }) => (selected ? '#1a365d' : '#334155')};
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: #3b82f6;
-    background-color: #eff6ff;
+    border-color: #1a365d;
+    background-color: rgba(26, 54, 93, 0.05);
   }
 
   &:disabled {
@@ -129,8 +129,8 @@ const TextArea = styled.textarea`
 
   &:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    border-color: #1a365d;
+    box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.2);
   }
 `;
 

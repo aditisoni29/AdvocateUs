@@ -46,10 +46,10 @@
 }
 
 .activeTab {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #1a365d;
   color: #fff;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.08);
+  box-shadow: 0 2px 8px rgba(26, 54, 93, 0.08);
 }
 
 .tab:focus,
@@ -230,7 +230,7 @@
   outline-offset: 2px;
 }
 .accordionHeader[aria-expanded='true'] {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #1a365d;
   color: #fff;
 }
 
@@ -265,17 +265,17 @@ button[class*='btn'],
 .btnPrimary,
 button.btnPrimary,
 button[class*='btnPrimary'] {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  background: #1a365d !important;
   color: white !important;
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 15px rgba(26, 54, 93, 0.3);
   border: none !important;
 }
 .btnPrimary:hover,
 button.btnPrimary:hover,
 button[class*='btnPrimary']:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%) !important;
+  box-shadow: 0 6px 20px rgba(26, 54, 93, 0.4);
+  background: #153051 !important;
 }
 .btnPrimary:disabled,
 button.btnPrimary:disabled,
@@ -283,7 +283,7 @@ button[class*='btnPrimary']:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none !important;
-  background: linear-gradient(135deg, #a0a0a0 0%, #808080 100%) !important;
+  background: #94a3b8 !important;
 }
 .btnSecondary,
 button.btnSecondary,

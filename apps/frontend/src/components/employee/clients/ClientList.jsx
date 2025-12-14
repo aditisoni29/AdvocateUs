@@ -109,8 +109,8 @@ const ClientList = ({ clients, loading, error, onView, onEdit, onDelete }) => {
         }
 
         .view-button {
-          color: #3b82f6;
-          background-color: #eff6ff;
+          color: #1a365d;
+          background-color: rgba(26, 54, 93, 0.05);
           padding: 0.375rem 0.75rem;
           border-radius: 0.25rem;
           font-weight: 500;

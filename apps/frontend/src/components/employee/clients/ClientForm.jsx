@@ -68,8 +68,8 @@ const ClientForm = ({
       select:focus,
       textarea:focus {
         outline: none;
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        border-color: #1a365d;
+        box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
       }
 
       input[type='text'],
@@ -106,7 +106,7 @@ const ClientForm = ({
       }
 
       .submit-btn {
-        background-color: #3b82f6;
+        background-color: #1a365d;
         color: white;
         padding: 0.5rem 1rem;
         border-radius: 0.375rem;

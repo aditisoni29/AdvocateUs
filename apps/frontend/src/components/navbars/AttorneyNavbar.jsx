@@ -5,7 +5,6 @@ import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
 const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
   const { currentUser, logout } = useAuth();
@@ -29,7 +28,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
   // Ensure navbar is always visible with proper styling
   return (
-    <nav className="navbar">
+    <nav className={`navbar ${sidebarOpen && isDashboardPage ? 'sidebar-open' : ''}`}>
       <div className="navbar-container">
         <div className="navbar-content">
           {/* Sidebar Toggle Button - Only show on dashboard pages */}
@@ -38,22 +37,6 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               onClick={onSidebarToggle}
               className="navbar-sidebar-toggle"
               aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: '#ffffff',
-                border: '1px solid #e5e7eb',
-                color: '#6b7280',
-                cursor: 'pointer',
-                padding: '0.5rem',
-                borderRadius: '8px',
-                minWidth: '40px',
-                minHeight: '40px',
-                position: 'absolute',
-                left: 0,
-                zIndex: 10
-              }}
             >
               {sidebarOpen ? (
                 <svg
@@ -204,143 +187,7 @@ const AttorneyNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               )}
             </div>
           </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            className="navbar-mobile-button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-          >
-            <svg
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              style={{ width: '1.5rem', height: '1.5rem' }}
-            >
-              {mobileMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
-            </svg>
-          </button>
         </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="navbar-mobile-menu">
-            <ul
-              className="navbar-mobile-links"
-              style={{
-                listStyle: 'none',
-                margin: 0,
-                padding: '1rem',
-              }}
-            >
-              {navLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className={`navbar-mobile-link ${isActive(link.to) ? 'active' : ''}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 0',
-                      color: isActive(link.to) ? '#2563eb' : '#374151',
-                      textDecoration: 'none',
-                      fontWeight: isActive(link.to) ? 600 : 500,
-                      fontSize: '1rem',
-                    }}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div
-              className="navbar-mobile-auth"
-              style={{
-                borderTop: '1px solid #e5e7eb',
-                padding: '1rem',
-              }}
-            >
-              <Link
-                to="/attorney/profile"
-                className="navbar-mobile-auth-link"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                }}
-              >
-                Profile
-              </Link>
-              <Link
-                to="/attorney/settings"
-                className="navbar-mobile-auth-link"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                }}
-              >
-                Settings
-              </Link>
-              <Link
-                to="/attorney/availability"
-                className="navbar-mobile-auth-link"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                }}
-              >
-                Availability
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="navbar-mobile-auth-link"
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                }}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </nav>
   );

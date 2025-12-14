@@ -1031,7 +1031,7 @@ const CauseList = () => {
           --success: #38a169;
           --error: #e53e3e;
           --warning: #dd6b20;
-          --info: #3182ce;
+          --info: #1a365d;
           --gray-light: #edf2f7;
           --gray-medium: #e2e8f0;
           --gray-dark: #cbd5e0;
@@ -1495,7 +1495,7 @@ const CauseList = () => {
         }
 
         .status-tag.scheduled {
-          background-color: #ebf8ff;
+          background-color: rgba(26, 54, 93, 0.1);
           color: var(--info);
         }
 

@@ -89,7 +89,7 @@
   display: flex;
   align-items: center;
   text-decoration: none;
-  color: #193569;
+  color: #1a365d;
   font-weight: 700;
   font-size: 1rem !important;
   gap: 0.5rem;
@@ -110,7 +110,7 @@
     BlinkMacSystemFont,
     sans-serif !important;
   font-weight: 700;
-  color: #193569;
+  color: #1a365d;
   letter-spacing: -0.025em;
   white-space: nowrap;
   overflow: hidden;
@@ -136,11 +136,11 @@
 }
 .client-sidebar .sidebar-toggle:hover {
   background: #f3f4f6;
-  color: #193569;
+  color: #1a365d;
   border-color: #d1d5db;
 }
 .client-sidebar .sidebar-toggle:focus {
-  outline: 2px solid #403482
+  outline: 2px solid #1a365d
   
   
   ;
@@ -175,10 +175,10 @@
   width: 40px !important;
   height: 40px !important;
   border-radius: 50%;
-  background: linear-gradient(135deg, #403482
+  background: linear-gradient(135deg, #1a365d
   
   
-  0%, #403482
+  0%, #1a365d
   
   
   100%);
@@ -201,7 +201,7 @@
   font-size: 0.8125rem !important;
   font-weight: 600;
 
-  color: #193569;
+  color: #1a365d;
   font-family: 'Inter',sans-serif !important;
 
   line-height: 1.25;
@@ -265,16 +265,16 @@
   text-overflow: ellipsis;
 }
 .client-sidebar .quick-action-btn.primary {
-  background: linear-gradient(135deg, #403482
+  background: linear-gradient(135deg, #1a365d
   
   
-  0%, #403482
+  0%, #1a365d
   
   
   100%);
   color: white;
 
-  border: 2px solid #403482
+  border: 2px solid #1a365d
   
   
   ;
@@ -282,10 +282,10 @@
 
 }
 .client-sidebar .quick-action-btn.primary:hover {
-  background: linear-gradient(135deg, #403482
+  background: linear-gradient(135deg, #1a365d
   
   
-  0%, #403482
+  0%, #1a365d
   
   
   100%);
@@ -295,7 +295,7 @@
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 .client-sidebar .quick-action-btn.primary:focus {
-  outline: 2px solid #403482
+  outline: 2px solid #1a365d
   
   
   ;
@@ -303,7 +303,7 @@
 }
 .client-sidebar .quick-action-btn.secondary {
   background: #f9fafb;
-  color: #193569;
+  color: #1a365d;
   border: 2px solid #d1d5db;
 }
 .client-sidebar .quick-action-btn.secondary:hover {
@@ -313,7 +313,7 @@
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
 }
 .client-sidebar .quick-action-btn.secondary:focus {
-  outline: 2px solid #403482
+  outline: 2px solid #1a365d
   
   
   ;
@@ -381,7 +381,7 @@
 }
 .client-sidebar .section-header:hover {
   background: #f9fafb;
-  color: #193569;
+  color: #1a365d;
   padding: 0.5rem 1rem !important;
 }
 .client-sidebar .section-header.active {
@@ -392,13 +392,13 @@
   font-size: 0.875rem !important;
   font-weight: 600;
   text-align: center;
-  color: #193569;
+  color: #1a365d;
   flex: 1;
   margin-bottom: 2px;
 }
 .client-sidebar .section-icon {
   font-size: 0.6875rem !important;
-  color: #193569;
+  color: #1a365d;
   transition: transform 0.2s ease;
   flex-shrink: 0;
   margin-left: auto;
@@ -407,7 +407,7 @@
   color: #6b7280;
 }
 .client-sidebar .section-header.active .section-icon {
-  color: #403482
+  color: #1a365d
   
   
   ;
@@ -440,11 +440,11 @@
 }
 .client-sidebar .nav-item:hover {
   background: #f9fafb;
-  color: #193569;
+  color: #1a365d;
   border-left-color: #e5e7eb;
 }
 .client-sidebar .nav-item:focus {
-  outline: 2px solid #403482
+  outline: 2px solid #1a365d
   
   
   ;
@@ -452,7 +452,7 @@
 }
 .client-sidebar .nav-item.active {
   color: #6b7280;
-  border-left-color: #403482
+  border-left-color: #1a365d
   
   
   ;
@@ -466,7 +466,7 @@
   height: 18px !important;
   font-size: 0.875rem !important;
   flex-shrink: 0;
-  color: #193569;
+  color: #1a365d;
 }
 .client-sidebar .nav-item:hover .nav-icon {
   color: #6b7280;
@@ -482,7 +482,7 @@
   white-space: nowrap;
 }
 .client-sidebar .nav-badge {
-  background: #403482
+  background: #1a365d
   
   
   ;
@@ -532,10 +532,10 @@
 }
 .client-sidebar .footer-item:hover {
   background: #f9fafb;
-  color: #193569;
+  color: #1a365d;
 }
 .client-sidebar .footer-item:focus {
-  outline: 2px solid #403482
+  outline: 2px solid #1a365d
   
   
   ;
@@ -684,60 +684,60 @@
   .client-sidebar,
   .client-sidebar.mobile-overlay {
     background: #e5e7eb;
-    border-right-color: #193569;
+    border-right-color: #1a365d;
   }
   .client-sidebar .sidebar-header,
   .client-sidebar .sidebar-footer {
     background: #e5e7eb;
-    border-color: #193569;
+    border-color: #1a365d;
   }
   .client-sidebar .sidebar-user-profile {
     background: #e5e7eb;
-    border-color: #193569;
+    border-color: #1a365d;
   }
   .client-sidebar .sidebar-logo span,
   .client-sidebar .user-info h4 {
-    color: #193569;
+    color: #1a365d;
   }
 
-  .client-sidebar .user-info p { color: #193569; }
-  .client-sidebar .section-title { color: #193569; }
-  .client-sidebar .section-header:hover { color: #403482
+  .client-sidebar .user-info p { color: #1a365d; }
+  .client-sidebar .section-title { color: #1a365d; }
+  .client-sidebar .section-header:hover { color: #1a365d
     
     
     ; }
-  .client-sidebar .section-header.active { color: #403482
+  .client-sidebar .section-header.active { color: #1a365d
     
     
     ; }
-  .client-sidebar .nav-item { color: #193569; }
-  .client-sidebar .nav-item:hover { color: #403482
+  .client-sidebar .nav-item { color: #1a365d; }
+  .client-sidebar .nav-item:hover { color: #1a365d
     
     
     ; }
-  .client-sidebar .nav-item.active { color: #403482
+  .client-sidebar .nav-item.active { color: #1a365d
     
     
     ; }
 
   .client-sidebar .quick-action-btn.secondary {
-    background: #403482
+    background: #1a365d
     
     
     ;
     color: #d1d5db;
-    border-color: #193569;
+    border-color: #1a365d;
   }
 
-  .client-sidebar .quick-action-btn.secondary:hover { background: #193569; }
-  .client-sidebar .footer-item:hover { background: #403482
+  .client-sidebar .quick-action-btn.secondary:hover { background: #0f2942; }
+  .client-sidebar .footer-item:hover { background: #1a365d
     
     
     ; color: #d1d5db; }
   .client-sidebar .footer-item.logout:hover { background: #7f1d1d; color: #fca5a5; }
 
   .client-sidebar .sidebar-toggle {
-    background: #403482
+    background: #1a365d
     
     
     ;
@@ -746,11 +746,11 @@
   }
   .client-sidebar .sidebar-toggle:hover {
     background: #c1c7d0;
-    color: #403482
+    color: #1a365d
     
     
     ;
-    border-color: #403482
+    border-color: #1a365d
     
     
     ;

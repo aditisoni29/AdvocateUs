@@ -64,7 +64,7 @@ const ClientForm = ({
           left: 0;
           right: 0;
           height: 4px;
-          background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981);
+          background: linear-gradient(90deg, #1a365d, #d69e2e, #10b981);
         }
 
         .client-form-header {
@@ -130,9 +130,9 @@ const ClientForm = ({
 
         .client-form-input:focus {
           outline: none;
-          border-color: #3b82f6;
+          border-color: #1a365d;
           background: #ffffff;
-          box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+          box-shadow: 0 0 0 4px rgba(26, 54, 93, 0.1);
           transform: translateY(-1px);
         }
 
@@ -155,9 +155,9 @@ const ClientForm = ({
 
         .client-form-select:focus {
           outline: none;
-          border-color: #3b82f6;
+          border-color: #1a365d;
           background: #ffffff;
-          box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+          box-shadow: 0 0 0 4px rgba(26, 54, 93, 0.1);
         }
 
         .client-form-select:hover {
@@ -180,9 +180,9 @@ const ClientForm = ({
 
         .client-form-textarea:focus {
           outline: none;
-          border-color: #3b82f6;
+          border-color: #1a365d;
           background: #ffffff;
-          box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+          box-shadow: 0 0 0 4px rgba(26, 54, 93, 0.1);
         }
 
         /* === Tags Section === */
@@ -213,7 +213,7 @@ const ClientForm = ({
         }
 
         .client-tag-chip {
-          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          background: linear-gradient(135deg, #1a365d 0%, #0f2942 100%);
           color: white;
           font-weight: 600;
           font-size: 0.875rem;
@@ -222,7 +222,7 @@ const ClientForm = ({
           display: flex;
           align-items: center;
           gap: 0.5rem;
-          box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+          box-shadow: 0 2px 4px rgba(26, 54, 93, 0.2);
           animation: tagSlideIn 0.3s ease;
         }
 
@@ -270,8 +270,8 @@ const ClientForm = ({
 
         .client-tag-select:focus {
           outline: none;
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+          border-color: #1a365d;
+          box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
         }
 
         /* === Documents Section === */
@@ -404,15 +404,15 @@ const ClientForm = ({
         }
 
         .client-btn-primary {
-          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          background: linear-gradient(135deg, #1a365d 0%, #0f2942 100%);
           color: #ffffff;
-          box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+          box-shadow: 0 4px 6px -1px rgba(26, 54, 93, 0.3);
         }
 
         .client-btn-primary:hover:not(:disabled) {
-          background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+          background: linear-gradient(135deg, #0f2942 0%, #0a1f30 100%);
           transform: translateY(-2px);
-          box-shadow: 0 8px 15px -3px rgba(59, 130, 246, 0.4);
+          box-shadow: 0 8px 15px -3px rgba(26, 54, 93, 0.4);
         }
 
         .client-btn-primary:disabled {
@@ -519,7 +519,7 @@ const ClientForm = ({
         .client-form-textarea:focus,
         .client-tag-select:focus,
         .client-file-input:focus {
-          outline: 2px solid #3b82f6;
+          outline: 2px solid #1a365d;
           outline-offset: 2px;
         }
 

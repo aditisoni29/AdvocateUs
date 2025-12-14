@@ -23,7 +23,7 @@
   display: flex;
   align-items: center;
   padding: 0.75rem 1.5rem;
-  background-color: #2563eb;
+  background-color: #1a365d;
   color: white;
   border: none;
   border-radius: 0.5rem;
@@ -33,7 +33,7 @@
 }
 
 .todo-add-btn:hover {
-  background-color: #1d4ed8;
+  background-color: #153051;
 }
 
 .todo-filters {
@@ -437,13 +437,13 @@
 }
 
 .todo-modal-submit {
-  background-color: #2563eb;
+  background-color: #1a365d;
   color: white;
   border: none;
 }
 
 .todo-modal-submit:hover {
-  background-color: #1d4ed8;
+  background-color: #153051;
 }
 
 .todo-modal-cancel {
@@ -482,7 +482,7 @@
   width: 3rem;
   height: 3rem;
   border: 2px solid #e5e7eb;
-  border-top: 2px solid #2563eb;
+  border-top: 2px solid #1a365d;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -505,7 +505,7 @@
 .todo-error-retry {
   margin-top: 0.5rem;
   padding: 0.5rem 1rem;
-  background-color: #2563eb;
+  background-color: #1a365d;
   color: white;
   border: none;
   border-radius: 0.25rem;
@@ -514,7 +514,7 @@
 }
 
 .todo-error-retry:hover {
-  background-color: #1d4ed8;
+  background-color: #153051;
 }
 
 /* Responsive Design */

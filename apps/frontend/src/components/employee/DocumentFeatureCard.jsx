@@ -35,7 +35,7 @@ const DocumentFeatureCard = ({ title, api, description, action, docId }) => {
       </div>
       <button
         onClick={handleClick}
-        className="mt-3 sm:mt-4 px-3 py-2 sm:px-4 sm:py-2 lg:px-5 lg:py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-xs sm:text-sm lg:text-base font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 w-full text-center whitespace-nowrap overflow-hidden text-ellipsis shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        className="mt-3 sm:mt-4 px-3 py-2 sm:px-4 sm:py-2 lg:px-5 lg:py-2 bg-[#1a365d] hover:bg-[#153051] text-white text-xs sm:text-sm lg:text-base font-semibold rounded-lg transition-all duration-200 w-full text-center whitespace-nowrap overflow-hidden text-ellipsis shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
       >
         {action}
       </button>

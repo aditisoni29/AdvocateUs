@@ -224,7 +224,7 @@ const styles = {
     padding: '1.5rem',
     borderLeft: `4px solid ${
       status === 'Upcoming'
-        ? '#3B82F6'
+        ? '#1a365d'
         : status === 'Completed'
           ? '#22C55E'
           : status === 'Missed'
@@ -354,7 +354,7 @@ const styles = {
     padding: '1rem',
     borderLeft: `4px solid ${
       status === 'Upcoming'
-        ? '#3B82F6'
+        ? '#1a365d'
         : status === 'Completed'
           ? '#22C55E'
           : status === 'Missed'

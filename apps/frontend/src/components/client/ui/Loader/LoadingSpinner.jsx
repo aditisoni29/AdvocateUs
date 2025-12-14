@@ -3,7 +3,7 @@ import React from 'react';
 // 🌀 Loading Spinner Component with Smooth Animation
 const LoadingSpinner = ({
   size = 20,
-  color = '#3b82f6',
+  color = '#1a365d',
   bgColor = 'rgba(255, 255, 255, 0.3)',
   thickness = 2,
   className = '',

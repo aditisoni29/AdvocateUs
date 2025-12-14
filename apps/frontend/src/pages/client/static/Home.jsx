@@ -66,14 +66,11 @@ const HomePage = () => {
 
       {/* Hero Section */}
       <section className="hero">
-        {/* <div className="main-content-wrapper"> */}
-        <div className="">
+        <div className="main-content-wrapper">
           <div className="hero-content">
             <h1>Expert Legal Services For Your Peace of Mind</h1>
             <p className="subtitle">
-              Comprehensive legal solutions from intellectual property
-              protection to business agreements. Get expert legal documentation
-              and services tailored to your specific needs.
+              Navigate complex legal matters with confidence. From intellectual property protection to business agreements, we deliver professional legal solutions tailored to your unique needs.
             </p>
             <div className="cta-buttons">
               <Link to="/services" className="btn btn-primary btn-large">
@@ -111,7 +108,8 @@ const HomePage = () => {
                   registrations.
                 </p>
                 <Link
-                  to="/services#intellectual-property"
+                  to="/services"
+                  state={{ scrollTo: 'intellectual-property' }}
                   className="learn-more"
                 >
                   Learn More <span>→</span>
@@ -130,7 +128,11 @@ const HomePage = () => {
                   and other essential legal documents for personal and business
                   needs.
                 </p>
-                <Link to="/services#legal-documents" className="learn-more">
+                <Link
+                  to="/services"
+                  state={{ scrollTo: 'legal-documents' }}
+                  className="learn-more"
+                >
                   Learn More <span>→</span>
                 </Link>
               </div>
@@ -147,7 +149,11 @@ const HomePage = () => {
                   contracts, and investment documentation for growing
                   businesses.
                 </p>
-                <Link to="/services#business-law" className="learn-more">
+                <Link
+                  to="/services"
+                  state={{ scrollTo: 'business-law' }}
+                  className="learn-more"
+                >
                   Learn More <span>→</span>
                 </Link>
               </div>
@@ -164,7 +170,11 @@ const HomePage = () => {
                   documents, and infringement action notices to protect your
                   rights.
                 </p>
-                <Link to="/services#legal-notices" className="learn-more">
+                <Link
+                  to="/services"
+                  state={{ scrollTo: 'legal-notices' }}
+                  className="learn-more"
+                >
                   Learn More <span>→</span>
                 </Link>
               </div>
@@ -180,7 +190,11 @@ const HomePage = () => {
                   Ensure legal compliance with privacy policies, terms of
                   service, and other regulatory requirements for your business.
                 </p>
-                <Link to="/services#compliance" className="learn-more">
+                <Link
+                  to="/services"
+                  state={{ scrollTo: 'compliance' }}
+                  className="learn-more"
+                >
                   Learn More <span>→</span>
                 </Link>
               </div>
@@ -197,7 +211,11 @@ const HomePage = () => {
                   licensing agreements, and other specialized legal
                   requirements.
                 </p>
-                <Link to="/services#specialized" className="learn-more">
+                <Link
+                  to="/services"
+                  state={{ scrollTo: 'specialized' }}
+                  className="learn-more"
+                >
                   Learn More <span>→</span>
                 </Link>
               </div>

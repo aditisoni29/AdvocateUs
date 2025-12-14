@@ -32,7 +32,7 @@
   background: none;
   border: none;
   font-size: 1.7rem;
-  color: #4a90a4;
+  color: #1a365d;
   cursor: pointer;
   transition: color 0.2s;
 }
@@ -81,7 +81,7 @@
   transition: border 0.2s;
 }
 .meeting-form input:focus {
-  border-color: #4a90a4;
+  border-color: #1a365d;
   background: #fff;
 }
 .meeting-form button[type="submit"] {
@@ -98,7 +98,7 @@
   transition: background 0.2s;
 }
 .meeting-form button[type="submit"]:hover {
-  background: #2c4f7c;
+  background: #0f2942;
 }
 
 @media (max-width: 480px) {
@@ -168,7 +168,7 @@
 }
 
 .services-hero h1 {
-  font-size: 3.5rem;
+  font-size: 2.8rem;
   margin-bottom: 2rem;
   color: white;
   line-height: 1.2;
@@ -178,7 +178,7 @@
 }
 
 .services-hero p {
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   opacity: 0.95;
   max-width: 700px;
   margin: 0 auto;
@@ -1095,17 +1095,17 @@
 /* Accessibility improvements */
 .service-item:focus-within,
 .service-card:focus-within {
-  outline: 3px solid #4a90a4;
+  outline: 3px solid #1a365d;
   outline-offset: 2px;
 }
 
 .learn-more:focus {
-  outline: 3px solid #4a90a4;
+  outline: 3px solid #1a365d;
   outline-offset: 2px;
 }
 
 .btn:focus {
-  outline: 3px solid #4a90a4;
+  outline: 3px solid #1a365d;
   outline-offset: 2px;
 }
 
@@ -1157,7 +1157,7 @@
 /* Enhanced hover states for better interactivity */
 .service-item:hover h4,
 .service-card:hover h3 {
-  color: #2b3856;
+  color: #1a365d;
   transition: color 0.3s ease;
 }
 
@@ -1171,7 +1171,7 @@
 }
 
 .text-secondary {
-  color: #4a90a4 !important;
+  color: #1a365d !important;
 }
 
 .text-muted {
@@ -1187,23 +1187,23 @@
 }
 
 .border-primary {
-  border-color: #4a90a4 !important;
+  border-color: #1a365d !important;
 }
 
 .border-secondary {
-  border-color: #87ceeb !important;
+  border-color: #3b82f6 !important;
 }
 
 /* Enhanced focus states for accessibility */
 .service-item:focus,
 .service-card:focus {
-  outline: 3px solid #4a90a4;
+  outline: 3px solid #1a365d;
   outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgba(74, 144, 164, 0.2);
+  box-shadow: 0 0 0 6px rgba(26, 54, 93, 0.2);
 }
 
 .category-title:focus {
-  outline: 3px solid #2b3856;
+  outline: 3px solid #1a365d;
   outline-offset: 2px;
 }
 
@@ -1221,13 +1221,13 @@
 
 .service-categories::-webkit-scrollbar-thumb,
 .services::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #4a90a4, #87ceeb);
+  background: linear-gradient(135deg, #1a365d, #0f2942);
   border-radius: 4px;
 }
 
 .service-categories::-webkit-scrollbar-thumb:hover,
 .services::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #357a8a, #4a90a4);
+  background: linear-gradient(135deg, #0f2942, #1a365d);
 }
 
 /* Enhanced typography for better readability */
@@ -1452,7 +1452,7 @@
 @media (prefers-contrast: high) {
   .service-item,
   .service-card {
-    border: 2px solid #2b3856;
+    border: 2px solid #1a365d;
   }
 
   .service-item p,
@@ -1554,11 +1554,11 @@
 
 /* Hero typography */
 .services-page .services-hero h1 {
-  font-size: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+  font-size: clamp(1.75rem, 1rem + 2vw, 2.8rem);
 }
 
 .services-page .services-hero p {
-  font-size: clamp(1rem, 0.9rem + 0.6vw, 1.3rem);
+  font-size: clamp(0.95rem, 0.85rem + 0.5vw, 1.15rem);
 }
 
 /* Section headers and descriptions */

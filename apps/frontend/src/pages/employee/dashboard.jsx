@@ -300,12 +300,12 @@ const StatIcon = styled.div`
   color: white;
   background: ${({ type }) =>
     type === 'client'
-      ? 'linear-gradient(135deg, #6366f1, #8b5cf6)'
+      ? '#1a365d'
       : type === 'case'
-        ? 'linear-gradient(135deg, #ec4899, #f43f5e)'
+        ? '#9c4221'
         : type === 'matter'
-          ? 'linear-gradient(135deg, #10b981, #14b8a6)'
-          : 'linear-gradient(135deg, #f59e0b, #ef4444)'};
+          ? '#10b981'
+          : '#d69e2e'};
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 `;
 
@@ -384,9 +384,9 @@ const ActivityIcon = styled.div`
   align-items: center;
   justify-content: center;
   background-color: ${({ type }) =>
-    type === 'case' ? '#e0e7ff' : type === 'meeting' ? '#fce7f3' : '#d1fae5'};
+    type === 'case' ? 'rgba(26, 54, 93, 0.1)' : type === 'meeting' ? 'rgba(214, 158, 46, 0.1)' : 'rgba(16, 185, 129, 0.1)'};
   color: ${({ type }) =>
-    type === 'case' ? '#6366f1' : type === 'meeting' ? '#ec4899' : '#10b981'};
+    type === 'case' ? '#1a365d' : type === 'meeting' ? '#d69e2e' : '#10b981'};
   font-size: 1rem;
 `;
 
@@ -1458,7 +1458,7 @@ const Dashboard = () => {
                 onClick={handleClockToggle}
                 style={{
                   width: '100%',
-                  backgroundColor: isClockedIn ? '#f97316' : '#1e3a8a',
+                  backgroundColor: isClockedIn ? '#f97316' : '#1a365d',
                   color: 'white',
                   padding: '0.65rem',
                   fontWeight: 600,
@@ -1477,11 +1477,11 @@ const Dashboard = () => {
                 <div
                   style={{
                     backgroundColor: attendanceMsg.includes('out')
-                      ? '#dcfce7'
-                      : '#e0f2fe',
+                      ? 'rgba(16, 185, 129, 0.1)'
+                      : 'rgba(26, 54, 93, 0.1)',
                     color: attendanceMsg.includes('out')
                       ? '#166534'
-                      : '#075985',
+                      : '#1a365d',
                     padding: '0.5rem 0.75rem',
                     borderRadius: '6px',
                     fontSize: '0.875rem',
@@ -1836,7 +1836,7 @@ const Dashboard = () => {
         >
           <div
             style={{
-              background: 'linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%)',
+              background: 'linear-gradient(135deg, #f8fafc 0%, rgba(26, 54, 93, 0.05) 100%)',
               borderRadius: 22,
               boxShadow: '0 8px 32px #1e293b33',
               padding: '32px 24px 24px 24px',

@@ -263,7 +263,7 @@ body {
 
 /* Chat Button */
 .chat-btn {
-  background: linear-gradient(135deg, #193569 0%, #403482 100%);
+  background: #1a365d;
   color: white;
   border: none;
   border-radius: 12px;
@@ -279,8 +279,7 @@ body {
 }
 
 .chat-btn:hover {
-  background: linear-gradient(135deg, #403482 0%, #403482
- 100%);
+  background: #153051;
   transform: translateY(-1px);
   box-shadow: #e9ecef;
 }
@@ -448,14 +447,13 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #193569 0%, #403482 100%);
+  background: #1a365d;
   color: white;
   box-shadow: #f1f3f4;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #403482 0%, #403482
- 100%);
+  background: #153051;
   transform: translateY(-1px);
   box-shadow: #f1f3f4;
 }

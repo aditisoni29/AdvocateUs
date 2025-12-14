@@ -5,7 +5,6 @@ import { useAuth } from '../../context/client/AuthContext';
 import './Navbar.css';
 
 const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
   const { currentUser, logout } = useAuth();
@@ -30,56 +29,29 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
 
   // Ensure navbar is always visible with proper styling
   return (
-    <nav className="navbar">
+    <nav className={`navbar ${sidebarOpen && isDashboardPage ? 'sidebar-open' : ''}`}>
       <div className="navbar-container">
         <div className="navbar-content">
           {/* Sidebar Toggle Button - Only show on dashboard pages */}
           {isDashboardPage && (
             <button
-               onClick={onSidebarToggle}
+              onClick={onSidebarToggle}
               className="navbar-sidebar-toggle"
               aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: '#ffffff',
-                border: '1px solid #e5e7eb',
-                color: '#6b7280',
-                cursor: 'pointer',
-                padding: '0.5rem',
-                borderRadius: '8px',
-                marginRight: '1rem',
-                minWidth: '40px',
-                minHeight: '40px',
-                position: 'absolute',
-                left: 0,
-                zIndex: 10
-              }}
             >
-              {sidebarOpen ? (
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M18 6L6 18M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M3 6h18M3 12h18M3 18h18" />
-                </svg>
-              )}
+              <svg
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                style={{ width: '20px', height: '20px' }}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              </svg>
             </button>
           )}
 
@@ -88,11 +60,9 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
             <img
               src={logo}
               alt="AdvocateUs Logo"
+              className="navbar-logo-img"
             />
-            <span
-              className="navbar-logo-text"
-              style={{ letterSpacing: '-0.5px' }}
-            >
+            <span className="navbar-logo-text">
               AdvocateUs
             </span>
           </Link>
@@ -118,21 +88,11 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className="navbar-user-button"
               >
-
-                <div className={`navbar-user-avatar client`} style={{
-                   width: '2rem',
-                  height: '2rem',
-                  borderRadius: '50%',
-                  backgroundColor: '#059669',
-                  color: 'white',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 600,
-                  fontSize: '0.875rem'
-                }}>
-                  {currentUser?.fullName?.charAt(0) || currentUser?.firstName?.charAt(0) || currentUser?.name?.charAt(0) || 'C'}
-
+                <div className={`navbar-user-avatar client`}>
+                  {currentUser?.fullName?.charAt(0) ||
+                    currentUser?.firstName?.charAt(0) ||
+                    currentUser?.name?.charAt(0) ||
+                    'C'}
                 </div>
                 <span className="navbar-user-name">
                   {currentUser?.name ||
@@ -152,26 +112,11 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               </button>
 
               {userMenuOpen && (
-                <div
-                  className="navbar-user-dropdown"
-                  style={{
-                    position: 'absolute',
-                    top: '100%',
-                    right: 0,
-                    marginTop: '0.5rem',
-                    backgroundColor: 'white',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '0.375rem',
-                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                    zIndex: 50,
-                    minWidth: '12rem',
-                  }}
-                >
+                <div className="navbar-user-dropdown">
                   <Link
                     to="/profile"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-
                   >
                     Profile
                   </Link>
@@ -179,7 +124,6 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     to="/dashboard/settings"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-
                   >
                     Settings
                   </Link>
@@ -187,28 +131,19 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
                     to="/dashboard/billing"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                 
                   >
                     Billing
                   </Link>
-                   <Link
+                  <Link
                     to="/dashboard/feedback"
                     className="navbar-dropdown-item"
                     onClick={() => setUserMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 1rem',
-                      color: '#374151',
-                      textDecoration: 'none',
-                      fontSize: '0.875rem',
-                    }}
                   >
                     Feedback
                   </Link>
                   <button
                     onClick={handleLogout}
                     className="navbar-dropdown-item"
-
                   >
                     Logout
                   </button>
@@ -216,157 +151,7 @@ const ClientNavbar = ({ onSidebarToggle, sidebarOpen }) => {
               )}
             </div>
           </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            className="navbar-mobile-button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-          >
-            <svg
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              style={{ width: '1.5rem', height: '1.5rem' }}
-            >
-              {mobileMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
-            </svg>
-          </button>
         </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="navbar-mobile-menu">
-            <ul
-              className="navbar-mobile-links"
-              style={{
-                listStyle: 'none',
-                margin: 0,
-                padding: '1rem',
-              }}
-            >
-              {navLinks.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className={`navbar-mobile-link ${isActive(link.to) ? 'active' : ''}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    style={{
-                      display: 'block',
-                      padding: '0.5rem 0',
-                      color: isActive(link.to) ? '#2563eb' : '#374151',
-                      textDecoration: 'none',
-                      fontWeight: isActive(link.to) ? 600 : 500,
-                      fontSize: '1rem',
-                    }}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div
-              className="navbar-mobile-auth"
-              style={{
-                borderTop: '1px solid #e5e7eb',
-                padding: '1rem',
-              }}
-            >
-              <Link
-                to="/profile"
-                className="navbar-mobile-auth-link"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                }}
-              >
-                Profile
-              </Link>
-              <Link
-                to="/dashboard/settings"
-                className="navbar-mobile-auth-link"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                }}
-              >
-                Settings
-              </Link>
-              <Link
-                to="/dashboard/billing"
-                className="navbar-mobile-auth-link"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                }}
-              >
-                Billing
-              </Link>
-               <Link
-                to="/dashboard/feedback"
-                className="navbar-dropdown-item"
-                onClick={() => setUserMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  padding: '0.5rem 1rem',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontSize: '0.875rem'
-                }}
-              >
-                Feedback
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="navbar-mobile-auth-link"
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  padding: '0.5rem 0',
-                  color: '#374151',
-                  textDecoration: 'none',
-                  fontWeight: 500,
-                  fontSize: '1rem',
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                }}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </nav>
   );
