@@ -52,7 +52,9 @@ export default function NotificationsTab({ lawyerId }) {
       await axios.post(`/v1/lawyers/${lawyerId}/notifications`, form);
       toast.success(`Notification “${form.title}” sent!`);
       setForm({ title: '', message: '', isUrgent: false });
-      const { data } = await axios.get(`/lawyers/${lawyerId}/notifications`);
+      const { data } = await axios.get(
+        `/v1/lawyers/${lawyerId}/notifications`
+      );
       setNotifications(data);
       setError(null);
     } catch (err) {
