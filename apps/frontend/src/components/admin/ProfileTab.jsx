@@ -6,6 +6,14 @@ import {
   PhoneIcon,
 } from '@heroicons/react/24/outline';
 
+const formatBarCode = (barNumber, role) => {
+  if (!barNumber) return '—';
+  const trimmed = String(barNumber).trim();
+  const cleaned = trimmed.replace(/^(LF|L)-?/i, '');
+  const prefix = role?.toLowerCase()?.includes('firm') ? 'LF' : 'L';
+  return `${prefix}-${cleaned}`;
+};
+
 const cardStyle = {
   maxWidth: '900px',
   margin: '40px auto',
@@ -134,7 +142,7 @@ export default function ProfileTab({ lawyer }) {
         <div style={infoBlockStyle}>
           <div>
             <span style={infoLabelStyle}>Bar Number:</span>{' '}
-            {lawyer.barNumber || '—'}
+            {formatBarCode(lawyer.barNumber, lawyer.role)}
           </div>
           <div>
             <span style={infoLabelStyle}>Experience:</span>{' '}

@@ -202,6 +202,14 @@ const FindLawyers = () => {
     );
   };
 
+  const formatBarCode = (barNumber, role) => {
+    if (!barNumber) return null;
+    const trimmed = String(barNumber).trim();
+    const cleaned = trimmed.replace(/^(LF|L)-?/i, '');
+    const prefix = role?.toLowerCase()?.includes('firm') ? 'LF' : 'L';
+    return `${prefix}-${cleaned}`;
+  };
+
 
   // Fetch all lawyers on mount
   useEffect(() => {
@@ -688,7 +696,11 @@ const FindLawyers = () => {
 
                     {lawyer.barNumber && (
                       <div className="lawyer-bar-number">
-                        <span>Bar Number: {lawyer.barNumber}</span>
+                        <span>
+                          Bar Number:{' '}
+                          {formatBarCode(lawyer.barNumber, lawyer.role) ||
+                            lawyer.barNumber}
+                        </span>
                       </div>
                     )}
 
@@ -1030,7 +1042,10 @@ const FindLawyers = () => {
                         Bar Number:
                       </span>
                       <span style={{ color: '#666' }}>
-                        {selectedLawyer.barNumber}
+                        {formatBarCode(
+                          selectedLawyer.barNumber,
+                          selectedLawyer.role
+                        ) || selectedLawyer.barNumber}
                       </span>
                     </div>
                   )}
