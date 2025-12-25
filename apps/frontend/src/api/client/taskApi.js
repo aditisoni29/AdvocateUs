@@ -27,8 +27,9 @@ export const clientTaskApi = {
     return response.data;
   },
 
-  // Toggle task completion status
-  toggleTaskStatus: async (id) => {
+  // Toggle task completion status (alias for toggleTaskStatus)
+  toggleTaskCompletion: async (id, completed) => {
+    // If completed is passed, but backend might not need it
     const response = await axios.patch(`${TASK_API_BASE}/${id}/toggle`);
     return response.data;
   },
@@ -39,10 +40,12 @@ export const clientTaskApi = {
     return response.data;
   },
 
-  // Get task statistics for the client
-  getTaskStats: async () => {
-    const response = await axios.get(`${TASK_API_BASE}/stats`);
-    return response.data;
+  // Get priority tasks (high priority, incomplete)
+  getPriorityTasks: async (limit = 5) => {
+    const response = await axios.get(TASK_API_BASE, {
+      params: { priority: 'high', status: 'pending', limit },
+    });
+    return response.data.data || response.data;
   },
 };
 

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { FaPlus, FaPen, FaTrash, FaCheck } from 'react-icons/fa';
-import tasksApi from '../api/tasksApi';
+import tasksApi from '../api/client/taskApi';
 import TaskModal from '../components/task-modal';
 
 fetch('/api/task-section');
