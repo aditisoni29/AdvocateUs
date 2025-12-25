@@ -747,6 +747,44 @@ AdvocateUs`.trim();
               </div>
             </div>
 
+            {/* Summary Stats */}
+            <div className="invoice-summary-stats">
+              <div className="invoice-stat-card">
+                <div className="invoice-stat-content">
+                  <p className="invoice-stat-label">Total Invoices</p>
+                  <p className="invoice-stat-value">{invoices.length}</p>
+                </div>
+              </div>
+              <div className="invoice-stat-card">
+                <div className="invoice-stat-content">
+                  <p className="invoice-stat-label">Paid</p>
+                  <p className="invoice-stat-value invoice-stat-value-green">
+                    {invoices.filter((i) => i.status === 'Paid').length}
+                  </p>
+                </div>
+              </div>
+              <div className="invoice-stat-card">
+                <div className="invoice-stat-content">
+                  <p className="invoice-stat-label">Pending</p>
+                  <p className="invoice-stat-value invoice-stat-value-yellow">
+                    {invoices.filter((i) => i.status === 'Pending').length}
+                  </p>
+                </div>
+              </div>
+              <div className="invoice-stat-card">
+                <div className="invoice-stat-content">
+                  <p className="invoice-stat-label">Total Revenue</p>
+                  <p className="invoice-stat-value invoice-stat-value-blue">
+                    ₹
+                    {invoices
+                      .filter((i) => i.status === 'Paid')
+                      .reduce((sum, invoice) => sum + invoice.totalAmount, 0)
+                      .toFixed(2)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Invoice Table */}
             <div className="invoice-table-responsive">
               <table className="invoice-list-table">
@@ -843,44 +881,6 @@ AdvocateUs`.trim();
                 </p>
               </div>
             )}
-          </div>
-
-          {/* Summary Stats */}
-          <div className="invoice-summary-stats">
-            <div className="invoice-stat-card">
-              <div className="invoice-stat-content">
-                <p className="invoice-stat-label">Total Invoices</p>
-                <p className="invoice-stat-value">{invoices.length}</p>
-              </div>
-            </div>
-            <div className="invoice-stat-card">
-              <div className="invoice-stat-content">
-                <p className="invoice-stat-label">Paid</p>
-                <p className="invoice-stat-value invoice-stat-value-green">
-                  {invoices.filter((i) => i.status === 'Paid').length}
-                </p>
-              </div>
-            </div>
-            <div className="invoice-stat-card">
-              <div className="invoice-stat-content">
-                <p className="invoice-stat-label">Pending</p>
-                <p className="invoice-stat-value invoice-stat-value-yellow">
-                  {invoices.filter((i) => i.status === 'Pending').length}
-                </p>
-              </div>
-            </div>
-            <div className="invoice-stat-card">
-              <div className="invoice-stat-content">
-                <p className="invoice-stat-label">Total Revenue</p>
-                <p className="invoice-stat-value invoice-stat-value-blue">
-                  ₹
-                  {invoices
-                    .filter((i) => i.status === 'Paid')
-                    .reduce((sum, invoice) => sum + invoice.totalAmount, 0)
-                    .toFixed(2)}
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </div>
