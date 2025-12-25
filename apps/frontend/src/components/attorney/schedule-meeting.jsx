@@ -1006,9 +1006,8 @@ const ScheduleMeeting = () => {
   const location = useLocation();
   const { currentUser } = useAuth();
   const lawyerId = currentUser?._id || localStorage.getItem('lawyerId');
-  const BACKEND_URL = (
-    process.env.REACT_APP_API_URL || 'http://localhost:5001/api/v1'
-  ).replace(/\/+$/, '');
+  const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
+  const BACKEND_URL = `${API_BASE_URL}/api/v1`;
   const token =
     localStorage.getItem('token') || localStorage.getItem('authToken');
 
@@ -1058,9 +1057,6 @@ const ScheduleMeeting = () => {
   const [connectLoading, setConnectLoading] = useState(false);
   const [connectError, setConnectError] = useState('');
   const [isCalendarConnected, setIsCalendarConnected] = useState(false);
-  const API_BASE = (
-    process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001/v1'
-  ).replace(/\/+$/, '');
 
   // Fetch "cases" (unchanged)
   useEffect(() => {
@@ -1094,7 +1090,7 @@ const ScheduleMeeting = () => {
           `${BACKEND_URL}/availability/${lawyerId}?date=${formData.date}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        setFreeSlots(response.data.slots || []);
+        setFreeSlots(response.data?.slots || response.data?.available_slots || []);
       } catch (err) {
         console.error('Error fetching free slots:', err);
         setFreeSlots([]);
@@ -1178,7 +1174,7 @@ const ScheduleMeeting = () => {
     setConnectLoading(true);
     try {
       // Pass JWT in state so backend can associate callback with the user
-      const res = await axios.get(`${API_BASE}/api/calendar/google/auth`, {
+      const res = await axios.get(`${API_BASE_URL}/api/calendar/google/auth`, {
         headers: { Authorization: `Bearer ${token}` },
         params: { state: token },
       });
@@ -1213,7 +1209,7 @@ const ScheduleMeeting = () => {
     const fetchMe = async () => {
       try {
         if (!token) return;
-        const me = await axios.get(`${API_BASE}/api/auth/me`, {
+        const me = await axios.get(`${API_BASE_URL}/api/auth/me`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const linked =
@@ -1292,7 +1288,7 @@ const ScheduleMeeting = () => {
       const updatedSlots = [...dayAvail.available_slots, ...newSlots];
 
       await axios.post(
-        `${BACKEND_URL}/v1/availability/lawyer`,
+        `${BACKEND_URL}/availability/lawyer`,
         {
           lawyer_id: lawyerId,
           day_of_week: dayIdx,
@@ -1343,7 +1339,7 @@ const ScheduleMeeting = () => {
       );
 
       await axios.post(
-        `${BACKEND_URL}/v1/availability/lawyer`,
+        `${BACKEND_URL}/availability/lawyer`,
         {
           lawyer_id: lawyerId,
           day_of_week: dayIdx,
@@ -1434,8 +1430,11 @@ const ScheduleMeeting = () => {
 
     try {
       // Map form data to backend booking payload
+      // Note: For lawyers scheduling, we need a client_id
+      // If no client is selected, this might be for availability blocks
       const bookingPayload = {
         lawyer_id: lawyerId,
+        client_id: formData.clientId || currentUser?._id, // Use current user if no client selected
         date: formData.date,
         time: formData.time,
         mode:
@@ -1466,7 +1465,7 @@ const ScheduleMeeting = () => {
       setSuccess('Meeting scheduled successfully! Redirecting...');
       // Recheck calendar link status in case it changed
       try {
-        const me = await axios.get(`${API_BASE}/api/auth/me`, {
+        const me = await axios.get(`${API_BASE_URL}/api/auth/me`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const linked =
@@ -1475,7 +1474,7 @@ const ScheduleMeeting = () => {
         setIsCalendarConnected(!!linked);
       } catch {}
       setTimeout(() => {
-        navigate('/dashboard', {
+        navigate('/attorney-dashboard', {
           state: {
             success: true,
             message: `Meeting "${formData.title}" scheduled successfully`,
