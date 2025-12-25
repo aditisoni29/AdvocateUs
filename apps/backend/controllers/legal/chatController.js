@@ -72,14 +72,25 @@ export const getSharedFiles = async (req, res) => {
 
 export const listThreads = async (req, res) => {
   try {
-    // Admin: see all, Lawyer: only their threads
+    // Admin/Firm: see all threads in their firm, others: only their threads
     const filter =
-      req.user.role === 'admin' ? {} : { participants: req.user._id };
-    const threads = await ChatThread.find(filter).lean();
+      req.user.role === 'admin' || req.user.role === 'firm'
+        ? {}
+        : { participants: req.user._id };
+    const threads = await ChatThread.find(filter)
+      .populate('participants', 'firstName lastName email avatar role')
+      .lean();
+    
+    // Map participants to participantsDetails for frontend compatibility
+    const threadsWithDetails = threads.map((thread) => ({
+      ...thread,
+      participantsDetails: thread.participants || [],
+    }));
+    
     // Deduplicate by _id
     const uniqueThreads = [];
     const seen = new Set();
-    for (const t of threads) {
+    for (const t of threadsWithDetails) {
       if (!seen.has(t._id.toString())) {
         uniqueThreads.push(t);
         seen.add(t._id.toString());
@@ -87,7 +98,44 @@ export const listThreads = async (req, res) => {
     }
     res.json(uniqueThreads);
   } catch (err) {
+    console.error('Error fetching threads:', err);
     res.status(500).json({ error: 'Failed to fetch threads' });
+  }
+};
+
+export const getThreadMessages = async (req, res) => {
+  try {
+    const { threadId } = req.params;
+    const userId = req.user._id;
+
+    // Verify user has access to this thread
+    const thread = await ChatThread.findById(threadId);
+    if (!thread) {
+      return res.status(404).json({ error: 'Thread not found' });
+    }
+
+    // Check if user is a participant (or admin/firm can see all)
+    const isParticipant = thread.participants
+      .map(String)
+      .includes(String(userId));
+    const canAccess =
+      isParticipant ||
+      req.user.role === 'admin' ||
+      req.user.role === 'firm';
+
+    if (!canAccess) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    const messages = await ChatMessage.find({ thread_id: threadId })
+      .populate('sender_id', 'firstName lastName email avatar role')
+      .sort({ sent_at: 1 })
+      .lean();
+
+    res.json(messages);
+  } catch (err) {
+    console.error('Error fetching thread messages:', err);
+    res.status(500).json({ error: 'Failed to fetch messages' });
   }
 };
 

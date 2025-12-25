@@ -2,6 +2,7 @@ import express from 'express';
 import {
   getOrCreateThread,
   getSharedFiles,
+  getThreadMessages,
   listThreads,
   sendMessage,
   shareFile,
@@ -28,6 +29,14 @@ router.post(
   verifyJwt,
   requireRoles('lawyer', 'admin', 'firm', 'client', 'employee'),
   getOrCreateThread
+);
+
+// Get messages for a specific thread
+router.get(
+  '/threads/:threadId/messages',
+  verifyJwt,
+  requireRoles('lawyer', 'admin', 'firm', 'employee'),
+  getThreadMessages
 );
 
 // 🔒 Role-based protected chat message route
