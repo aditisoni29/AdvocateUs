@@ -19,6 +19,8 @@ import {
 import api from '../../../services/legal/axios';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../context/client/AuthContext';
+import { getRcsChatRoute } from '../../../utils/rcsRouting';
 import '../../../styles/pages/clientmanagement.css';
 import RcsChatRoom from '../shared/RcsChatRoom';
 import CommunicationLogs from './CommunicationLogs';
@@ -39,6 +41,7 @@ const ClientDetails = ({
   refreshClients,
 }) => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   const [saving, setSaving] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [clientUserId, setClientUserId] = useState(null);
@@ -746,7 +749,7 @@ const ClientDetails = ({
                 </button>
                 <button
                   className="btn-base btn-info"
-                  onClick={() => navigate('/admin/rcs-chat')}
+                  onClick={() => navigate(getRcsChatRoute(currentUser?.role))}
                 >
                   <FaComments /> Open Messages
                 </button>
